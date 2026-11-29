@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -27,6 +28,8 @@ import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.tcc.util.ItemNbtHelper;
 public class VillV extends BoundCurioItem {
     private static final ResourceLocation IMAGINARY_RESISTANCE_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "vill_v_b2c3d4e5_8901");
+    /** 伤害吸收上限：1.21.1 起 setAbsorptionAmount 会 clamp 到 MAX_ABSORPTION（默认 0），抬高上限后吸收值才写得进去。 */
+    private static final ResourceLocation MAX_ABSORPTION_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "vill_v_max_absorption");
 
     public VillV(Properties properties) {
         super(properties);
@@ -40,12 +43,16 @@ public class VillV extends BoundCurioItem {
                 + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
         AttributeHelper.applyModifier(livingEntity, TccAttributes.IMAGINARY_DAMAGE_RESISTANCE,
             total, IMAGINARY_RESISTANCE_ID, AttributeModifier.Operation.ADD_VALUE);
+        AttributeHelper.applyModifier(livingEntity, Attributes.MAX_ABSORPTION,
+            TaczCuriosConfig.COMMON.villVAbsorptionAmount.get(), MAX_ABSORPTION_ID,
+            AttributeModifier.Operation.ADD_VALUE);
     }
 
     @Override
     protected void removeModifiers(LivingEntity livingEntity) {
         AttributeHelper.removeModifier(livingEntity, TccAttributes.IMAGINARY_DAMAGE_RESISTANCE,
             IMAGINARY_RESISTANCE_ID);
+        AttributeHelper.removeModifier(livingEntity, Attributes.MAX_ABSORPTION, MAX_ABSORPTION_ID);
         // 伤害吸收黄心不再主动扣减：无法区分来源，扣减会误伤金苹果等外部效果；改为自然消耗/消失
     }
 

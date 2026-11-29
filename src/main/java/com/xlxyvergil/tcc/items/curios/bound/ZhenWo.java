@@ -61,6 +61,8 @@ public class ZhenWo extends BoundCurioItem implements IDamageMitigation, IFluidW
     private static final ResourceLocation IMAGINARY_RESISTANCE_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "zhen_wo_2df6423f_f4c8");
     private static final ResourceLocation ALL_ATTRIBUTES_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "zhen_wo_8f851e69_1cc7");
     private static final ResourceLocation KNOCKBACK_RESISTANCE_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "zhen_wo_9b7d1c2e_3d4e");
+    /** 伤害吸收上限：1.21.1 起 setAbsorptionAmount 会 clamp 到 MAX_ABSORPTION（默认 0），抬高上限后吸收值才写得进去。 */
+    private static final ResourceLocation MAX_ABSORPTION_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "zhen_wo_max_absorption");
     private static final String BARRIER_KEY = "tcc_zhen_wo_barrier";
 
     /** 真我结界激活中的佩戴者 UUID 集合（仅服务端维护），供两参 getEntities 过滤使用。 */
@@ -103,6 +105,9 @@ public class ZhenWo extends BoundCurioItem implements IDamageMitigation, IFluidW
             AttributeHelper.applyModifier(livingEntity, Attributes.KNOCKBACK_RESISTANCE,
                 1.0, KNOCKBACK_RESISTANCE_ID,
                 AttributeModifier.Operation.ADD_VALUE);
+            AttributeHelper.applyModifier(livingEntity, Attributes.MAX_ABSORPTION,
+                TaczCuriosConfig.COMMON.zhenWoAbsorptionAmount.get(), MAX_ABSORPTION_ID,
+                AttributeModifier.Operation.ADD_VALUE);
         } else {
             removeModifiers(livingEntity);
         }
@@ -115,6 +120,7 @@ public class ZhenWo extends BoundCurioItem implements IDamageMitigation, IFluidW
         AttributeHelper.applyAllAttributesModifier(livingEntity, ALL_ATTRIBUTES_ID, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         AttributeHelper.removeModifier(livingEntity, Attributes.KNOCKBACK_RESISTANCE,
             KNOCKBACK_RESISTANCE_ID);
+        AttributeHelper.removeModifier(livingEntity, Attributes.MAX_ABSORPTION, MAX_ABSORPTION_ID);
         // 抗性提升 buff 与伤害吸收黄心不再主动移除：前者自然到期，后者避免误伤金苹果等外部来源
         ACTIVE_BARRIER_WEARERS.remove(livingEntity.getUUID());
     }
