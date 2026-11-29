@@ -5,10 +5,12 @@ import com.xlxyvergil.tcc.config.TaczCuriosConfig;
 import com.xlxyvergil.tcc.items.curios.bound.Kongmeng;
 import com.xlxyvergil.tcc.items.curios.bound.LuejiZhiShou;
 import com.xlxyvergil.tcc.items.curios.bound.PadoPhilipis;
+import com.xlxyvergil.tcc.registries.TccSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -80,13 +82,12 @@ public final class PadoDoorDeathHandler {
                 || Kongmeng.isEquipped(player);
     }
 
-    /** 只调用 die()，绕开 hurt() 管线，不消耗图腾与免死饰品。 */
-    // 台词沿用掎角一阵：broadcastSystemMessage 同时写控制台与聊天栏，文本走 lang 键
-
+    /** 只调用 die()，绕开 hurt() 管线，不消耗图腾与免死饰品；语音只发给这名玩家的客户端。 */
     private static void scareToDeath(ServerPlayer player) {
         if (player.isDeadOrDying()) {
             return;
         }
+        player.playNotifySound(TccSounds.PADO_DOOR_EASTER_EGG_CRY.get(), SoundSource.VOICE, 1.0F, 1.0F);
         player.server.getPlayerList().broadcastSystemMessage(
                 Component.translatable("message.tcc.pado_door_easter_egg.cry", player.getName()), false);
         player.die(player.damageSources().genericKill());

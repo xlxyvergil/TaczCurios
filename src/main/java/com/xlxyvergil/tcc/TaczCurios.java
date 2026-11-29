@@ -56,6 +56,7 @@ public class TaczCurios
         TccAttributes.register(modEventBus);
         TccRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         LootTableEventHandler.LOOT_FUNCTION_TYPES.register(modEventBus);
+        TccSounds.SOUND_EVENTS.register(modEventBus);
 
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer sp) {
