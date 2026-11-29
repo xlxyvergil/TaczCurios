@@ -47,6 +47,7 @@ public class TaczCuriosConfig {
     public static class Common {
         
         
+        public final ModConfigSpec.ConfigValue<List<? extends String>> fishFoodTags;
         public final ModConfigSpec.ConfigValue<List<? extends String>> fishFoodItems;
 
         /** 效果表装饰器开关，判据与默认值见 TccEffectGuard。 */
@@ -575,6 +576,11 @@ public class TaczCuriosConfig {
         public final ModConfigSpec.DoubleValue kongmengSpecialFishChance;
 
         
+        public final ModConfigSpec.BooleanValue padoDoorEasterEggEnabled;
+        public final ModConfigSpec.DoubleValue padoDoorEasterEggChance;
+        public final ModConfigSpec.DoubleValue padoDoorEasterEggRadius;
+
+        
         public final ModConfigSpec.DoubleValue wangshiDeHuanmengDamageMultiplier;
         public final ModConfigSpec.DoubleValue laZhiYanDamageMultiplier;
         public final ModConfigSpec.DoubleValue yeZhiTongDamageMultiplier;
@@ -666,60 +672,44 @@ public class TaczCuriosConfig {
                     .define("coreEffectMapGuard", true);
 
             
-            builder.comment("统计为食用鱼类的物品注册名列表（如 minecraft:cod），吃到该列表中的物品后 tcc:fish_food_eaten +1").push("fish_food_items");
+            builder.comment("统计为食用鱼类的判定：吃到命中「鱼类标签」或「鱼类物品列表」的食物后 tcc:fish_food_eaten +1",
+                             "标签优先；未安装对应模组时该标签解析为空集，不报错，也不影响物品列表判定",
+                             "默认只把标签覆盖不到的物品（各类鱼料理、贝类与头足类食材）留在物品列表里").push("fish_food_tags");
+            fishFoodTags = builder
+                    .comment("鱼类物品标签列表")
+                    .defineList("tags", List.of(
+                            "minecraft:fishes",
+                            "c:foods/raw_fish", "c:foods/cooked_fish",
+                            "crabbersdelight:raw_seafood", "crabbersdelight:cooked_seafood",
+                            "crabbersdelight:raw_squid", "crabbersdelight:cooked_squid"
+                    ), o -> o instanceof String);
+            builder.pop();
+
+            
+            builder.comment("统计为食用鱼类的物品注册名列表（如 minecraft:cod），吃到该列表中的物品后 tcc:fish_food_eaten +1",
+                             "这里只补标签覆盖不到的物品；已被 fish_food_tags 覆盖的不要再重复加",
+                             "Aquaculture 的 jellyfish / box_turtle / arrau_turtle / starshell_turtle 不可食用，已从默认列表移除").push("fish_food_items");
             fishFoodItems = builder
-                    .comment("鱼类物品注册名列表")
+                    .comment("鱼类物品注册名列表：minnow / pufferfish_slice（标签漏项）+ Miner's Delight / Crabber's Delight 料理 / Farmer's Delight 料理 / Youkai's Feasts")
                     .defineList("items", List.of(
-                            "minecraft:cod", "minecraft:cooked_cod",
-                            "minecraft:salmon", "minecraft:cooked_salmon",
-                            "minecraft:pufferfish", "minecraft:tropical_fish",
-                            // Aquaculture
-                            "aquaculture:atlantic_cod", "aquaculture:blackfish",
-                            "aquaculture:pacific_halibut", "aquaculture:atlantic_halibut",
-                            "aquaculture:atlantic_herring", "aquaculture:pink_salmon",
-                            "aquaculture:pollock", "aquaculture:rainbow_trout",
-                            "aquaculture:bayad", "aquaculture:boulti",
-                            "aquaculture:capitaine", "aquaculture:synodontis",
-                            "aquaculture:smallmouth_bass", "aquaculture:bluegill",
-                            "aquaculture:brown_trout", "aquaculture:carp",
-                            "aquaculture:catfish", "aquaculture:gar",
-                            "aquaculture:minnow", "aquaculture:muskellunge",
-                            "aquaculture:perch", "aquaculture:arapaima",
-                            "aquaculture:piranha", "aquaculture:tambaqui",
-                            "aquaculture:brown_shrooma", "aquaculture:red_shrooma",
-                            "aquaculture:jellyfish", "aquaculture:red_grouper",
-                            "aquaculture:tuna", "aquaculture:box_turtle",
-                            "aquaculture:arrau_turtle", "aquaculture:starshell_turtle",
-                            // Miner's Delight
+                            "aquaculture:minnow",
+                            "crabbersdelight:pufferfish_slice",
                             "miners_delight:squid", "miners_delight:glow_squid",
                             "miners_delight:tentacles", "miners_delight:baked_squid",
                             "miners_delight:baked_tentacles", "miners_delight:squid_sandwich",
                             "miners_delight:takoyaki", "miners_delight:tentacles_on_a_stick",
                             "miners_delight:bowl_of_stuffed_squid", "miners_delight:glow_ink_pasta",
                             "miners_delight:fish_stew_cup", "miners_delight:baked_cod_stew_cup",
-                            // Crabber's Delight
-                            "crabbersdelight:crab", "crabbersdelight:cooked_crab",
-                            "crabbersdelight:clawster", "crabbersdelight:cooked_clawster",
-                            "crabbersdelight:shrimp", "crabbersdelight:cooked_shrimp",
-                            "crabbersdelight:clam", "crabbersdelight:raw_clam_meat",
-                            "crabbersdelight:cooked_clam_meat", "crabbersdelight:raw_squid_tentacles",
-                            "crabbersdelight:cooked_squid_tentacles", "crabbersdelight:raw_glow_squid_tentacles",
-                            "crabbersdelight:cooked_glow_squid_tentacles", "crabbersdelight:cooked_tropical_fish",
-                            "crabbersdelight:tropical_fish_slice", "crabbersdelight:cooked_tropical_fish_slice",
-                            "crabbersdelight:pufferfish_slice", "crabbersdelight:cooked_pufferfish_slice",
-                            "crabbersdelight:squid_kebab", "crabbersdelight:fish_stick",
-                            "crabbersdelight:shrimp_skewer", "crabbersdelight:crab_cakes",
-                            "crabbersdelight:crab_legs", "crabbersdelight:clam_bake",
-                            "crabbersdelight:clam_chowder", "crabbersdelight:bisque",
-                            "crabbersdelight:seafood_gumbo", "crabbersdelight:surf_and_turf",
-                            "crabbersdelight:shrimp_fried_rice", "crabbersdelight:stuffed_nautilus_shell",
-                            // Farmer's Delight
-                            "farmersdelight:cod_slice", "farmersdelight:cooked_cod_slice",
-                            "farmersdelight:salmon_slice", "farmersdelight:cooked_salmon_slice",
+                            "crabbersdelight:clam", "crabbersdelight:squid_kebab",
+                            "crabbersdelight:fish_stick", "crabbersdelight:shrimp_skewer",
+                            "crabbersdelight:crab_cakes", "crabbersdelight:crab_legs",
+                            "crabbersdelight:clam_bake", "crabbersdelight:clam_chowder",
+                            "crabbersdelight:bisque", "crabbersdelight:seafood_gumbo",
+                            "crabbersdelight:surf_and_turf", "crabbersdelight:shrimp_fried_rice",
+                            "crabbersdelight:stuffed_nautilus_shell",
                             "farmersdelight:fish_stew", "farmersdelight:baked_cod_stew",
                             "farmersdelight:grilled_salmon", "farmersdelight:squid_ink_pasta",
                             "farmersdelight:salmon_roll", "farmersdelight:cod_roll",
-                            // Youkai's Feasts
                             "youkaisfeasts:raw_lamprey", "youkaisfeasts:raw_lamprey_fillet",
                             "youkaisfeasts:roasted_lamprey", "youkaisfeasts:roasted_lamprey_fillet",
                             "youkaisfeasts:raw_tuna", "youkaisfeasts:raw_tuna_slice",
@@ -2289,6 +2279,19 @@ public class TaczCuriosConfig {
             kongmengSpecialFishChance = builder
                     .comment("钓鱼获得下界之星/龙蛋概率 (默认: 0.0001 = 0.01%)")
                     .defineInRange("specialFishChance", 0.0001, 0.0, 1.0);
+            builder.pop();
+
+            
+            builder.comment("帕朵菲利斯系列彩蛋：门/活板门/栅栏门开关时惊吓佩戴者 (帕朵菲利斯 / 掠集之兽 / 空梦)").push("pado_door_easter_egg");
+            padoDoorEasterEggEnabled = builder
+                    .comment("是否启用该彩蛋 (默认: true)")
+                    .define("enabled", true);
+            padoDoorEasterEggChance = builder
+                    .comment("每次开关对附近每名佩戴者独立判定致死的概率 (默认: 0.1 = 10%)")
+                    .defineInRange("chance", 0.1, 0.0, 1.0);
+            padoDoorEasterEggRadius = builder
+                    .comment("判定半径（格，以门方块位置为中心） (默认: 10.0)")
+                    .defineInRange("radius", 10.0, 0.0, 128.0);
             builder.pop();
 
             
