@@ -29,7 +29,7 @@ public final class ImmunityHelper {
 
     /** 可免疫的伤害与效果类别。 */
     public enum Type {
-        /** 原版弹射物伤害。 */
+        /** 弹射物伤害：原版弹射物标签，外加一切非原版（模组自定义）伤害类型。 */
         PROJECTILE,
         /** 火焰伤害：对应 is_fire 标签，已涵盖岩浆（lava）。 */
         FIRE,
@@ -54,12 +54,21 @@ public final class ImmunityHelper {
     /** 伤害源是否命中给定类别。 */
     public static boolean matches(DamageSource source, Type type) {
         return switch (type) {
-            case PROJECTILE -> source.is(DamageTypeTags.IS_PROJECTILE);
+            // 白名单反转：原版伤害类型里除弹射物外一律放行；命中弹射物标签的，
+            // 以及任何非原版（模组自定义命名空间）的伤害类型，都视为需要拦截。
+            case PROJECTILE -> source.is(DamageTypeTags.IS_PROJECTILE) || !isVanillaDamageType(source);
             case FIRE -> source.is(DamageTypeTags.IS_FIRE);
             case SUFFOCATION -> source.is(DamageTypes.IN_WALL);
             case DROWNING -> source.is(DamageTypeTags.IS_DROWNING);
             case CRAMMING -> source.is(DamageTypes.CRAMMING);
         };
+    }
+
+    /** 伤害类型是否属于原版命名空间（minecraft:）。 */
+    public static boolean isVanillaDamageType(DamageSource source) {
+        return source.typeHolder().unwrapKey()
+                .map(key -> "minecraft".equals(key.location().getNamespace()))
+                .orElse(false);
     }
 
     /**

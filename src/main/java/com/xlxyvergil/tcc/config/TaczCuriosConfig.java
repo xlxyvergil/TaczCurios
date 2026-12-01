@@ -39,7 +39,6 @@ public class TaczCuriosConfig {
         /** 效果表装饰器开关。 */
         public final ForgeConfigSpec.BooleanValue coreEffectMapGuard;
 
-        
         public final ForgeConfigSpec.DoubleValue heavenFireJudgmentDamageBoost;
         public final ForgeConfigSpec.DoubleValue heavenFireJudgmentHealthCost;
         
