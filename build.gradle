@@ -56,6 +56,16 @@ repositories {
             includeGroupAndSubgroups("cn.chloeprime")
         }
     }
+
+    // Fused Critical Core 官方 Maven（GitHub Pages 托管）：以 jarJar 内嵌进本模组 jar。
+    maven {
+        name = "FusedCritCore"
+        url = "https://xlxyvergil.github.io/fusedcrit-core/"
+        content {
+            // 只认 fusedcrit-core 这一个模块
+            includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}")
+        }
+    }
 }
 
 base {
@@ -142,11 +152,16 @@ dependencies {
     // Apothic Attributes 已从构建依赖中移除：属性声明改走 Curios 官方事件
     // （CurioAttributeModifierEvent → getAttributeModifiers），属性面板的来源图标由
     // Apothic Attributes 自带的 CuriosCompat 处理，本模组不再引用其任何类。
-    // Fused Critical（modid: fusedcritical）：硬依赖，编译期+运行期。
+    // Fused Critical Core（modid: fusedcritical）：硬依赖，编译期+运行期，1.0.2 以 jarJar 内嵌进本模组 jar。
     // 提供 fusedcritical:crit_chance / crit_damage，并接管暴击计算。
-    // 注意：9271023 那个构建的 META-INF/neoforge.mods.toml 含非法 UTF-8 字节，FML 判
-    // "not a valid mod file"、加载即失败；9271655 已修复该编码问题（中途曾临时用 8940286 顶替）。
-    implementation "curse.maven:fused-critical-1678871:9271655"
+    // 坐标：官方 Maven https://xlxyvergil.github.io/fusedcrit-core/（上方 repositories 已声明）。
+    // jarJar 内嵌后玩家无需单独安装；内嵌清单版本区间 [1.0,2.0) 已通过 version{} 声明。
+    jarJar(implementation("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}")) {
+        version {
+            strictly "[1.0,2.0)"
+            prefer "${fusedcrit_version}"
+        }
+    }
 
     // === 可选依赖（compileOnly，运行时按需加载） ===
     // Touhou Little Maid（女仆兼容）

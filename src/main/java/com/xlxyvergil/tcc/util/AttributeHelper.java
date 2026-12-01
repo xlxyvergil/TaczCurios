@@ -3,7 +3,7 @@ package com.xlxyvergil.tcc.util;
 import com.xlxyvergil.taa.attribute.EntityAttributeRegistry;
 import com.xlxyvergil.tcc.attribute.TccAttributes;
 import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.fusedcritical.attribute.FusedAttributes;
+import com.xlxyvergil.fusedcritcore.attribute.CoreAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -78,9 +78,9 @@ public class AttributeHelper {
     public static final Holder<Attribute> BLOCK_REACH = Attributes.BLOCK_INTERACTION_RANGE;
 
 
-    public static final Holder<Attribute> CRIT_CHANCE = FusedAttributes.CRIT_CHANCE;
+    public static final Holder<Attribute> CRIT_CHANCE = CoreAttributes.CRIT_CHANCE;
 
-    public static final Holder<Attribute> CRIT_DAMAGE = FusedAttributes.CRIT_DAMAGE;
+    public static final Holder<Attribute> CRIT_DAMAGE = CoreAttributes.CRIT_DAMAGE;
 
     public static final Holder<Attribute> LIFE_STEAL = TccAttributes.LIFE_STEAL;
 
