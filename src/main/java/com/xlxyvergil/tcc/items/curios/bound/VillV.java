@@ -1,0 +1,99 @@
+package com.xlxyvergil.tcc.items.curios.bound;
+
+import com.xlxyvergil.tcc.attribute.TccAttributes;
+import com.xlxyvergil.tcc.config.TaczCuriosConfig;
+import com.xlxyvergil.tcc.helpers.ImaginaryResistanceHelper;
+import com.xlxyvergil.tcc.util.AttributeHelper;
+import com.xlxyvergil.tcc.items.BoundCurioItem;
+import com.xlxyvergil.tcc.util.CurioSearchHelper;
+import com.xlxyvergil.tcc.util.GunTypeChecker;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import top.theillusivec4.curios.api.SlotContext;
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.UUID;
+
+public class VillV extends BoundCurioItem {
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("b2c3d4e5-f6a7-8901-bcde-f12345678901");
+
+    public VillV(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
+        ItemStack equipped = findEquippedStack(livingEntity);
+        CompoundTag tag = equipped.getTag();
+        double total = 1.0
+                + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        AttributeHelper.applyModifier(livingEntity, TccAttributes.IMAGINARY_DAMAGE_RESISTANCE.get(),
+            total, IMAGINARY_RESISTANCE_UUID,
+            "tcc.vill_v.imaginary_resistance", AttributeModifier.Operation.ADDITION);
+    }
+
+    @Override
+    protected void removeModifiers(LivingEntity livingEntity) {
+        AttributeHelper.removeModifier(livingEntity, TccAttributes.IMAGINARY_DAMAGE_RESISTANCE.get(),
+            IMAGINARY_RESISTANCE_UUID);
+        // 伤害吸收黄心不再主动扣减：无法区分来源，扣减会误伤金苹果等外部效果；改为自然消耗/消失
+    }
+
+    public static boolean isEquipped(LivingEntity entity) {
+        return !CurioSearchHelper.findFirstEquippedStack(entity,
+            stack -> stack.getItem() instanceof VillV).isEmpty();
+    }
+
+    private static ItemStack findEquippedStack(LivingEntity livingEntity) {
+        return CurioSearchHelper.findFirstEquippedStack(livingEntity,
+            stack -> stack.getItem() instanceof VillV);
+    }
+
+    @Override
+    public void curioTick(SlotContext slotContext, ItemStack stack) {
+        LivingEntity entity = slotContext.entity();
+        if (entity.level().isClientSide()) return;
+        if (!GunTypeChecker.isHoldingHeavyWeapon(entity)) return;
+
+        int interval = TaczCuriosConfig.COMMON.villVAbsorptionInterval.get() * 20;
+        if (entity.tickCount % interval != 0) return;
+
+        // 只抬不压，保留外部更高来源
+        float target = TaczCuriosConfig.COMMON.villVAbsorptionAmount.get();
+        entity.setAbsorptionAmount(Math.max(entity.getAbsorptionAmount(), target));
+    }
+
+    @Override
+    public List<String> getWeaponTypeRestriction() {
+        return List.of("rpg", "mg");
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+
+        appendImaginaryResistance(stack, tooltip);
+
+        int absorptionInterval = TaczCuriosConfig.COMMON.villVAbsorptionInterval.get();
+        int absorptionAmount = TaczCuriosConfig.COMMON.villVAbsorptionAmount.get();
+
+        tooltip.add(Component.literal(""));
+
+        tooltip.add(Component.translatable("item.tcc.vill_v.effect",
+                absorptionInterval,
+                absorptionAmount)
+            .withStyle(ChatFormatting.GOLD));
+
+        tooltip.add(Component.literal(""));
+        appendBoundPlayer(stack, tooltip);
+    }
+}
