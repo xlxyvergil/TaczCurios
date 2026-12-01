@@ -53,7 +53,6 @@ public class TaczCuriosConfig {
         /** 效果表装饰器开关，判据与默认值见 TccEffectGuard。 */
         public final ModConfigSpec.BooleanValue coreEffectMapGuard;
 
-        
         public final ModConfigSpec.DoubleValue heavenFireJudgmentDamageBoost;
         public final ModConfigSpec.DoubleValue heavenFireJudgmentHealthCost;
         
