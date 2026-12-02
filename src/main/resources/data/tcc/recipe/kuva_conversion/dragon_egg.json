@@ -1,8 +1,8 @@
 {
   "type": "tcc:kuva_conversion",
   "ingredient": {
-    "item": "tcc:core_fusion"
+    "item": "minecraft:dragon_egg"
   },
-  "kuva": 6,
+  "kuva": 6000,
   "time": 60
 }
