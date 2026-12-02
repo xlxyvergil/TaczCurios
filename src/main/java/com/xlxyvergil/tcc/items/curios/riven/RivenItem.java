@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 已解密的裂隙饰品。
+ * 已揭示的裂罅饰品。
  */
 public class RivenItem extends BaseCurioItem {
 
@@ -46,7 +46,6 @@ public class RivenItem extends BaseCurioItem {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         RivenData data = RivenData.from(stack);
         if (data == null) {
-            tooltip.add(Component.translatable("tooltip.tcc.riven.broken").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
         FusionData fusion = FusionData.from(stack);

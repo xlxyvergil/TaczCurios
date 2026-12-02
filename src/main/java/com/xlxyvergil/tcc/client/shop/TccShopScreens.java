@@ -1,7 +1,6 @@
 package com.xlxyvergil.tcc.client.shop;
 
 import com.xlxyvergil.tcc.TaczCurios;
-import com.xlxyvergil.tcc.client.menu.KuvaSiphonScreen;
 import com.xlxyvergil.tcc.client.menu.RivenWorkbenchScreen;
 import com.xlxyvergil.tcc.registries.TccMenus;
 import net.neoforged.api.distmarker.Dist;
@@ -22,6 +21,5 @@ public final class TccShopScreens {
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(TccMenus.TESHIN_SHOP, TeshinShopScreen::new);
         event.register(TccMenus.RIVEN_WORKBENCH, RivenWorkbenchScreen::new);
-        event.register(TccMenus.KUVA_SIPHON, KuvaSiphonScreen::new);
     }
 }

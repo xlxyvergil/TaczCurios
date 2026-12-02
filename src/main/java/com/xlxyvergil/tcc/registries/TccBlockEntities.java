@@ -1,7 +1,6 @@
 package com.xlxyvergil.tcc.registries;
 
 import com.xlxyvergil.tcc.TaczCurios;
-import com.xlxyvergil.tcc.blocks.KuvaSiphonBlockEntity;
 import com.xlxyvergil.tcc.blocks.RivenWorkbenchBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -23,10 +22,6 @@ public final class TccBlockEntities {
             BLOCK_ENTITIES.register("riven_workbench",
                     () -> BlockEntityType.Builder.of(RivenWorkbenchBlockEntity::new, TccBlocks.RIVEN_WORKBENCH).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KuvaSiphonBlockEntity>> KUVA_SIPHON =
-            BLOCK_ENTITIES.register("kuva_siphon",
-                    () -> BlockEntityType.Builder.of(KuvaSiphonBlockEntity::new, TccBlocks.KUVA_SIPHON).build(null));
-
     private TccBlockEntities() {
     }
 
@@ -36,9 +31,8 @@ public final class TccBlockEntities {
 
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // 9 格转换材料只在 GUI 内写入：对外只暴露插入（受配方与 64 上限约束），抽取一律禁止。
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RIVEN_WORKBENCH.get(),
-                (blockEntity, side) -> blockEntity.inventory());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, KUVA_SIPHON.get(),
                 (blockEntity, side) -> blockEntity.inventory());
     }
 }

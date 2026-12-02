@@ -1,7 +1,5 @@
 {
-  "ingredient": { "item": "minecraft:amethyst_shard" },
-  "count": 8,
-  "result": "tcc:kuva",
-  "result_count": 1,
+  "ingredient": "minecraft:amethyst_shard",
+  "kuva": 1,
   "time": 40
 }

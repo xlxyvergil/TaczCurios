@@ -264,11 +264,13 @@ public class ContainerItemHandler implements IItemHandler {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
             int slot = entry.getByte("Slot") & 255;
-            if (slot >= 0 && slot < this.stacks.size()) {
-                CompoundTag itemTag = entry.copy();
-                itemTag.remove("Slot");
-                this.stacks.set(slot, ItemStack.parseOptional(registries, itemTag));
+            // 存档兼容：新槽数可能小于旧存档里的下标（或列表被扩写），越界条目直接跳过。
+            if (i >= this.getSlots() || slot >= this.getSlots()) {
+                continue;
             }
+            CompoundTag itemTag = entry.copy();
+            itemTag.remove("Slot");
+            this.stacks.set(slot, ItemStack.parseOptional(registries, itemTag));
         }
     }
 

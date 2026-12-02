@@ -1,193 +1,232 @@
 package com.xlxyvergil.tcc.blocks;
 
-import com.xlxyvergil.tcc.items.curios.riven.RivenCostUtil;
-import com.xlxyvergil.tcc.items.curios.riven.RivenData;
-import com.xlxyvergil.tcc.items.curios.riven.RivenGenerator;
+import com.xlxyvergil.tcc.capabilities.KuvaStorage;
+import com.xlxyvergil.tcc.datapack.KuvaConversionManager;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
-import com.xlxyvergil.tcc.registries.TccItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
- * 裂隙工作台：55 格赤毒容器 + 解密/刷新逻辑。
+ * 裂罅工作台方块实体。
+ *
+ * <p>承担两件事：
+ * <ul>
+ *     <li>9 个共享的赤毒转换材料输入格，每格独立计时（原赤毒汲取器的行为，逐格并行）；</li>
+ *     <li>整个工作台共享的赤毒数量（内部存储 {@link KuvaStorage}，NBT {@code tcc_kuva}，
+ *     {@code long}、无上限、不能取成物品）。</li>
+ * </ul>
+ *
+ * <p>被操作的裂罅（输入格）在 {@link com.xlxyvergil.tcc.menu.RivenWorkbenchMenu} 的
+ * 玩家本地容器里，每个玩家一份，不属于方块实体。
  */
 public class RivenWorkbenchBlockEntity extends BlockEntity {
 
-    public static final int SLOT_INPUT = 0;
-    public static final int KUVA_START = 1;
-    public static final int SLOT_COUNT = 55;
-    public static final int KUVA_CAPACITY = RivenCostUtil.KUVA_CAPACITY;
-    public static final int MAX_LOCKS = 3;
+    /** 转换材料输入格数量（共享，9 格并行计时）。 */
+    public static final int INPUT_COUNT = 9;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("tcc-riven-workbench");
+    /** 赤毒数量的 NBT 键。 */
+    public static final String KUVA_TAG = "tcc_kuva";
 
-    // 自动化输入：槽 0 禁止，赤毒格仅收 tcc:kuva。
-    // 自动化抽取：一律禁止（工作台对外零输出，防止赤毒被漏斗抽出）。
-    // GUI 手动放入：槽 0 只允许裂罅/未揭秘裂罅，赤毒格只允许赤毒。
-    // 单槽上限 64（ItemStack 的 Count 是 byte，3456 会溢出截断导致物品消失）。
-    private final ContainerItemHandler inventory = new ContainerItemHandler(
-            SLOT_COUNT,
+    private static final String INPUTS_TAG = "Inputs";
+    private static final String PROGRESS_TAG = "Progress";
+    private static final String TOTAL_TAG = "Total";
+    private static final String ACTIVE_RECIPE_TAG = "ActiveRecipe";
+
+    // 自动化输入：只收赤毒转换表里有配方的物品，单槽上限 64；
+    // 自动化抽取：一律禁止（工作台对外零输出，不能被当仓库用）。
+    private final ContainerItemHandler inputs = new ContainerItemHandler(
+            INPUT_COUNT,
             new int[]{64},
-            (slot, stack) -> slot >= KUVA_START && stack.is(TccItems.KUVA),
+            (slot, stack) -> KuvaConversionManager.find(stack) != null,
             (slot, stack) -> false,
             this::setChanged);
 
+    /**
+     * 赤毒内部存储：纯内部对象，不对外注册任何能力，任何变更经 {@link #onKuvaChanged()} 标脏并同步。
+     * 容量当前无上限（{@link Long#MAX_VALUE}），留给以后限额。
+     */
+    private final KuvaStorage kuva = new KuvaStorage(Long.MAX_VALUE, this::onKuvaChanged);
+
+    /** 每格的转换进度 / 总时长 / 当前配方 id。 */
+    private final int[] progress = new int[INPUT_COUNT];
+    private final int[] total = new int[INPUT_COUNT];
+    private final ResourceLocation[] activeRecipe = new ResourceLocation[INPUT_COUNT];
+
     public RivenWorkbenchBlockEntity(BlockPos pos, BlockState state) {
         super(TccBlockEntities.RIVEN_WORKBENCH.get(), pos, state);
-        this.inventory.setContentTest((slot, stack) -> slot == SLOT_INPUT
-                ? isInput(stack)
-                : slot >= KUVA_START && stack.is(TccItems.KUVA));
+        // GUI 手动放入走菜单 mayPlace，这里放宽内容校验：
+        // 客户端没有配方数据包（KuvaConversionManager 只在服务端 reload），
+        // 若用 insertTest 校验，客户端同步槽位时会直接抛异常。
+        this.inputs.setContentTest((slot, stack) -> true);
     }
 
     public ContainerItemHandler inventory() {
-        return this.inventory;
+        return this.inputs;
     }
 
-    public boolean isInput(ItemStack stack) {
-        return stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED);
-    }
+    // ------------------------------------------------------------------ 赤毒
 
+    /** 赤毒（int 视图，GUI / 旧调用点用）；超过 {@link Integer#MAX_VALUE} 时钳到上限。 */
     public int kuvaCount() {
-        return this.inventory.count(KUVA_START, stack -> stack.is(TccItems.KUVA));
+        return (int) Math.min(Integer.MAX_VALUE, this.kuva.getKuva());
     }
 
-    public boolean hasKuva(int amount) {
-        return this.kuvaCount() >= amount;
+    /** 赤毒（long，完整精度）：菜单同步与外部读取用。 */
+    public long kuvaLong() {
+        return this.kuva.getKuva();
     }
 
+    public void addKuva(int amount) {
+        if (amount == 0) {
+            return;
+        }
+        this.kuva.insert(amount, false);
+    }
+
+    /** 扣赤毒：不足返回 false 且不扣；成功时最多扣到 0。 */
     public boolean consumeKuva(int amount) {
-        if (!hasKuva(amount)) {
+        if (amount <= 0) {
+            return true;
+        }
+        if (this.kuva.getKuva() < amount) {
             return false;
         }
-        this.inventory.consume(KUVA_START, amount, stack -> stack.is(TccItems.KUVA));
-        setChanged();
+        this.kuva.setKuva(this.kuva.getKuva() - amount);
         return true;
     }
 
-    // 回滚赤毒时遍历所有赤毒格尽量退还，实在放不下才丢弃并记录日志。
-    private void refundKuva(int amount) {
-        ItemStack remaining = new ItemStack(TccItems.KUVA, amount);
-        for (int i = KUVA_START; i < SLOT_COUNT && !remaining.isEmpty(); i++) {
-            remaining = this.inventory.insertItem(i, remaining, false);
+    /** 退还赤毒：无上限，返回实际退还数。 */
+    public int refundKuva(int amount) {
+        int refunded = Math.max(0, amount);
+        if (refunded > 0) {
+            this.kuva.insert(refunded, false);
         }
-        if (!remaining.isEmpty()) {
-            LOGGER.warn("Failed to refund {} kuva, dropping remainder", remaining.getCount());
-            if (this.level != null && !this.level.isClientSide) {
-                Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(),
-                        this.worldPosition.getZ(), remaining);
+        return refunded;
+    }
+
+    /** 赤毒变更：标脏 + 同步给周围客户端（转换产出与内部扣费共用同一个回调）。 */
+    private void onKuvaChanged() {
+        this.setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        }
+    }
+
+    // ------------------------------------------------------------------ 进度
+
+    public int progress(int index) {
+        return index >= 0 && index < INPUT_COUNT ? this.progress[index] : 0;
+    }
+
+    public int total(int index) {
+        return index >= 0 && index < INPUT_COUNT ? this.total[index] : 0;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, RivenWorkbenchBlockEntity workbench) {
+        workbench.tick();
+    }
+
+    /** 9 格逐格并行转换：每格独立计时，产物直接加到 {@link #kuva}。 */
+    private void tick() {
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
+        boolean changed = false;
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            ItemStack input = this.inputs.getStackInSlot(i);
+            KuvaConversionManager.Conversion recipe = KuvaConversionManager.find(input);
+            // 空槽 / 无配方：清空该格进度。
+            if (recipe == null) {
+                if (this.progress[i] != 0 || this.total[i] != 0 || this.activeRecipe[i] != null) {
+                    this.progress[i] = 0;
+                    this.total[i] = 0;
+                    this.activeRecipe[i] = null;
+                    changed = true;
+                }
+                continue;
             }
+            // 配方变了（换物品或数据包重载）：重新开始计时。
+            if (this.activeRecipe[i] == null || !this.activeRecipe[i].equals(recipe.id())) {
+                this.activeRecipe[i] = recipe.id();
+                this.progress[i] = 0;
+                changed = true;
+            }
+            this.total[i] = recipe.time();
+            if (this.progress[i] < this.total[i]) {
+                this.progress[i]++;
+                changed = true;
+                continue;
+            }
+            // 到点：一次吃 1 个材料，赤毒走内部存储插入（容量限制与变更通知都在存储里）。
+            ItemStack remaining = input.copy();
+            remaining.shrink(1);
+            this.inputs.setStackInSlot(i, remaining);
+            this.kuva.insert(recipe.kuva(), false);
+            this.progress[i] = 0;
+            this.total[i] = 0;
+            this.activeRecipe[i] = null;
+            changed = true;
+        }
+        if (changed) {
+            setChanged();
         }
     }
 
-    public void toggleLock(int index) {
-        ItemStack input = this.inventory.getStackInSlot(SLOT_INPUT);
-        RivenData data = RivenData.from(input);
-        if (data == null || index < 0 || index >= data.affixes().size()) {
-            return;
-        }
-        int mask = data.lockMask();
-        boolean locked = (mask & (1 << index)) != 0;
-        if (!locked && data.lockCount() >= MAX_LOCKS) {
-            return;
-        }
-        if (locked) {
-            mask &= ~(1 << index);
-        } else {
-            mask |= (1 << index);
-        }
-        if (Integer.bitCount(mask) > data.affixes().size() - 1) {
-            return;
-        }
-        new RivenData(data.type(), data.poolId(), data.layout(), data.affixes(), data.rolls(), mask).write(input);
-        setChanged();
-    }
-
-    public boolean reveal(ServerPlayer player) {
-        ItemStack input = this.inventory.getStackInSlot(SLOT_INPUT);
-        if (!input.is(TccItems.RIVEN_UNIDENTIFIED) || this.level == null) {
-            return false;
-        }
-        if (!consumeKuva(RivenCostUtil.REVEAL_COST)) {
-            return false;
-        }
-        ItemStack original = input.copy();
-        ItemStack result = new ItemStack(TccItems.RIVEN);
-        if (!RivenGenerator.generate(result, this.level.random)) {
-            refundKuva(RivenCostUtil.REVEAL_COST);
-            return false;
-        }
-        ItemStack remaining = input.copy();
-        remaining.shrink(1);
-        this.inventory.setStackInSlot(SLOT_INPUT, remaining);
-        if (!player.getInventory().add(result)) {
-            this.inventory.setStackInSlot(SLOT_INPUT, original);
-            refundKuva(RivenCostUtil.REVEAL_COST);
-            return false;
-        }
-        setChanged();
-        return true;
-    }
-
-    public int rerollCost() {
-        RivenData data = RivenData.from(this.inventory.getStackInSlot(SLOT_INPUT));
-        return data == null ? 0 : RivenCostUtil.cost(data.rolls(), data.lockCount());
-    }
-
-    public boolean reroll() {
-        ItemStack input = this.inventory.getStackInSlot(SLOT_INPUT);
-        RivenData data = RivenData.from(input);
-        if (data == null || this.level == null) {
-            return false;
-        }
-        int cost = RivenCostUtil.cost(data.rolls(), data.lockCount());
-        if (!consumeKuva(cost)) {
-            return false;
-        }
-        if (!RivenGenerator.reroll(input, this.level.random)) {
-            refundKuva(cost);
-            return false;
-        }
-        setChanged();
-        return true;
-    }
+    // ------------------------------------------------------------------ 存档
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.inventory.load(tag.getCompound("Inventory"), registries);
+        this.inputs.load(tag.getCompound(INPUTS_TAG), registries);
+        // 不做旧存档迁移：老存档没有 tcc_kuva 时按 0 处理，读不到输入格按空。
+        this.kuva.setKuvaSilently(tag.getLong(KUVA_TAG));
+        CompoundTag progressTag = tag.getCompound(PROGRESS_TAG);
+        CompoundTag totalTag = tag.getCompound(TOTAL_TAG);
+        ListTag recipeTag = tag.getList(ACTIVE_RECIPE_TAG, 8);
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            this.progress[i] = Math.max(0, progressTag.getInt("p" + i));
+            this.total[i] = Math.max(0, totalTag.getInt("t" + i));
+            ResourceLocation id = null;
+            if (i < recipeTag.size()) {
+                String raw = recipeTag.getString(i);
+                if (!raw.isEmpty()) {
+                    id = ResourceLocation.tryParse(raw);
+                }
+            }
+            this.activeRecipe[i] = id;
+        }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("Inventory", this.inventory.save(registries));
+        tag.put(INPUTS_TAG, this.inputs.save(registries));
+        tag.putLong(KUVA_TAG, this.kuva.getKuva());
+        CompoundTag progressTag = new CompoundTag();
+        CompoundTag totalTag = new CompoundTag();
+        ListTag recipeTag = new ListTag();
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            progressTag.putInt("p" + i, this.progress[i]);
+            totalTag.putInt("t" + i, this.total[i]);
+            recipeTag.add(StringTag.valueOf(this.activeRecipe[i] == null ? "" : this.activeRecipe[i].toString()));
+        }
+        tag.put(PROGRESS_TAG, progressTag);
+        tag.put(TOTAL_TAG, totalTag);
+        tag.put(ACTIVE_RECIPE_TAG, recipeTag);
     }
 
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        tag.put("Inventory", this.inventory.save(registries));
-        return tag;
-    }
-
+    // ------------------------------------------------------------------ 其它
 
     public Component getDisplayName() {
         return Component.translatable("container.tcc.riven_workbench");
-    }
-
-    public void dropContents() {
-        if (this.level != null) {
-            this.inventory.dropAll(this.level, this.worldPosition);
-        }
     }
 }

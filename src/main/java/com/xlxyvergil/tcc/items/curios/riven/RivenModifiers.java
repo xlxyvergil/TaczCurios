@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 
 /**
- * 裂隙属性施加：4 个与属性解耦的固定 ID。
+ * 裂罅属性施加：4 个与属性解耦的固定 ID。
  */
 public final class RivenModifiers {
 
@@ -95,7 +95,7 @@ public final class RivenModifiers {
         }
     }
 
-    /** 供外部确认实体身上是否还有裂隙修饰符。 */
+    /** 供外部确认实体身上是否还有裂罅修饰符。 */
     public static boolean hasAny(@Nullable LivingEntity entity) {
         if (entity == null) {
             return false;

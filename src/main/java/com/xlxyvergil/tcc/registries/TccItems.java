@@ -3,7 +3,6 @@ package com.xlxyvergil.tcc.registries;
 import com.xlxyvergil.tcc.TaczCurios;
 import com.xlxyvergil.tcc.items.curios.tcc.AlloyDrill;
 import com.xlxyvergil.tcc.items.curios.riven.RivenItem;
-import com.xlxyvergil.tcc.items.materials.KuvaItem;
 import com.xlxyvergil.tcc.items.materials.UnidentifiedRivenItem;
 import com.xlxyvergil.tcc.items.curios.tcc.BlazeStorm;
 import com.xlxyvergil.tcc.items.curios.tcc.BlazeStormPrime; 
@@ -177,7 +176,6 @@ public class TccItems {
 
     public static final Item RIVEN = new RivenItem(new Item.Properties().stacksTo(1).rarity(RIFT));
     public static final Item RIVEN_UNIDENTIFIED = new UnidentifiedRivenItem(new Item.Properties().stacksTo(64));
-    public static final Item KUVA = new KuvaItem(new Item.Properties().stacksTo(64));
     
     
     public static final Item SOLDIER_BASIC_TAG = new SoldierBasicTag(new Item.Properties()
@@ -1012,7 +1010,6 @@ public class TccItems {
         registry.register(id("weakness_mastery_prime"), WEAKNESS_MASTERY_PRIME);
         registry.register(id("riven"), RIVEN);
         registry.register(id("riven_unidentified"), RIVEN_UNIDENTIFIED);
-        registry.register(id("kuva"), KUVA);
         registry.register(id("hollow_point"), HOLLOW_POINT);
         registry.register(id("pistol_mastery"), PISTOL_MASTERY);
         registry.register(id("pistol_mastery_prime"), PISTOL_MASTERY_PRIME);

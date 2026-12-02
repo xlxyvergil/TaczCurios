@@ -16,7 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.Set;
 
-/** 在下界要塞、堡垒遗迹、末地城与远古城市战利品箱中添加融合容器与未揭秘裂隙。 */
+/** 在下界要塞、堡垒遗迹、末地城与远古城市战利品箱中添加融合容器与未揭秘裂罅。 */
 public class LootTableEventHandler {
 
     private static final Set<ResourceLocation> NETHER_TABLES = Set.of(

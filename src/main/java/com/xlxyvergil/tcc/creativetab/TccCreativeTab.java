@@ -24,14 +24,12 @@ public class TccCreativeTab {
                 // 1. 工作方块
                 output.accept(TccBlocks.TESHIN_WORKBENCH_ITEM);
                 output.accept(TccBlocks.RIVEN_WORKBENCH_ITEM);
-                output.accept(TccBlocks.KUVA_SIPHON_ITEM);
 
                 // 2. 材料
                 output.accept(TccItems.CORE_FUSION);
                 output.accept(TccItems.FUSION_VESSEL);
                 output.accept(TccItems.RIFT_SILVER);
                 output.accept(TccItems.COLLAPSE_CRYSTAL);
-                output.accept(TccItems.KUVA);
 
                 // 3. tcc 常见稀有度
                 output.accept(TccItems.PROPHECY_PACT);
@@ -122,7 +120,7 @@ public class TccCreativeTab {
                 output.accept(TccItems.GILDED_SHOTGUN_SAVVY);
                 output.accept(TccItems.GILDED_MARKSMAN);
 
-                // 8. tcc 裂隙稀有度（星辉）
+                // 8. tcc 裂罅稀有度（星辉）
                 output.accept(TccItems.RIVEN);
                 output.accept(TccItems.RIVEN_UNIDENTIFIED);
                 output.accept(TccItems.KIKAKU_ICHIJIN);
