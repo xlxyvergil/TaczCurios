@@ -98,6 +98,8 @@ public final class RivenData {
             tag.putInt(KEY_LOCK, this.lockMask);
         });
         stack.set(DataComponents.CUSTOM_NAME, this.displayName());
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new net.minecraft.world.item.component.CustomModelData(this.type.ordinal() + 1));
     }
 
     public static void clear(ItemStack stack) {

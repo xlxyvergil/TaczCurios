@@ -5,76 +5,172 @@ import com.xlxyvergil.tcc.registries.TccItems;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientAdvancements;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * 进化路径类别：仅展示 from → to 的进化连线，不展示达成条件。
+ * 进化路径类别：左槽饰品、+ 位崩坏结晶、箭头指向进化产物，底部三行说明。
+ * 宽度由当前语言下最长的一行文字决定；+ 与箭头交给 JEI 的 createRecipeExtras 绘制。
  */
-public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe> {
+public class EvolutionRecipeCategory extends AbstractRecipeCategory<EvolutionRecipe> {
     public static final RecipeType<EvolutionRecipe> TYPE =
             RecipeType.create(TaczCurios.MODID, "evolution", EvolutionRecipe.class);
 
-    public static final int WIDTH = 96;
-    public static final int HEIGHT = 44;
+    private static final int SLOT_Y = 16;
+    private static final int INPUT_X = 6;
+    private static final int PLUS_X = 24;
+    private static final int CRYSTAL_X = 40;
+    private static final int ARROW_X = 62;
+    private static final int OUTPUT_X = 88;
 
-    private final IDrawable arrow;
-    private final IDrawable icon;
+    private static final int TEXT_X = 6;
+    private static final int TEXT_Y = 44;
+    private static final int LINE_STEP = 11;
+    private static final int MIN_WIDTH = 108;
+    private static final int HEIGHT = 80;
+
+    private static final int COLOR_HINT = 0x404040;
+    private static final int COLOR_DONE = 0x1B7A1B;
+    private static final int COLOR_NOT_DONE = 0xB81C1C;
+
+    /** 成就完成状态缓存：仅在当前界面实例变化（即重新打开界面）时清空重算，渲染路径只读 map。 */
+    private final Map<String, Boolean> doneCache = new HashMap<>();
+    private int cachedScreenId;
 
     public EvolutionRecipeCategory(IGuiHelper guiHelper) {
-        this.arrow = guiHelper.getRecipeArrow();
-        this.icon = guiHelper.createDrawableItemStack(new ItemStack(TccItems.SHIJIE_FANYAN));
-    }
-
-    @Override
-    public RecipeType<EvolutionRecipe> getRecipeType() {
-        return TYPE;
-    }
-
-    @Override
-    public Component getTitle() {
-        return Component.translatable("jei.tcc.category.evolution");
-    }
-
-    @Override
-    public int getWidth() {
-        return WIDTH;
-    }
-
-    @Override
-    public int getHeight() {
-        return HEIGHT;
-    }
-
-    @Override
-    @Nullable
-    public IDrawable getIcon() {
-        return icon;
+        super(TYPE,
+                Component.translatable("jei.tcc.category.evolution"),
+                guiHelper.createDrawableItemStack(new ItemStack(net.minecraft.world.item.Items.ANVIL)),
+                measureWidth(),
+                HEIGHT);
     }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, EvolutionRecipe recipe, IFocusGroup focuses) {
-        builder.addInputSlot(6, 13).addItemStack(recipe.from());
-        builder.addOutputSlot(66, 13).addItemStack(recipe.to());
+        builder.addInputSlot(INPUT_X, SLOT_Y).addItemStack(recipe.from());
+        builder.addInputSlot(CRYSTAL_X, SLOT_Y).addItemStack(new ItemStack(TccItems.COLLAPSE_CRYSTAL));
+        builder.addOutputSlot(OUTPUT_X, SLOT_Y).addItemStack(recipe.to());
     }
 
     @Override
-    public void draw(EvolutionRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        this.arrow.draw(guiGraphics, 40, 13);
-        String id = recipe.achievementId();
-        Component title = id == null
-                ? Component.empty()
-                : Component.translatable("advancement." + id.replace(':', '.') + ".title");
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, EvolutionRecipe recipe, IFocusGroup focuses) {
+        builder.addRecipePlusSign().setPosition(PLUS_X, SLOT_Y);
+        builder.addRecipeArrow().setPosition(ARROW_X, SLOT_Y);
+    }
+
+    @Override
+    public void draw(EvolutionRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics,
+                     double mouseX, double mouseY) {
+        Font font = currentFont();
+        if (font == null) {
+            return;
+        }
+
+        int y = TEXT_Y;
+        guiGraphics.drawString(font, Component.translatable("jei.tcc.evolution.line1"),
+                TEXT_X, y, COLOR_HINT, false);
+        guiGraphics.drawString(font, Component.translatable("jei.tcc.evolution.line2"),
+                TEXT_X, y + LINE_STEP, COLOR_HINT, false);
+
+        int statusY = y + LINE_STEP * 2;
+        Component prefix = Component.translatable("jei.tcc.evolution.status");
+        boolean done = isDone(recipe.achievementId());
+        Component state = Component.translatable(done
+                ? "jei.tcc.evolution.done"
+                : "jei.tcc.evolution.undone");
+        guiGraphics.drawString(font, prefix, TEXT_X, statusY, 0xFFFFFF, false);
+        guiGraphics.drawString(font, state, TEXT_X + font.width(prefix), statusY,
+                done ? COLOR_DONE : COLOR_NOT_DONE, false);
+    }
+
+    private static int measureWidth() {
+        Font font = currentFont();
+        if (font == null) {
+            return 220;
+        }
+        int line1 = font.width(Component.translatable("jei.tcc.evolution.line1"));
+        int line2 = font.width(Component.translatable("jei.tcc.evolution.line2"));
+        int prefix = font.width(Component.translatable("jei.tcc.evolution.status"));
+        int done = font.width(Component.translatable("jei.tcc.evolution.done"));
+        int undone = font.width(Component.translatable("jei.tcc.evolution.undone"));
+        int status = prefix + Math.max(done, undone);
+        int textWidth = Math.max(line1, Math.max(line2, status));
+        return Math.max(MIN_WIDTH, TEXT_X + textWidth + TEXT_X);
+    }
+
+    @Nullable
+    private static Font currentFont() {
         Minecraft minecraft = Minecraft.getInstance();
-        int width = minecraft.font.width(title);
-        guiGraphics.drawString(minecraft.font, title, (WIDTH - width) / 2, HEIGHT - 10, 0xFFFFFF, false);
+        return minecraft == null ? null : minecraft.font;
+    }
+
+    private static boolean isAdvancementDone(String advancementId) {
+        if (advancementId == null || advancementId.isEmpty()) {
+            return false;
+        }
+        try {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft == null) {
+                return false;
+            }
+            ClientPacketListener connection = minecraft.getConnection();
+            if (connection == null) {
+                return false;
+            }
+            ClientAdvancements advancements = connection.getAdvancements();
+            if (advancements == null) {
+                return false;
+            }
+            ResourceLocation id = ResourceLocation.tryParse(advancementId);
+            if (id == null) {
+                return false;
+            }
+            AdvancementHolder holder = advancements.get(id);
+            if (holder == null) {
+                return false;
+            }
+            AdvancementProgress progress = advancements.progress.get(holder);
+            return progress != null && progress.isDone();
+        } catch (RuntimeException exception) {
+            return false;
+        }
+    }
+
+    /**
+     * 渲染路径上的成就状态查询：界面实例未变化时只做一次 map 查找，
+     * 重新打开 JEI（或换到另一个界面再回来）时整体重算一次。
+     */
+    private boolean isDone(String advancementId) {
+        if (advancementId == null || advancementId.isEmpty()) {
+            return false;
+        }
+        int screenId = currentScreenId();
+        if (screenId != cachedScreenId) {
+            cachedScreenId = screenId;
+            doneCache.clear();
+        }
+        return doneCache.computeIfAbsent(advancementId, EvolutionRecipeCategory::isAdvancementDone);
+    }
+
+    private static int currentScreenId() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null || minecraft.screen == null ? 0 : System.identityHashCode(minecraft.screen);
     }
 }
