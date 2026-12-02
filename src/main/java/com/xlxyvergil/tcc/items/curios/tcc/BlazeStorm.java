@@ -36,7 +36,7 @@ public class BlazeStorm extends TccCurioItem {
         if (matchesRestriction(livingEntity)) {
             double explosionRadiusBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.blazeStormExplosionRadiusBoost.get());
             double explosionDamageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.blazeStormExplosionDamageBoost.get());
-            double explosionEnabled = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.blazeStormExplosionEnabled.get());
+            double explosionEnabled = TaczCuriosConfig.COMMON.blazeStormExplosionEnabled.get();
 
             AttributeHelper.applyModifier(livingEntity, AttributeHelper.EXPLOSION_RADIUS, explosionRadiusBoost, EXPLOSION_RADIUS_ID, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 

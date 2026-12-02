@@ -52,6 +52,7 @@ public class TaczCurios
         modEventBus.addListener(NetworkHandler::registerPayloads);
 
         TccCreativeTab.CREATIVE_MODE_TABS.register(modEventBus);
+        TccBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         TccMobEffects.MOB_EFFECTS.register(modEventBus);
         TccAttributes.register(modEventBus);
         TccRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
@@ -83,6 +84,11 @@ public class TaczCurios
                     NetworkHandler.syncAllForPlayer(sp));
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent event) -> {
+            event.addListener(com.xlxyvergil.tcc.items.curios.riven.RivenPoolManager.INSTANCE);
+            event.addListener(com.xlxyvergil.tcc.datapack.KuvaConversionManager.INSTANCE);
+        });
+
         NeoForge.EVENT_BUS.register(new HeavenFireSettlementHandler());
         
         container.registerConfig(ModConfig.Type.COMMON, TaczCuriosConfig.COMMON_SPEC);

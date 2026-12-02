@@ -1,0 +1,39 @@
+{
+  "pool": "general",
+  "value_range": [-10, 10],
+  "value_scale": 0.5,
+  "type_weights": {
+    "general": 60
+  },
+  "affixes": [
+    { "id": "max_health",             "attr": "minecraft:max_health",                    "op": "addition",      "cap": 10.0,  "weight": 0.30, "name_key": "riven.affix.max_health" },
+    { "id": "armor",                  "attr": "minecraft:armor",                         "op": "addition",      "cap": 6.0,   "weight": 0.28, "name_key": "riven.affix.armor" },
+    { "id": "armor_toughness",        "attr": "minecraft:armor_toughness",               "op": "addition",      "cap": 4.0,   "weight": 0.18, "name_key": "riven.affix.armor_toughness" },
+    { "id": "attack_damage",          "attr": "minecraft:attack_damage",                 "op": "multiply_base", "cap": 0.50,  "weight": 0.30, "name_key": "riven.affix.attack_damage" },
+    { "id": "attack_speed",           "attr": "minecraft:attack_speed",                  "op": "multiply_base", "cap": 0.15,  "weight": 0.25, "name_key": "riven.affix.attack_speed" },
+    { "id": "attack_knockback",       "attr": "minecraft:attack_knockback",              "op": "addition",      "cap": 1.0,   "weight": 0.15, "name_key": "riven.affix.attack_knockback" },
+    { "id": "crit_chance",            "attr": "fusedcritical:crit_chance",               "op": "multiply_base", "cap": 0.15,  "weight": 0.30, "name_key": "riven.affix.crit_chance" },
+    { "id": "crit_damage",            "attr": "fusedcritical:crit_damage",               "op": "multiply_base", "cap": 0.30,  "weight": 0.32, "name_key": "riven.affix.crit_damage" },
+    { "id": "knockback_resistance",   "attr": "minecraft:knockback_resistance",          "op": "addition",      "cap": 0.15,  "weight": 0.15, "name_key": "riven.affix.knockback_resistance" },
+    { "id": "luck",                   "attr": "minecraft:luck",                          "op": "addition",      "cap": 1.0,   "weight": 0.12, "name_key": "riven.affix.luck" },
+    { "id": "life_steal",             "attr": "tcc:life_steal",                          "op": "addition",      "cap": 1.5,   "weight": 0.20, "name_key": "riven.affix.life_steal" },
+    { "id": "overheal",               "attr": "tcc:overheal",                            "op": "addition",      "cap": 1.5,   "weight": 0.20, "name_key": "riven.affix.overheal" },
+    { "id": "imaginary_resistance",   "attr": "tcc:imaginary_damage_resistance",         "op": "addition",      "cap": 10.0,  "weight": 0.15, "name_key": "riven.affix.imaginary_resistance" },
+    { "id": "movement_speed",         "attr": "minecraft:movement_speed",                "op": "multiply_base", "cap": 0.03,  "weight": 0.25, "name_key": "riven.affix.movement_speed" },
+    { "id": "flying_speed",           "attr": "minecraft:flying_speed",                  "op": "multiply_base", "cap": 0.10,  "weight": 0.20, "name_key": "riven.affix.flying_speed" },
+    { "id": "sneaking_speed",         "attr": "minecraft:sneaking_speed",                "op": "multiply_base", "cap": 0.08,  "weight": 0.20, "name_key": "riven.affix.sneaking_speed" },
+    { "id": "block_break_speed",      "attr": "minecraft:block_break_speed",             "op": "multiply_base", "cap": 0.15,  "weight": 0.22, "name_key": "riven.affix.block_break_speed" },
+    { "id": "mining_efficiency",      "attr": "minecraft:mining_efficiency",             "op": "multiply_base", "cap": 0.15,  "weight": 0.22, "name_key": "riven.affix.mining_efficiency" },
+    { "id": "submerged_mining_speed", "attr": "minecraft:submerged_mining_speed",        "op": "multiply_base", "cap": 0.15,  "weight": 0.18, "name_key": "riven.affix.submerged_mining_speed" },
+    { "id": "sweeping_damage_ratio",  "attr": "minecraft:sweeping_damage_ratio",         "op": "multiply_base", "cap": 0.15,  "weight": 0.18, "name_key": "riven.affix.sweeping_damage_ratio" },
+    { "id": "fall_damage_multiplier", "attr": "minecraft:fall_damage_multiplier",        "op": "multiply_base", "cap": 0.20,  "weight": 0.20, "lower_better": true, "name_key": "riven.affix.fall_damage_multiplier" },
+    { "id": "block_interaction_range","attr": "minecraft:block_interaction_range",       "op": "addition",      "cap": 0.50,  "weight": 0.20, "name_key": "riven.affix.block_interaction_range" },
+    { "id": "entity_interaction_range","attr": "minecraft:entity_interaction_range",     "op": "addition",      "cap": 0.50,  "weight": 0.20, "name_key": "riven.affix.entity_interaction_range" },
+    { "id": "block_reach",            "attr": "neoforge:block_reach",                    "op": "addition",      "cap": 0.50,  "weight": 0.18, "name_key": "riven.affix.block_reach" },
+    { "id": "entity_reach",           "attr": "neoforge:entity_reach",                   "op": "addition",      "cap": 0.50,  "weight": 0.18, "name_key": "riven.affix.entity_reach" },
+    { "id": "step_height",            "attr": "neoforge:step_height_addition",           "op": "addition",      "cap": 0.35,  "weight": 0.18, "name_key": "riven.affix.step_height" },
+    { "id": "gravity",                "attr": "neoforge:entity_gravity",                 "op": "multiply_base", "cap": 0.03,  "weight": 0.18, "name_key": "riven.affix.gravity" },
+    { "id": "swim_speed",             "attr": "neoforge:swim_speed",                     "op": "multiply_base", "cap": 0.15,  "weight": 0.18, "name_key": "riven.affix.swim_speed" },
+    { "id": "nametag_distance",       "attr": "neoforge:nametag_distance",               "op": "addition",      "cap": 4.0,   "weight": 0.12, "name_key": "riven.affix.nametag_distance" }
+  ]
+}

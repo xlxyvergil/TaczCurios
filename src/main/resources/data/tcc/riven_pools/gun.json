@@ -1,0 +1,30 @@
+{
+  "pool": "gun",
+  "value_range": [-10, 10],
+  "value_scale": 1.0,
+  "type_weights": {
+    "pistol": 110,
+    "rifle": 120,
+    "shotgun": 100,
+    "sniper": 90,
+    "smg": 100,
+    "mg": 90,
+    "rpg": 60
+  },
+  "affixes": [
+    { "id": "gun_damage",   "attr": "taa:bullet_gundamage",       "op": "multiply_base", "cap": 1.20, "weight": 0.45, "name_key": "riven.affix.gun_damage" },
+    { "id": "crit_chance",  "attr": "fusedcritical:crit_chance",  "op": "multiply_base", "cap": 0.30, "weight": 0.35, "name_key": "riven.affix.crit_chance" },
+    { "id": "crit_damage",  "attr": "fusedcritical:crit_damage",   "op": "multiply_base", "cap": 0.60, "weight": 0.40, "name_key": "riven.affix.crit_damage" },
+    { "id": "fire_rate",    "attr": "taa:rounds_per_minute",       "op": "addition",      "cap": 0.45, "weight": 0.35, "name_key": "riven.affix.fire_rate" },
+    { "id": "magazine",     "attr": "taa:magazine_capacity",       "op": "addition",      "cap": 0.60, "weight": 0.40, "name_key": "riven.affix.magazine" },
+    { "id": "pierce",       "attr": "taa:pierce",                  "op": "addition",      "cap": 1.50, "weight": 0.20, "name_key": "riven.affix.pierce" },
+    { "id": "armor_ignore", "attr": "taa:armor_ignore",            "op": "multiply_base", "cap": 1.00, "weight": 0.15, "name_key": "riven.affix.armor_ignore" },
+    { "id": "headshot",     "attr": "taa:headshot_multiplier",     "op": "addition",      "cap": 1.00, "weight": 0.18, "name_key": "riven.affix.headshot" },
+    { "id": "range",        "attr": "taa:effective_range",         "op": "multiply_base", "cap": 0.80, "weight": 0.25, "name_key": "riven.affix.range" },
+    { "id": "bullet_count", "attr": "taa:bullet_count",            "op": "addition",      "cap": 1.00, "weight": 0.30, "name_key": "riven.affix.bullet_count" },
+    { "id": "recoil",       "attr": "taa:recoil",                  "op": "addition",      "cap": 0.60, "weight": 0.30, "lower_better": true, "name_key": "riven.affix.recoil" },
+    { "id": "reload",       "attr": "taa:reload_time",             "op": "addition",      "cap": 0.40, "weight": 0.35, "lower_better": true, "name_key": "riven.affix.reload" },
+    { "id": "inaccuracy",   "attr": "taa:inaccuracy",              "op": "addition",      "cap": 0.40, "weight": 0.30, "lower_better": true, "name_key": "riven.affix.inaccuracy" },
+    { "id": "ads_time",     "attr": "taa:ads_time",                "op": "addition",      "cap": 0.35, "weight": 0.28, "lower_better": true, "name_key": "riven.affix.ads_time" }
+  ]
+}

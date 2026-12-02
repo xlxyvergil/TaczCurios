@@ -80,6 +80,7 @@
     "tcc:gilded_rifle_aptitude",
     "tcc:gilded_shotgun_savvy",
     "tcc:gilded_marksman",
-    "tcc:condition_overload"
+    "tcc:condition_overload",
+    "tcc:riven"
   ]
 }

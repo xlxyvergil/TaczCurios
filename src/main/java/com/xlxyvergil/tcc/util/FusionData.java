@@ -30,8 +30,8 @@ public record FusionData(int level, @Nullable Rarity rarity) {
         return maxLevel() > 0;
     }
 
-    /** 按满级 Config 值反推当前等级实际值，等价于 FusionUpgradeUtil.getActualValue(double, int, Rarity)。 */
-    public double getActualValue(double maxLevelValue) {
-        return FusionUpgradeUtil.getActualValue(maxLevelValue, level, rarity);
+    /** 按 0 级基础 Config 值换算当前等级实际值，等价于 FusionUpgradeUtil.getActualValue(double, int, Rarity)。 */
+    public double getActualValue(double baseValue) {
+        return FusionUpgradeUtil.getActualValue(baseValue, level, rarity);
     }
 }

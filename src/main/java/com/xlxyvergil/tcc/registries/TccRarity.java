@@ -13,4 +13,10 @@ public class TccRarity {
             "tcc:rift",
             (UnaryOperator<Style>) style -> style.withColor(ChatFormatting.LIGHT_PURPLE)
     );
+
+    public static final EnumProxy<Rarity> RIFT_LEGACY_PROXY = new EnumProxy<>(Rarity.class,
+            -2,
+            "tcc:rift_legacy",
+            (UnaryOperator<Style>) style -> style.withColor(ChatFormatting.AQUA)
+    );
 }

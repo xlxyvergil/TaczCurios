@@ -108,6 +108,7 @@ public class CurioFusionTooltipHandler {
         if (rarity == Rarity.RARE)      return "tcc.tooltip.rarity.rare";
         if (rarity == Rarity.EPIC)      return "tcc.tooltip.rarity.epic";
         if (rarity == TccItems.RIFT)    return "tcc.tooltip.rarity.rift";
+        if (rarity == TccItems.RIFT_LEGACY) return "tcc.tooltip.rarity.starlight";
         return null;
     }
 
