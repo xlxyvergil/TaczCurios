@@ -32,7 +32,6 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_REVEAL = 0;
     public static final int BUTTON_REROLL = 1;
     public static final int BUTTON_LOCK_BASE = 2;
-    public static final int BUTTON_SHIFT_REVEAL = 10;
 
     private final BlockPos pos;
     private final ContainerLevelAccess access;
@@ -51,7 +50,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         ContainerItemHandler slots = this.blockEntity != null
                 ? this.blockEntity.inventory()
                 : new ContainerItemHandler(CONTAINER_SLOTS,
-                        new int[]{64, RivenCostUtil.KUVA_CAPACITY}, (slot, stack) -> true, (slot, stack) -> true);
+                        new int[]{64}, (slot, stack) -> true, (slot, stack) -> true);
 
         this.addSlot(new HandlerSlot(slots, INPUT_SLOT, 8, 18) {
             @Override
@@ -60,8 +59,8 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             }
 
             @Override
-            public int getMaxStackSize() {
-                return 64;
+            public int getMaxStackSize(ItemStack stack) {
+                return Math.min(64, stack.getMaxStackSize());
             }
         });
         for (int i = 1; i < CONTAINER_SLOTS; i++) {
@@ -127,9 +126,6 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             }
             this.blockEntity.toggleLock(index);
             return true;
-        }
-        if (id == BUTTON_SHIFT_REVEAL) {
-            return this.blockEntity.shiftRevealAll(serverPlayer);
         }
         return false;
     }

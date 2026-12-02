@@ -58,6 +58,17 @@ public final class RivenModifiers {
         return FusionUpgradeUtil.getActualValue(affix.value(), level, TccItems.RIFT, affix.attr());
     }
 
+    /**
+     * 词条数值显示文本（不含正负号）：percent 显示百分比，flat 显示原始数字。
+     */
+    public static String formatAmount(RivenAffix affix, double shown) {
+        double abs = Math.abs(shown);
+        if (RivenAffixDef.COMPUTE_FLAT.equals(affix.compute())) {
+            return String.format("%.1f", abs);
+        }
+        return String.format("%.1f%%", abs * 100.0D);
+    }
+
     public static void clear(LivingEntity entity) {
         if (entity == null) {
             return;

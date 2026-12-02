@@ -27,19 +27,27 @@ public class KuvaSiphonBlockEntity extends BlockEntity {
     public static final int SLOT_COUNT = 63;
     public static final int KUVA_CAPACITY = 3456;
 
+    // 自动化输入：输入格仅收赤毒转换表内有配方的物品；赤毒格仅收 tcc:kuva。
+    // 自动化抽取：输入格禁止，赤毒格允许。GUI 手动放入受菜单 mayPlace 同样规则约束。
+    // 单槽上限 64（ItemStack 的 Count 是 byte，3456 会溢出截断导致物品消失）。
     private final ContainerItemHandler inventory = new ContainerItemHandler(
             SLOT_COUNT,
-            new int[]{64, KUVA_CAPACITY},
-            (slot, stack) -> slot < INPUT_COUNT || stack.is(TccItems.KUVA),
-            (slot, stack) -> slot >= KUVA_START);
+            new int[]{64},
+            (slot, stack) -> slot < INPUT_COUNT
+                    ? KuvaConversionManager.find(stack) != null
+                    : stack.is(TccItems.KUVA),
+            (slot, stack) -> slot >= KUVA_START,
+            this::setChanged);
 
     private final int[] progress = new int[INPUT_COUNT];
     private final int[] totals = new int[INPUT_COUNT];
 
-    private LazyOptional<IItemHandler> handler = LazyOptional.empty();
+    private LazyOptional<IItemHandler> handler = LazyOptional.of(() -> this.inventory);
 
     public KuvaSiphonBlockEntity(BlockPos pos, BlockState state) {
         super(TccBlockEntities.KUVA_SIPHON.get(), pos, state);
+        // GUI 手动放入：输入格只收赤毒转换表内有配方的物品，赤毒格只收赤毒（由菜单 mayPlace 拦截）。
+        this.inventory.setContentTest((slot, stack) -> slot < INPUT_COUNT || stack.is(TccItems.KUVA));
     }
 
     public ContainerItemHandler inventory() {
@@ -96,10 +104,11 @@ public class KuvaSiphonBlockEntity extends BlockEntity {
         int room = 0;
         for (int i = KUVA_START; i < SLOT_COUNT; i++) {
             ItemStack stack = this.inventory.getStackInSlot(i);
+            int limit = this.inventory.getSlotLimit(i);
             if (stack.isEmpty()) {
-                room += KUVA_CAPACITY;
+                room += limit;
             } else if (stack.is(TccItems.KUVA)) {
-                room += KUVA_CAPACITY - stack.getCount();
+                room += limit - stack.getCount();
             }
             if (room >= amount) {
                 return true;
@@ -109,21 +118,9 @@ public class KuvaSiphonBlockEntity extends BlockEntity {
     }
 
     private void addKuva(int amount) {
-        int remaining = amount;
-        for (int i = KUVA_START; i < SLOT_COUNT && remaining > 0; i++) {
-            ItemStack stack = this.inventory.getStackInSlot(i);
-            if (!stack.isEmpty() && stack.is(TccItems.KUVA)) {
-                int add = Math.min(KUVA_CAPACITY - stack.getCount(), remaining);
-                stack.grow(add);
-                remaining -= add;
-            }
-        }
-        for (int i = KUVA_START; i < SLOT_COUNT && remaining > 0; i++) {
-            if (this.inventory.getStackInSlot(i).isEmpty()) {
-                int add = Math.min(KUVA_CAPACITY, remaining);
-                this.inventory.setStackInSlot(i, new ItemStack(TccItems.KUVA, add));
-                remaining -= add;
-            }
+        ItemStack remaining = new ItemStack(TccItems.KUVA, amount);
+        for (int i = KUVA_START; i < SLOT_COUNT && !remaining.isEmpty(); i++) {
+            remaining = this.inventory.insertItem(i, remaining, false);
         }
     }
 
@@ -160,6 +157,12 @@ public class KuvaSiphonBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
+        this.handler = LazyOptional.of(() -> this.inventory);
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
         this.handler = LazyOptional.of(() -> this.inventory);
     }
 

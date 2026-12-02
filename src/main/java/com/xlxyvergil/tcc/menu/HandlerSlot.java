@@ -32,6 +32,9 @@ public class HandlerSlot extends Slot {
 
     @Override
     public void setChanged() {
+        super.setChanged();
+        // 转发到 handler：GUI Shift-click / 拖拽写入后必须让 BlockEntity setChanged() 落盘并广播。
+        this.handler.onChange();
     }
 
     @Override

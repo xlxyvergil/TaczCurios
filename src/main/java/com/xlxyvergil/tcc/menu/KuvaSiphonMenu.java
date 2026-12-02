@@ -31,11 +31,14 @@ public class KuvaSiphonMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final KuvaSiphonBlockEntity blockEntity;
     private final int[] clientData = new int[INPUT_COUNT * 2];
+    private final boolean clientSide;
 
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
-            if (KuvaSiphonMenu.this.blockEntity == null) {
+            // 客户端 BE 不会同步进度（getUpdateTag 只写 Inventory），必须读菜单缓存，
+            // 否则 9 条进度条恒为 0。服务端直接读 BE 的真实值。
+            if (KuvaSiphonMenu.this.clientSide || KuvaSiphonMenu.this.blockEntity == null) {
                 return KuvaSiphonMenu.this.clientData[index];
             }
             if (index < INPUT_COUNT) {
@@ -46,7 +49,7 @@ public class KuvaSiphonMenu extends AbstractContainerMenu {
 
         @Override
         public void set(int index, int value) {
-            if (KuvaSiphonMenu.this.blockEntity == null && index < KuvaSiphonMenu.this.clientData.length) {
+            if (index >= 0 && index < KuvaSiphonMenu.this.clientData.length) {
                 KuvaSiphonMenu.this.clientData[index] = value;
             }
         }
@@ -67,13 +70,33 @@ public class KuvaSiphonMenu extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
         BlockEntity be = inventory.player.level().getBlockEntity(pos);
         this.blockEntity = be instanceof KuvaSiphonBlockEntity siphon ? siphon : null;
+        this.clientSide = inventory.player.level().isClientSide;
         ContainerItemHandler handler = this.blockEntity != null
                 ? this.blockEntity.inventory()
-                : new ContainerItemHandler(CONTAINER_SLOTS, new int[]{64, 3456},
-                        (slot, stack) -> true, (slot, stack) -> true);
+                : new ContainerItemHandler(CONTAINER_SLOTS, new int[]{64},
+                        (slot, stack) -> slot < INPUT_COUNT
+                                ? com.xlxyvergil.tcc.datapack.KuvaConversionManager.find(stack) != null
+                                : stack.is(TccItems.KUVA),
+                        (slot, stack) -> true);
 
         for (int i = 0; i < INPUT_COUNT; i++) {
-            this.addSlot(new HandlerSlot(handler, i, 8 + i * 18, 18));
+            this.addSlot(new HandlerSlot(handler, i, 8 + i * 18, 18) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    // 客户端没有数据包（KuvaConversionManager 只在服务端注册 reload 监听），
+                    // find() 恒为 null。若客户端据此拒绝，单人游戏里物品将放不进输入格。
+                    // 故客户端一律放行，权威校验由服务端菜单/容器负责。
+                    if (clientSide) {
+                        return true;
+                    }
+                    return com.xlxyvergil.tcc.datapack.KuvaConversionManager.find(stack) != null;
+                }
+
+                @Override
+                public int getMaxStackSize(ItemStack stack) {
+                    return Math.min(64, stack.getMaxStackSize());
+                }
+            });
         }
         for (int i = 0; i < 54; i++) {
             int x = 8 + (i % 9) * 18;
