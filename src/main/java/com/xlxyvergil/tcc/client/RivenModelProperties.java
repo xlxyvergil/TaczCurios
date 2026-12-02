@@ -16,14 +16,13 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
  * 裂罅的物品模型谓词：让同一个 {@code tcc:riven} 按 NBT 里的枪械类型换底图。
- * <p>谓词名 {@code tcc:riven_type}，取值 = {@link RivenType#ordinal()} + 1（0 表示没有类型数据，
- * 落到父模型里的通用款）。模型 {@code models/item/riven.json} 用同名的 {@code overrides} 挑选子模型。
- * <p>必须在模型烘焙之前注册。{@link FMLClientSetupEvent} 是 NeoForge 1.21.1 上最早可用的客户端
- * 生命周期入口（与 {@code TccShopScreens} 用的是同一个事件总线），TACZ 在 Forge 侧同样用
- * {@code FMLClientSetupEvent#enqueueWork} 注册 {@code tacz:ammo_statue} 谓词。
- * <p>这里读的是 {@link ItemNbtHelper#getTag(ItemStack)} 返回的 CUSTOM_DATA 副本，不用
- * {@link RivenData#from(ItemStack)}：后者要求词条列表非空，而裸的 {@code /give} 测试物品
- * 只有类型 NBT，也必须能正确选到子模型。
+ * 谓词名 {@code tcc:riven_type}，取值 = {@link RivenType#ordinal()} + 1，0 表示没有类型数据、落到父模型的通用款；
+ * 模型 {@code models/item/riven.json} 用同名的 {@code overrides} 挑选子模型。
+ * 必须在模型烘焙之前注册，{@link FMLClientSetupEvent} 是 NeoForge 1.21.1 上最早可用的客户端生命周期入口，
+ * 与 {@code TccShopScreens} 同一事件总线，TACZ 在 Forge 侧同样用 {@code FMLClientSetupEvent#enqueueWork}
+ * 注册 {@code tacz:ammo_statue} 谓词。
+ * 这里只读 {@link ItemNbtHelper#getTag(ItemStack)} 返回的 CUSTOM_DATA 副本、不用 {@link RivenData#from(ItemStack)}：
+ * 后者要求词条列表非空，而裸的 {@code /give} 测试物品只有类型 NBT，也必须能选到子模型。
  */
 @EventBusSubscriber(modid = TaczCurios.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class RivenModelProperties {

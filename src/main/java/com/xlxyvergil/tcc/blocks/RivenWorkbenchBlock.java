@@ -3,21 +3,30 @@ package com.xlxyvergil.tcc.blocks;
 import com.xlxyvergil.tcc.menu.RivenWorkbenchMenu;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -38,8 +47,56 @@ import java.util.List;
  */
 public class RivenWorkbenchBlock extends Block implements EntityBlock {
 
+    /** 正面朝向：供悬浮倒三角决定自转轴，模型本身是中心对称的，四个朝向共用一份模型。 */
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    /** 深红粒子环：从方块中心向外扩散，颜色比核心更深。 */
+    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.42F, 0.04F, 0.12F), 0.5F);
+
     public RivenWorkbenchBlock(Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格。 */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        long time = level.getGameTime();
+        if (time % 6L != 0L) {
+            return;
+        }
+        double phase = (time % 42L) / 42.0D;
+        double radius = 0.95D - phase * 0.75D;
+        double centerX = pos.getX() + 0.5D;
+        double centerZ = pos.getZ() + 0.5D;
+        double y = pos.getY() + 0.25D + phase * 0.85D;
+        for (int i = 0; i < 44; i++) {
+            double angle = Math.PI * 2.0D * i / 44.0D;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
+                    -cos * 0.010D, 0.0D, -sin * 0.010D);
+        }
     }
 
     @Nullable
@@ -104,14 +161,22 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
      */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!moved && !state.is(newState.getBlock())
-                && level instanceof ServerLevel
-                && level.getBlockEntity(pos) instanceof RivenWorkbenchBlockEntity workbench) {
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
+    /** 玩家用正确工具挖掘时才掉方块物品；创造模式不产生掉落物。 */
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+                              @Nullable BlockEntity blockEntity, ItemStack tool) {
+        super.playerDestroy(level, player, pos, state, blockEntity, tool);
+        if (player.isCreative()) {
+            return;
+        }
+        if (blockEntity instanceof RivenWorkbenchBlockEntity workbench) {
             ItemStack drop = new ItemStack(this.asItem());
             workbench.saveToItem(drop, level.registryAccess());
             popResource(level, pos, drop);
         }
-        super.onRemove(state, level, pos, newState, moved);
     }
 
     /** 创造模式中键：同样带上赤毒与输入格。 */

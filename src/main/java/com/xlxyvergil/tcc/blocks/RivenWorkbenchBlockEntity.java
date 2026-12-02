@@ -4,6 +4,7 @@ import com.xlxyvergil.tcc.capabilities.KuvaStorage;
 import com.xlxyvergil.tcc.datapack.KuvaConversionManager;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -16,17 +17,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 裂罅工作台方块实体。
- *
- * <p>承担两件事：
- * <ul>
- *     <li>9 个共享的赤毒转换材料输入格，每格独立计时（原赤毒汲取器的行为，逐格并行）；</li>
- *     <li>整个工作台共享的赤毒数量（内部存储 {@link KuvaStorage}，NBT {@code tcc_kuva}，
- *     {@code long}、无上限、不能取成物品）。</li>
- * </ul>
- *
- * <p>被操作的裂罅（输入格）在 {@link com.xlxyvergil.tcc.menu.RivenWorkbenchMenu} 的
- * 玩家本地容器里，每个玩家一份，不属于方块实体。
+ * 裂罅工作台方块实体：9 个共享的赤毒转换材料输入格（每格独立计时，逐格并行，与原赤毒汲取器一致），
+ * 以及整个工作台共享的赤毒数量（内部存储 {@link KuvaStorage}，NBT {@code tcc_kuva}，{@code long}、无上限、
+ * 不能取成物品）。被操作的裂罅在 {@link com.xlxyvergil.tcc.menu.RivenWorkbenchMenu} 的玩家本地容器里，
+ * 每个玩家一份，不属于方块实体。
  */
 public class RivenWorkbenchBlockEntity extends BlockEntity {
 
@@ -73,7 +67,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         return this.inputs;
     }
 
-    // ------------------------------------------------------------------ 赤毒
+    // 赤毒
 
     /** 赤毒（int 视图，GUI / 旧调用点用）；超过 {@link Integer#MAX_VALUE} 时钳到上限。 */
     public int kuvaCount() {
@@ -121,7 +115,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         }
     }
 
-    // ------------------------------------------------------------------ 进度
+    // 进度
 
     public int progress(int index) {
         return index >= 0 && index < INPUT_COUNT ? this.progress[index] : 0;
@@ -181,7 +175,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         }
     }
 
-    // ------------------------------------------------------------------ 存档
+    // 存档
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -224,7 +218,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         tag.put(ACTIVE_RECIPE_TAG, recipeTag);
     }
 
-    // ------------------------------------------------------------------ 其它
+    // 其它
 
     public Component getDisplayName() {
         return Component.translatable("container.tcc.riven_workbench");

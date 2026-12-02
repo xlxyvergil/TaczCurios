@@ -1,6 +1,15 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
+      "model": "tcc:block/riven_workbench"
+    },
+    "facing=east": {
+      "model": "tcc:block/riven_workbench"
+    },
+    "facing=south": {
+      "model": "tcc:block/riven_workbench"
+    },
+    "facing=west": {
       "model": "tcc:block/riven_workbench"
     }
   }

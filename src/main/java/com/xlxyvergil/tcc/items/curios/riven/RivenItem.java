@@ -38,8 +38,8 @@ public class RivenItem extends BaseCurioItem {
     }
 
     /**
-     * 裂罅的枪械限制写在 NBT 里，所以要带物品栈查询：通用裂罅 → 全部枪械，其余 → 单一枪械类型。
-     * 这样「限定」行由 CurioFusionTooltipHandler 统一插入到稀有度之后、词条之前，和普通饰品同源。
+     * 枪械限制存在 NBT 里，所以要带物品栈查询：通用裂罅返回空列表（无限制），其余返回单一枪械类型。
+     * 「限定」行由 CurioFusionTooltipHandler 统一插到稀有度之后、词条之前，与普通饰品同一路径。
      */
     @Override
     public List<String> getWeaponTypeRestriction(ItemStack stack) {
@@ -47,8 +47,9 @@ public class RivenItem extends BaseCurioItem {
         if (data == null) {
             return List.of();
         }
+        // 通用裂罅不限枪种，与「真我」系列一致：返回空列表，tooltip 不出现「限定」行。
         return data.type() == RivenType.GENERAL
-                ? GunTypeChecker.ALL_GUN_TYPES_LIST
+                ? List.of()
                 : List.of(data.type().id());
     }
 

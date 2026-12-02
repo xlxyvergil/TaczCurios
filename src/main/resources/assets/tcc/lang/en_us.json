@@ -823,5 +823,10 @@
   "gui.tcc.riven_workbench.kuva.label": "Kuva: ",
   "gui.tcc.kuva_total.label": "Kuva",
   "gui.tcc.kuva_total.value": "%s",
-  "tooltip.tcc.riven.rolls": "§8Cycles: %s"
+  "tooltip.tcc.riven.rolls": "§8Cycles: %s",
+  "message.tcc.update_notice": "If this mod was %s, you need to make %s to your data configuration, and %s if necessary. Because the level system now calculates attributes differently, old configurations will inflate your numbers by at least %s.",
+  "message.tcc.update_notice.from_version": "upgraded from a version below 1.5.6",
+  "message.tcc.update_notice.manual_adjust": "manual adjustments",
+  "message.tcc.update_notice.regen_config": "regenerate the default configuration",
+  "message.tcc.update_notice.inflation": "10x"
 }

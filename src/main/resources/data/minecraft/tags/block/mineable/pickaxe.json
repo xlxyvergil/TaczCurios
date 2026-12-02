@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "tcc:teshin_workbench"
+    "tcc:teshin_workbench",
+    "tcc:riven_workbench"
   ]
 }

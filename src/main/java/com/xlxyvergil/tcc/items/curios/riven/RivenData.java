@@ -151,20 +151,17 @@ public final class RivenData {
     }
 
     /**
-     * 该存储下标的词条是否为 {@code sign: "negative"}（只取负半边）。
-     *
-     * <p>与「有害 / 有益」无关：后坐力降低是 {@code negative}，对玩家却是有益的。
-     * 判断有益/有害请用 {@link #isBeneficial(int)}。
+     * 该存储下标的词条是否为 {@code sign: "negative"}。与有益/有害无关：后坐力降低是 {@code negative}，
+     * 对玩家却是有益的，判断有益/有害用 {@link #isBeneficial(int)}。
      */
     public boolean isNegativeSign(int index) {
         return this.affixes.get(index).isNegativeSign();
     }
 
     /**
-     * 该存储下标的词条当前是否对玩家有益：值的方向与该词条声明的 {@code sign} 一致即有益。
-     *
-     * <p>{@code positive} 词条值 ≥ 0 有益；{@code negative} 词条（后坐力、装填、散布、开镜时间等）
-     * 值 ≤ 0 有益 —— 玩家要的就是它们变小。tooltip 与工作台列表都走这里，不再各写一份判定。
+     * 该存储下标的词条当前是否对玩家有益：值的方向与词条声明的 {@code sign} 一致即有益。
+     * {@code positive} 词条值 ≥ 0 有益；{@code negative} 词条（后坐力、装填、散布、开镜时间等）值 ≤ 0 有益，
+     * 玩家要的就是它们变小。tooltip 与工作台列表都走这里。
      */
     public boolean isBeneficial(int index) {
         RivenAffix affix = this.affixes.get(index);
@@ -172,11 +169,8 @@ public final class RivenData {
     }
 
     /**
-     * 显示顺序：{@code displayOrder()[行] = 存储下标}。
-     *
-     * <p>有益词条在前、有害词条垫底，两组内部都按数值幅度（|value|）从大到小；
-     * 排序键相同的按存储下标升序，因此数据不变时顺序稳定。
-     * 只影响显示，不影响存储顺序与 {@code tcc_riven_lock} 的位意义（仍按存储下标）。
+     * 显示顺序：{@code displayOrder()[行] = 存储下标}。有益词条在前、有害词条垫底，组内按数值幅度（|value|）
+     * 从大到小，排序键相同的按存储下标升序。只影响显示，存储顺序与 {@code tcc_riven_lock} 的位意义不变。
      */
     public int[] displayOrder() {
         int size = this.affixes.size();

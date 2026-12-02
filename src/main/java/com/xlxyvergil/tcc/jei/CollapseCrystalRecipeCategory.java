@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 崩坏结晶合成类别：崩坏结晶 + 同组 12 种素材 → 真我 / 黑渊白花。
+ * 崩坏结晶合成类别：崩坏结晶 + 同组 12 种素材，产出真我 / 黑渊白花。
  */
 public class CollapseCrystalRecipeCategory implements IRecipeCategory<CollapseCrystalRecipe> {
     public static final RecipeType<CollapseCrystalRecipe> TYPE =
@@ -33,11 +33,11 @@ public class CollapseCrystalRecipeCategory implements IRecipeCategory<CollapseCr
     private static final int GAP = 2;
     private static final int STEP = SLOT + GAP;
 
-    /** 底部说明行：左右各留 8px，右侧那行右对齐到类别边界内。 */
+    /** 底部说明行起点 x=36，文字顶端 y=54；右侧那行右对齐到类别边界内，右边距 8px。 */
     private static final int NOTE_X = 36;
     private static final int TEXT_Y = 54;
     private static final int TEXT_MARGIN = 8;
-    /** JEI 类别背景是浅灰，文字用深灰才看得清。 */
+    /** JEI 类别背景为浅灰，文字用深灰。 */
     private static final int COLOR_TEXT = 0x404040;
 
     private final IDrawable arrow;

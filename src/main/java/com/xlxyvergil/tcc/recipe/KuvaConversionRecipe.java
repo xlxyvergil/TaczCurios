@@ -13,21 +13,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 /**
- * 赤毒转换配方：{@code data/tcc/recipe/kuva_conversion/*.json}。
- *
- * <pre>
- * {
- *   "type": "tcc:kuva_conversion",
- *   "ingredient": { "item": "tcc:rift_silver" },
- *   "kuva": 2,
- *   "time": 40
- * }
- * </pre>
- *
- * <p>每次完成一个周期只消耗 1 个材料；转换产物不是物品，而是直接累加到工作台方块实体上的赤毒整数，
- * 因此 {@link #assemble} / {@link #getResultItem} 返回 {@link ItemStack#EMPTY}。
- *
- * <p>1.21.1 的 {@link Recipe} 不含 id（id 由 {@code RecipeHolder} 承担），此类不保存 id。
+ * 赤毒转换配方：材料每 {@code time} tick 被消耗 1 个，直接产出 {@code kuva} 点赤毒。
+ * 产物不是物品（赤毒是方块实体上的内部整数），{@link #assemble} 与 {@link #getResultItem} 一律返回
+ * {@link ItemStack#EMPTY}，计时与扣料由工作台读 {@link #kuva()} / {@link #time()} 自行处理。
+ * 数据包位置 data/tcc/recipe/kuva_conversion/*.json，字段为 ingredient、kuva、time。
+ * 1.21.1 的 {@link Recipe} 不含 id（id 由 {@code RecipeHolder} 承担），此类不保存 id。
  */
 public class KuvaConversionRecipe implements Recipe<RecipeInput> {
 

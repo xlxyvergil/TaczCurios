@@ -14,8 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 赤毒转换类别：一页展示一条转换 —— 左侧输入槽（一个材料）、中间箭头、
- * 右侧 {@code +<kuva>}（每次产出的赤毒数）与 {@code <time>t}（每周期 tick 数）。
+ * 赤毒转换类别：一页一条转换，左侧输入槽（一个材料）、中间箭头、右侧 {@code +<kuva>} 与 {@code <time>t}。
  * 转换没有物品产出，因此不画输出槽。
  */
 public class KuvaConversionRecipeCategory extends AbstractRecipeCategory<KuvaConversionRecipe> {

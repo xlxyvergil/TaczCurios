@@ -36,9 +36,8 @@ public class CurioFusionTooltipHandler {
     private static final TagKey<Item> TCC_SLOT = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath("curios", "tcc_slot"));
 
-    /** 本模组饰品 tooltip 的宽度上限（像素）。
-     * 取 160：与 MoonsTeams 的排版对齐（其语言行宽度 p50=99、p75=144、p80=159、
-     * p90=195，160 能让约 80% 的效果行不折行，再宽就比它胖了）。 */
+    /** 本模组饰品 tooltip 的宽度上限（像素）。取 160 与 MoonsTeams 排版对齐：其语言行宽度 p50=99、p75=144、
+     * p80=159、p90=195，160 能让约 80% 的效果行不折行。 */
     static final int MAX_TOOLTIP_WIDTH = 160;
     /** 屏幕底部为其它模组的固定 UI（如 JEI 右下角面板）预留的高度，避免 tooltip 伸进去被盖住。 */
     private static final int RESERVED_BOTTOM = 64;
@@ -112,10 +111,7 @@ public class CurioFusionTooltipHandler {
         return null;
     }
 
-    /**
-     * 限宽：本模组饰品的 tooltip 宽度压到 MAX_TOOLTIP_WIDTH 以内。
-     * 原版按「屏幕宽度的一半」换行，宽屏下会长到伸进屏幕底部/右侧的其它 mod UI。
-     */
+    /** 限宽：本模组饰品 tooltip 宽度压到 MAX_TOOLTIP_WIDTH 以内，避免宽屏下伸进其它 mod UI。 */
     @SubscribeEvent
     public static void onGatherComponents(RenderTooltipEvent.GatherComponents event) {
         if (!(event.getItemStack().getItem() instanceof BaseCurioItem)) {
@@ -128,10 +124,9 @@ public class CurioFusionTooltipHandler {
     }
 
     /**
-     * 夹紧：把 tooltip 往上夹，使其底边不进入屏幕底部的预留区域（JEI 等固定 UI 所在处）。
-     * <p>
+     * 夹紧：把 tooltip 往上夹，底边不进入屏幕底部的预留区域（JEI 等固定 UI 所在处）。
      * 原版 {@code DefaultTooltipPositioner} 的最终 y 是「锚点 y - 12」，只在超出屏幕时才夹到
-     * {@code screenHeight - height - 6}，因此这里提前把锚点降低，让最终位置落在预留区之上。
+     * {@code screenHeight - height - 6}，所以这里提前把锚点降低，让最终位置落在预留区之上。
      */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onTooltipPre(RenderTooltipEvent.Pre event) {

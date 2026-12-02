@@ -24,16 +24,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * 裂罅工作台界面。
- *
- * <p>槽位布局：
- * <ul>
- *     <li>0：裂罅输入（菜单本地 {@link SimpleContainer}，每人一份，互相不可见）；</li>
- *     <li>1..9：转换材料输入（共享，方块实体 inputs 索引 0..8）；</li>
- *     <li>10..36：玩家背包；37..45：快捷栏。</li>
- * </ul>
- *
- * <p>赤毒是方块实体上的一个整数（无上限、不可取出），费用从这里扣；
- * 客户端通过 {@link ContainerData}（长度 1 + 9 + 9）读取缓存值，不直接读方块实体。
+ * 槽位布局：0 为裂罅输入（菜单本地 {@link SimpleContainer}，每人一份，互相不可见），1..9 为转换材料输入
+ * （共享，方块实体 inputs 索引 0..8），10..36 为玩家背包，37..45 为快捷栏。
+ * 赤毒是方块实体上的一个整数（无上限、不可取出），费用从这里扣；客户端通过 {@link ContainerData}
+ * （长度 1 + 9 + 9）读取缓存值，不直接读方块实体。
  */
 public class RivenWorkbenchMenu extends AbstractContainerMenu {
 
@@ -52,8 +46,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
 
     /**
      * 同步数据：0 = 赤毒低 16 位，1..9 = 各格进度，10..18 = 各格总时长，19 = 赤毒高 16 位。
-     *
-     * <p>赤毒是 {@code long}，而数据槽（{@code ClientboundContainerSetDataPacket}）以 short 传输，
+     * 赤毒是 {@code long}，而数据槽（{@code ClientboundContainerSetDataPacket}）以 short 传输，
      * 单个通道最多 65535；这里拆成低/高两个 16 位通道，高位通道追加在末尾，已有通道下标一律不动。
      */
     private static final int DATA_KUVA_LOW = 0;
@@ -221,7 +214,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
     }
 
     /**
-     * 揭示：扣 {@link RivenCostUtil#REVEAL_COST} 赤毒 → 生成裂罅 → 输入格减 1 → 产物进点击者背包。
+     * 揭示：扣 {@link RivenCostUtil#REVEAL_COST} 赤毒，生成裂罅，输入格减 1，产物进点击者背包。
      * 生成失败或背包放不下时回滚输入格与赤毒。
      */
     public boolean reveal(ServerPlayer player) {
@@ -337,27 +330,27 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
         if (index < CONTAINER_SLOTS) {
-            // 容器（裂罅输入 + 9 格转换材料）-> 玩家背包（主背包 + 快捷栏）。
+            // 容器（裂罅输入 + 9 格转换材料）移入玩家背包（主背包 + 快捷栏）。
             if (!this.moveItemStackTo(stack, PLAYER_START, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else if (stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED)) {
-            // 玩家背包里的裂罅 -> 本地输入格。
+            // 玩家背包里的裂罅移入本地输入格。
             if (!this.moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 1, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (this.clientSide || KuvaConversionManager.find(stack) != null) {
-            // 有配方的材料 -> 共享转换格。
+            // 有配方的材料移入共享转换格。
             if (!this.moveItemStackTo(stack, CONVERSION_START, CONTAINER_SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (index < HOTBAR_START) {
-            // 主背包 -> 快捷栏。
+            // 主背包移入快捷栏。
             if (!this.moveItemStackTo(stack, HOTBAR_START, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else {
-            // 快捷栏 -> 主背包。
+            // 快捷栏移入主背包。
             if (!this.moveItemStackTo(stack, PLAYER_START, HOTBAR_START, true)) {
                 return ItemStack.EMPTY;
             }
