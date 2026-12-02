@@ -255,16 +255,22 @@ public final class RivenGenerator {
      * 掷一条词条的实际值。
      *
      * <p>方向：负向槽固定取 {@code rangeMin}（必须有害）；正常槽按词条的
-     * {@code sign} 取 {@code range} 的正半边或负半边。
+     * {@code sign} 取 {@code range} 的正半边，negative 词条则按 {@code rangeMax → rangeMin}
+     * 线性映射（低品质时会出现轻微负收益）。
      * 幅度：目标端点的绝对值 × v，最后钳在 range 内。
      */
     private static RivenAffix rollAffix(RivenAffixDef def, double normalized, boolean negativeSlot,
                                         RivenType type) {
         double v = clamp(normalized, 0.0D, 1.0D);
-        // negative 词条（如 [-0.04, 0.00] 的后坐力）正常槽也只取负半边。
-        double value = (negativeSlot || def.isNegativeSign())
-                ? def.rangeMin() * v
-                : def.rangeMax() * v;
+        double value;
+        if (negativeSlot) {
+            value = def.rangeMin() * v;
+        } else if (def.isNegativeSign()) {
+            // negative 词条：v=1 取 rangeMin（最有益），v=0 取 rangeMax（轻微负收益）
+            value = def.rangeMax() + v * (def.rangeMin() - def.rangeMax());
+        } else {
+            value = def.rangeMax() * v;
+        }
         value = Math.max(def.rangeMin(), Math.min(value, def.rangeMax()));
 
         String attr = def.attrFor(type);

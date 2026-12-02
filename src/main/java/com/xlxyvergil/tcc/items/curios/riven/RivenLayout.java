@@ -126,19 +126,6 @@ public final class RivenLayout {
         if (id == null) {
             return null;
         }
-        // v4.3 及更早的存档：旧布局映射到等价的新组合（负面都在最后一槽）。
-        switch (id) {
-            case "pos2":
-                return C2N0;
-            case "pos3":
-                return C3N0;
-            case "pos2neg1":
-                return of(3, 2);
-            case "pos3neg1":
-                return of(4, 3);
-            default:
-                break;
-        }
         int underscore = id.indexOf('_');
         if (underscore <= 0 || underscore == id.length() - 1) {
             return null;

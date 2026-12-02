@@ -61,14 +61,14 @@ public final class RivenData {
         }
         ResourceLocation poolId = ResourceLocation.tryParse(tag.getString(KEY_POOL));
         if (poolId == null) {
-            poolId = new ResourceLocation("tcc", type == RivenType.GENERAL ? "general" : "gun");
+            poolId = new ResourceLocation("tcc", type == RivenType.GENERAL ? "general" : "gun_" + type.id());
         }
         RivenLayout layout = RivenLayout.byId(tag.getString(KEY_LAYOUT));
         if (layout == null) {
             layout = RivenLayout.C2N0;
         }
         if (layout.hasNegative()) {
-            int negativeIndex = tag.contains(KEY_NEG) ? tag.getInt(KEY_NEG) : layout.negativeIndex();
+            int negativeIndex = tag.getInt(KEY_NEG);
             layout = layout.withNegativeIndex(negativeIndex);
         }
         List<RivenAffix> affixes = new ArrayList<>();
