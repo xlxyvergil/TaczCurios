@@ -20,8 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 进化路径类别：左槽饰品、+ 位崩坏结晶、箭头指向进化产物，底部三行说明。
- * 第三行只显示成就名称（不判定是否达成）：浅灰文字、深灰 0x404040，和其他两行同色。
- * 宽度由当前语言下最长的一行文字决定（含最长的「成就：xxx」），超长成就名在类别宽度内截断补 …。
+ * 第三行只显示成就名称，深灰 0x404040，与前两行同色；宽度取当前语言下最长的一行，超长成就名截断补 …。
  */
 public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe> {
     public static final RecipeType<EvolutionRecipe> TYPE =
@@ -38,7 +37,7 @@ public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe>
     private static final int TEXT_Y = 44;
     private static final int LINE_STEP = 11;
     private static final int MIN_WIDTH = 108;
-    /** 类别宽度上限：超长成就名截断而不是让类别整体变宽。 */
+    /** 类别宽度上限，超长成就名截断而不让类别整体变宽。 */
     private static final int MAX_WIDTH = 240;
     private static final int HEIGHT = 80;
 
@@ -46,7 +45,7 @@ public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe>
 
     private static final String ELLIPSIS = "…";
 
-    /** 宽度缓存：仅语言或成就定义数量变化时重算，避免渲染路径每帧遍历全部成就。 */
+    /** 宽度缓存，仅语言或成就定义数量变化时重算。 */
     private static int cachedWidth = -1;
     private static int cachedKey;
 
@@ -127,7 +126,7 @@ public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe>
         return "advancement." + achievementId.replace(':', '.').replace('/', '.') + ".title";
     }
 
-    /** 超出类别宽度的文本按字符截断并补 …，避免文字压到类别背景之外的深色空白上。 */
+    /** 超出宽度的文本按字符截断并补 …，避免压到类别背景之外。 */
     private static String fitText(Font font, String text, int maxWidth) {
         if (font.width(text) <= maxWidth) {
             return text;

@@ -15,12 +15,12 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
  * 裂罅的物品模型谓词：让同一个 {@code tcc:riven} 按 NBT 里的枪械类型换底图。
- * <p>谓词名 {@code tcc:riven_type}，取值 = {@link RivenType#ordinal()} + 1（0 表示没有类型数据，
- * 落到父模型里的通用款）。模型 {@code models/item/riven.json} 用同名的 {@code overrides} 挑选子模型。
- * <p>必须在模型烘焙之前注册。{@link FMLClientSetupEvent} 是 1.20.1 上最早可用的客户端生命周期入口，
+ * 谓词名 {@code tcc:riven_type}，取值 = {@link RivenType#ordinal()} + 1，0 表示没有类型数据、落到父模型的通用款；
+ * 模型 {@code models/item/riven.json} 用同名的 {@code overrides} 挑选子模型。
+ * 必须在模型烘焙之前注册，{@link FMLClientSetupEvent} 是 1.20.1 上最早可用的客户端生命周期入口，
  * TACZ 的 {@code AmmoBoxItem} 也用同一入口注册 {@code tacz:ammo_statue} 谓词。
- * <p>这里刻意只读 NBT、不依赖 {@link RivenData#from(ItemStack)}：后者要求词条列表非空，
- * 而裸的 {@code /give} 测试物品只有类型 NBT，也必须能正确选到子模型。
+ * 这里只读 NBT、不依赖 {@link RivenData#from(ItemStack)}：后者要求词条列表非空，
+ * 而裸的 {@code /give} 测试物品只有类型 NBT，也必须能选到子模型。
  */
 @Mod.EventBusSubscriber(modid = TaczCurios.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class RivenModelProperties {

@@ -17,7 +17,7 @@ public final class TccBlocks {
     public static final Item TESHIN_WORKBENCH_ITEM = new BlockItem(TESHIN_WORKBENCH, new Item.Properties());
 
     public static final Block RIVEN_WORKBENCH = new RivenWorkbenchBlock(
-        BlockBehaviour.Properties.of().strength(3.0F, 6.0F).lightLevel(state -> 7).noOcclusion());
+        BlockBehaviour.Properties.of().strength(3.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(state -> 7).noOcclusion());
     // 方块物品携带赤毒与 9 格输入（潜影盒式 NBT），不可堆叠。
     public static final Item RIVEN_WORKBENCH_ITEM =
         new BlockItem(RIVEN_WORKBENCH, new Item.Properties().stacksTo(1));

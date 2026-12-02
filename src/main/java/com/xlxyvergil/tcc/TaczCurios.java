@@ -11,7 +11,9 @@ import com.xlxyvergil.tcc.creativetab.TccCreativeTab;
 import com.xlxyvergil.tcc.attribute.TccAttributes;
 import com.xlxyvergil.tcc.evolution.AchievementDefinitions;
 import com.xlxyvergil.tcc.evolution.EvolutionRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
@@ -80,6 +82,7 @@ public class TaczCurios
                 NetworkHandler.syncConfig(sp);
                 NetworkHandler.syncDataFiles(sp);
                 NetworkHandler.syncAttributeLinks(sp);
+                sendUpdateNotice(sp);
             }
         });
         
@@ -174,5 +177,22 @@ public class TaczCurios
         } catch (ClassNotFoundException ex) {
             throw new IllegalStateException("This can't be happening.", ex);
         }
+    }
+
+    /**
+     * 玩家真正进入世界时提示一次：旧版本配置需要手动迁移。
+     * 正文绿色，四个关键片段红色；文案全部来自 lang（message.tcc.update_notice*）。
+     */
+    private static void sendUpdateNotice(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("message.tcc.update_notice",
+                        updateNoticePart("message.tcc.update_notice.from_version"),
+                        updateNoticePart("message.tcc.update_notice.manual_adjust"),
+                        updateNoticePart("message.tcc.update_notice.regen_config"),
+                        updateNoticePart("message.tcc.update_notice.inflation"))
+                .withStyle(ChatFormatting.GREEN));
+    }
+
+    private static Component updateNoticePart(String translationKey) {
+        return Component.translatable(translationKey).withStyle(ChatFormatting.RED);
     }
 }

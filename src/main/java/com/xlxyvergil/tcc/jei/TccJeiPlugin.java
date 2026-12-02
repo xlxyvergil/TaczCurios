@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * TaczCurios 的 JEI 集成：展示饰品进化路径（A → B）与崩坏结晶合成（真我 / 黑渊白花）。
+ * TaczCurios 的 JEI 集成：展示饰品进化路径（由 A 到 B）与崩坏结晶合成（真我 / 黑渊白花）。
  * JEI 为可选依赖，未安装 JEI 时此插件不会被加载，模组照常运行。
  */
 @JeiPlugin

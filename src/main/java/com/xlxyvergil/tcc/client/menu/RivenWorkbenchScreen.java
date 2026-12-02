@@ -19,13 +19,10 @@ import java.util.Locale;
 
 /**
  * 裂罅工作台界面（纯色绘制，不依赖贴图）。
- *
- * <p>176×190 双栏布局：9 格转换材料（y=6）+ 9 条进度条（y=24..28）→
- * 左侧词条面板（外框 7..103 / 30..78，行填充 11..99）与右侧状态面板（外框 107..168 / 30..78）→
- * 裂罅输入格（64,84）+ 揭示/循环按钮（85..112 / 83..100），两者同顶同底、整对水平居中 →
- * 玩家物品栏（首行 y=113）。
- *
- * <p>状态面板三组「标签在上、数值在下」，0.6 缩放、各自水平居中于 x=138：
+ * 176×190 双栏布局：9 格转换材料（y=6）+ 9 条进度条（y=24..28），左侧词条面板（外框 7..103 / 30..78，
+ * 行填充 11..99）与右侧状态面板（外框 107..168 / 30..78），裂罅输入格（64,84）+ 揭示/循环按钮
+ * （85..112 / 83..100），两者同顶同底、整对水平居中，玩家物品栏首行 y=113。
+ * 状态面板三组「标签在上、数值在下」，0.6 缩放、各自水平居中于 x=138：
  * 已循环（33/40）、赤毒（48/55）、消耗赤毒（63/70）。
  */
 public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbenchMenu> {
@@ -82,9 +79,8 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int ROW_PANEL_BOTTOM = 78;
     /**
      * 词条行背景与行底分隔线的绘制区：x 11..99（宽 88），左右各内缩 3px。
-     *
-     * <p>纵向本来就有 1px 空隙（内区顶 31 → 首行 32、行间另有 1px 分隔线），
-     * 横向留出同样的边距后行填充不再贴住面板边框。悬停/点击按 8..103 判定，边缘照旧可点。
+     * 纵向本来就有 1px 空隙（内区顶 31、首行 32、行间另有 1px 分隔线），横向留同样的边距后
+     * 行填充不再贴住面板边框；悬停/点击按 8..103 判定，边缘照旧可点。
      */
     private static final int ROW_FILL_LEFT = 11;
     private static final int ROW_FILL_RIGHT = 99;
@@ -99,7 +95,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int BUTTON_WIDTH = 28;
     private static final int BUTTON_HEIGHT = 18;
     private static final int BUTTON_CENTER_X = BUTTON_X + BUTTON_WIDTH / 2;
-    // 文字墨迹高 6.5（8px 字身 × 0.8），按钮内框 84..100 共 16，垂直居中 → 墨迹顶 88.75，取 89。
+    // 文字墨迹高 6.5（8px 字身 × 0.8），按钮内框 84..100 共 16，垂直居中后墨迹顶 88.75，取 89。
     private static final int BUTTON_TEXT_Y = BUTTON_Y + 6;
 
     /** 状态面板内区：x 108..167、y 31..77；外框各向外 1px（x 107..168、y 30..78）。 */
@@ -117,7 +113,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int COST_VALUE_Y = 70;
 
     /** 转换材料 9 格与进度条：格 y=6（x = 8 + i*18），进度条 y=25..28（宽 16、高 3）。
-     *  上下留白均为 2px：槽框底 23、条 25..27、模块框顶 30。 */
+     * 上下留白均为 2px：槽框底 23、条 25..27、模块框顶 30。 */
     private static final int PROGRESS_X = 8;
     private static final int PROGRESS_Y = 25;
     private static final int PROGRESS_SPACING = 18;
@@ -147,8 +143,8 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     /**
      * 每帧按输入格（容器槽 0）的物品决定唯一按钮的语义与可用性：
-     * 空 → 揭示（禁用）；未揭秘裂罅 → 揭示（赤毒足够才可用）；
-     * 已揭示裂罅 → 循环（可锁定词条尚存且赤毒足够本次消耗）；其它物品 → 揭示（禁用）。
+     * 空槽为揭示（禁用），未揭秘裂罅为揭示（赤毒足够才可用），
+     * 已揭示裂罅为循环（可锁定词条尚存且赤毒足够本次消耗），其它物品为揭示（禁用）。
      */
     private void updateButton() {
         ItemStack input = this.menu.getSlot(RivenWorkbenchMenu.INPUT_SLOT).getItem();
@@ -218,7 +214,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
                 && y >= BUTTON_Y && y < BUTTON_Y + BUTTON_HEIGHT;
     }
 
-    /** 扁平18×18槽位框：16×16 暗底 + 1px 亮灰边框。 */
+    /** 扁平 18×18 槽位框：16×16 暗底 + 1px 亮灰边框。 */
     private void drawSlotFrames(GuiGraphics graphics) {
         for (Slot slot : this.menu.slots) {
             boolean container = slot.index < RivenWorkbenchMenu.CONTAINER_SLOTS;
@@ -251,9 +247,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     /**
      * 鼠标所在的词条行（-1 表示没有命中）。
-     *
-     * <p>行起点与行高与 {@link #renderBg} 的行背景、{@link #mouseClicked} 的锁定判定共用：
-     * 第 i 行占 32 + i*11 起的 11px。
+     * 行起点与行高与 {@link #renderBg} 的行背景、{@link #mouseClicked} 的锁定判定共用：第 i 行占 32 + i*11 起的 11px。
      */
     private int rowAt(double mouseX, double mouseY) {
         RivenData data = this.menu.rivenData();
@@ -289,9 +283,8 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     /**
      * 按给定缩放绘制一段水平居中的文字，(centerX, y) 是中心与缩放后的屏幕顶端。
-     * <p>平移发生在缩放之前，所以偏移量要用「字体单位」的半宽 {@code width/2}；
-     * 早期写成 {@code width*scale/2} 会让缩放后的位移变成 {@code width*scale²/2}，
-     * 文字整体偏右（按钮文字、状态面板都因此不居中）。
+     * 平移发生在缩放之前，所以偏移量要用字体单位的半宽 {@code width/2}；写成 {@code width*scale/2}
+     * 会让缩放后的位移变成 {@code width*scale²/2}，文字整体偏右（按钮文字、状态面板都会因此不居中）。
      */
     private void drawCenteredString(GuiGraphics graphics, String text, int centerX, int y, float scale,
                                     int color) {
@@ -373,11 +366,10 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     }
 
     /**
-     * 千分位缩写：{@code 999 → "999"}、{@code 1234 → "1.2K"}、{@code 15300000 → "15.3M"}。
-     *
-     * <p>单位只看绝对值量级（≥10^9 → B，≥10^6 → M，≥10^3 → K），绝不进位：
-     * {@code 999999 → "999.9K"}、{@code 999999999 → "999.9M"}。保留 1 位小数时向下截断，
-     * 整数不带小数点（{@code 2000 → "2K"}）；符号始终在数字之前（{@code -1234 → "-1.2K"}）。
+     * 千分位缩写：{@code 999 得 999}、{@code 1234 得 1.2K}、{@code 15300000 得 15.3M}。
+     * 单位只看绝对值量级（≥10^9 为 B，≥10^6 为 M，≥10^3 为 K），绝不进位：
+     * {@code 999999 得 999.9K}、{@code 999999999 得 999.9M}。保留 1 位小数时向下截断，
+     * 整数不带小数点（{@code 2000 得 2K}），符号始终在数字之前（{@code -1234 得 -1.2K}）。
      */
     public static String formatCompact(long value) {
         long magnitude = Math.abs(value);

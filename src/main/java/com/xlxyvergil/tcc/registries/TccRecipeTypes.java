@@ -9,9 +9,8 @@ import net.minecraftforge.registries.RegistryObject;
 
 /**
  * 本模组的配方类型注册表。
- *
- * <p>配方类型不再是 SERVER 端私有数据：注册成真正的 {@link RecipeType} 之后，配方随原版
- * {@code RecipeManager} 一起同步到客户端，{@code /reload} 后自动重建，JEI 也能正常枚举。
+ * 注册成真正的 {@link RecipeType} 之后，配方随原版 {@code RecipeManager} 同步到客户端，
+ * {@code /reload} 后自动重建，JEI 也能正常枚举。
  */
 public class TccRecipeTypes {
 

@@ -14,20 +14,9 @@ import net.minecraft.world.level.Level;
 
 /**
  * 赤毒转换配方：材料每 {@code time} tick 被消耗 1 个，直接产出 {@code kuva} 点赤毒。
- *
- * <p>产物不是物品（赤毒是方块实体上的内部整数），所以 {@link #assemble} 与
- * {@link #getResultItem} 一律返回 {@link ItemStack#EMPTY}；工作台的计时与扣料逻辑自己读
- * {@link #kuva()} / {@link #time()}。
- *
- * <p>数据包位置 {@code data/tcc/recipes/kuva_conversion/*.json}，形如：
- * <pre>
- * {
- *   "type": "tcc:kuva_conversion",
- *   "ingredient": { "item": "tcc:rift_silver" },
- *   "kuva": 2,
- *   "time": 40
- * }
- * </pre>
+ * 产物不是物品（赤毒是方块实体上的内部整数），{@link #assemble} 与 {@link #getResultItem} 一律返回
+ * {@link ItemStack#EMPTY}，计时与扣料由工作台读 {@link #kuva()} / {@link #time()} 自行处理。
+ * 数据包位置 data/tcc/recipes/kuva_conversion/*.json，字段为 ingredient、kuva、time。
  */
 public class KuvaConversionRecipe implements Recipe<Container> {
 

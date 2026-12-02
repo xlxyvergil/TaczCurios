@@ -828,5 +828,10 @@
   "gui.tcc.riven_workbench.kuva.label": "赤毒：",
   "gui.tcc.kuva_total.label": "赤毒",
   "gui.tcc.kuva_total.value": "%s",
-  "tooltip.tcc.riven.rolls": "§8循环次数：%s"
+  "tooltip.tcc.riven.rolls": "§8循环次数：%s",
+  "message.tcc.update_notice": "如果本mod%s，您需要检查数据配置进行%s，如有必要请%s。由于等级系统更换了计算属性的方式，旧版本配置会导致数字膨胀至少%s。",
+  "message.tcc.update_notice.from_version": "从1.5.6以下升级而来",
+  "message.tcc.update_notice.manual_adjust": "手动调整",
+  "message.tcc.update_notice.regen_config": "重新生成默认配置",
+  "message.tcc.update_notice.inflation": "10倍"
 }

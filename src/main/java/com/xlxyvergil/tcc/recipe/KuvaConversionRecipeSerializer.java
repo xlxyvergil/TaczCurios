@@ -9,8 +9,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 
 /**
  * 赤毒转换配方的序列化器（1.20.1 形态：fromJson / toJson / fromNetwork / toNetwork）。
- *
- * <p>{@code ingredient} 走原版 {@link Ingredient#fromJson}，因此物品、标签、数组三种写法都支持。
+ * {@code ingredient} 走原版 {@link Ingredient#fromJson}，物品、标签、数组三种写法都支持。
  */
 public class KuvaConversionRecipeSerializer implements RecipeSerializer<KuvaConversionRecipe> {
 
