@@ -201,15 +201,6 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
-// 防止 dev 自检类被打进发布 jar。
-// 事故记录（1.5.5/1.5.6）：增量构建把 build/classes 里残留的 com/xlxyvergil/tcc/dev/DevAbsorptionSelfTest.class
-// 一起打进了发布包，该类带 @EventBusSubscriber(modid = "tcc")，在 ServerStartedEvent 里跑完自检后
-// 会主动 new Thread(...).start() 调用 MinecraftServer.halt(false)，表现是"进存档卡在加载界面、日志里
-// 服务器 1 秒后干净地 Stopping server、无任何异常"。源码侧 dev 目录已删除，这里再加一道硬排除。
-tasks.named('jar', Jar).configure {
-    exclude 'com/xlxyvergil/tcc/dev/**'
-}
-
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
