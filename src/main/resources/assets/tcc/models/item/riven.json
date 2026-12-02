@@ -7,49 +7,49 @@
   "overrides": [
     {
       "predicate": {
-        "custom_model_data": 1
+        "tcc:riven_type": 1
       },
       "model": "tcc:item/riven_pistol"
     },
     {
       "predicate": {
-        "custom_model_data": 2
+        "tcc:riven_type": 2
       },
       "model": "tcc:item/riven_rifle"
     },
     {
       "predicate": {
-        "custom_model_data": 3
+        "tcc:riven_type": 3
       },
       "model": "tcc:item/riven_shotgun"
     },
     {
       "predicate": {
-        "custom_model_data": 4
+        "tcc:riven_type": 4
       },
       "model": "tcc:item/riven_sniper"
     },
     {
       "predicate": {
-        "custom_model_data": 5
+        "tcc:riven_type": 5
       },
       "model": "tcc:item/riven_smg"
     },
     {
       "predicate": {
-        "custom_model_data": 6
+        "tcc:riven_type": 6
       },
       "model": "tcc:item/riven_mg"
     },
     {
       "predicate": {
-        "custom_model_data": 7
+        "tcc:riven_type": 7
       },
       "model": "tcc:item/riven_rpg"
     },
     {
       "predicate": {
-        "custom_model_data": 8
+        "tcc:riven_type": 8
       },
       "model": "tcc:item/riven_general"
     }

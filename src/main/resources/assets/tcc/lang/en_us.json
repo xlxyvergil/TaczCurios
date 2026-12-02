@@ -686,9 +686,7 @@
   "jei.tcc.category.collapse": "Collapse Crystal Synthesis",
   "jei.tcc.evolution.line1": "Anvil + Collapse Crystal: 1 crystal + 1 XP level",
   "jei.tcc.evolution.line2": "The curio must be bound to the current player",
-  "jei.tcc.evolution.status": "Advancement: ",
-  "jei.tcc.evolution.done": "Complete",
-  "jei.tcc.evolution.undone": "Incomplete",
+  "jei.tcc.evolution.achievement": "Advancement: ",
   "jei.tcc.collapse.complete": "Materials %1$s/%2$s",
   "jei.tcc.collapse.hint": "Consumed on unequip",
   "jei.tcc.kuva_conversion": "Kuva Conversion",
@@ -825,7 +823,5 @@
   "gui.tcc.riven_workbench.kuva.label": "Kuva: ",
   "gui.tcc.kuva_total.label": "Kuva",
   "gui.tcc.kuva_total.value": "%s",
-  "riven.locked_type": "§7Restricted to: %s",
-  "riven.locked_type_all": "§7Restricted to: All",
   "tooltip.tcc.riven.rolls": "§8Cycles: %s"
 }

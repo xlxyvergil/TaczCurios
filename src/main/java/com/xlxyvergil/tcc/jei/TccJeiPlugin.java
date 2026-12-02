@@ -82,8 +82,8 @@ public class TccJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(TccItems.COLLAPSE_CRYSTAL), CollapseCrystalRecipeCategory.TYPE);
-        // 进化路径只注册一个代表性催化剂，避免左侧催化剂栏堆叠过多物品
-        registration.addRecipeCatalyst(new ItemStack(TccItems.SHIJIE_FANYAN), EvolutionRecipeCategory.TYPE);
+        // 进化在铁砧上完成，催化剂用铁砧本身
+        registration.addRecipeCatalyst(new ItemStack(net.minecraft.world.item.Items.ANVIL), EvolutionRecipeCategory.TYPE);
         // 赤毒转换的催化剂就是裂罅工作台本身
         registration.addRecipeCatalyst(new ItemStack(TccBlocks.RIVEN_WORKBENCH_ITEM), KuvaConversionRecipeCategory.TYPE);
     }

@@ -410,4 +410,13 @@ public abstract class BaseCurioItem extends Item implements ICurioItem {
     public List<String> getWeaponTypeRestriction() {
         return null;
     }
+
+    /**
+     * 带物品栈的限制查询：限制取决于 NBT 的物品（裂罅）覆盖此方法；默认沿用无参版本。
+     * Tooltip 走这个重载，无参版本仍服务于 matchesRestriction 等实体判定路径。
+     */
+    @Nullable
+    public List<String> getWeaponTypeRestriction(ItemStack stack) {
+        return getWeaponTypeRestriction();
+    }
 }

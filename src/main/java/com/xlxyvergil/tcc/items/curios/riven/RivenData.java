@@ -98,8 +98,6 @@ public final class RivenData {
             tag.putInt(KEY_LOCK, this.lockMask);
         });
         stack.set(DataComponents.CUSTOM_NAME, this.displayName());
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new net.minecraft.world.item.component.CustomModelData(this.type.ordinal() + 1));
     }
 
     public static void clear(ItemStack stack) {
@@ -229,14 +227,8 @@ public final class RivenData {
             lines.add(Component.translatable("riven.affix." + affix.id()).withStyle(color)
                     .append(Component.literal(" " + amount).withStyle(color)));
         }
-        // 通用裂罅没有枪械限制，也要显式写出“限定枪械：全部”，避免玩家以为是漏了显示。
-        if (this.type == RivenType.GENERAL) {
-            lines.add(Component.translatable("riven.locked_type_all").withStyle(ChatFormatting.DARK_GRAY));
-        } else {
-            lines.add(Component.translatable("riven.locked_type",
-                    Component.translatable("riven.type." + this.type.id()))
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        }
+        // 「限定：/全枪械」由 CurioFusionTooltipHandler 依 getWeaponTypeRestriction 统一插入到稀有度之后，
+        // 这里不再自己拼，避免位置跑到词条后面、写法也和普通饰品不一致。
         return lines;
     }
 }
