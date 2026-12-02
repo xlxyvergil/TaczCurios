@@ -2,6 +2,7 @@ package com.xlxyvergil.tcc.client;
 
 import com.xlxyvergil.tcc.TaczCurios;
 import com.xlxyvergil.tcc.items.BaseCurioItem;
+import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.GunTypeChecker;
 import net.minecraft.client.gui.Font;
@@ -104,6 +105,7 @@ public class CurioFusionTooltipHandler {
         if (rarity == Rarity.UNCOMMON)  return "tcc.tooltip.rarity.uncommon";
         if (rarity == Rarity.RARE)      return "tcc.tooltip.rarity.rare";
         if (rarity == Rarity.EPIC)      return "tcc.tooltip.rarity.epic";
+        if (rarity == TccItems.RIFT_LEGACY) return "tcc.tooltip.rarity.starlight";
         // RIFT 或其它自定义稀有度
         return "tcc.tooltip.rarity.rift";
     }

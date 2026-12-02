@@ -4,7 +4,7 @@ import com.xlxyvergil.tcc.util.FusionData;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * tcc 饰品基类，处理可升级（融合等级）饰品的等级效果换算：满级返回满级配置值，低等级按比例衰减。
+ * tcc 饰品基类，处理可升级（融合等级）饰品的等级效果换算：0 级返回 0 级基础配置值，等级线性增长。
  */
 public abstract class TccCurioItem extends BaseCurioItem {
     public TccCurioItem(Properties properties) {
@@ -12,9 +12,9 @@ public abstract class TccCurioItem extends BaseCurioItem {
     }
 
     /**
-     * 按当前融合等级换算满级配置值。
+     * 按当前融合等级换算 0 级基础配置值。
      */
-    protected final double fusedValue(double maxValue, ItemStack stack) {
-        return FusionData.from(stack).getActualValue(maxValue);
+    protected final double fusedValue(double baseValue, ItemStack stack) {
+        return FusionData.from(stack).getActualValue(baseValue);
     }
 }

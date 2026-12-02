@@ -59,6 +59,7 @@ public class TaczCurios
         });
 
         TccMenus.MENU_TYPES.register(modEventBus);
+        TccBlockEntities.init(modEventBus);
         TccCreativeTab.CREATIVE_MODE_TABS.register(modEventBus);
         TccMobEffects.MOB_EFFECTS.register(modEventBus);
         TccAttributes.register(modEventBus);
@@ -67,6 +68,11 @@ public class TaczCurios
 
         
         MinecraftForge.EVENT_BUS.register(this);
+
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent event) -> {
+            event.addListener(com.xlxyvergil.tcc.items.curios.riven.RivenPoolManager.INSTANCE);
+            event.addListener(com.xlxyvergil.tcc.datapack.KuvaConversionManager.INSTANCE);
+        });
         
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer sp) {

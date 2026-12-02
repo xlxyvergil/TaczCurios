@@ -625,16 +625,24 @@ public class TaczCuriosConfig {
         public final ForgeConfigSpec.DoubleValue conditionOverloadPerHarmful;
         public final ForgeConfigSpec.DoubleValue sacrificeSetBonus;
 
-        public final ForgeConfigSpec.DoubleValue fusionGrowthCoefficient;
         public final ForgeConfigSpec.IntValue fusionEbcCommon;
         public final ForgeConfigSpec.IntValue fusionEbcUncommon;
         public final ForgeConfigSpec.IntValue fusionEbcRare;
         public final ForgeConfigSpec.IntValue fusionEbcEpic;
+        public final ForgeConfigSpec.IntValue fusionEbcRift;
         public final ForgeConfigSpec.IntValue fusionMaxLevelCommon;
         public final ForgeConfigSpec.IntValue fusionMaxLevelUncommon;
         public final ForgeConfigSpec.IntValue fusionMaxLevelRare;
         public final ForgeConfigSpec.IntValue fusionMaxLevelEpic;
+        public final ForgeConfigSpec.IntValue fusionMaxLevelRift;
+        /** 不参与融合等级缩放的属性注册名列表（开关 / 阈值类属性）。 */
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> levelScaleAttributeBlacklist;
         public final ForgeConfigSpec.IntValue fusionVesselCapacity;
+
+        public final ForgeConfigSpec.DoubleValue rivenNetherChance;
+        public final ForgeConfigSpec.DoubleValue rivenEndChance;
+        public final ForgeConfigSpec.DoubleValue rivenAncientCityChance;
+        public final ForgeConfigSpec.BooleanValue rivenAncientCityIsNetherRatio;
 
         
         public final ForgeConfigSpec.IntValue fusionVesselNetherMin;
@@ -910,55 +918,55 @@ public class TaczCuriosConfig {
             
             builder.comment("膛线饰品配置").push("rifling");
             riflingDamageBoost = builder
-                    .comment("特定枪械伤害加成 (默认: 1.65 = 165%)")
-                    .defineInRange("damageBoost", 1.65, -1, 100);
+                    .comment("特定枪械伤害加成 (0 级基础值: 0.15 = 15%)")
+                    .defineInRange("damageBoost", 0.15, -1, 100);
             builder.pop();
             
             
             builder.comment("分裂膛室饰品配置").push("split_chamber");
             splitChamberBulletCountBoost = builder
-                    .comment("弹头数量加成 (默认: 0.9 = 90%)")
-                    .defineInRange("bulletCountBoost", 0.9, -1, 100);
+                    .comment("弹头数量加成 (0 级基础值: 0.069 = 6.9%)")
+                    .defineInRange("bulletCountBoost", 0.07, -1, 100);
             builder.pop();
             
             
             builder.comment("卑劣加速饰品配置").push("despicable_acceleration");
             despicableAccelerationFireRateBoost = builder
-                    .comment("射击速度加成 (默认: +0.9 = +90%)")
-                    .defineInRange("fireRateBoost", 0.9, -1, 100);
+                    .comment("射击速度加成 (0 级基础值: 0.069 = 6.9%)")
+                    .defineInRange("fireRateBoost", 0.07, -1, 100);
             despicableAccelerationDamageReduction = builder
-                    .comment("伤害降低 (默认: -0.15 = -15%)")
-                    .defineInRange("damageReduction", -0.15, -1, 0);
+                    .comment("伤害降低 (0 级基础值: -0.012 = -1.2%)")
+                    .defineInRange("damageReduction", -0.01, -1, 0);
             builder.pop();
             
             
             builder.comment("并合膛线饰品配置").push("merged_rifling");
             mergedRiflingDamageBoost = builder
-                    .comment("特定枪械伤害加成 (默认: 1.55 = 155%)")
-                    .defineInRange("damageBoost", 1.55, -1, 100);
+                    .comment("特定枪械伤害加成 (0 级基础值: 0.119 = 11.9%)")
+                    .defineInRange("damageBoost", 0.12, -1, 100);
             mergedRiflingMovementSpeedBoost = builder
-                    .comment("持枪移动速度加成 (默认: 0.25 = 25%)")
-                    .defineInRange("movementSpeedBoost", 0.25, -1, 100);
+                    .comment("持枪移动速度加成 (0 级基础值: 0.019 = 1.9%)")
+                    .defineInRange("movementSpeedBoost", 0.02, -1, 100);
             builder.pop();
             
             
             builder.comment("合金钻头饰品配置").push("alloy_drill");
             alloyDrillArmorPenetrationBoost = builder
-                    .comment("护甲穿透加成 (默认: 2.0 = 200%)")
-                    .defineInRange("armorPenetrationBoost", 2.0, -1, 100);
+                    .comment("护甲穿透加成 (0 级基础值: 0.154 = 15.4%)")
+                    .defineInRange("armorPenetrationBoost", 0.15, -1, 100);
             builder.pop();
             
             
             builder.comment("我小心海也绝非鳝类饰品配置").push("careful_heart");
             carefulHeartLauncherDamageBoost = builder
-                    .comment("重型武器伤害加成 (默认: 1.5 = 150%)")
-                    .defineInRange("launcherDamageBoost", 1.5, -1, 100);
+                    .comment("重型武器伤害加成 (0 级基础值: 0.115 = 11.5%)")
+                    .defineInRange("launcherDamageBoost", 0.12, -1, 100);
             carefulHeartExplosionDamageBoost = builder
-                    .comment("爆炸伤害加成 (默认: 1.5 = 150%)")
-                    .defineInRange("explosionDamageBoost", 1.5, -1, 100);
+                    .comment("爆炸伤害加成 (0 级基础值: 0.115 = 11.5%)")
+                    .defineInRange("explosionDamageBoost", 0.12, -1, 100);
             carefulHeartExplosionRadiusBoost = builder
-                    .comment("爆炸范围加成 (默认: 1.5 = 150%)")
-                    .defineInRange("explosionRadiusBoost", 1.5, -1, 100);
+                    .comment("爆炸范围加成 (0 级基础值: 0.115 = 11.5%)")
+                    .defineInRange("explosionRadiusBoost", 0.12, -1, 100);
             carefulHeartExplosionEnabled = builder
                     .comment("爆炸启用属性 (默认: 2.0)")
                     .defineInRange("explosionEnabled", 2.0, -1, 100);
@@ -967,18 +975,18 @@ public class TaczCuriosConfig {
 
             
             builder.comment("关键延迟饰品配置").push("critical_delay");
-            criticalDelayCritChanceBoost = builder.comment("暴击几率加成 (默认: 2.0)").defineInRange("critChanceBoost", 2.0, -1, 100);
-            criticalDelayFireRateReduction = builder.comment("射速降低 (默认: -0.2)").defineInRange("fireRateReduction", -0.2, -1, 0);
+            criticalDelayCritChanceBoost = builder.comment("暴击几率加成 (0 级基础值: 0.15 = 15.4%)").defineInRange("critChanceBoost", 0.15, -1, 100);
+            criticalDelayFireRateReduction = builder.comment("射速降低 (0 级基础值: -0.02 = -1.5%)").defineInRange("fireRateReduction", -0.02, -1, 0);
             builder.pop();
             
             
             builder.comment("致命一击饰品配置").push("lethal_crit");
-            lethalCritCritChance = builder.comment("暴击几率加成 (默认: 1.5)").defineInRange("critChance", 1.5, -1, 100);
+            lethalCritCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.14 = 13.6%)").defineInRange("critChance", 0.14, -1, 100);
             builder.pop();
             
             
             builder.comment("弱点感应饰品配置").push("weakness_sense");
-            weaknessSenseCritDamage = builder.comment("暴击伤害加成 (默认: 1.2)").defineInRange("critDamage", 1.2, -1, 100);
+            weaknessSenseCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.09 = 9.2%)").defineInRange("critDamage", 0.09, -1, 100);
             builder.pop();
             
             
@@ -1000,34 +1008,34 @@ public class TaczCuriosConfig {
             
             
             builder.comment("镀层步枪才能饰品配置").push("gilded_rifle_aptitude");
-            gildedRifleAptitudePerHarmful = builder.comment("每负面效果种数增伤比例 (默认: 0.4)").defineInRange("perHarmful", 0.4, -1, 100);
+            gildedRifleAptitudePerHarmful = builder.comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)").defineInRange("perHarmful", 0.03, -1, 100);
             builder.pop();
             
             
             builder.comment("镀层分裂膛室饰品配置").push("gilded_split_chamber");
-            gildedSplitChamberBulletCountBase = builder.comment("基础弹头数量加成 (基础值: 0.8)").defineInRange("bulletCountBase", 0.8, -1, 100);
+            gildedSplitChamberBulletCountBase = builder.comment("基础弹头数量加成 (0 级基础值: 0.06 = 6.2%)").defineInRange("bulletCountBase", 0.06, -1, 100);
             gildedSplitChamberDuration = builder.comment("Buff持续时间(秒) (基础值: 20)").defineInRange("duration", 20, 1, 300);
             gildedSplitChamberMaxStacks = builder.comment("最大buff等级 (基础值: 60)").defineInRange("maxStacks", 60, 1, 200);
             builder.pop();
             
             
             builder.comment("破灭饰品配置").push("destruction");
-            destructionCritDamage = builder.comment("暴击伤害加成 (默认: 0.6)").defineInRange("critDamage", 0.6, -1, 100);
+            destructionCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.05 = 4.6%)").defineInRange("critDamage", 0.05, -1, 100);
             builder.pop();
             
             
             builder.comment("破灭Prime饰品配置").push("destruction_prime");
-            destructionPrimeCritDamage = builder.comment("暴击伤害加成 (默认: 1.1)").defineInRange("critDamage", 1.1, -1, 100);
+            destructionPrimeCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.09 = 8.5%)").defineInRange("critDamage", 0.09, -1, 100);
             builder.pop();
             
             
             builder.comment("雷筒饰品配置").push("thunder_barrel");
-            thunderBarrelCritChance = builder.comment("暴击几率加成 (默认: 0.9)").defineInRange("critChance", 0.9, -1, 100);
+            thunderBarrelCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.08 = 8.2%)").defineInRange("critChance", 0.08, -1, 100);
             builder.pop();
             
             
             builder.comment("雷筒Prime饰品配置").push("thunder_barrel_prime");
-            thunderBarrelPrimeCritChance = builder.comment("暴击几率加成 (默认: 1.65)").defineInRange("critChance", 1.65, -1, 100);
+            thunderBarrelPrimeCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.13 = 12.7%)").defineInRange("critChance", 0.13, -1, 100);
             builder.pop();
             
             
@@ -1042,40 +1050,40 @@ public class TaczCuriosConfig {
             
             
             builder.comment("镀层通晓霰弹枪饰品配置").push("gilded_shotgun_savvy");
-            gildedShotgunSavvyPerHarmful = builder.comment("每负面效果种数增伤比例 (默认: 0.4)").defineInRange("perHarmful", 0.4, -1, 100);
+            gildedShotgunSavvyPerHarmful = builder.comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)").defineInRange("perHarmful", 0.03, -1, 100);
             builder.pop();
             
             
             builder.comment("镀层地狱弹膛饰品配置").push("gilded_infernal_chamber");
-            gildedInfernalChamberBulletCountBase = builder.comment("基础弹头数量加成 (基础值: 1.1)").defineInRange("bulletCountBase", 1.1, -1, 100);
+            gildedInfernalChamberBulletCountBase = builder.comment("基础弹头数量加成 (0 级基础值: 0.09 = 8.5%)").defineInRange("bulletCountBase", 0.09, -1, 100);
             gildedInfernalChamberDuration = builder.comment("Buff持续时间(秒) (基础值: 20)").defineInRange("duration", 20, 1, 300);
             gildedInfernalChamberMaxStacks = builder.comment("最大buff等级 (基础值: 60)").defineInRange("maxStacks", 60, 1, 200);
             builder.pop();
             
             
             builder.comment("弱点专精饰品配置").push("weakness_mastery");
-            weaknessMasteryCritDamage = builder.comment("暴击伤害加成 (默认: 0.6)").defineInRange("critDamage", 0.6, -1, 100);
+            weaknessMasteryCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.06 = 5.5%)").defineInRange("critDamage", 0.06, -1, 100);
             builder.pop();
             
             
             builder.comment("弱点专精Prime饰品配置").push("weakness_mastery_prime");
-            weaknessMasteryPrimeCritDamage = builder.comment("暴击伤害加成 (默认: 1.1)").defineInRange("critDamage", 1.1, -1, 100);
+            weaknessMasteryPrimeCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.09 = 8.5%)").defineInRange("critDamage", 0.09, -1, 100);
             builder.pop();
             
             
             builder.comment("空尖弹饰品配置").push("hollow_point");
-            hollowPointCritDamage = builder.comment("暴击伤害加成 (默认: 0.6)").defineInRange("critDamage", 0.6, -1, 100);
-            hollowPointPistolDamageReduction = builder.comment("手枪伤害降低 (默认: -0.15)").defineInRange("pistolDamageReduction", -0.15, -1, 0);
+            hollowPointCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.05 = 4.6%)").defineInRange("critDamage", 0.05, -1, 100);
+            hollowPointPistolDamageReduction = builder.comment("手枪伤害降低 (0 级基础值: -0.01 = -1.2%)").defineInRange("pistolDamageReduction", -0.01, -1, 0);
             builder.pop();
             
             
             builder.comment("手枪精通饰品配置").push("pistol_mastery");
-            pistolMasteryCritChance = builder.comment("暴击几率加成 (默认: 1.2)").defineInRange("critChance", 1.2, -1, 100);
+            pistolMasteryCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.11 = 10.9%)").defineInRange("critChance", 0.11, -1, 100);
             builder.pop();
             
             
             builder.comment("手枪精通Prime饰品配置").push("pistol_mastery_prime");
-            pistolMasteryPrimeCritChance = builder.comment("暴击几率加成 (默认: 1.87)").defineInRange("critChance", 1.87, -1, 100);
+            pistolMasteryPrimeCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.14 = 14.4%)").defineInRange("critChance", 0.14, -1, 100);
             builder.pop();
             
             
@@ -1097,46 +1105,46 @@ public class TaczCuriosConfig {
             
             
             builder.comment("镀层准确射手饰品配置").push("gilded_marksman");
-            gildedMarksmanPerHarmful = builder.comment("每负面效果种数增伤比例 (默认: 0.4)").defineInRange("perHarmful", 0.4, -1, 100);
+            gildedMarksmanPerHarmful = builder.comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)").defineInRange("perHarmful", 0.03, -1, 100);
             builder.pop();
             
             
             builder.comment("镀层弹头扩散饰品配置").push("gilded_bullet_spread");
-            gildedBulletSpreadBulletCountBase = builder.comment("基础弹头数量加成 (基础值: 1.1)").defineInRange("bulletCountBase", 1.1, -1, 100);
+            gildedBulletSpreadBulletCountBase = builder.comment("基础弹头数量加成 (0 级基础值: 0.09 = 8.5%)").defineInRange("bulletCountBase", 0.09, -1, 100);
             gildedBulletSpreadDuration = builder.comment("Buff持续时间(秒) (基础值: 20)").defineInRange("duration", 20, 1, 300);
             gildedBulletSpreadMaxStacks = builder.comment("最大buff等级 (基础值: 48)").defineInRange("maxStacks", 48, 1, 200);
             builder.pop();
             
             
             builder.comment("斩铁饰品配置").push("steel_slash");
-            steelSlashCritChance = builder.comment("暴击几率加成 (默认: 1.2)").defineInRange("critChance", 1.2, -1, 100);
+            steelSlashCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.11 = 10.9%)").defineInRange("critChance", 0.11, -1, 100);
             builder.pop();
             
             
             builder.comment("肢解饰品配置").push("dismemberment");
-            dismembermentCritDamage = builder.comment("暴击伤害加成 (默认: 0.9)").defineInRange("critDamage", 0.9, -1, 100);
+            dismembermentCritDamage = builder.comment("暴击伤害加成 (0 级基础值: 0.08 = 8.2%)").defineInRange("critDamage", 0.08, -1, 100);
             builder.pop();
             
             
             builder.comment("牺牲压迫点饰品配置").push("sacrifice_oppression");
-            sacrificeOppressionMeleeDamage = builder.comment("近战伤害加成 (默认: 1.1)").defineInRange("meleeDamage", 1.1, -1, 100);
+            sacrificeOppressionMeleeDamage = builder.comment("近战伤害加成 (0 级基础值: 0.09 = 8.5%)").defineInRange("meleeDamage", 0.09, -1, 100);
             builder.pop();
             
             
             builder.comment("牺牲斩铁饰品配置").push("sacrifice_steel");
-            sacrificeSteelCritChance = builder.comment("暴击几率加成 (默认: 2.2)").defineInRange("critChance", 2.2, -1, 100);
+            sacrificeSteelCritChance = builder.comment("暴击几率加成 (0 级基础值: 0.17 = 16.9%)").defineInRange("critChance", 0.17, -1, 100);
             builder.pop();
             
             
             builder.comment("镀层斩铁饰品配置").push("gilded_steel_slash");
-            gildedSteelSlashCritChanceBase = builder.comment("基础暴击几率 (基础值: 1.1)").defineInRange("critChanceBase", 1.1, -1, 100);
+            gildedSteelSlashCritChanceBase = builder.comment("基础暴击几率 (0 级基础值: 0.09 = 8.5%)").defineInRange("critChanceBase", 0.09, -1, 100);
             gildedSteelSlashDuration = builder.comment("Buff持续时间(秒) (基础值: 20)").defineInRange("duration", 20, 1, 300);
             gildedSteelSlashMaxStacks = builder.comment("最大buff等级 (基础值: 48)").defineInRange("maxStacks", 48, 1, 200);
             builder.pop();
             
             
             builder.comment("异况超量饰品配置").push("condition_overload");
-            conditionOverloadPerHarmful = builder.comment("每负面效果种数增伤比例 (默认: 0.8)").defineInRange("perHarmful", 0.8, -1, 100);
+            conditionOverloadPerHarmful = builder.comment("每负面效果种数增伤比例 (0 级基础值: 0.06 = 6.2%)").defineInRange("perHarmful", 0.06, -1, 100);
             builder.pop();
             
             
@@ -1147,243 +1155,243 @@ public class TaczCuriosConfig {
             
         builder.comment("烈焰风暴饰品配置").push("blaze_storm");
         blazeStormExplosionRadiusBoost = builder
-                .comment("爆炸范围加成 (默认: 0.24 = 24%)")
-                .defineInRange("explosionRadiusBoost", 0.24, -1, 100);
+                .comment("爆炸范围加成 (0 级基础值: 0.018 = 1.8%)")
+                .defineInRange("explosionRadiusBoost", 0.02, -1, 100);
         blazeStormExplosionDamageBoost = builder
-                .comment("爆炸伤害加成 (默认: 0.24 = 24%)")
-                .defineInRange("explosionDamageBoost", 0.24, -1, 100);
+                .comment("爆炸伤害加成 (0 级基础值: 0.018 = 1.8%)")
+                .defineInRange("explosionDamageBoost", 0.02, -1, 100);
         blazeStormExplosionEnabled = builder
-                .comment("爆炸启用属性 (默认: 2.0)")
+                .comment("爆炸启用开关（不随融合等级缩放；属性 > 2.0 判定为开启）")
                 .defineInRange("explosionEnabled", 2.0, -1, 100);
         builder.pop();
         
         
         builder.comment("烈焰风暴Prime饰品配置").push("blaze_storm_prime");
         blazeStormPrimeExplosionRadiusBoost = builder
-                .comment("爆炸范围加成 (默认: 0.66 = 66%)")
-                .defineInRange("explosionRadiusBoost", 0.66, -1, 100);
+                .comment("爆炸范围加成 (0 级基础值: 0.051 = 5.1%)")
+                .defineInRange("explosionRadiusBoost", 0.05, -1, 100);
         blazeStormPrimeExplosionDamageBoost = builder
-                .comment("爆炸伤害加成 (默认: 0.66 = 66%)")
-                .defineInRange("explosionDamageBoost", 0.66, -1, 100);
+                .comment("爆炸伤害加成 (0 级基础值: 0.051 = 5.1%)")
+                .defineInRange("explosionDamageBoost", 0.05, -1, 100);
         blazeStormPrimeExplosionEnabled = builder
-                .comment("爆炸启用属性 (默认: 2.0)")
+                .comment("爆炸启用开关（不随融合等级缩放；属性 > 2.0 判定为开启）")
                 .defineInRange("explosionEnabled", 2.0, -1, 100);
         builder.pop();
             
             
             builder.comment("撕裂Prime饰品配置").push("ripping_prime");
             rippingPrimeFireRateBoost = builder
-                    .comment("射速加成 (默认: 0.55 = 55%)")
-                    .defineInRange("fireRateBoost", 0.55, -1, 100);
+                    .comment("射速加成 (0 级基础值: 0.042 = 4.2%)")
+                    .defineInRange("fireRateBoost", 0.04, -1, 100);
             rippingPrimePenetrationBoost = builder
-                    .comment("穿透加成 (默认: 2.2)")
-                    .defineInRange("penetrationBoost", 2.2, -1, 100);
+                    .comment("穿透加成 (0 级基础值: 0.169 = 16.9%)")
+                    .defineInRange("penetrationBoost", 0.17, -1, 100);
             builder.pop();
             
             
             builder.comment("抵近射击Prime饰品配置").push("close_combat_prime");
             closeCombatPrimeShotgunDamageBoost = builder
-                    .comment("霰弹枪伤害加成 (默认: 1.65 = 165%)")
-                    .defineInRange("shotgunDamageBoost", 1.65, -1, 100);
+                    .comment("霰弹枪伤害加成 (0 级基础值: 0.127 = 12.7%)")
+                    .defineInRange("shotgunDamageBoost", 0.13, -1, 100);
             builder.pop();
             
             
             builder.comment("极恶精准饰品配置").push("evil_accuracy");
             evilAccuracyRecoilReduction = builder
-                    .comment("后坐力降低 (默认: -0.9 = -90%)")
-                    .defineInRange("recoilReduction", -0.9, -1, 1);
+                    .comment("后坐力降低 (0 级基础值: -0.069 = -6.9%)")
+                    .defineInRange("recoilReduction", -0.07, -1, 1);
             evilAccuracyFireRateReduction = builder
-                    .comment("射速降低 (默认: -0.36 = -36%)")
-                    .defineInRange("fireRateReduction", -0.36, -1, 0);
+                    .comment("射速降低 (0 级基础值: -0.028 = -2.8%)")
+                    .defineInRange("fireRateReduction", -0.03, -1, 0);
             builder.pop();
             
             
             builder.comment("极限速度饰品配置").push("limit_speed");
             limitSpeedBulletSpeedBoost = builder
-                    .comment("弹药速度加成 (默认: 0.6 = 60%)")
-                    .defineInRange("bulletSpeedBoost", 0.6, -1, 100);
+                    .comment("弹药速度加成 (0 级基础值: 0.055 = 5.5%)")
+                    .defineInRange("bulletSpeedBoost", 0.06, -1, 100);
             builder.pop();
             
             
             builder.comment("凶恶延伸饰品配置").push("ferocious_extension");
             ferociousExtensionRangeBoost = builder
-                    .comment("子弹射程加成 (默认: 1.2 = 120%)")
-                    .defineInRange("rangeBoost", 1.2, -1, 100);
+                    .comment("子弹射程加成 (0 级基础值: 0.109 = 10.9%)")
+                    .defineInRange("rangeBoost", 0.11, -1, 100);
             builder.pop();
             
             
             builder.comment("抵近射击饰品配置").push("close_range_shot");
             closeRangeShotDamageBoost = builder
-                    .comment("霰弹枪伤害加成 (默认: 0.9 = 90%)")
-                    .defineInRange("damageBoost", 0.9, -1, 100);
+                    .comment("霰弹枪伤害加成 (0 级基础值: 0.082 = 8.2%)")
+                    .defineInRange("damageBoost", 0.08, -1, 100);
             builder.pop();
             
             
             builder.comment("重装火力饰品配置").push("heavy_firepower");
             heavyFirepowerDamageBoost = builder
-                    .comment("手枪伤害加成 (默认: +1.65 = +165%)")
-                    .defineInRange("damageBoost", 1.65, -1, 100);
+                    .comment("手枪伤害加成 (0 级基础值: 0.127 = 12.7%)")
+                    .defineInRange("damageBoost", 0.13, -1, 100);
             heavyFirepowerAccuracyReduction = builder
-                    .comment("扩散程度增加 (默认: +0.55 = +55%)")
-                    .defineInRange("accuracyReduction", 0.55, -1, 1);
+                    .comment("扩散程度增加 (0 级基础值: +0.042 = +4.2%)")
+                    .defineInRange("accuracyReduction", 0.04, -1, 1);
             builder.pop();
             
             
             builder.comment("黄蜂蜇刺饰品配置").push("wasp_stinger");
             waspStingerDamageBoost = builder
-                    .comment("手枪伤害加成 (默认: 2.2 = 220%)")
-                    .defineInRange("damageBoost", 2.2, -1, 100);
+                    .comment("手枪伤害加成 (0 级基础值: 0.2 = 20%)")
+                    .defineInRange("damageBoost", 0.2, -1, 100);
             builder.pop();
             
             
             builder.comment("预言契约饰品配置").push("prophecy_pact");
             prophecyPactDamageBoost = builder
-                    .comment("手枪伤害加成 (默认: 0.9 = 90%)")
-                    .defineInRange("damageBoost", 0.9, -1, 100);
+                    .comment("手枪伤害加成 (0 级基础值: 0.082 = 8.2%)")
+                    .defineInRange("damageBoost", 0.08, -1, 100);
             builder.pop();
             
             
             builder.comment("恶性扩散饰品配置").push("malignant_spread");
             malignantSpreadDamageBoost = builder
-                    .comment("霰弹枪伤害加成 (默认: +1.65 = +165%)")
-                    .defineInRange("damageBoost", 1.65, -1, 100);
+                    .comment("霰弹枪伤害加成 (0 级基础值: 0.127 = 12.7%)")
+                    .defineInRange("damageBoost", 0.13, -1, 100);
             malignantSpreadAccuracyReduction = builder
-                    .comment("扩散程度增加 (默认: +0.55 = +55%)")
-                    .defineInRange("accuracyReduction", 0.55, -1, 1);
+                    .comment("扩散程度增加 (0 级基础值: +0.042 = +4.2%)")
+                    .defineInRange("accuracyReduction", 0.04, -1, 1);
             builder.pop();
             
             
             builder.comment("膛室饰品配置").push("chamber");
             chamberSniperDamageBoost = builder
-                    .comment("狙击枪伤害加成 (默认: 0.4 = 40%)")
-                    .defineInRange("sniperDamageBoost", 0.4, -1, 100);
+                    .comment("狙击枪伤害加成 (0 级基础值: 0.031 = 3.1%)")
+                    .defineInRange("sniperDamageBoost", 0.03, -1, 100);
             builder.pop();
             
             
             builder.comment("膛室Prime饰品配置").push("chamber_prime");
             chamberPrimeSniperDamageBoost = builder
-                    .comment("狙击枪伤害加成 (默认: 1.0 = 100%)")
-                    .defineInRange("sniperDamageBoost", 1.0, -1, 100);
+                    .comment("狙击枪伤害加成 (0 级基础值: 0.077 = 7.7%)")
+                    .defineInRange("sniperDamageBoost", 0.08, -1, 100);
             builder.pop();
             
             
             builder.comment("战术上膛饰品配置").push("tactical_reload");
             tacticalReloadSpeedBoost = builder
-                    .comment("霰弹枪装填时间加成 (默认: -0.6 = -60%)")
-                    .defineInRange("reloadSpeedBoost", -0.6, -1, 100);
+                    .comment("霰弹枪装填时间加成 (0 级基础值: -0.055 = -5.5%)")
+                    .defineInRange("reloadSpeedBoost", -0.06, -1, 100);
             builder.pop();
             
             
             builder.comment("过载弹匣饰品配置").push("overloaded_magazine");
             overloadedMagazineCapacityBoost = builder
-                    .comment("霰弹枪弹匣容量加成 (默认: +0.6 = +60%)")
-                    .defineInRange("capacityBoost", 0.6, -1, 100);
+                    .comment("霰弹枪弹匣容量加成 (0 级基础值: 0.046 = 4.6%)")
+                    .defineInRange("capacityBoost", 0.05, -1, 100);
             overloadedMagazineReloadSpeedReduction = builder
-                    .comment("装填时间增加 (默认: +0.18 = +18%)")
-                    .defineInRange("reloadSpeedReduction", 0.18, -1, 1);
+                    .comment("装填时间增加 (0 级基础值: +0.014 = +1.4%)")
+                    .defineInRange("reloadSpeedReduction", 0.01, -1, 1);
             builder.pop();
             
             
             builder.comment("地狱弹膛饰品配置").push("infernal_chamber");
             infernalChamberBulletCountBoost = builder
-                    .comment("霰弹枪弹头数量加成 (默认: 1.2 = 120%)")
-                    .defineInRange("bulletCountBoost", 1.2, -1, 100);
+                    .comment("霰弹枪弹头数量加成 (0 级基础值: 0.092 = 9.2%)")
+                    .defineInRange("bulletCountBoost", 0.09, -1, 100);
             builder.pop();
             
             
             builder.comment("持续火力饰品配置").push("sustained_fire");
             sustainedFireReloadSpeedBoost = builder
-                    .comment("手枪装填时间加成 (默认: -0.48 = -48%)")
-                    .defineInRange("reloadSpeedBoost", -0.48, -1, 100);
+                    .comment("手枪装填时间加成 (0 级基础值: -0.044 = -4.4%)")
+                    .defineInRange("reloadSpeedBoost", -0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("感染弹匣饰品配置").push("infected_magazine");
             infectedMagazineCapacityBoost = builder
-                    .comment("手枪弹匣容量加成 (默认: +0.6 = +60%)")
-                    .defineInRange("capacityBoost", 0.6, -1, 100);
+                    .comment("手枪弹匣容量加成 (0 级基础值: 0.046 = 4.6%)")
+                    .defineInRange("capacityBoost", 0.05, -1, 100);
             infectedMagazineReloadSpeedReduction = builder
-                    .comment("装填时间增加 (默认: +0.3 = +30%)")
-                    .defineInRange("reloadSpeedReduction", 0.3, -1, 1);
+                    .comment("装填时间增加 (0 级基础值: +0.023 = +2.3%)")
+                    .defineInRange("reloadSpeedReduction", 0.02, -1, 1);
             builder.pop();
             
             
             builder.comment("致命洪流饰品配置").push("deadly_surge");
             deadlySurgeFireRateBoost = builder
-                    .comment("手枪射速加成 (默认: 0.6 = 60%)")
-                    .defineInRange("fireRateBoost", 0.6, -1, 100);
+                    .comment("手枪射速加成 (0 级基础值: 0.046 = 4.6%)")
+                    .defineInRange("fireRateBoost", 0.05, -1, 100);
             deadlySurgeBulletCountBoost = builder
-                    .comment("弹头数量加成 (默认: 0.6 = 60%)")
-                    .defineInRange("bulletCountBoost", 0.6, -1, 100);
+                    .comment("弹头数量加成 (0 级基础值: 0.046 = 4.6%)")
+                    .defineInRange("bulletCountBoost", 0.05, -1, 100);
             builder.pop();
             
             
             builder.comment("弹头扩散饰品配置").push("bullet_spread");
             bulletSpreadBulletCountBoost = builder
-                    .comment("手枪弹头数量加成 (默认: 1.2 = 120%)")
-                    .defineInRange("bulletCountBoost", 1.2, -1, 100);
+                    .comment("手枪弹头数量加成 (0 级基础值: 0.092 = 9.2%)")
+                    .defineInRange("bulletCountBoost", 0.09, -1, 100);
             builder.pop();
             
             
             builder.comment("压迫点饰品配置").push("oppression_point");
             oppressionPointMeleeDamageBoost = builder
-                    .comment("近战伤害加成 (默认: 1.2 = 120%)")
-                    .defineInRange("meleeDamageBoost", 1.2, -1, 100);
+                    .comment("近战伤害加成 (0 级基础值: 0.109 = 10.9%)")
+                    .defineInRange("meleeDamageBoost", 0.11, -1, 100);
             builder.pop();
             
             
             builder.comment("压迫点Prime饰品配置").push("oppression_point_prime");
             oppressionPointPrimeMeleeDamageBoost = builder
-                    .comment("近战伤害加成 (默认: 1.65 = 165%)")
-                    .defineInRange("meleeDamageBoost", 1.65, -1, 100);
+                    .comment("近战伤害加成 (0 级基础值: 0.127 = 12.7%)")
+                    .defineInRange("meleeDamageBoost", 0.13, -1, 100);
             builder.pop();
             
             
             builder.comment("爆发装填饰品配置").push("burst_reload");
             burstReloadReloadSpeedBoost = builder
-                    .comment("装填时间加成 (默认: -0.3 = -30%)")
-                    .defineInRange("reloadSpeedBoost",-0.3, -1, 100);
+                    .comment("装填时间加成 (0 级基础值: -0.027 = -2.7%)")
+                    .defineInRange("reloadSpeedBoost",-0.03, -1, 100);
             builder.pop();
             
             
             builder.comment("剑风饰品配置").push("sword_wind");
             swordWindMeleeRangeBoost = builder
-                    .comment("近战距离加成 (默认: 1.1)")
-                    .defineInRange("meleeRangeBoost", 1.1, -1, 100);
+                    .comment("近战距离加成 (0 级基础值: 0.1 = 10%)")
+                    .defineInRange("meleeRangeBoost", 0.1, -1, 100);
             builder.pop();
             
             
             builder.comment("剑风Prime饰品配置").push("sword_wind_prime");
             swordWindPrimeMeleeRangeBoost = builder
-                    .comment("近战距离加成 (默认: 3)")
-                    .defineInRange("meleeRangeBoost", 3.0, -1, 100);
+                    .comment("近战距离加成 (0 级基础值: 0.231 = 23.1%)")
+                    .defineInRange("meleeRangeBoost", 0.23, -1, 100);
             builder.pop();
             
             
             builder.comment("腐败弹匣饰品配置").push("corrupt_magazine");
             corruptMagazineCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: +0.66 = +66%)")
-                    .defineInRange("capacityBoost", 0.66, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: +0.051 = +5.1%)")
+                    .defineInRange("capacityBoost", 0.05, -1, 100);
             corruptMagazineReloadSpeedReduction = builder
-                    .comment("装填时间增加 (默认: +0.33 = +33%)")
-                    .defineInRange("reloadSpeedReduction", 0.33, -1, 1);
+                    .comment("装填时间增加 (0 级基础值: +0.025 = +2.5%)")
+                    .defineInRange("reloadSpeedReduction", 0.03, -1, 1);
             builder.pop();
             
             
             builder.comment("重口径饰品配置").push("heavy_caliber_tag");
             heavyCaliberTagDamageBoost = builder
-                    .comment("特定枪械伤害加成 (默认: +1.65 = +165%)")
-                    .defineInRange("damageBoost", 1.65, -1, 100);
+                    .comment("特定枪械伤害加成 (0 级基础值: +0.127 = +12.7%)")
+                    .defineInRange("damageBoost", 0.13, -1, 100);
             heavyCaliberTagInaccuracyBoost = builder
-                    .comment("扩散程度加成 (默认: +0.55 = +55%)")
-                    .defineInRange("inaccuracyBoost", 0.55, -1, 100);
+                    .comment("扩散程度加成 (0 级基础值: +0.042 = +4.2%)")
+                    .defineInRange("inaccuracyBoost", 0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("红-有-三饰品配置").push("red_movement_tag");
             redMovementTagSpeedBoost = builder
-                    .comment("移动速度加成 (默认: 1.5 = 150%)")
-                    .defineInRange("speedBoost", 1.5, -1, 100);
+                    .comment("移动速度加成 (0 级基础值: 0.136 = 13.6%)")
+                    .defineInRange("speedBoost", 0.14, -1, 100);
             builder.pop();
             
             
@@ -1479,8 +1487,8 @@ public class TaczCuriosConfig {
             
             builder.comment("士兵基础挂牌饰品配置").push("soldier_basic_tag");
             soldierBasicTagDamageBoost = builder
-                    .comment("通用枪械伤害加成 (默认: 0.3 = 30%)")
-                    .defineInRange("damageBoost", 0.3, -1, 100);
+                    .comment("通用枪械伤害加成 (0 级基础值: 0.027 = 2.7%)")
+                    .defineInRange("damageBoost", 0.03, -1, 100);
             builder.pop();
             
             
@@ -1489,82 +1497,82 @@ public class TaczCuriosConfig {
                     .comment("装填时间加成 (默认: -0.3 = -30%)")
                     .defineInRange("reloadSpeedBoost",-0.3, -1, 100);
             magazineBoostCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: 0.3 = 30%)")
-                    .defineInRange("capacityBoost", 0.3, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: 0.027 = 2.7%)")
+                    .defineInRange("capacityBoost", 0.03, -1, 100);
             builder.pop();
             
             
             builder.comment("士兵特定挂牌饰品配置").push("soldier_specific_tag");
             soldierSpecificTagDamageBoost = builder
-                    .comment("通用枪械伤害加成 (默认: 0.55 = 55%)")
-                    .defineInRange("damageBoost", 0.55, -1, 100);
+                    .comment("通用枪械伤害加成 (0 级基础值: 0.042 = 4.2%)")
+                    .defineInRange("damageBoost", 0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("乌拉尔银狼饰品配置").push("ural_wolf_tag");
             uralWolfTagHeadshotMultiplierBoost = builder
-                    .comment("爆头倍率加成 (默认: 1.5 = 150%)")
-                    .defineInRange("headshotMultiplierBoost", 1.5, -1, 100);
+                    .comment("爆头倍率加成 (0 级基础值: 0.136 = 13.6%)")
+                    .defineInRange("headshotMultiplierBoost", 0.14, -1, 100);
             builder.pop();
             
             
             builder.comment("耗竭装填饰品配置").push("depleted_reload");
             depletedReloadMagazineCapacityPenalty = builder
-                    .comment("弹匣容量减少 (默认: -0.6 = -60%)")
-                    .defineInRange("magazineCapacityPenalty", -0.6, -1, 0);
+                    .comment("弹匣容量减少 (0 级基础值: -0.046 = -4.6%)")
+                    .defineInRange("magazineCapacityPenalty", -0.05, -1, 0);
             depletedReloadReloadSpeedBoost = builder
-                    .comment("装填时间加成 (默认: -0.48 = -48%)")
-                    .defineInRange("reloadSpeedBoost", -0.48, -1, 100);
+                    .comment("装填时间加成 (0 级基础值: -0.037 = -3.7%)")
+                    .defineInRange("reloadSpeedBoost", -0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("爆发装填Prime饰品配置").push("burst_reload_prime");
             burstReloadPrimeReloadSpeedBoost = builder
-                    .comment("装填时间加成 (默认: -0.55 = -55%)")
-                    .defineInRange("reloadSpeedBoost", -0.55, -1, 100);
+                    .comment("装填时间加成 (0 级基础值: -0.042 = -4.2%)")
+                    .defineInRange("reloadSpeedBoost", -0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("战术上膛Prime饰品配置").push("tactical_reload_prime");
             tacticalReloadPrimeReloadSpeedBoost = builder
-                    .comment("装填时间加成 (默认: -0.9 = -90%)")
-                    .defineInRange("reloadSpeedBoost", -0.9, -1, 100);
+                    .comment("装填时间加成 (0 级基础值: -0.069 = -6.9%)")
+                    .defineInRange("reloadSpeedBoost", -0.07, -1, 100);
             builder.pop();
             
             
             builder.comment("霰弹扩充Prime饰品配置").push("shotgun_expansion_prime");
             shotgunExpansionPrimeCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: 1.1 = 110%)")
-                    .defineInRange("capacityBoost", 1.1, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: 0.085 = 8.5%)")
+                    .defineInRange("capacityBoost", 0.09, -1, 100);
             builder.pop();
             
             
             builder.comment("弹匣增幅Prime饰品配置").push("magazine_boost_prime");
             magazineBoostPrimeCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: 0.55 = 55%)")
-                    .defineInRange("capacityBoost", 0.55, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: 0.042 = 4.2%)")
+                    .defineInRange("capacityBoost", 0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("串联弹匣Prime饰品配置").push("tandem_magazine_prime");
             tandemMagazinePrimeCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: 0.55 = 55%)")
-                    .defineInRange("capacityBoost", 0.55, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: 0.042 = 4.2%)")
+                    .defineInRange("capacityBoost", 0.04, -1, 100);
             builder.pop();
             
             
             builder.comment("霰弹扩充饰品配置").push("shotgun_expansion");
             shotgunExpansionCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: 0.6 = 60%)")
-                    .defineInRange("capacityBoost", 0.6, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: 0.055 = 5.5%)")
+                    .defineInRange("capacityBoost", 0.06, -1, 100);
             builder.pop();
             
 
             
             builder.comment("串联弹匣饰品配置").push("tandem_magazine");
             tandemMagazineCapacityBoost = builder
-                    .comment("弹匣容量加成 (默认: 0.3 = 30%)")
-                    .defineInRange("capacityBoost", 0.3, -1, 100);
+                    .comment("弹匣容量加成 (0 级基础值: 0.027 = 2.7%)")
+                    .defineInRange("capacityBoost", 0.03, -1, 100);
             builder.pop();
             
             
@@ -2337,9 +2345,6 @@ public class TaczCuriosConfig {
 
             
             builder.comment("融合升级系统配置（饰品等级升级）").push("fusion_upgrade");
-            fusionGrowthCoefficient = builder
-                    .comment("属性增长系数 C。（1）正向饰品（buff/Effect）：实际值 = 基础值 × (1 + 等级 × C)，满级值受 C 影响。（2）反向饰品（属性修饰符）：配置存满级值，公式 = 满级值 × (1 + 等级 × C) / (1 + 最大等级 × C)，满级值锁定为配置值（默认: 0.6)")
-                    .defineInRange("growthCoefficient", 0.6, 0.01, 100.0);
             fusionEbcCommon = builder
                     .comment("COMMON 稀有度 EBC（基础内融核心消耗）(默认: 10)")
                     .defineInRange("ebc_common", 10, 1, 10000);
@@ -2356,10 +2361,10 @@ public class TaczCuriosConfig {
                     .comment("COMMON 稀有度封顶等级 (默认: 10)")
                     .defineInRange("maxLevel_common", 10, 0, 100);
             fusionMaxLevelUncommon = builder
-                    .comment("UNCOMMON 稀有度封顶等级 (默认: 8)")
+                    .comment("UNCOMMON 稀有度封顶等级 (默认: 10)")
                     .defineInRange("maxLevel_uncommon", 10, 0, 100);
             fusionMaxLevelRare = builder
-                    .comment("RARE 稀有度封顶等级 (默认: 10)")
+                    .comment("RARE 稀有度封顶等级 (默认: 12)")
                     .defineInRange("maxLevel_rare", 12, 0, 100);
             fusionMaxLevelEpic = builder
                     .comment("EPIC 稀有度封顶等级 (默认: 12)")
@@ -2367,6 +2372,34 @@ public class TaczCuriosConfig {
             fusionVesselCapacity = builder
                     .comment("融合容器容量上限（默认: 655200 = 4 × EPIC满级消耗）")
                     .defineInRange("fusionVesselCapacity", 655200, 1, Integer.MAX_VALUE);
+            fusionEbcRift = builder
+                    .comment("RIFT 稀有度（裂隙）EBC，与传说一致 (默认: 40)")
+                    .defineInRange("ebc_rift", 40, 1, 10000);
+            fusionMaxLevelRift = builder
+                    .comment("RIFT 稀有度（裂隙）封顶等级 (默认: 12)")
+                    .defineInRange("maxLevel_rift", 12, 0, 100);
+            levelScaleAttributeBlacklist = builder
+                    .comment("不参与融合等级缩放的属性注册名（开关 / 阈值类属性，例如 taa:explosion_enabled 这种 > 2.0 视为开启的）",
+                             "默认值：taa:explosion_enabled, taa:ignitefire, taa:silencenew, taa:explosion_knockbacknew, taa:explosion_destroy_blocknew")
+                    .defineListAllowEmpty("level_scale_blacklist",
+                            List.of("taa:explosion_enabled", "taa:ignitefire", "taa:silencenew",
+                                    "taa:explosion_knockbacknew", "taa:explosion_destroy_blocknew"),
+                            o -> o instanceof String);
+            builder.pop();
+
+            builder.comment("裂隙战利品生成配置").push("riven_loot");
+            rivenNetherChance = builder
+                    .comment("下界要塞/堡垒遗迹中出现未揭秘裂隙的几率（默认: 0.05 = 5%）")
+                    .defineInRange("netherChance", 0.05, 0.0, 1.0);
+            rivenEndChance = builder
+                    .comment("末地城战利品箱中出现未揭秘裂隙的几率（默认: 0.05 = 5%）")
+                    .defineInRange("endChance", 0.05, 0.0, 1.0);
+            rivenAncientCityChance = builder
+                    .comment("远古城市战利品箱中出现未揭秘裂隙的几率（默认: 0.04 = 4%）")
+                    .defineInRange("ancientCityChance", 0.04, 0.0, 1.0);
+            rivenAncientCityIsNetherRatio = builder
+                    .comment("远古城市是否沿用下界倍率（默认: true）")
+                    .define("ancientCityIsNetherRatio", true);
             builder.pop();
 
             

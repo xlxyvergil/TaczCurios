@@ -18,14 +18,19 @@ public class FusionUpgradeUtil {
 
     /**
      * 读取饰品当前等级；无 NBT 标签时返回 0（新饰品初始等级）。
+     * 安全夹取：下限 0；上限为该物品稀有度的封顶等级（仅 maxLevel > 0 时夹）。
      */
     public static int getLevel(ItemStack stack) {
         if (stack.isEmpty()) return 0;
         CompoundTag tag = stack.getTag();
+        int level = 0;
         if (tag != null && tag.contains(NBT_KEY_LEVEL)) {
-            return tag.getInt(NBT_KEY_LEVEL);
+            level = tag.getInt(NBT_KEY_LEVEL);
         }
-        return 0;
+        level = Math.max(0, level);
+        int maxLevel = getMaxLevel(stack.getItem().getRarity(stack));
+        if (maxLevel > 0) level = Math.min(level, maxLevel);
+        return level;
     }
 
     public static void setLevel(ItemStack stack, int level) {
@@ -34,14 +39,13 @@ public class FusionUpgradeUtil {
 
     // Config 读取
 
-    public static double getGrowthCoefficient() {
-        return TaczCuriosConfig.COMMON.fusionGrowthCoefficient.get();
-    }
-
     /**
      * 指定稀有度的封顶等级；RIFT 及非 tcc_slot 稀有度返回 0（不参与升级）。
      */
     public static int getMaxLevel(Rarity rarity) {
+        if (rarity == com.xlxyvergil.tcc.registries.TccItems.RIFT) {
+            return TaczCuriosConfig.COMMON.fusionMaxLevelRift.get();
+        }
         return switch (rarity) {
             case COMMON   -> TaczCuriosConfig.COMMON.fusionMaxLevelCommon.get();
             case UNCOMMON -> TaczCuriosConfig.COMMON.fusionMaxLevelUncommon.get();
@@ -55,6 +59,9 @@ public class FusionUpgradeUtil {
      * 指定稀有度的 EBC（基础内融核心消耗）。
      */
     public static int getEBC(Rarity rarity) {
+        if (rarity == com.xlxyvergil.tcc.registries.TccItems.RIFT) {
+            return TaczCuriosConfig.COMMON.fusionEbcRift.get();
+        }
         return switch (rarity) {
             case COMMON   -> TaczCuriosConfig.COMMON.fusionEbcCommon.get();
             case UNCOMMON -> TaczCuriosConfig.COMMON.fusionEbcUncommon.get();
@@ -66,23 +73,41 @@ public class FusionUpgradeUtil {
 
     // 公式计算
 
-    public static double getActualValue(double maxLevelValue, FusionData data) {
-        return getActualValue(maxLevelValue, data.level(), data.rarity());
+    public static double getActualValue(double baseValue, FusionData data) {
+        return getActualValue(baseValue, data.level(), data.rarity());
     }
 
     /**
-     * 按等级反推实际值并截断到 2 位小数：实际值 = 满级值 × (1 + 等级 × C) / (1 + 最大等级 × C)。
-     * Lv.0 为 满级值 / (1 + 最大等级 × C)，Lv.MAX 为满级值；maxLevel ≤ 1（不参与升级）时直接返回满级值。
+     * 按等级计算实际值并截断到 4 位小数：实际值 = 0 级基础值 × (等级 + 1)。
+     * Lv.0 为 0 级基础值；Lv.MAX 为 基础值 × (maxLevel + 1)。rarity 为 null（非可升级饰品）时直接返回基础值。
      * 截断而非四舍五入，保证 7.2% → 7%、-7.2% → -7%，与 tooltip 显示一致。
      */
-    public static double getActualValue(double maxLevelValue, int level, @Nullable Rarity rarity) {
-        if (rarity == null) return maxLevelValue;
-        int maxLevel = getMaxLevel(rarity);
-        if (maxLevel <= 1) return maxLevelValue;
-        double maxMultiplier = 1.0 + maxLevel * getGrowthCoefficient();
-        double levelMultiplier = 1.0 + level * getGrowthCoefficient();
-        double raw = maxLevelValue * levelMultiplier / maxMultiplier;
+    public static double getActualValue(double baseValue, int level, @Nullable Rarity rarity) {
+        if (rarity == null) return baseValue;
+        double raw = baseValue * (level + 1);
         return (int)(raw * 10000.0) / 10000.0;
+    }
+
+    /**
+     * 带属性注册名的等级缩放：属性在 level_scale_blacklist 中时原样返回基础值，不参与等级缩放。
+     */
+    public static double getActualValue(double baseValue, int level, @Nullable Rarity rarity, @Nullable String attributeId) {
+        if (attributeId != null && rarity != null && isLevelScaleExcluded(attributeId)) {
+            return baseValue;
+        }
+        return getActualValue(baseValue, level, rarity);
+    }
+
+    public static boolean isLevelScaleExcluded(@Nullable String attributeId) {
+        if (attributeId == null) return false;
+        try {
+            for (String id : TaczCuriosConfig.COMMON.levelScaleAttributeBlacklist.get()) {
+                if (attributeId.equals(id)) return true;
+            }
+        } catch (Exception ignored) {
+            // 配置未加载时按不排除处理
+        }
+        return false;
     }
 
     /**
@@ -99,6 +124,9 @@ public class FusionUpgradeUtil {
      * 分解产出 CoreFusion 数量：COMMON 为 (10/3)×等级+5，UNCOMMON 为 7.5×等级+10，RARE 为 12.5×等级+15，EPIC 为 (1+等级)×20。
      */
     public static int getDecompositionOutput(Rarity rarity, int level) {
+        if (rarity == com.xlxyvergil.tcc.registries.TccItems.RIFT) {
+            return (1 + level) * 20;
+        }
         return switch (rarity) {
             case COMMON   -> (int) Math.floor((10.0 / 3.0) * level + 5);
             case UNCOMMON -> (int) Math.floor(7.5 * level + 10);

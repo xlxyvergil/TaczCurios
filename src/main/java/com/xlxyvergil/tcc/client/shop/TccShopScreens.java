@@ -1,6 +1,8 @@
 package com.xlxyvergil.tcc.client.shop;
 
 import com.xlxyvergil.tcc.TaczCurios;
+import com.xlxyvergil.tcc.client.menu.KuvaSiphonScreen;
+import com.xlxyvergil.tcc.client.menu.RivenWorkbenchScreen;
 import com.xlxyvergil.tcc.registries.TccMenus;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.api.distmarker.Dist;
@@ -20,6 +22,10 @@ public final class TccShopScreens {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(TccMenus.TESHIN_SHOP.get(), TeshinShopScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(TccMenus.TESHIN_SHOP.get(), TeshinShopScreen::new);
+            MenuScreens.register(TccMenus.RIVEN_WORKBENCH.get(), RivenWorkbenchScreen::new);
+            MenuScreens.register(TccMenus.KUVA_SIPHON.get(), KuvaSiphonScreen::new);
+        });
     }
 }
