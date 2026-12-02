@@ -5,6 +5,7 @@ import com.xlxyvergil.tcc.recipe.CollapseCrystalCraftRecipeSerializer;
 import com.xlxyvergil.tcc.recipe.FusionUpgradeRecipeSerializer;
 import com.xlxyvergil.tcc.recipe.FusionVesselCombineRecipeSerializer;
 import com.xlxyvergil.tcc.recipe.JiuChanZhiYuanCraftRecipeSerializer;
+import com.xlxyvergil.tcc.recipe.KuvaConversionRecipeSerializer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -26,4 +27,7 @@ public class TccRecipeSerializers {
 
     public static final DeferredHolder<RecipeSerializer<?>, JiuChanZhiYuanCraftRecipeSerializer> JIU_CHAN_ZHI_YUAN_CRAFT =
             RECIPE_SERIALIZERS.register("jiu_chan_zhi_yuan_craft", JiuChanZhiYuanCraftRecipeSerializer::new);
+
+    public static final DeferredHolder<RecipeSerializer<?>, KuvaConversionRecipeSerializer> KUVA_CONVERSION =
+            RECIPE_SERIALIZERS.register("kuva_conversion", KuvaConversionRecipeSerializer::new);
 }

@@ -2,7 +2,9 @@ package com.xlxyvergil.tcc.jei;
 
 import com.xlxyvergil.tcc.TaczCurios;
 import com.xlxyvergil.tcc.evolution.AchievementDefinitions;
+import com.xlxyvergil.tcc.registries.TccBlocks;
 import com.xlxyvergil.tcc.registries.TccItems;
+import com.xlxyvergil.tcc.registries.TccRecipeTypes;
 import com.xlxyvergil.tcc.util.CollapseCrystalData;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -10,11 +12,13 @@ import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +43,8 @@ public class TccJeiPlugin implements IModPlugin {
         IJeiHelpers jeiHelpers = registration.getJeiHelpers();
         registration.addRecipeCategories(
                 new EvolutionRecipeCategory(jeiHelpers.getGuiHelper()),
-                new CollapseCrystalRecipeCategory(jeiHelpers.getGuiHelper())
+                new CollapseCrystalRecipeCategory(jeiHelpers.getGuiHelper()),
+                new KuvaConversionRecipeCategory(jeiHelpers.getGuiHelper())
         );
     }
 
@@ -47,6 +52,15 @@ public class TccJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(EvolutionRecipeCategory.TYPE, getEvolutionRecipes());
         registration.addRecipes(CollapseCrystalRecipeCategory.TYPE, getCollapseRecipes());
+        // 赤毒转换表本身已经是原版配方，客户端直接从同步下来的配方表读取。
+        if (Minecraft.getInstance().level != null) {
+            registration.addRecipes(KuvaConversionRecipeCategory.TYPE,
+                    Minecraft.getInstance().level.getRecipeManager()
+                            .getAllRecipesFor(TccRecipeTypes.KUVA_CONVERSION.get())
+                            .stream()
+                            .map(RecipeHolder::value)
+                            .toList());
+        }
     }
 
     @Override
@@ -54,6 +68,8 @@ public class TccJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(TccItems.COLLAPSE_CRYSTAL), CollapseCrystalRecipeCategory.TYPE);
         // 进化路径只注册一个代表性催化剂，避免左侧催化剂栏堆叠过多物品
         registration.addRecipeCatalyst(new ItemStack(TccItems.SHIJIE_FANYAN), EvolutionRecipeCategory.TYPE);
+        // 赤毒转换的催化剂就是裂罅工作台本身
+        registration.addRecipeCatalyst(new ItemStack(TccBlocks.RIVEN_WORKBENCH_ITEM), KuvaConversionRecipeCategory.TYPE);
     }
 
     private List<EvolutionRecipe> getEvolutionRecipes() {

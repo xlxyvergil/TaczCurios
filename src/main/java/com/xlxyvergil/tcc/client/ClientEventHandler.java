@@ -19,6 +19,11 @@ import top.theillusivec4.curios.api.event.SlotModifiersUpdatedEvent;
 @EventBusSubscriber(value = Dist.CLIENT, modid = TaczCurios.MODID)
 public class ClientEventHandler {
     
+    static {
+        // 客户端也从原版配方表取赤毒转换数据（配方由服务端正常同步）。
+        com.xlxyvergil.tcc.datapack.KuvaConversionManager.registerClientSource(ClientRecipeSource::recipes);
+    }
+    
     @SubscribeEvent
     public static void onCurioChanged(SlotModifiersUpdatedEvent event) {
         CurioSearchHelper.invalidate(event.getEntity());

@@ -1,101 +1,47 @@
 package com.xlxyvergil.tcc.datapack;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.xlxyvergil.tcc.recipe.KuvaConversionRecipe;
+import com.xlxyvergil.tcc.registries.TccRecipeTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.item.Item;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * 赤毒转换表数据包加载器：data/tcc/kuva_conversions/*.json。
+ * 赤毒转换表的只读视图：转换表本身已经是真正的 {@link KuvaConversionRecipe}，
+ * 由原版 {@link RecipeManager} 从 {@code data/tcc/recipe/kuva_conversion/*.json} 加载，
+ * 因此服务端和客户端都能读到同一份（同步/重载由原版配方系统负责）。
  *
- * <pre>
- * {
- *   "ingredient": "tcc:rift_silver",
- *   "kuva": 2,
- *   "time": 40
- * }
- * </pre>
- *
- * <p>每次完成一个周期只消耗 1 个材料；转换产物不是物品，而是直接累加到工作台方块实体上的赤毒整数。
+ * <p>对外 API 保持不变：调用方仍然使用 {@link #find(ItemStack)} 与 {@link #all()}。
+ * 每次完成一个周期只消耗 1 个材料；转换产物不是物品，而是直接累加到工作台方块实体上的赤毒整数。
  */
-public final class KuvaConversionManager extends SimpleJsonResourceReloadListener {
+public final class KuvaConversionManager {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("tcc-kuva-conversions");
-    private static final Gson GSON = new Gson();
+    private static final Comparator<RecipeHolder<KuvaConversionRecipe>> BY_ID =
+            Comparator.comparing(holder -> holder.id());
 
-    public static final KuvaConversionManager INSTANCE = new KuvaConversionManager();
-
-    private static volatile Map<ResourceLocation, Conversion> conversions = Map.of();
+    /**
+     * 客户端配方表来源，由客户端入口注册（避免公共代码直接引用客户端类）。
+     */
+    private static volatile Supplier<RecipeManager> clientSource = () -> null;
 
     private KuvaConversionManager() {
-        super(GSON, "kuva_conversions");
     }
 
-    @Override
-    protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager,
-                         ProfilerFiller profiler) {
-        Map<ResourceLocation, Conversion> loaded = new LinkedHashMap<>();
-        for (Map.Entry<ResourceLocation, JsonElement> entry : objects.entrySet()) {
-            try {
-                Conversion conversion = parse(entry.getKey(), entry.getValue().getAsJsonObject());
-                if (conversion == null) {
-                    continue;
-                }
-                for (Conversion existing : loaded.values()) {
-                    if (existing.sameIngredient(conversion)) {
-                        LOGGER.warn("Duplicate kuva conversion for {} in {}, keeping {}", entry.getKey(),
-                                existing.id(), existing.id());
-                        break;
-                    }
-                }
-                loaded.put(entry.getKey(), conversion);
-            } catch (Exception exception) {
-                LOGGER.warn("Skipping invalid kuva conversion {}", entry.getKey(), exception);
-            }
-        }
-        conversions = loaded;
-    }
-
-    @Nullable
-    private static Conversion parse(ResourceLocation fileId, JsonObject json) {
-        JsonElement ingredientElement = json.get("ingredient");
-        if (ingredientElement == null || !ingredientElement.isJsonPrimitive()
-                || !ingredientElement.getAsJsonPrimitive().isString()) {
-            LOGGER.warn("Kuva conversion {} needs a plain item id as ingredient", fileId);
-            return null;
-        }
-        ResourceLocation ingredientId = ResourceLocation.tryParse(ingredientElement.getAsString());
-        if (ingredientId == null) {
-            LOGGER.warn("Kuva conversion {} has an invalid ingredient id", fileId);
-            return null;
-        }
-        Item item = BuiltInRegistries.ITEM.get(ingredientId);
-        if (item == null || item == Items.AIR) {
-            LOGGER.warn("Unknown item {} in kuva conversion {}", ingredientId, fileId);
-            return null;
-        }
-        // 每次转换产出的赤毒数量，必须 > 0。
-        int kuva = GsonHelper.getAsInt(json, "kuva", 0);
-        if (kuva <= 0) {
-            LOGGER.warn("Kuva conversion {} needs a positive kuva value, was {}", fileId, kuva);
-            return null;
-        }
-        int time = Math.max(1, GsonHelper.getAsInt(json, "time", 40));
-        return new Conversion(fileId, item, kuva, time);
+    /** 客户端入口在类加载时调用。 */
+    public static void registerClientSource(Supplier<RecipeManager> source) {
+        clientSource = source;
     }
 
     @Nullable
@@ -103,27 +49,58 @@ public final class KuvaConversionManager extends SimpleJsonResourceReloadListene
         if (stack.isEmpty()) {
             return null;
         }
-        for (ResourceLocation key : conversions.keySet().stream().sorted().toList()) {
-            Conversion conversion = conversions.get(key);
-            if (conversion.matches(stack)) {
-                return conversion;
+        RecipeManager manager = recipeManager();
+        return manager == null ? null : find(manager, stack);
+    }
+
+    @Nullable
+    public static Conversion find(RecipeManager manager, ItemStack stack) {
+        if (stack.isEmpty() || manager == null) {
+            return null;
+        }
+        for (RecipeHolder<KuvaConversionRecipe> holder : sorted(manager)) {
+            KuvaConversionRecipe recipe = holder.value();
+            if (recipe.matches(stack)) {
+                return new Conversion(holder.id(), recipe.ingredient(), recipe.kuva(), recipe.time());
             }
         }
         return null;
     }
 
     public static Map<ResourceLocation, Conversion> all() {
-        return conversions;
+        Map<ResourceLocation, Conversion> result = new LinkedHashMap<>();
+        RecipeManager manager = recipeManager();
+        if (manager == null) {
+            return result;
+        }
+        for (RecipeHolder<KuvaConversionRecipe> holder : sorted(manager)) {
+            KuvaConversionRecipe recipe = holder.value();
+            result.put(holder.id(), new Conversion(holder.id(), recipe.ingredient(), recipe.kuva(), recipe.time()));
+        }
+        return result;
     }
 
-    public record Conversion(ResourceLocation id, Item item, int kuva, int time) {
+    @Nullable
+    private static RecipeManager recipeManager() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            return server.getRecipeManager();
+        }
+        Supplier<RecipeManager> source = clientSource;
+        return source == null ? null : source.get();
+    }
+
+    private static List<RecipeHolder<KuvaConversionRecipe>> sorted(RecipeManager manager) {
+        List<RecipeHolder<KuvaConversionRecipe>> recipes =
+                new ArrayList<>(manager.getAllRecipesFor(TccRecipeTypes.KUVA_CONVERSION.get()));
+        recipes.sort(BY_ID);
+        return recipes;
+    }
+
+    public record Conversion(ResourceLocation id, Ingredient ingredient, int kuva, int time) {
 
         public boolean matches(ItemStack stack) {
-            return stack.is(this.item);
-        }
-
-        public boolean sameIngredient(Conversion other) {
-            return this.item == other.item;
+            return !stack.isEmpty() && this.ingredient.test(stack);
         }
     }
 }
