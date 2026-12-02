@@ -69,8 +69,8 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     public RivenWorkbenchBlockEntity(BlockPos pos, BlockState state) {
         super(TccBlockEntities.RIVEN_WORKBENCH.get(), pos, state);
         // GUI 手动放入走菜单 mayPlace，这里放宽内容校验：
-        // 客户端没有配方数据包（KuvaConversionManager 只在服务端 reload），
-        // 若用 insertTest 校验，客户端同步槽位时会直接抛异常。
+        // 转换表现在是原版配方，客户端只在进入世界后才拿到数据，方块实体的
+        // 内容校验不依赖它，否则客户端同步槽位时会直接抛异常。
         this.inputs.setContentTest((slot, stack) -> true);
     }
 

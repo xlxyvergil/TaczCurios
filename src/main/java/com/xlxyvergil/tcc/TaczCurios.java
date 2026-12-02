@@ -64,6 +64,7 @@ public class TaczCurios
         TccMobEffects.MOB_EFFECTS.register(modEventBus);
         TccAttributes.register(modEventBus);
         TccRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        TccRecipeTypes.RECIPE_TYPES.register(modEventBus);
         TccSounds.SOUND_EVENTS.register(modEventBus);
 
         
@@ -71,7 +72,6 @@ public class TaczCurios
 
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent event) -> {
             event.addListener(com.xlxyvergil.tcc.items.curios.riven.RivenPoolManager.INSTANCE);
-            event.addListener(com.xlxyvergil.tcc.datapack.KuvaConversionManager.INSTANCE);
         });
         
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {

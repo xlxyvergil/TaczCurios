@@ -1,0 +1,8 @@
+{
+  "type": "tcc:kuva_conversion",
+  "ingredient": {
+    "item": "tcc:core_fusion"
+  },
+  "kuva": 6,
+  "time": 60
+}

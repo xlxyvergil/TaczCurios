@@ -1,0 +1,8 @@
+{
+  "type": "tcc:kuva_conversion",
+  "ingredient": {
+    "item": "tcc:rift_silver"
+  },
+  "kuva": 2,
+  "time": 40
+}

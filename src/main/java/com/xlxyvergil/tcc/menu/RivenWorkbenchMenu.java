@@ -127,8 +127,8 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
                 : new ContainerItemHandler(RivenWorkbenchBlockEntity.INPUT_COUNT,
                         new int[]{64}, (slot, stack) -> true, (slot, stack) -> true);
 
-        // 槽 0：玩家本地容器，仅允许裂罅 / 未揭秘裂罅；与按钮一起位于词条面板下方（46,84）。
-        this.addSlot(new Slot(this.inputContainer, INPUT_SLOT, 46, 84) {
+        // 槽 0：玩家本地容器，仅允许裂罅 / 未揭秘裂罅；与按钮（85..112）共同构成 63..112 的水平居中块。
+        this.addSlot(new Slot(this.inputContainer, INPUT_SLOT, 64, 84) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED);
@@ -149,14 +149,14 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
                 }
             });
         }
-        // 玩家背包 3×9（y = 145/163/181）与快捷栏（y = 199）。
+        // 玩家背包 3×9（y = 113/131/149）与快捷栏（y = 167）。
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 145 + row * 18));
+                this.addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 113 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(inventory, col, 8 + col * 18, 199));
+            this.addSlot(new Slot(inventory, col, 8 + col * 18, 167));
         }
         this.addDataSlots(this.data);
     }

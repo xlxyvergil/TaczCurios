@@ -20,14 +20,18 @@ import java.util.Locale;
 /**
  * 裂罅工作台界面（纯色绘制，不依赖贴图）。
  *
- * <p>176×224 单栏布局：9 格转换材料（y=6）+ 9 条进度条（y=24..28）→ 词条面板（内区 10..166 / 31..77）→
- * 裂罅输入格（46,84）+ 揭示/循环按钮（67..131 / 83..101），两者同顶同底、整对水平居中 →
- * 「已循环」居中 y=104 → 「赤毒」y=115 /「消耗赤毒」y=124 两行 → 玩家物品栏。
+ * <p>176×190 双栏布局：9 格转换材料（y=6）+ 9 条进度条（y=24..28）→
+ * 左侧词条面板（外框 7..103 / 30..78，行填充 11..99）与右侧状态面板（外框 107..168 / 30..78）→
+ * 裂罅输入格（64,84）+ 揭示/循环按钮（85..112 / 83..100），两者同顶同底、整对水平居中 →
+ * 玩家物品栏（首行 y=113）。
+ *
+ * <p>状态面板三组「标签在上、数值在下」，0.6 缩放、各自水平居中于 x=138：
+ * 已循环（33/40）、赤毒（48/55）、消耗赤毒（63/70）。
  */
 public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbenchMenu> {
 
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 224;
+    private static final int HEIGHT = 190;
 
     /** 面板与文本配色，常量值与商店 TeshinShopScreen 保持一致。 */
     private static final int COLOR_PANEL = 0xF0181818;
@@ -56,13 +60,13 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int COLOR_BUTTON_TEXT_OFF = 0xFF8A8A8A;
     /** 玩家背包区「物品栏」标签。 */
     private static final int COLOR_LABEL = 0xFF9A9A9A;
-    /** 转换进度条：边框 / 底槽 / 绿色填充（取自原赤毒汲取器）。 */
-    private static final int COLOR_BAR_FRAME = 0xFF3A3A3A;
-    private static final int COLOR_BAR_TRACK = 0xFF1A1A1A;
+    /** 转换进度条：底槽 / 绿色填充（取自原赤毒汲取器）；单层扁平矩形，无内缩边框。 */
+    private static final int COLOR_BAR_TRACK = 0xFF3A3A3A;
     private static final int COLOR_BAR_FILL = 0xFF55C855;
 
-    /** 界面内所有非槽位文字统一 0.8 缩放。 */
+    /** 界面内词条 / 按钮 / 标签文字统一 0.8 缩放；状态面板三组用 0.6。 */
     private static final float TEXT_SCALE = 0.8f;
+    private static final float STATUS_TEXT_SCALE = 0.6f;
 
     /** {@link #formatCompact} 的单位序列：K / M / B 逐级除以 1000。 */
     private static final char[] COMPACT_UNITS = {'K', 'M', 'B'};
@@ -71,53 +75,61 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int ROW_TOP = 32;
     private static final int ROW_HEIGHT = 11;
     private static final int MAX_ROWS = 4;
-    /** 词条面板内区：x 10..166、y 31..77；外框各向外 1px（x 9..167、y 30..78）。 */
-    private static final int ROW_PANEL_LEFT = 10;
-    private static final int ROW_PANEL_RIGHT = 166;
+    /** 词条面板内区：x 8..102、y 31..77；外框各向外 1px（x 7..103、y 30..78）。 */
+    private static final int ROW_PANEL_LEFT = 8;
+    private static final int ROW_PANEL_RIGHT = 103;
     private static final int ROW_PANEL_TOP = 31;
-    private static final int ROW_PANEL_BOTTOM = 77;
+    private static final int ROW_PANEL_BOTTOM = 78;
     /**
-     * 词条行背景与行底分隔线的绘制区：x 11..165，左右各内缩 1px。
+     * 词条行背景与行底分隔线的绘制区：x 11..99（宽 88），左右各内缩 3px。
      *
-     * <p>纵向本来就有 1px 空隙（内区顶 31 → 首行 32、末行止于 76 → 内区底 77、行间另有 1px 分隔线），
-     * 横向取同样的 1px 后行填充不再贴住面板边框。悬停/点击仍按 10..166 判定，边缘照旧可点。
+     * <p>纵向本来就有 1px 空隙（内区顶 31 → 首行 32、行间另有 1px 分隔线），
+     * 横向留出同样的边距后行填充不再贴住面板边框。悬停/点击按 8..103 判定，边缘照旧可点。
      */
     private static final int ROW_FILL_LEFT = 11;
-    private static final int ROW_FILL_RIGHT = 165;
-    /** 词条行文字：名称起点 x=16，数值右对齐到 x=160（均为 0.8 缩放后的屏幕坐标）。 */
+    private static final int ROW_FILL_RIGHT = 99;
+    /** 词条行文字：名称起点 x=16，数值右对齐到 x=96（均为 0.8 缩放后的屏幕坐标）。 */
     private static final int ROW_NAME_X = 16;
-    private static final int ROW_VALUE_RIGHT = 160;
+    private static final int ROW_VALUE_RIGHT = 96;
     private static final int ROW_TEXT_OFFSET_Y = 2;
 
-    /** 单按钮：x 67..131（宽 64）、y 83..101（高 18），与左侧输入格的 18×18 框同顶同底；文字基线 y=88。 */
-    private static final int BUTTON_X = 67;
+    /** 单按钮：x 85..112（宽 28）、y 83..100（高 18），与左侧输入格的 18×18 框同顶同底；文字顶端 y=86。 */
+    private static final int BUTTON_X = 85;
     private static final int BUTTON_Y = 83;
-    private static final int BUTTON_WIDTH = 64;
+    private static final int BUTTON_WIDTH = 28;
     private static final int BUTTON_HEIGHT = 18;
     private static final int BUTTON_CENTER_X = BUTTON_X + BUTTON_WIDTH / 2;
-    private static final int BUTTON_TEXT_Y = BUTTON_Y + 5;
+    // 文字墨迹高 6.5（8px 字身 × 0.8），按钮内框 84..100 共 16，垂直居中 → 墨迹顶 88.75，取 89。
+    private static final int BUTTON_TEXT_Y = BUTTON_Y + 6;
 
-    /** 三种状态行/标签的基线：已循环 104、赤毒 115、消耗赤毒 124，三者都整行居中于 x=88。 */
-    private static final int STATUS_CENTER_X = 88;
-    private static final int ROLLS_LINE_Y = 104;
-    private static final int KUVA_LINE_Y = 115;
-    private static final int COST_LINE_Y = 124;
+    /** 状态面板内区：x 108..167、y 31..77；外框各向外 1px（x 107..168、y 30..78）。 */
+    private static final int STATUS_PANEL_LEFT = 108;
+    private static final int STATUS_PANEL_RIGHT = 168;
+    private static final int STATUS_PANEL_TOP = 31;
+    private static final int STATUS_PANEL_BOTTOM = 78;
+    /** 状态面板三组：中心 x=138，「标签 / 数值」两行顶端依次为 33/40、48/55、63/70（行距 15）。 */
+    private static final int STATUS_CENTER_X = 138;
+    private static final int ROLLS_LABEL_Y = 33;
+    private static final int ROLLS_VALUE_Y = 40;
+    private static final int KUVA_LABEL_Y = 48;
+    private static final int KUVA_VALUE_Y = 55;
+    private static final int COST_LABEL_Y = 63;
+    private static final int COST_VALUE_Y = 70;
 
-    /** 转换材料 9 格与进度条：格 y=6（x = 8 + i*18），进度条 y=24..28（宽 16、高 4）。 */
+    /** 转换材料 9 格与进度条：格 y=6（x = 8 + i*18），进度条 y=25..28（宽 16、高 3）。
+     *  上下留白均为 2px：槽框底 23、条 25..27、模块框顶 30。 */
     private static final int PROGRESS_X = 8;
-    private static final int PROGRESS_Y = 24;
+    private static final int PROGRESS_Y = 25;
     private static final int PROGRESS_SPACING = 18;
     private static final int PROGRESS_WIDTH = 16;
-    private static final int PROGRESS_HEIGHT = 4;
-    private static final int PROGRESS_FILL_WIDTH = PROGRESS_WIDTH - 2;
-    private static final int PROGRESS_FILL_HEIGHT = PROGRESS_HEIGHT - 2;
+    private static final int PROGRESS_HEIGHT = 3;
 
-    /** 词条列表空态提示：水平居中于面板中心 x=88，y=54。 */
-    private static final int HINT_CENTER_X = 88;
+    /** 词条列表空态提示：水平居中于词条面板中心 x=55，y=54。 */
+    private static final int HINT_CENTER_X = (ROW_PANEL_LEFT + ROW_PANEL_RIGHT) / 2;
     private static final int HINT_Y = 54;
 
-    /** 「物品栏」标签基线：y=136，玩家背包首行（y=145）上方。 */
-    private static final int INVENTORY_LABEL_Y = 136;
+    /** 「物品栏」标签基线：y=104，玩家背包首行（y=113）上方。 */
+    private static final int INVENTORY_LABEL_Y = 104;
 
     /** 本帧按钮语义与可用性；由 {@link #render} 在绘制前算好，绘制/点击共用。 */
     private boolean buttonReroll;
@@ -165,12 +177,17 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         graphics.fill(x0, y0 + 1, x0 + 1, y1 - 1, COLOR_FRAME);
         graphics.fill(x1 - 1, y0 + 1, x1, y1 - 1, COLOR_FRAME);
         // 无标题带：面板自身从 y=0 起始，首行内容直接是 y=6 的 9 格转换材料。
-        // 词条列表面板（带边框）：外框 9..167 / 30..78，内区 10..166 / 31..77；
-        // 每行的三态背景 + 底部 1px 分隔线只画在 11..165，横向与纵向都留出 1px。
+        // 左侧词条面板（带边框）：外框 7..103 / 30..78，内区 8..102 / 31..77；
+        // 每行的三态背景 + 底部 1px 分隔线只画在 11..99，横向与纵向都留出边距。
         graphics.fill(x0 + ROW_PANEL_LEFT - 1, y0 + ROW_PANEL_TOP - 1,
                 x0 + ROW_PANEL_RIGHT + 1, y0 + ROW_PANEL_BOTTOM + 1, COLOR_FRAME);
         graphics.fill(x0 + ROW_PANEL_LEFT, y0 + ROW_PANEL_TOP,
                 x0 + ROW_PANEL_RIGHT, y0 + ROW_PANEL_BOTTOM, COLOR_LIST);
+        // 右侧状态面板：与词条面板同边框/填充色，外框 107..168 / 30..78，内区 108..167 / 31..77。
+        graphics.fill(x0 + STATUS_PANEL_LEFT - 1, y0 + STATUS_PANEL_TOP - 1,
+                x0 + STATUS_PANEL_RIGHT + 1, y0 + STATUS_PANEL_BOTTOM + 1, COLOR_FRAME);
+        graphics.fill(x0 + STATUS_PANEL_LEFT, y0 + STATUS_PANEL_TOP,
+                x0 + STATUS_PANEL_RIGHT, y0 + STATUS_PANEL_BOTTOM, COLOR_LIST);
         RivenData data = this.menu.rivenData();
         if (data != null) {
             int[] order = data.displayOrder();
@@ -213,22 +230,21 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         }
     }
 
-    /** 9 条转换进度条：每条 16×4，内有 14×2 绿填充，从左往右。 */
+    /** 9 条转换进度条：每条 16×4 单层矩形，绿色填充按进度从左往右覆盖同一矩形。 */
     private void drawProgressBars(GuiGraphics graphics) {
         for (int i = 0; i < RivenWorkbenchBlockEntity.INPUT_COUNT; i++) {
             int x = this.leftPos + PROGRESS_X + i * PROGRESS_SPACING;
             int y = this.topPos + PROGRESS_Y;
-            graphics.fill(x, y, x + PROGRESS_WIDTH, y + PROGRESS_HEIGHT, COLOR_BAR_FRAME);
-            graphics.fill(x + 1, y + 1, x + 1 + PROGRESS_FILL_WIDTH, y + 1 + PROGRESS_FILL_HEIGHT,
-                    COLOR_BAR_TRACK);
+            int bottom = y + PROGRESS_HEIGHT;
+            graphics.fill(x, y, x + PROGRESS_WIDTH, bottom, COLOR_BAR_TRACK);
             int total = this.menu.total(i);
             if (total <= 0) {
                 continue;
             }
             int done = Math.max(0, Math.min(this.menu.progress(i), total));
-            int filled = (int) Math.round((double) PROGRESS_FILL_WIDTH * done / total);
+            int filled = (int) (PROGRESS_WIDTH * (double) done / total);
             if (filled > 0) {
-                graphics.fill(x + 1, y + 1, x + 1 + filled, y + 1 + PROGRESS_FILL_HEIGHT, COLOR_BAR_FILL);
+                graphics.fill(x, y, x + filled, bottom, COLOR_BAR_FILL);
             }
         }
     }
@@ -262,57 +278,55 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         graphics.fill(x + 1, y + 1, x + BUTTON_WIDTH - 1, y + BUTTON_HEIGHT - 1, fill);
     }
 
-    /** 0.8 缩放绘制一段文字，(x, y) 是缩放前坐标（即文字左上角的屏幕位置）。 */
-    private void drawScaledString(GuiGraphics graphics, String text, int x, int y, int color) {
+    /** 按给定缩放绘制一段文字，(x, y) 是缩放后的屏幕左上角。 */
+    private void drawScaledString(GuiGraphics graphics, String text, int x, int y, float scale, int color) {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1f);
+        graphics.pose().scale(scale, scale, 1f);
         graphics.drawString(this.font, text, 0, 0, color, false);
         graphics.pose().popPose();
     }
 
-    /** 一段「标签 + 数值」按 0.8 缩放后的宽度，用于整行居中。 */
-    private int segmentWidth(String label, String value) {
-        return Math.round((this.font.width(label) + this.font.width(value)) * TEXT_SCALE);
-    }
-
     /**
-     * 一行「标签 + 数值」：标签灰、数值按类型着色，整段共用 0.8 缩放。
-     *
-     * <p>每段独立 {@code pushPose/translate/scale/drawString/popPose}。
+     * 按给定缩放绘制一段水平居中的文字，(centerX, y) 是中心与缩放后的屏幕顶端。
+     * <p>平移发生在缩放之前，所以偏移量要用「字体单位」的半宽 {@code width/2}；
+     * 早期写成 {@code width*scale/2} 会让缩放后的位移变成 {@code width*scale²/2}，
+     * 文字整体偏右（按钮文字、状态面板都因此不居中）。
      */
-    private void drawStatusSegment(GuiGraphics graphics, String label, String value, int x, int y,
-                                   int valueColor) {
+    private void drawCenteredString(GuiGraphics graphics, String text, int centerX, int y, float scale,
+                                    int color) {
         graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1f);
-        graphics.drawString(this.font, label, 0, 0, COLOR_TEXT_DIM, false);
-        graphics.drawString(this.font, value, this.font.width(label), 0, valueColor, false);
+        graphics.pose().translate(centerX, y, 0);
+        graphics.pose().scale(scale, scale, 1f);
+        graphics.drawString(this.font, text, -this.font.width(text) / 2, 0, color, false);
         graphics.pose().popPose();
     }
 
     /**
-     * 三行状态：「已循环」y=104、「赤毒」y=115、「消耗赤毒」y=124，三者都按 0.8 缩放后的整行宽度居中于 88。
-     * 赤毒不足时消耗一行的数值用红色，其余用金色。
+     * 右侧状态面板：三组「标签在上、数值在下」，均 0.6 缩放、各自水平居中于 x=138。
+     * 数值依次为白（已循环）/ 金（赤毒）/ 金（消耗赤毒，赤毒不足时转红）。
      */
-    private void drawStatusLines(GuiGraphics graphics) {
+    private void drawStatusPanel(GuiGraphics graphics) {
         String rollsLabel = Component.translatable("gui.tcc.riven_workbench.rolls.label").getString();
-        String rollsValue = Long.toString(this.menu.rolls());
-        drawStatusSegment(graphics, rollsLabel, rollsValue,
-                STATUS_CENTER_X - segmentWidth(rollsLabel, rollsValue) / 2, ROLLS_LINE_Y, COLOR_TEXT);
+        drawCenteredString(graphics, rollsLabel, STATUS_CENTER_X, ROLLS_LABEL_Y, STATUS_TEXT_SCALE,
+                COLOR_TEXT_DIM);
+        drawCenteredString(graphics, Long.toString(this.menu.rolls()), STATUS_CENTER_X, ROLLS_VALUE_Y,
+                STATUS_TEXT_SCALE, COLOR_TEXT);
 
         String kuvaLabel = Component.translatable("gui.tcc.kuva_total.label").getString();
-        String kuvaValue = formatCompact(this.menu.kuvaLong());
-        drawStatusSegment(graphics, kuvaLabel, kuvaValue,
-                STATUS_CENTER_X - segmentWidth(kuvaLabel, kuvaValue) / 2, KUVA_LINE_Y, COLOR_ACCENT_VALUE);
+        drawCenteredString(graphics, kuvaLabel, STATUS_CENTER_X, KUVA_LABEL_Y, STATUS_TEXT_SCALE,
+                COLOR_TEXT_DIM);
+        drawCenteredString(graphics, formatCompact(this.menu.kuvaLong()), STATUS_CENTER_X, KUVA_VALUE_Y,
+                STATUS_TEXT_SCALE, COLOR_ACCENT_VALUE);
 
         String costLabel = Component.translatable("gui.tcc.riven_workbench.cost.label").getString();
-        String costValue = formatCompact(this.menu.rerollCost());
         int costColor = this.menu.kuvaLong() < this.menu.rerollCost()
                 ? COLOR_TEXT_WARN
                 : COLOR_ACCENT_VALUE;
-        drawStatusSegment(graphics, costLabel, costValue,
-                STATUS_CENTER_X - segmentWidth(costLabel, costValue) / 2, COST_LINE_Y, costColor);
+        drawCenteredString(graphics, costLabel, STATUS_CENTER_X, COST_LABEL_Y, STATUS_TEXT_SCALE,
+                COLOR_TEXT_DIM);
+        drawCenteredString(graphics, formatCompact(this.menu.rerollCost()), STATUS_CENTER_X, COST_VALUE_Y,
+                STATUS_TEXT_SCALE, costColor);
     }
 
     @Override
@@ -321,11 +335,9 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         // 没有已揭示裂罅（空槽或未揭秘裂罅）时显示空态提示，否则逐行绘制词条。
         RivenData data = this.menu.rivenData();
         if (data == null) {
-            // 空态提示：整句按 0.8 缩放后水平居中于 x=88，y=54。
+            // 空态提示：整句按 0.8 缩放后水平居中于词条面板中心 x=55，y=54。
             String hint = Component.translatable("gui.tcc.riven_workbench.empty").getString();
-            drawScaledString(graphics, hint,
-                    HINT_CENTER_X - Math.round(this.font.width(hint) * TEXT_SCALE / 2f),
-                    HINT_Y, COLOR_TEXT_DIM);
+            drawCenteredString(graphics, hint, HINT_CENTER_X, HINT_Y, TEXT_SCALE, COLOR_TEXT_DIM);
         } else {
             List<RivenAffix> affixes = data.affixes();
             com.xlxyvergil.tcc.util.FusionData fusion =
@@ -338,26 +350,26 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
                 int y = ROW_TOP + row * ROW_HEIGHT + ROW_TEXT_OFFSET_Y;
                 double shown = RivenModifiers.actualValue(affix, fusion);
                 int color = data.isBeneficial(index) ? 0x55FF55 : 0xFF5555;
-                // 名称从 ROW_NAME_X=16 起排；数值按 0.8 缩放后的宽度右对齐到 ROW_VALUE_RIGHT=160。
+                // 名称从 ROW_NAME_X=16 起排；数值按 0.8 缩放后的宽度右对齐到 ROW_VALUE_RIGHT=96。
                 String name = Component.translatable("riven.affix." + affix.id()).getString();
-                drawScaledString(graphics, name, ROW_NAME_X, y, color);
+                drawScaledString(graphics, name, ROW_NAME_X, y, TEXT_SCALE, color);
                 String amount = RivenModifiers.formatAmount(affix, shown);
                 drawScaledString(graphics, amount,
-                        ROW_VALUE_RIGHT - Math.round(this.font.width(amount) * TEXT_SCALE), y, color);
+                        ROW_VALUE_RIGHT - Math.round(this.font.width(amount) * TEXT_SCALE), y, TEXT_SCALE,
+                        color);
             }
         }
-        // 单按钮文字：揭示 / 循环由输入格物品决定，0.8 缩放后水平居中于 67..131（中心 99）。
+        // 单按钮文字：揭示 / 循环由输入格物品决定，0.8 缩放后水平居中于 85..112（中心 99）。
         String buttonLabel = Component.translatable(this.buttonReroll
                 ? "gui.tcc.riven_workbench.reroll"
                 : "gui.tcc.riven_workbench.reveal").getString();
-        drawScaledString(graphics, buttonLabel,
-                BUTTON_CENTER_X - Math.round(this.font.width(buttonLabel) * TEXT_SCALE / 2f),
-                BUTTON_TEXT_Y, this.buttonAvailable ? COLOR_TEXT : COLOR_BUTTON_TEXT_OFF);
-        // 「已循环」→「赤毒」→「消耗赤毒」三行，任何输入状态下都显示。
-        drawStatusLines(graphics);
-        // 玩家背包 3×9 首行（y=145）上方的「物品栏」标签 (8,136)。
+        drawCenteredString(graphics, buttonLabel, BUTTON_CENTER_X, BUTTON_TEXT_Y, TEXT_SCALE,
+                this.buttonAvailable ? COLOR_TEXT : COLOR_BUTTON_TEXT_OFF);
+        // 右侧状态面板三组，任何输入状态下都显示。
+        drawStatusPanel(graphics);
+        // 玩家背包 3×9 首行（y=113）上方的「物品栏」标签 (8,104)。
         drawScaledString(graphics, Component.translatable("container.inventory").getString(),
-                8, INVENTORY_LABEL_Y, COLOR_LABEL);
+                8, INVENTORY_LABEL_Y, TEXT_SCALE, COLOR_LABEL);
     }
 
     /**
