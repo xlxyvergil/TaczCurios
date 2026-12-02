@@ -333,3 +333,24 @@ tasks.named('jarJar') {
 tasks.withType(GenerateModuleMetadata) {
     enabled = false
 }
+// ─── 每次构建前清空编译输出，杜绝“源码已删除、.class 残留”被打进发布包 ───────────────
+// 事故记录（1.5.5 / 1.5.6，1.21.1）：增量构建把 build/classes/java/main 里残留的
+// com/xlxyvergil/tcc/dev/DevAbsorptionSelfTest.class 打进了发布 jar；该类带
+// @EventBusSubscriber(modid = "tcc")，在 ServerStartedEvent 里跑完自检后调用
+// MinecraftServer.halt(false)，表现为“进存档永远停在加载界面、日志里服务器启动约 1.5 秒后
+// 干净地 Stopping server、无任何异常与崩溃报告”。
+// 因此：每次构建先清空编译输出目录并强制全量重编译（跳过 up-to-date 与 build cache），
+// 让“jar 里到底有什么”完全由当前源码决定，而不是由上一轮的残留决定。
+tasks.withType(JavaCompile).configureEach { compileTask ->
+    options.incremental = false
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+    // 只用 java.io.File 的删除，不引用 Project/脚本对象，保证 configuration cache 可序列化
+    def outDirProvider = compileTask.destinationDirectory
+    compileTask.doFirst {
+        File outDir = outDirProvider.get().asFile
+        if (outDir.exists() && !outDir.deleteDir()) {
+            throw new GradleException("无法清空编译输出目录: " + outDir)
+        }
+    }
+}
