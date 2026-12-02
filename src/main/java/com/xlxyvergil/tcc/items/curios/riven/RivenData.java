@@ -96,6 +96,7 @@ public final class RivenData {
             tag.put(KEY_AFFIXES, list);
             tag.putInt(KEY_ROLLS, this.rolls);
             tag.putInt(KEY_LOCK, this.lockMask);
+            tag.putInt("CustomModelData", this.type.ordinal() + 1);
         });
     }
 
