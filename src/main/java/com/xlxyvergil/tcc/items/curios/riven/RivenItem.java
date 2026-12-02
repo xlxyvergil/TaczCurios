@@ -2,6 +2,7 @@ package com.xlxyvergil.tcc.items.curios.riven;
 
 import com.xlxyvergil.tcc.items.BaseCurioItem;
 import com.xlxyvergil.tcc.util.FusionData;
+import com.xlxyvergil.tcc.util.GunTypeChecker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,9 +36,19 @@ public class RivenItem extends BaseCurioItem {
         RivenModifiers.clear(entity);
     }
 
+    /**
+     * 裂罅的枪械限制写在 NBT 里，所以要带物品栈查询：通用裂罅 → 全部枪械，其余 → 单一枪械类型。
+     * 这样「限定」行由 CurioFusionTooltipHandler 统一插入到稀有度之后、词条之前，和普通饰品同源。
+     */
     @Override
-    public List<String> getWeaponTypeRestriction() {
-        return List.of();
+    public List<String> getWeaponTypeRestriction(ItemStack stack) {
+        RivenData data = RivenData.from(stack);
+        if (data == null) {
+            return List.of();
+        }
+        return data.type() == RivenType.GENERAL
+                ? GunTypeChecker.ALL_GUN_TYPES_LIST
+                : List.of(data.type().id());
     }
 
     @Override

@@ -74,7 +74,7 @@ public class CurioFusionTooltipHandler {
             tooltip.add(insertIdx++, Component.literal(rarityName));
         }
 
-        List<String> restriction = curioItem.getWeaponTypeRestriction();
+        List<String> restriction = curioItem.getWeaponTypeRestriction(stack);
         if (restriction != null && !restriction.isEmpty()) {
             for (Component line : buildRestrictionComponents(restriction)) {
                 tooltip.add(insertIdx++, line);

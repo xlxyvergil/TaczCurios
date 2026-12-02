@@ -33,6 +33,13 @@ public class CollapseCrystalRecipeCategory implements IRecipeCategory<CollapseCr
     private static final int GAP = 2;
     private static final int STEP = SLOT + GAP;
 
+    /** 底部说明行：左右各留 8px，右侧那行右对齐到类别边界内。 */
+    private static final int NOTE_X = 36;
+    private static final int TEXT_Y = 54;
+    private static final int TEXT_MARGIN = 8;
+    /** JEI 类别背景是浅灰，文字用深灰才看得清。 */
+    private static final int COLOR_TEXT = 0x404040;
+
     private final IDrawable arrow;
     private final IDrawable icon;
 
@@ -92,7 +99,8 @@ public class CollapseCrystalRecipeCategory implements IRecipeCategory<CollapseCr
         Minecraft minecraft = Minecraft.getInstance();
         int count = recipe.materials().size();
         Component note = Component.translatable("jei.tcc.collapse.complete", count, CollapseCrystalData.REQUIRED_COUNT);
-        guiGraphics.drawString(minecraft.font, note, 36, 56, 0xFFFFFF, false);
-        guiGraphics.drawString(minecraft.font, Component.translatable("jei.tcc.collapse.hint"), 172, 56, 0xAAAAAA, false);
+        guiGraphics.drawString(minecraft.font, note, NOTE_X, TEXT_Y, COLOR_TEXT, false);
+        Component hint = Component.translatable("jei.tcc.collapse.hint");
+        guiGraphics.drawString(minecraft.font, hint, WIDTH - TEXT_MARGIN - minecraft.font.width(hint), TEXT_Y, COLOR_TEXT, false);
     }
 }
