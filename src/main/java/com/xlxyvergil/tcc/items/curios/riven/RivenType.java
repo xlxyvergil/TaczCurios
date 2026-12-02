@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 裂隙类型。GENERAL 不受手持武器限制，永远生效。
+ * 裂罅类型。GENERAL 不受手持武器限制，永远生效。
  */
 public enum RivenType {
     PISTOL("pistol"),

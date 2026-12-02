@@ -1,7 +1,6 @@
 package com.xlxyvergil.tcc.registries;
 
 import com.xlxyvergil.tcc.TaczCurios;
-import com.xlxyvergil.tcc.menu.KuvaSiphonMenu;
 import com.xlxyvergil.tcc.menu.RivenWorkbenchMenu;
 import com.xlxyvergil.tcc.shop.TccShopMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -26,10 +25,6 @@ public final class TccMenus {
     public static final RegistryObject<MenuType<RivenWorkbenchMenu>> RIVEN_WORKBENCH =
             MENU_TYPES.register("riven_workbench", () -> IForgeMenuType.create(
                     RivenWorkbenchMenu::new));
-
-    public static final RegistryObject<MenuType<KuvaSiphonMenu>> KUVA_SIPHON =
-            MENU_TYPES.register("kuva_siphon", () -> IForgeMenuType.create(
-                    KuvaSiphonMenu::new));
 
     private TccMenus() {
     }

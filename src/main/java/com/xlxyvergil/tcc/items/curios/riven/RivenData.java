@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 裂隙物品的 NBT 数据。
+ * 裂罅物品的 NBT 数据。
  */
 public final class RivenData {
 
@@ -151,31 +151,42 @@ public final class RivenData {
     /**
      * 该存储下标的词条是否为 {@code sign: "negative"}（只取负半边）。
      *
-     * <p>仅用于显示排序：{@code negative} 词条排到最后。它与「有害 / 有益」无关 ——
-     * 后坐力降低是 {@code negative}，对玩家却是有益的。
+     * <p>与「有害 / 有益」无关：后坐力降低是 {@code negative}，对玩家却是有益的。
+     * 判断有益/有害请用 {@link #isBeneficial(int)}。
      */
     public boolean isNegativeSign(int index) {
         return this.affixes.get(index).isNegativeSign();
     }
 
     /**
+     * 该存储下标的词条当前是否对玩家有益：值的方向与该词条声明的 {@code sign} 一致即有益。
+     *
+     * <p>{@code positive} 词条值 ≥ 0 有益；{@code negative} 词条（后坐力、装填、散布、开镜时间等）
+     * 值 ≤ 0 有益 —— 玩家要的就是它们变小。tooltip 与工作台列表都走这里，不再各写一份判定。
+     */
+    public boolean isBeneficial(int index) {
+        RivenAffix affix = this.affixes.get(index);
+        return affix.isNegativeSign() ? affix.value() <= 0.0D : affix.value() >= 0.0D;
+    }
+
+    /**
      * 显示顺序：{@code displayOrder()[行] = 存储下标}。
      *
-     * <p>{@code sign == "negative"} 的词条排在最后，其余按数值幅度（|value|）
-     * 从大到小；排序键相同的按存储下标升序，因此数据不变时顺序稳定。
+     * <p>有益词条在前、有害词条垫底，两组内部都按数值幅度（|value|）从大到小；
+     * 排序键相同的按存储下标升序，因此数据不变时顺序稳定。
      * 只影响显示，不影响存储顺序与 {@code tcc_riven_lock} 的位意义（仍按存储下标）。
      */
     public int[] displayOrder() {
         int size = this.affixes.size();
         Integer[] order = new Integer[size];
-        final boolean[] negative = new boolean[size];
+        final boolean[] beneficial = new boolean[size];
         for (int i = 0; i < size; i++) {
             order[i] = i;
-            negative[i] = isNegativeSign(i);
+            beneficial[i] = isBeneficial(i);
         }
         Arrays.sort(order, (a, b) -> {
-            if (negative[a] != negative[b]) {
-                return negative[a] ? 1 : -1;
+            if (beneficial[a] != beneficial[b]) {
+                return beneficial[a] ? -1 : 1;
             }
             int byValue = Double.compare(Math.abs(this.affixes.get(b).value()),
                     Math.abs(this.affixes.get(a).value()));
@@ -192,8 +203,9 @@ public final class RivenData {
     }
 
     public Component displayName() {
-        return Component.literal("\u00a7d\u88c2\u9699 \u00b7 \u00a7f")
-                .append(Component.translatable("riven.type." + this.type.id()));
+        return Component.translatable("item.tcc.riven.name",
+                        Component.translatable("riven.type." + this.type.id()))
+                .withStyle(ChatFormatting.LIGHT_PURPLE);
     }
 
     public boolean matches(LivingEntity entity) {
@@ -203,18 +215,20 @@ public final class RivenData {
 
     public List<Component> tooltipLines(@Nullable FusionData fusion) {
         List<Component> lines = new ArrayList<>();
-        // negative 词条排最后、其余按幅度降序；显示顺序不改变存储顺序。
+        // 有益在前、有害垫底，组内按幅度降序；显示顺序不改变存储顺序。
         for (int index : displayOrder()) {
             RivenAffix affix = this.affixes.get(index);
             double shown = RivenModifiers.actualValue(affix, fusion);
-            ChatFormatting color = shown >= 0.0D ? ChatFormatting.GREEN : ChatFormatting.RED;
-            String sign = shown >= 0.0D ? "+" : "-";
+            // 颜色只看有益/有害，与数值正负无关（后坐力为负才是有益）。
+            ChatFormatting color = isBeneficial(index) ? ChatFormatting.GREEN : ChatFormatting.RED;
             String amount = RivenModifiers.formatAmount(affix, shown);
-            lines.add(Component.literal(sign).withStyle(color)
-                    .append(Component.translatable("riven.affix." + affix.id()).withStyle(color))
+            lines.add(Component.translatable("riven.affix." + affix.id()).withStyle(color)
                     .append(Component.literal(" " + amount).withStyle(color)));
         }
-        if (this.type != RivenType.GENERAL) {
+        // 通用裂罅没有枪械限制，也要显式写出“限定枪械：全部”，避免玩家以为是漏了显示。
+        if (this.type == RivenType.GENERAL) {
+            lines.add(Component.translatable("riven.locked_type_all").withStyle(ChatFormatting.DARK_GRAY));
+        } else {
             lines.add(Component.translatable("riven.locked_type",
                     Component.translatable("riven.type." + this.type.id()))
                     .withStyle(ChatFormatting.DARK_GRAY));

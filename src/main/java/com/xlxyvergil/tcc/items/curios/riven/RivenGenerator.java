@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 裂隙生成与刷新。
+ * 裂罅生成与刷新。
  *
  * <p>0 级数值走「窗口落点」模型：词条数 N 决定窗口宽度
  * {@code w(N) = 0.10 + 0.25 * (N - 2)}，先抽窗口上沿 {@code y ∈ [w, 1]}，
@@ -30,7 +30,7 @@ public final class RivenGenerator {
     private RivenGenerator() {
     }
 
-    /** 在已识别为裂隙的 stack 上生成完整词条。 */
+    /** 在已识别为裂罅的 stack 上生成完整词条。 */
     public static boolean generate(ItemStack stack, RandomSource random) {
         RivenType type = RivenPoolManager.rollType(random);
         if (type == null) {

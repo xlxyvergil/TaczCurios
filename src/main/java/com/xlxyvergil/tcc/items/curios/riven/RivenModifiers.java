@@ -14,7 +14,7 @@ import java.util.Collection;
 import java.util.UUID;
 
 /**
- * 裂隙属性施加：4 个与属性解耦的固定 UUID。
+ * 裂罅属性施加：4 个与属性解耦的固定 UUID。
  */
 public final class RivenModifiers {
 
@@ -94,7 +94,7 @@ public final class RivenModifiers {
         }
     }
 
-    /** 供外部确认实体身上是否还有裂隙修饰符。 */
+    /** 供外部确认实体身上是否还有裂罅修饰符。 */
     public static boolean hasAny(LivingEntity entity) {
         AttributeMap map = entity.getAttributes();
         for (AttributeInstance instance : map.getSyncableAttributes()) {

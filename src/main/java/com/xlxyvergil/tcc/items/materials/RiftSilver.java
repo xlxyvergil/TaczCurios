@@ -59,7 +59,7 @@ public class RiftSilver extends Item {
                     }
                 }
                 
-                // 只有在找到合适物品时才消耗裂隙碎银
+                // 只有在找到合适物品时才消耗裂罅碎银
                 if (selectedStack != null && !selectedStack.isEmpty()) {
                     player.getInventory().placeItemBackInInventory(selectedStack);
                     

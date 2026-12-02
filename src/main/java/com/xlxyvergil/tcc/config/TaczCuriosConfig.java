@@ -644,6 +644,12 @@ public class TaczCuriosConfig {
         public final ForgeConfigSpec.DoubleValue rivenAncientCityChance;
         public final ForgeConfigSpec.BooleanValue rivenAncientCityIsNetherRatio;
 
+        public final ForgeConfigSpec.IntValue rivenCostBase;
+        public final ForgeConfigSpec.IntValue rivenCostIncrement;
+        public final ForgeConfigSpec.IntValue rivenCostMaxIncrements;
+        public final ForgeConfigSpec.IntValue rivenCostCap;
+        public final ForgeConfigSpec.IntValue rivenMaxLocks;
+
         
         public final ForgeConfigSpec.IntValue fusionVesselNetherMin;
         public final ForgeConfigSpec.IntValue fusionVesselNetherMax;
@@ -2373,10 +2379,10 @@ public class TaczCuriosConfig {
                     .comment("融合容器容量上限（默认: 655200 = 4 × EPIC满级消耗）")
                     .defineInRange("fusionVesselCapacity", 655200, 1, Integer.MAX_VALUE);
             fusionEbcRift = builder
-                    .comment("RIFT 稀有度（裂隙）EBC，与传说一致 (默认: 40)")
+                    .comment("RIFT 稀有度（裂罅）EBC，与传说一致 (默认: 40)")
                     .defineInRange("ebc_rift", 40, 1, 10000);
             fusionMaxLevelRift = builder
-                    .comment("RIFT 稀有度（裂隙）封顶等级 (默认: 12)")
+                    .comment("RIFT 稀有度（裂罅）封顶等级 (默认: 12)")
                     .defineInRange("maxLevel_rift", 12, 0, 100);
             levelScaleAttributeBlacklist = builder
                     .comment("不参与融合等级缩放的属性注册名（开关 / 阈值类属性，例如 taa:explosion_enabled 这种 > 2.0 视为开启的）",
@@ -2387,19 +2393,37 @@ public class TaczCuriosConfig {
                             o -> o instanceof String);
             builder.pop();
 
-            builder.comment("裂隙战利品生成配置").push("riven_loot");
+            builder.comment("裂罅战利品生成配置").push("riven_loot");
             rivenNetherChance = builder
-                    .comment("下界要塞/堡垒遗迹中出现未揭秘裂隙的几率（默认: 0.05 = 5%）")
+                    .comment("下界要塞/堡垒遗迹中出现未揭秘裂罅的几率（默认: 0.05 = 5%）")
                     .defineInRange("netherChance", 0.05, 0.0, 1.0);
             rivenEndChance = builder
-                    .comment("末地城战利品箱中出现未揭秘裂隙的几率（默认: 0.05 = 5%）")
+                    .comment("末地城战利品箱中出现未揭秘裂罅的几率（默认: 0.05 = 5%）")
                     .defineInRange("endChance", 0.05, 0.0, 1.0);
             rivenAncientCityChance = builder
-                    .comment("远古城市战利品箱中出现未揭秘裂隙的几率（默认: 0.04 = 4%）")
+                    .comment("远古城市战利品箱中出现未揭秘裂罅的几率（默认: 0.04 = 4%）")
                     .defineInRange("ancientCityChance", 0.04, 0.0, 1.0);
             rivenAncientCityIsNetherRatio = builder
                     .comment("远古城市是否沿用下界倍率（默认: true）")
                     .define("ancientCityIsNetherRatio", true);
+            builder.pop();
+
+            builder.comment("裂罅循环费用配置").push("riven_cost");
+            rivenCostBase = builder
+                    .comment("首次循环的赤毒价格（默认: 900）")
+                    .defineInRange("rivenCostBase", 900, 0, Integer.MAX_VALUE);
+            rivenCostIncrement = builder
+                    .comment("每循环一次增加的价格（默认: 260）")
+                    .defineInRange("rivenCostIncrement", 260, 0, Integer.MAX_VALUE);
+            rivenCostMaxIncrements = builder
+                    .comment("价格增量最多叠加的次数，达到后价格固定在上限（默认: 10）")
+                    .defineInRange("rivenCostMaxIncrements", 10, 0, 1000);
+            rivenCostCap = builder
+                    .comment("单次循环价格的上限，锁定翻倍发生在上限之后（默认: 3500）")
+                    .defineInRange("rivenCostCap", 3500, 1, Integer.MAX_VALUE);
+            rivenMaxLocks = builder
+                    .comment("最多可同时锁定的词条数，读取时钳制到 1~3（默认: 3）")
+                    .defineInRange("rivenMaxLocks", 3, 1, 99);
             builder.pop();
 
             

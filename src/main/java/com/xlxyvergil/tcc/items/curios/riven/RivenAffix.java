@@ -4,7 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
- * 已揭示并固化到物品 NBT 的单条裂隙词条。
+ * 已揭示并固化到物品 NBT 的单条裂罅词条。
  *
  * <p>{@code sign} 随词条一起存进 NBT：显示排序要在客户端把负向词条排到最后，
  * 而客户端不持有词条池定义。{@code negative} 是这次实际掷出的值是否为负，
