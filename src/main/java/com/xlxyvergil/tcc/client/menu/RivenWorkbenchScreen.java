@@ -3,6 +3,7 @@ package com.xlxyvergil.tcc.client.menu;
 import com.xlxyvergil.tcc.items.curios.riven.RivenAffix;
 import com.xlxyvergil.tcc.items.curios.riven.RivenCostUtil;
 import com.xlxyvergil.tcc.items.curios.riven.RivenData;
+import com.xlxyvergil.tcc.items.curios.riven.RivenModifiers;
 import com.xlxyvergil.tcc.menu.RivenWorkbenchMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,11 +21,20 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int WIDTH = 176;
     private static final int HEIGHT = 318;
 
+    /** 本帧刷新按钮是否可用；由 {@link #render} 在绘制前算好，绘制/点击共用。 */
+    private boolean rerollAvailable;
+
     public RivenWorkbenchScreen(RivenWorkbenchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = WIDTH;
         this.imageHeight = HEIGHT;
         this.inventoryLabelY = 320;
+    }
+
+    /** 锁定数达到当前词条数时不能再刷新（服务端也会拒绝并退费）。 */
+    private boolean canReroll() {
+        RivenData data = this.menu.rivenData();
+        return data != null && data.lockCount() < data.affixes().size();
     }
 
     @Override
@@ -34,6 +44,9 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         graphics.fill(this.leftPos + 8, this.topPos + 42, this.leftPos + 168, this.topPos + 112, 0xFF101010);
         graphics.fill(this.leftPos + 28, this.topPos + 18, this.leftPos + 94, this.topPos + 36, 0xFF3A2A5A);
         graphics.fill(this.leftPos + 98, this.topPos + 18, this.leftPos + 164, this.topPos + 36, 0xFF3A2A5A);
+        if (!this.rerollAvailable) {
+            graphics.fill(this.leftPos + 98, this.topPos + 18, this.leftPos + 164, this.topPos + 36, 0xFF262626);
+        }
     }
 
     @Override
@@ -47,15 +60,18 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
             List<RivenAffix> affixes = data.affixes();
             com.xlxyvergil.tcc.util.FusionData fusion =
                     com.xlxyvergil.tcc.util.FusionData.from(this.menu.getSlot(0).getItem());
-            for (int i = 0; i < affixes.size(); i++) {
-                RivenAffix affix = affixes.get(i);
-                int y = 44 + i * 16;
-                double shown = com.xlxyvergil.tcc.items.curios.riven.RivenModifiers.actualValue(affix, fusion);
+            // 显示顺序：减益排最后、增益按幅度降序；index 是存储下标，锁位仍按它来。
+            int[] order = data.displayOrder();
+            for (int row = 0; row < order.length; row++) {
+                int index = order[row];
+                RivenAffix affix = affixes.get(index);
+                int y = 44 + row * 16;
+                double shown = RivenModifiers.actualValue(affix, fusion);
                 int color = shown >= 0.0D ? 0x55FF55 : 0xFF5555;
-                graphics.drawString(this.font, data.isLocked(i) ? "\u25a0" : "\u25a1", 10, y, 0xAAAAAA, false);
+                graphics.drawString(this.font, data.isLocked(index) ? "\u25a0" : "\u25a1", 10, y, 0xAAAAAA, false);
                 graphics.drawString(this.font, Component.translatable("riven.affix." + affix.id()),
                         26, y, color, false);
-                String amount = formatAmount(affix, shown);
+                String amount = (shown >= 0.0D ? "+" : "-") + RivenModifiers.formatAmount(affix, shown);
                 graphics.drawString(this.font, amount, 164 - this.font.width(amount), y, color, false);
             }
             graphics.drawString(this.font, Component.translatable("gui.tcc.riven_workbench.rolls", data.rolls()),
@@ -64,17 +80,10 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         String reveal = Component.translatable("gui.tcc.riven_workbench.reveal").getString();
         graphics.drawString(this.font, reveal, 61 - this.font.width(reveal) / 2 + 8, 24, 0xFFFFFF, false);
         String reroll = Component.translatable("gui.tcc.riven_workbench.reroll").getString();
-        graphics.drawString(this.font, reroll, 131 - this.font.width(reroll) / 2 + 8, 24, 0xFFFFFF, false);
+        graphics.drawString(this.font, reroll, 131 - this.font.width(reroll) / 2 + 8, 24,
+                this.rerollAvailable ? 0xFFFFFF : 0x555555, false);
         String cost = Component.translatable("gui.tcc.riven_workbench.cost", this.menu.rerollCost()).getString();
         graphics.drawString(this.font, cost, 88 - this.font.width(cost) / 2, 108, 0xFFAA00, false);
-    }
-
-    private static String formatAmount(RivenAffix affix, double shown) {
-        String sign = shown >= 0.0D ? "+" : "-";
-        return switch (affix.operation()) {
-            case ADD_VALUE -> sign + String.format("%.1f", Math.abs(shown));
-            default -> sign + String.format("%.1f%%", Math.abs(shown) * 100.0D);
-        };
     }
 
     @Override
@@ -83,23 +92,26 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
             double x = mouseX - this.leftPos;
             double y = mouseY - this.topPos;
             if (x >= 28 && x < 94 && y >= 18 && y < 36) {
-                int id = hasShiftDown()
-                        ? RivenWorkbenchMenu.BUTTON_SHIFT_REVEAL
-                        : RivenWorkbenchMenu.BUTTON_REVEAL;
-                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
+                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
+                        RivenWorkbenchMenu.BUTTON_REVEAL);
                 return true;
             }
             if (x >= 98 && x < 164 && y >= 18 && y < 36) {
-                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, RivenWorkbenchMenu.BUTTON_REROLL);
+                if (this.canReroll()) {
+                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
+                            RivenWorkbenchMenu.BUTTON_REROLL);
+                }
                 return true;
             }
             RivenData data = this.menu.rivenData();
             if (data != null && x >= 8 && x < 24) {
-                for (int i = 0; i < data.affixes().size(); i++) {
-                    int rowY = 42 + i * 16;
+                int[] order = data.displayOrder();
+                for (int row = 0; row < order.length; row++) {
+                    int rowY = 42 + row * 16;
                     if (y >= rowY && y < rowY + 16) {
+                        // 点第 row 行 = 锁 displayOrder()[row] 对应的存储下标。
                         this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
-                                RivenWorkbenchMenu.BUTTON_LOCK_BASE + i);
+                                RivenWorkbenchMenu.BUTTON_LOCK_BASE + order[row]);
                         return true;
                     }
                 }
@@ -110,6 +122,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.rerollAvailable = this.canReroll();
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int x = mouseX - this.leftPos;

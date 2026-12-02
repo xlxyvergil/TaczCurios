@@ -1,7 +1,5 @@
 {
   "pool": "gun",
-  "value_range": [-10, 10],
-  "value_scale": 1.0,
   "type_weights": {
     "pistol": 110,
     "rifle": 120,
@@ -12,19 +10,19 @@
     "rpg": 60
   },
   "affixes": [
-    { "id": "gun_damage",   "attr": "taa:bullet_gundamage",       "op": "multiply_base", "cap": 1.20, "weight": 0.45, "name_key": "riven.affix.gun_damage" },
-    { "id": "crit_chance",  "attr": "fusedcritical:crit_chance",  "op": "multiply_base", "cap": 0.30, "weight": 0.35, "name_key": "riven.affix.crit_chance" },
-    { "id": "crit_damage",  "attr": "fusedcritical:crit_damage",   "op": "multiply_base", "cap": 0.60, "weight": 0.40, "name_key": "riven.affix.crit_damage" },
-    { "id": "fire_rate",    "attr": "taa:rounds_per_minute",       "op": "addition",      "cap": 0.45, "weight": 0.35, "name_key": "riven.affix.fire_rate" },
-    { "id": "magazine",     "attr": "taa:magazine_capacity",       "op": "addition",      "cap": 0.60, "weight": 0.40, "name_key": "riven.affix.magazine" },
-    { "id": "pierce",       "attr": "taa:pierce",                  "op": "addition",      "cap": 1.50, "weight": 0.20, "name_key": "riven.affix.pierce" },
-    { "id": "armor_ignore", "attr": "taa:armor_ignore",            "op": "multiply_base", "cap": 1.00, "weight": 0.15, "name_key": "riven.affix.armor_ignore" },
-    { "id": "headshot",     "attr": "taa:headshot_multiplier",     "op": "addition",      "cap": 1.00, "weight": 0.18, "name_key": "riven.affix.headshot" },
-    { "id": "range",        "attr": "taa:effective_range",         "op": "multiply_base", "cap": 0.80, "weight": 0.25, "name_key": "riven.affix.range" },
-    { "id": "bullet_count", "attr": "taa:bullet_count",            "op": "addition",      "cap": 1.00, "weight": 0.30, "name_key": "riven.affix.bullet_count" },
-    { "id": "recoil",       "attr": "taa:recoil",                  "op": "addition",      "cap": 0.60, "weight": 0.30, "lower_better": true, "name_key": "riven.affix.recoil" },
-    { "id": "reload",       "attr": "taa:reload_time",             "op": "addition",      "cap": 0.40, "weight": 0.35, "lower_better": true, "name_key": "riven.affix.reload" },
-    { "id": "inaccuracy",   "attr": "taa:inaccuracy",              "op": "addition",      "cap": 0.40, "weight": 0.30, "lower_better": true, "name_key": "riven.affix.inaccuracy" },
-    { "id": "ads_time",     "attr": "taa:ads_time",                "op": "addition",      "cap": 0.35, "weight": 0.28, "lower_better": true, "name_key": "riven.affix.ads_time" }
+    { "id": "gun_damage",   "attr": "taa:bullet_gundamage",      "compute": "percent", "range": [-0.12, 0.17], "weight": 0.45, "sign": "positive" },
+    { "id": "crit_chance",  "attr": "fusedcritical:crit_chance", "compute": "percent", "range": [-0.04, 0.17], "weight": 0.35, "sign": "positive" },
+    { "id": "crit_damage",  "attr": "fusedcritical:crit_damage", "compute": "percent", "range": [-0.04, 0.17], "weight": 0.40, "sign": "positive" },
+    { "id": "fire_rate",    "attr": "taa:rounds_per_minute",     "compute": "percent", "range": [-0.02, 0.08], "weight": 0.35, "sign": "positive" },
+    { "id": "magazine",     "attr": "taa:magazine_capacity",     "compute": "percent", "range": [-0.02, 0.08], "weight": 0.40, "sign": "positive" },
+    { "id": "pierce",       "attr": "taa:pierce",                "compute": "percent", "range": [-0.02, 0.08], "weight": 0.20, "sign": "positive" },
+    { "id": "armor_ignore", "attr": "taa:armor_ignore",          "compute": "percent", "range": [-0.04, 0.04], "weight": 0.15, "sign": "positive" },
+    { "id": "headshot",     "attr": "taa:headshot_multiplier",   "compute": "percent", "range": [-0.04, 0.08], "weight": 0.18, "sign": "positive" },
+    { "id": "range",        "attr": "taa:effective_range",       "compute": "percent", "range": [-0.04, 0.17], "weight": 0.25, "sign": "positive" },
+    { "id": "bullet_count", "attr": "taa:bullet_count",          "compute": "percent", "range": [-0.12, 0.25], "weight": 0.30, "sign": "positive" },
+    { "id": "recoil",       "attr": "taa:recoil",                "compute": "percent", "range": [-0.04, 0.00], "weight": 0.30, "sign": "negative" },
+    { "id": "reload",       "attr": "taa:reload_time",           "compute": "percent", "range": [-0.04, 0.00], "weight": 0.35, "sign": "negative" },
+    { "id": "inaccuracy",   "attr": "taa:inaccuracy",            "compute": "percent", "range": [-0.04, 0.00], "weight": 0.30, "sign": "negative" },
+    { "id": "ads_time",     "attr": "taa:ads_time",              "compute": "percent", "range": [-0.04, 0.00], "weight": 0.28, "sign": "negative" }
   ]
 }

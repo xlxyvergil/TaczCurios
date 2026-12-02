@@ -3,7 +3,6 @@ package com.xlxyvergil.tcc.items.curios.riven;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.xlxyvergil.tcc.TaczCurios;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -11,7 +10,6 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,17 +56,6 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
         String poolName = GsonHelper.getAsString(json, "pool", fileId.getPath());
         ResourceLocation id = fileId;
 
-        double rangeMin = -10.0D;
-        double rangeMax = 10.0D;
-        if (json.has("value_range")) {
-            var range = GsonHelper.getAsJsonArray(json, "value_range");
-            if (range.size() >= 2) {
-                rangeMin = range.get(0).getAsDouble();
-                rangeMax = range.get(1).getAsDouble();
-            }
-        }
-        double valueScale = GsonHelper.getAsDouble(json, "value_scale", 1.0D);
-
         Map<RivenType, Double> weights = new EnumMap<>(RivenType.class);
         if (json.has("type_weights")) {
             for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("type_weights").entrySet()) {
@@ -98,23 +85,43 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
                     }
                 }
             }
-            String opName = GsonHelper.getAsString(affix, "op", "addition");
-            AttributeModifier.Operation operation = switch (opName) {
-                case "multiply_base" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-                case "multiply_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
-                default -> AttributeModifier.Operation.ADD_VALUE;
-            };
-            double cap = GsonHelper.getAsDouble(affix, "cap", -1.0D);
             double weight = GsonHelper.getAsDouble(affix, "weight", 1.0D);
-            boolean lowerBetter = GsonHelper.getAsBoolean(affix, "lower_better", false);
-            double anchor = affix.has("anchor") ? affix.get("anchor").getAsDouble() : Double.NaN;
-            affixes.add(new RivenAffixDef(affixId, attr, attrByType, operation, cap, weight, lowerBetter, anchor));
+            String compute = GsonHelper.getAsString(affix, "compute", RivenAffixDef.DEFAULT_COMPUTE);
+            if (!RivenAffixDef.isValidCompute(compute)) {
+                LOGGER.warn("Unknown compute '{}' for affix '{}' in pool {}, falling back to percent",
+                        compute, affixId, id);
+            }
+            compute = RivenAffixDef.normalizeCompute(compute);
+            // sign 只描述取值方向：positive 取正半边、negative 取负半边；缺省 positive。
+            String sign = GsonHelper.getAsString(affix, "sign", RivenAffixDef.DEFAULT_SIGN);
+            if (!RivenAffixDef.isValidSign(sign)) {
+                LOGGER.warn("Unknown sign '{}' for affix '{}' in pool {}, falling back to positive",
+                        sign, affixId, id);
+            }
+            sign = RivenAffixDef.normalizeSign(sign);
+            // range 必填：[负向值, 正向值]，0 级能取到的最小 / 最大值。
+            if (!affix.has("range")) {
+                LOGGER.warn("Affix '{}' in pool {} has no range, skipping", affixId, id);
+                continue;
+            }
+            var rangeArray = GsonHelper.getAsJsonArray(affix, "range");
+            if (rangeArray.size() < 2) {
+                LOGGER.warn("Affix '{}' in pool {} has a malformed range, skipping", affixId, id);
+                continue;
+            }
+            double rangeMin = rangeArray.get(0).getAsDouble();
+            double rangeMax = rangeArray.get(1).getAsDouble();
+            if (!RivenAffixDef.isValidRange(rangeMin, rangeMax)) {
+                LOGGER.warn("Affix '{}' in pool {} has an empty range, skipping", affixId, id);
+                continue;
+            }
+            affixes.add(new RivenAffixDef(affixId, attr, attrByType, rangeMin, rangeMax, weight,
+                    compute, sign));
         }
         if (affixes.isEmpty()) {
             throw new IllegalArgumentException("pool " + id + " has no affixes");
         }
-        return new RivenPool(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), poolName), rangeMin, rangeMax,
-                valueScale, weights, affixes);
+        return new RivenPool(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), poolName), weights, affixes);
     }
 
     @Nullable

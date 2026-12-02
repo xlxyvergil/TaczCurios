@@ -11,9 +11,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 裂隙工作台：55 格赤毒容器 + 解密/刷新逻辑。
@@ -26,15 +29,24 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     public static final int KUVA_CAPACITY = RivenCostUtil.KUVA_CAPACITY;
     public static final int MAX_LOCKS = 3;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("tcc-riven-workbench");
+
+    // 自动化输入：槽 0 禁止，赤毒格仅收 tcc:kuva。
+    // 自动化抽取：一律禁止（工作台对外零输出，防止赤毒被漏斗抽出）。
+    // GUI 手动放入：槽 0 只允许裂罅/未揭秘裂罅，赤毒格只允许赤毒。
+    // 单槽上限 64（ItemStack 的 Count 是 byte，3456 会溢出截断导致物品消失）。
     private final ContainerItemHandler inventory = new ContainerItemHandler(
             SLOT_COUNT,
-            new int[]{64, KUVA_CAPACITY},
-            (slot, stack) -> true,
-            (slot, stack) -> true);
-
+            new int[]{64},
+            (slot, stack) -> slot >= KUVA_START && stack.is(TccItems.KUVA),
+            (slot, stack) -> false,
+            this::setChanged);
 
     public RivenWorkbenchBlockEntity(BlockPos pos, BlockState state) {
         super(TccBlockEntities.RIVEN_WORKBENCH.get(), pos, state);
+        this.inventory.setContentTest((slot, stack) -> slot == SLOT_INPUT
+                ? isInput(stack)
+                : slot >= KUVA_START && stack.is(TccItems.KUVA));
     }
 
     public ContainerItemHandler inventory() {
@@ -46,7 +58,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     }
 
     public int kuvaCount() {
-        return this.inventory.count(KUVA_START);
+        return this.inventory.count(KUVA_START, stack -> stack.is(TccItems.KUVA));
     }
 
     public boolean hasKuva(int amount) {
@@ -57,9 +69,24 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         if (!hasKuva(amount)) {
             return false;
         }
-        this.inventory.consume(KUVA_START, amount);
+        this.inventory.consume(KUVA_START, amount, stack -> stack.is(TccItems.KUVA));
         setChanged();
         return true;
+    }
+
+    // 回滚赤毒时遍历所有赤毒格尽量退还，实在放不下才丢弃并记录日志。
+    private void refundKuva(int amount) {
+        ItemStack remaining = new ItemStack(TccItems.KUVA, amount);
+        for (int i = KUVA_START; i < SLOT_COUNT && !remaining.isEmpty(); i++) {
+            remaining = this.inventory.insertItem(i, remaining, false);
+        }
+        if (!remaining.isEmpty()) {
+            LOGGER.warn("Failed to refund {} kuva, dropping remainder", remaining.getCount());
+            if (this.level != null && !this.level.isClientSide) {
+                Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(),
+                        this.worldPosition.getZ(), remaining);
+            }
+        }
     }
 
     public void toggleLock(int index) {
@@ -96,7 +123,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         ItemStack original = input.copy();
         ItemStack result = new ItemStack(TccItems.RIVEN);
         if (!RivenGenerator.generate(result, this.level.random)) {
-            this.inventory.insertItem(KUVA_START, new ItemStack(TccItems.KUVA, RivenCostUtil.REVEAL_COST), false);
+            refundKuva(RivenCostUtil.REVEAL_COST);
             return false;
         }
         ItemStack remaining = input.copy();
@@ -104,7 +131,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         this.inventory.setStackInSlot(SLOT_INPUT, remaining);
         if (!player.getInventory().add(result)) {
             this.inventory.setStackInSlot(SLOT_INPUT, original);
-            this.inventory.insertItem(KUVA_START, new ItemStack(TccItems.KUVA, RivenCostUtil.REVEAL_COST), false);
+            refundKuva(RivenCostUtil.REVEAL_COST);
             return false;
         }
         setChanged();
@@ -127,27 +154,11 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
             return false;
         }
         if (!RivenGenerator.reroll(input, this.level.random)) {
-            this.inventory.insertItem(KUVA_START, new ItemStack(TccItems.KUVA, cost), false);
+            refundKuva(cost);
             return false;
         }
         setChanged();
         return true;
-    }
-
-    public boolean shiftRevealAll(ServerPlayer player) {
-        int guard = 0;
-        boolean any = false;
-        while (guard++ < 64) {
-            ItemStack input = this.inventory.getStackInSlot(SLOT_INPUT);
-            if (!input.is(TccItems.RIVEN_UNIDENTIFIED) || !hasKuva(RivenCostUtil.REVEAL_COST)) {
-                break;
-            }
-            if (!reveal(player)) {
-                break;
-            }
-            any = true;
-        }
-        return any;
     }
 
     @Override

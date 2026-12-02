@@ -9,22 +9,17 @@ import java.util.Map;
 
 /**
  * 一个数据包词条池（gun.json / general.json）。
+ *
+ * <p>池级只保留类型权重与词条列表；数值范围下放到每条词条的 {@code range}。
  */
 public final class RivenPool {
 
     private final ResourceLocation id;
-    private final double valueRangeMin;
-    private final double valueRangeMax;
-    private final double valueScale;
     private final Map<RivenType, Double> typeWeights;
     private final List<RivenAffixDef> affixes;
 
-    public RivenPool(ResourceLocation id, double valueRangeMin, double valueRangeMax, double valueScale,
-                     Map<RivenType, Double> typeWeights, List<RivenAffixDef> affixes) {
+    public RivenPool(ResourceLocation id, Map<RivenType, Double> typeWeights, List<RivenAffixDef> affixes) {
         this.id = id;
-        this.valueRangeMin = valueRangeMin;
-        this.valueRangeMax = valueRangeMax;
-        this.valueScale = valueScale;
         this.typeWeights = new EnumMap<>(RivenType.class);
         this.typeWeights.putAll(typeWeights);
         this.affixes = List.copyOf(affixes);
@@ -32,18 +27,6 @@ public final class RivenPool {
 
     public ResourceLocation id() {
         return this.id;
-    }
-
-    public double valueRangeMin() {
-        return this.valueRangeMin;
-    }
-
-    public double valueRangeMax() {
-        return this.valueRangeMax;
-    }
-
-    public double valueScale() {
-        return this.valueScale;
     }
 
     public List<RivenAffixDef> affixes() {
