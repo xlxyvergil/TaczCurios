@@ -186,9 +186,11 @@ jobs:
             --arg name "$title" --arg vn "$version" --arg cl "$changelog" \
             --arg gv "$mc" --arg ld "$loader" --arg rt "$release_type" --arg pid "$MODRINTH_PROJECT_ID" \
             '{name:$name, version_number:$vn, changelog:$cl, game_versions:[$gv], loaders:[$ld], version_type:$rt, project_id:$pid, file_parts:["file"], primary_file:"file"}')
+          data_file=$(mktemp)
+          printf '%s' "$data" > "$data_file"
           http=$(curl -sS -o /tmp/modrinth.json -w '%{http_code}' -X POST 'https://api.modrinth.com/v2/version' \
             -H "Authorization: ${MODRINTH_TOKEN}" \
-            -F "data=${data}" \
+            -F "data=<${data_file}" \
             -F "file=@${jar}")
           if [ "$http" != "200" ]; then
             echo "::error::Modrinth upload failed (HTTP $http): $(cat /tmp/modrinth.json)"
@@ -227,10 +229,12 @@ jobs:
           meta=$(jq -n --arg cl "$changelog" --arg name "$title" --arg rt "$release_type" \
             --argjson mid "$mc_id" --argjson lid "$loader_id" \
             '{changelog:$cl, changelogType:"markdown", displayName:$name, gameVersions:[$mid,$lid], releaseType:$rt, isMarkedForManualRelease:false}')
+          meta_file=$(mktemp)
+          printf '%s' "$meta" > "$meta_file"
           upload() {
             curl -sS -o /tmp/cf.json -w '%{http_code}' -X POST "$1" \
               -H "X-Api-Token: ${CURSEFORGE_TOKEN}" \
-              -F "metadata=${meta}" \
+              -F "metadata=<${meta_file}" \
               -F "file=@${jar}"
           }
           http=$(upload "https://minecraft.curseforge.com/api/projects/${CURSEFORGE_PROJECT_ID}/upload-file")
