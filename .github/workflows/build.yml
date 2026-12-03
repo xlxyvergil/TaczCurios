@@ -202,7 +202,7 @@ jobs:
           if grep -qE '^neo_version=' gradle.properties; then loader=neoforge; else loader=forge; fi
           tag="${GITHUB_REF_NAME}"
           # 版本号与出货文件名同一套规则：<mod_version>-<mc_version>（分隔符是 "-"，不是 "+"）
-          version="${mod_version}-${mc_version}"
+          version="${mod_version}-${mc}"
           release_type="${RELEASE_TYPE:-release}"
           jar=$(ls -1 dist/*.jar 2>/dev/null | head -n1 || true)
           if [ -z "$jar" ]; then echo '::error::no jar found in dist'; exit 1; fi
