@@ -217,6 +217,11 @@ jobs:
           jar=$(ls dist/*.jar 2>/dev/null | head -n1 || true)
           if [ -z "$jar" ]; then echo '::error::no jar found in dist'; exit 1; fi
           changelog=$(cat release-notes.md 2>/dev/null || echo "$tag")
+          existing=$(curl -sS "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}/version" | jq -r --arg vn "$version" --arg ld "$loader" '[.[] | select(.version_number == $vn and ((.loaders // []) | index($ld)))][0].id // empty')
+          if [ -n "$existing" ]; then
+            echo "::notice::Modrinth version ${version} (${loader}) already exists (${existing}) - skipping upload"
+            exit 0
+          fi
           data=$(jq -n \
             --arg name "$title" --arg vn "$version" --arg cl "$changelog" \
             --arg gv "$mc" --arg ld "$loader" --arg rt "$release_type" --arg pid "$MODRINTH_PROJECT_ID" \
@@ -257,13 +262,15 @@ jobs:
           versions=$(curl -sS -H "X-Api-Token: ${CURSEFORGE_TOKEN}" 'https://minecraft.curseforge.com/api/game/versions')
           mc_id=$(echo "$versions" | jq -r --arg n "$mc" '[.[] | select(.name == $n)][0].id // empty')
           loader_id=$(echo "$versions" | jq -r --arg n "$loader_name" '[.[] | select(.name == $n)][0].id // empty')
-          if [ -z "$mc_id" ] || [ -z "$loader_id" ]; then
-            echo "::error::could not resolve CurseForge game version ids for ${mc} / ${loader_name}"
+          env_id=$(echo "$versions" | jq -r '[.[] | select(.name == "Client and Server")][0].id // empty')
+          if [ -z "$env_id" ]; then env_id=$(echo "$versions" | jq -r '[.[] | select(.name == "Client")][0].id // empty'); fi
+          if [ -z "$mc_id" ] || [ -z "$loader_id" ] || [ -z "$env_id" ]; then
+            echo "::error::could not resolve CurseForge game version ids for ${mc} / ${loader_name} / environment"
             exit 1
           fi
           meta=$(jq -n --arg cl "$changelog" --arg name "$title" --arg rt "$release_type" \
-            --argjson mid "$mc_id" --argjson lid "$loader_id" \
-            '{changelog:$cl, changelogType:"markdown", displayName:$name, gameVersions:[$mid,$lid], releaseType:$rt, isMarkedForManualRelease:false}')
+            --argjson mid "$mc_id" --argjson lid "$loader_id" --argjson eid "$env_id" \
+            '{changelog:$cl, changelogType:"markdown", displayName:$name, gameVersions:[$mid,$lid,$eid], releaseType:$rt, isMarkedForManualRelease:false}')
           meta_file=$(mktemp)
           printf '%s' "$meta" > "$meta_file"
           upload() {
