@@ -3,8 +3,8 @@ package com.xlxyvergil.tcc.items.curios.riven;
 import com.xlxyvergil.tcc.util.GunTypeChecker;
 import com.xlxyvergil.tcc.util.ItemNbtHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -151,21 +151,12 @@ public final class RivenData {
     }
 
     /**
-     * 该存储下标的词条是否为 {@code sign: "negative"}。与有益/有害无关：后坐力降低是 {@code negative}，
-     * 对玩家却是有益的，判断有益/有害用 {@link #isBeneficial(int)}。
-     */
-    public boolean isNegativeSign(int index) {
-        return this.affixes.get(index).isNegativeSign();
-    }
-
-    /**
-     * 该存储下标的词条当前是否对玩家有益：值的方向与词条声明的 {@code sign} 一致即有益。
-     * {@code positive} 词条值 ≥ 0 有益；{@code negative} 词条（后坐力、装填、散布、开镜时间等）值 ≤ 0 有益，
-     * 玩家要的就是它们变小。tooltip 与工作台列表都走这里。
+     * 该存储下标的词条是否对玩家有益。有益/有害在生成时就写进了词条本身（{@link RivenAffix#beneficial()}），
+     * 不再由数值符号或 {@code sign} 反推——后坐力降低是负数值但属于绿条，符号反推会把它判成有害。
+     * tooltip、工作台列表与重抽时的锁定判定都走这里。
      */
     public boolean isBeneficial(int index) {
-        RivenAffix affix = this.affixes.get(index);
-        return affix.isNegativeSign() ? affix.value() <= 0.0D : affix.value() >= 0.0D;
+        return this.affixes.get(index).beneficial();
     }
 
     /**

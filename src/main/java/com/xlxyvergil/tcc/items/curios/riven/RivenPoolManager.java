@@ -1,9 +1,9 @@
 package com.xlxyvergil.tcc.items.curios.riven;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.xlxyvergil.tcc.TaczCurios;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -23,6 +23,9 @@ import java.util.Map;
 
 /**
  * 词条池数据包加载器：data/tcc/riven_pools/*.json。
+ *
+ * <p>词条只描述两段「幅度区间」（{@code buff} / {@code debuff}）与一个方向 {@code sign}，
+ * 数值的方向在这里不参与计算，交给 {@link RivenGenerator} 按 {@code sign} 折算。
  */
 public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
 
@@ -68,43 +71,83 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
             JsonObject affix = element.getAsJsonObject();
             String affixId = GsonHelper.getAsString(affix, "id");
             String attr = affix.has("attr") ? GsonHelper.getAsString(affix, "attr") : null;
-            double weight = GsonHelper.getAsDouble(affix, "weight", 1.0D);
             String compute = GsonHelper.getAsString(affix, "compute", RivenAffixDef.DEFAULT_COMPUTE);
             if (!RivenAffixDef.isValidCompute(compute)) {
                 LOGGER.warn("Unknown compute '{}' for affix '{}' in pool {}, falling back to multiply_base",
                         compute, affixId, id);
             }
             compute = RivenAffixDef.normalizeCompute(compute);
-            // sign 只描述取值方向：positive 取正半边、negative 取负半边；缺省 positive。
+            // sign 只描述数值方向：positive 输出 +幅度、negative 输出 -幅度；缺省 positive。
             String sign = GsonHelper.getAsString(affix, "sign", RivenAffixDef.DEFAULT_SIGN);
             if (!RivenAffixDef.isValidSign(sign)) {
                 LOGGER.warn("Unknown sign '{}' for affix '{}' in pool {}, falling back to positive",
                         sign, affixId, id);
             }
             sign = RivenAffixDef.normalizeSign(sign);
-            // range 必填：[负向值, 正向值]，0 级能取到的最小 / 最大值。
-            if (!affix.has("range")) {
-                LOGGER.warn("Affix '{}' in pool {} has no range, skipping", affixId, id);
+            // buff 必填：有益段的幅度区间 [弱端, 强端]，非负递增。
+            double[] buff = readBand(affix, "buff");
+            if (buff == null) {
+                LOGGER.warn("Affix '{}' in pool {} has no valid buff band, skipping", affixId, id);
                 continue;
             }
-            var rangeArray = GsonHelper.getAsJsonArray(affix, "range");
-            if (rangeArray.size() < 2) {
-                LOGGER.warn("Affix '{}' in pool {} has a malformed range, skipping", affixId, id);
+            if (!RivenAffixDef.isValidBand(buff[0], buff[1])) {
+                LOGGER.warn("Affix '{}' in pool {} has a zero, negative or descending buff band, skipping",
+                        affixId, id);
                 continue;
             }
-            double rangeMin = rangeArray.get(0).getAsDouble();
-            double rangeMax = rangeArray.get(1).getAsDouble();
-            if (!RivenAffixDef.isValidRange(rangeMin, rangeMax)) {
-                LOGGER.warn("Affix '{}' in pool {} has an empty range, skipping", affixId, id);
+            // debuff 必填：直接写成 buff 的负值（有害段的幅度区间）。
+            // 符号和书写顺序都不作要求，读取时统一取绝对值再升序还原成 [轻端, 重端]。
+            // 缺失即视这条词条无效，整条跳过。
+            double[] debuff = readBand(affix, "debuff");
+            if (debuff != null) {
+                double debuffMin = Math.min(Math.abs(debuff[0]), Math.abs(debuff[1]));
+                double debuffMax = Math.max(Math.abs(debuff[0]), Math.abs(debuff[1]));
+                debuff = new double[]{debuffMin, debuffMax};
+            }
+            if (debuff == null || !RivenAffixDef.isValidBand(debuff[0], debuff[1])) {
+                LOGGER.warn("Affix '{}' in pool {} has a missing or invalid debuff band, skipping", affixId, id);
                 continue;
             }
-            affixes.add(new RivenAffixDef(affixId, attr, rangeMin, rangeMax, weight, compute, sign));
+            // chance 缺省 0.4，<= 0 视为禁用（保留定义，供旧裂罅反算质量）。
+            double chance = GsonHelper.getAsDouble(affix, "chance", RivenAffixDef.DEFAULT_CHANCE);
+            RivenAffixDef def = new RivenAffixDef(affixId, attr,
+                    buff[0], buff[1], debuff[0], debuff[1], chance, compute, sign);
+            affixes.add(def);
         }
         if (affixes.isEmpty()) {
             throw new IllegalArgumentException("pool " + id + " has no affixes");
         }
         return new RivenPool(fileId, weights, affixes);
     }
+
+    /**
+     * 读一个两元素数字数组（{@code [min, max]}）；缺失、不是数组、元素不足或不是数字时返回 {@code null}。
+     */
+    @Nullable
+    private static double[] readBand(JsonObject json, String key) {
+        if (!json.has(key)) {
+            return null;
+        }
+        JsonElement element = json.get(key);
+        if (!element.isJsonArray()) {
+            return null;
+        }
+        JsonArray array = element.getAsJsonArray();
+        if (array.size() < 2) {
+            return null;
+        }
+        try {
+            double min = array.get(0).getAsDouble();
+            double max = array.get(1).getAsDouble();
+            if (!Double.isFinite(min) || !Double.isFinite(max)) {
+                return null;
+            }
+            return new double[]{min, max};
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
     /** 文件名 -> 裂罅类型：rifle.json 得 rifle，general.json 得 general。 */
     @Nullable
     private static RivenType typeFromFileName(String fileName) {
