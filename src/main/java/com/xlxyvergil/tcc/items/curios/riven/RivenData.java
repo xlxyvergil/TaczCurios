@@ -217,9 +217,8 @@ public final class RivenData {
             double shown = RivenModifiers.actualValue(affix, fusion);
             // 颜色只看有益/有害，与数值正负无关（后坐力为负才是有益）。
             ChatFormatting color = isBeneficial(index) ? ChatFormatting.GREEN : ChatFormatting.RED;
-            String amount = RivenModifiers.formatAmount(affix, shown);
-            lines.add(Component.translatable("riven.affix." + affix.id()).withStyle(color)
-                    .append(Component.literal(" " + amount).withStyle(color)));
+            lines.add(RivenModifiers.formatTooltipLine(affix, shown,
+                    Component.translatable("riven.affix." + affix.id())).withStyle(color));
         }
         // 「限定：/全枪械」由 CurioFusionTooltipHandler 依 getWeaponTypeRestriction 统一插入到稀有度之后，
         // 这里不再自己拼，避免位置跑到词条后面、写法也和普通饰品不一致。

@@ -23,7 +23,8 @@ import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.tcc.TaczCurios;
 public class SacrificeOppression extends TccCurioItem {
     private static final ResourceLocation MELEE_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "sacrifice_oppression_4eb5ace8_4a2c");
-    private static final ResourceLocation SET_BONUS_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "sacrifice_oppression_4eb5ace8_4a2c");
+    /** 套装加成必须是独立 id：与近战加成同 id 时第二个修正会覆盖第一个。 */
+    private static final ResourceLocation SET_BONUS_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "sacrifice_oppression_set_bonus");
 
 
     public SacrificeOppression(Properties properties) {

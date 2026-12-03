@@ -376,7 +376,7 @@ public abstract class BaseCurioItem extends Item implements ICurioItem {
     }
 
     
-    protected static MutableComponent formatModifierTooltip(double value, String valueFormat, Component attrName) {
+    public static MutableComponent formatModifierTooltip(double value, String valueFormat, Component attrName) {
         // 1.21.1 起 Apothic Attributes 不再提供 attributeslib.modifier.* 翻译键，
         // 与 NeoForge / Apotheosis 1.21 保持一致改用 neoforge.modifier.plus / take。
         // neoforge.modifier.take 的文案为 "%s %s"（不含负号），数值需保留自身符号。

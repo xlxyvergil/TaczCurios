@@ -1,11 +1,14 @@
 package com.xlxyvergil.tcc.items.curios.riven;
 
+import com.xlxyvergil.tcc.items.BaseCurioItem;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.util.AttributeHelper;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -57,14 +60,13 @@ public final class RivenModifiers {
     }
 
     /**
-     * 词条数值显示文本（不含正负号）：percent 显示百分比，flat 显示原始数字。
+     * 词条 tooltip 行：数值在前、属性名在后，走 {@link BaseCurioItem#formatModifierTooltip}，
+     * 与其它饰品的手写属性行同一套翻译键，形如 {@code -14.2% 后坐力}。
      */
-    public static String formatAmount(RivenAffix affix, double shown) {
-        double abs = Math.abs(shown);
-        if (RivenAffixDef.COMPUTE_FLAT.equals(affix.compute())) {
-            return String.format("%.1f", abs);
-        }
-        return String.format("%.1f%%", abs * 100.0D);
+    public static MutableComponent formatTooltipLine(RivenAffix affix, double shown, Component attrName) {
+        boolean flat = RivenAffixDef.COMPUTE_FLAT.equals(affix.compute());
+        return BaseCurioItem.formatModifierTooltip(flat ? shown : shown * 100.0D,
+                flat ? "%.1f" : "%.1f%%", attrName);
     }
 
     public static void clear(LivingEntity entity) {
