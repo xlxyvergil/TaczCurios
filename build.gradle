@@ -10,8 +10,9 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-// 版本命名参考 1.20.1 版本：mod_version+minecraft_version（如 1.4.0+1.21.1）
-mod_version = "${mod_version}+${minecraft_version}"
+// 版本命名参考 1.20.1 版本：mod_version-minecraft_version（如 1.5.6-1.21.1）。
+// 分隔符必须是 "-"，不要用 "+"：出货 jar 的文件名固定为 tcc-<mod版本>-<mc版本>.jar。
+mod_version = "${mod_version}-${minecraft_version}"
 version = mod_version
 group = mod_group_id
 
