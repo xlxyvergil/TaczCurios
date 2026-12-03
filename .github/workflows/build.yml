@@ -220,7 +220,7 @@ jobs:
           data=$(jq -n \
             --arg name "$title" --arg vn "$version" --arg cl "$changelog" \
             --arg gv "$mc" --arg ld "$loader" --arg rt "$release_type" --arg pid "$MODRINTH_PROJECT_ID" \
-            '{name:$name, version_number:$vn, changelog:$cl, game_versions:[$gv], loaders:[$ld], version_type:$rt, project_id:$pid, file_parts:["file"], primary_file:"file"}')
+            '{name:$name, version_number:$vn, changelog:$cl, game_versions:[$gv], loaders:[$ld], version_type:$rt, dependencies:[], project_id:$pid, file_parts:["file"], primary_file:"file"}')
           data_file=$(mktemp)
           printf '%s' "$data" > "$data_file"
           http=$(curl -sS -o /tmp/modrinth.json -w '%{http_code}' -X POST 'https://api.modrinth.com/v2/version' \
