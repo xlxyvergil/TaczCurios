@@ -6,25 +6,20 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 /**
  * 已揭示并固化到物品 NBT 的单条裂罅词条。
  *
- * <p>{@code sign} 随词条一起存进 NBT：显示排序要在客户端把负向词条排到最后，
- * 而客户端不持有词条池定义。{@code negative} 是这次实际掷出的值是否为负，
- * 与 {@code sign} 不是同一件事（负向槽里的 positive 词条也会掷出负值）。
+ * <p>{@code value} 是带方向的最终数值（{@code sign} 已经折算进去），{@code beneficial}
+ * 是这条词条在本次掷点里被抽成绿条还是红条。两者没有推导关系，
+ * 必须一起存进 NBT：绿条数值也可能是负的（{@code negative} 词条），
+ * 红条也可能是正的（{@code positive} 词条）。
  */
-public record RivenAffix(String id, String attr, double value, boolean negative, String compute, String sign) {
+public record RivenAffix(String id, String attr, double value, boolean beneficial, String compute) {
 
     public RivenAffix {
         compute = RivenAffixDef.normalizeCompute(compute);
-        sign = RivenAffixDef.normalizeSign(sign);
     }
 
     /** 属性操作由 compute 推导，不再单独存 NBT。 */
     public AttributeModifier.Operation operation() {
         return RivenAffixDef.operationFor(this.compute);
-    }
-
-    /** 是否取 {@code range} 的负半边。只用于显示排序，不表示有害。 */
-    public boolean isNegativeSign() {
-        return RivenAffixDef.SIGN_NEGATIVE.equals(this.sign);
     }
 
     public String nameKey() {
@@ -36,9 +31,8 @@ public record RivenAffix(String id, String attr, double value, boolean negative,
         tag.putString("id", this.id);
         tag.putString("attr", this.attr);
         tag.putDouble("value", this.value);
-        tag.putBoolean("neg", this.negative);
+        tag.putBoolean("ben", this.beneficial);
         tag.putString("compute_mode", this.compute);
-        tag.putString("sign", this.sign);
         return tag;
     }
 
@@ -46,11 +40,8 @@ public record RivenAffix(String id, String attr, double value, boolean negative,
         String compute = tag.contains("compute_mode")
                 ? tag.getString("compute_mode")
                 : RivenAffixDef.DEFAULT_COMPUTE;
-        String sign = tag.contains("sign")
-                ? tag.getString("sign")
-                : RivenAffixDef.DEFAULT_SIGN;
         return new RivenAffix(tag.getString("id"), tag.getString("attr"),
-                tag.getDouble("value"), tag.getBoolean("neg"), compute, sign);
+                tag.getDouble("value"), tag.getBoolean("ben"), compute);
     }
 
 }

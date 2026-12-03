@@ -8,18 +8,19 @@ import java.util.Locale;
 /**
  * 数据包中的词条定义（可能按武器类型区分属性名）。
  *
- * <p>一条词条只描述四件事：属性名、数值形态（add / multiply_base / multiply）、
- * 0 级的取值范围 {@code range = [负向值, 正向值]}、抽中权重 {@code weight}，
- * 再加上一个方向标记 {@code sign}。
+ * <p>一条词条描述四件事：属性名、数值形态（add / multiply_base / multiply）、
+ * 方向标记 {@code sign}、有益段 / 有害段两个「幅度区间」，再加上抽中权重 {@code chance}。
+ * 幅度区间只描述「离 0 有多远」，恒为非负且递增：
+ * {@code buff = [弱端, 强端]}、{@code debuff = [轻端, 重端]}。
+ * 具体取区间里的哪一点由生成器的「质量落点」{@code D} 决定（见 {@code RivenGenerator}），
+ * 词条本身不携带任何偏向参数。
  *
- * <p>{@code sign} 的语义只有一个：这个词条的值往哪个方向取。
- * {@code positive}（缺省）取 {@code range} 的正半边、显示 {@code +}；
- * {@code negative} 取 {@code range} 的负半边、显示 {@code −}。
- * 它不表示「有益 / 有害」—— 例如后坐力词条 {@code [-0.04, 0.00]} 是
- * {@code negative}，数值降低恰恰是玩家想要的。
+ * <p>实际数值的方向完全由 {@code sign} 决定：{@code positive} 输出 {@code +幅度}，
+ * {@code negative} 输出 {@code -幅度}。所以 {@code sign} 只表示方向，不表示「有益 / 有害」——
+ * 后坐力词条是 {@code negative}，数值降低恰恰是玩家想要的。
  *
- * <p>数值强度完全由 {@code range} 与本次 roll 的词条布局决定，
- * 不再有 cap / negative_cap 这类第二套上限。
+ * <p>{@code debuff = [0, 0]}（或 {@code max == 0}）表示该词条永不发红；
+ * 两侧同时为空（{@code buff} 退化到 0 且 {@code debuff} 为 {@code [0, 0]}）的词条在读取时跳过。
  */
 public final class RivenAffixDef {
 
@@ -32,29 +33,41 @@ public final class RivenAffixDef {
 
     public static final String DEFAULT_COMPUTE = COMPUTE_MULTIPLY_BASE;
 
-    /** 取 {@code range} 的正半边，显示 {@code +}。 */
+    /** 输出 {@code +幅度}。 */
     public static final String SIGN_POSITIVE = "positive";
-    /** 取 {@code range} 的负半边，显示 {@code −}。 */
+    /** 输出 {@code -幅度}。 */
     public static final String SIGN_NEGATIVE = "negative";
 
     public static final String DEFAULT_SIGN = SIGN_POSITIVE;
 
+    /** 缺省抽中权重。 */
+    public static final double DEFAULT_CHANCE = 0.4D;
+
+    /** 跨度小于这个值就当作这一侧不存在（幅度恒为 0）。 */
+    private static final double EMPTY_SPAN = 1.0E-9D;
+
     private final String id;
     private final String attr;
-    private final double rangeMin;
-    private final double rangeMax;
-    private final double weight;
+    private final double buffMin;
+    private final double buffMax;
+    private final double debuffMin;
+    private final double debuffMax;
+    private final double chance;
     private final String compute;
     private final String sign;
 
     public RivenAffixDef(String id, String attr,
-                         double rangeMin, double rangeMax, double weight,
+                         double buffMin, double buffMax,
+                         double debuffMin, double debuffMax,
+                         double chance,
                          String compute, String sign) {
         this.id = id;
         this.attr = attr;
-        this.rangeMin = Math.min(rangeMin, rangeMax);
-        this.rangeMax = Math.max(rangeMin, rangeMax);
-        this.weight = weight;
+        this.buffMin = Math.min(buffMin, buffMax);
+        this.buffMax = Math.max(buffMin, buffMax);
+        this.debuffMin = Math.min(debuffMin, debuffMax);
+        this.debuffMax = Math.max(debuffMin, debuffMax);
+        this.chance = chance;
         this.compute = normalizeCompute(compute);
         this.sign = normalizeSign(sign);
     }
@@ -96,9 +109,9 @@ public final class RivenAffixDef {
         return isValidSign(key) ? key : DEFAULT_SIGN;
     }
 
-    /** range 必须是两个数字，且不能整段为 0（那样的词条永远只能掷出 0）。 */
-    public static boolean isValidRange(double rangeMin, double rangeMax) {
-        return rangeMin != rangeMax || rangeMin != 0.0D;
+    /** 幅度区间两端都必须大于 0 且严格递增：池里不允许出现 0 值端点。 */
+    public static boolean isValidBand(double min, double max) {
+        return min > 0.0D && max > min;
     }
 
     public String id() {
@@ -110,19 +123,37 @@ public final class RivenAffixDef {
         return this.attr;
     }
 
-    /** 0 级能取到的最小值（负向端点，可以等于 0）。 */
-    public double rangeMin() {
-        return this.rangeMin;
+    /** 有益段的弱端幅度，恒 {@code >= 0}。 */
+    public double buffMin() {
+        return this.buffMin;
     }
 
-    /** 0 级能取到的最大值（正向端点）。 */
-    public double rangeMax() {
-        return this.rangeMax;
+    /** 有益段的强端幅度，恒 {@code >= buffMin}。 */
+    public double buffMax() {
+        return this.buffMax;
     }
 
-    /** 只表示抽中概率，不参与数值计算。 */
-    public double weight() {
-        return this.weight;
+    /** 有害段的轻端幅度，恒 {@code >= 0}。 */
+    public double debuffMin() {
+        return this.debuffMin;
+    }
+
+    /** 有害段的重端幅度，恒 {@code >= debuffMin}。 */
+    public double debuffMax() {
+        return this.debuffMax;
+    }
+
+    public double buffSpan() {
+        return this.buffMax - this.buffMin;
+    }
+
+    public double debuffSpan() {
+        return this.debuffMax - this.debuffMin;
+    }
+
+    /** 只表示抽中权重，不参与数值计算；{@code <= 0} 视为禁用。 */
+    public double chance() {
+        return this.chance;
     }
 
     public String compute() {
@@ -133,24 +164,13 @@ public final class RivenAffixDef {
         return this.sign;
     }
 
-    /** 是否取 {@code range} 的负半边。只描述方向，不表示有害。 */
+    /** 数值方向是否取负。只描述方向，不表示有害。 */
     public boolean isNegativeSign() {
         return SIGN_NEGATIVE.equals(this.sign);
     }
 
     public AttributeModifier.Operation operation() {
         return operationFor(this.compute);
-    }
-
-    /**
-     * 该词条能否产生「有害」数值（负向槽必须有害）。
-     *
-     * <p>只有 {@code positive} 词条在 {@code rangeMin < 0} 时才能取到负半边；
-     * {@code negative} 词条本身始终输出负值（对玩家有益），不能用来填负向槽。
-     * {@code [0, x]} 这类 {@code rangeMin == 0} 的词条同样不能。
-     */
-    public boolean canBeHarmful() {
-        return !this.isNegativeSign() && this.rangeMin < 0.0D;
     }
 
     public boolean supports(RivenType type) {

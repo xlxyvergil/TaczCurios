@@ -8,8 +8,9 @@ import java.util.List;
 /**
  * 词条布局：词条数量 2/3/4 与「是否带一条负面」。
  *
- * <p>数值强度不再由布局系数决定：窗口宽度只跟词条数量有关（{@code w(N)}），
- * 负面只通过 severity 影响其后的槽。布局只回答三件事：几条、有没有负面、负面在第几槽。
+ * <p>数值强度不再由布局系数决定：布局只回答三件事——几条、有没有负面、负面在第几槽。
+ * 词条数量的权重同时充当生成器公式里的 {@code P}：{@link #chanceOf(int)} 返回该条数的概率
+ * （2 条 0.45、3 条 0.35、4 条 0.20），被 {@code RivenGenerator} 加进质量基数 {@code a}。
  * 负面下标与布局一起写入 NBT（{@link RivenData#KEY_NEG}），
  * {@code tcc_riven_layout} 本身仍是 {@code "N_H"} 形式（H=1 表示带负面）。
  */
@@ -25,8 +26,8 @@ public final class RivenLayout {
     private static final RivenLayout[] VALUES = {C2N0, C3N0, C4N0, C2N1, C3N1, C4N1};
     private static final int MIN_COUNT = 2;
     private static final int MAX_COUNT = 4;
-    /** 词条数量权重：2 条 35、3 条 35、4 条 30。 */
-    private static final int[] COUNT_WEIGHTS = {35, 35, 30};
+    /** 词条数量权重：2 条 45、3 条 35、4 条 20；同时充当生成器公式里的概率 P（除以 100）。 */
+    private static final int[] COUNT_WEIGHTS = {45, 35, 20};
 
     private final int count;
     private final boolean hasNegative;
@@ -38,13 +39,13 @@ public final class RivenLayout {
         this.negativeIndex = hasNegative ? negativeIndex : -1;
     }
 
-    /** 抽词条数量：2/3/4 分别 35/35/30。 */
+    /** 抽词条数量：2/3/4 分别 45/35/20。 */
     public static int rollCount(RandomSource random) {
         return rollCount(MIN_COUNT, random);
     }
 
     /**
-     * 在 {@code [minCount, 4]} 内按 35/35/30 重新归一化后抽词条数量。
+     * 在 {@code [minCount, 4]} 内按 45/35/20 重新归一化后抽词条数量。
      * 供刷新时排除不可行的条数使用。
      */
     public static int rollCount(int minCount, RandomSource random) {
@@ -61,6 +62,17 @@ public final class RivenLayout {
             }
         }
         return MAX_COUNT;
+    }
+
+    /**
+     * 该条数的概率 P：2 条 0.45、3 条 0.35、4 条 0.20。
+     * 生成器把它整段加进质量基数 {@code a}（{@code 0.1 + 0.1 × nextInt(10) + P}），
+     * 所以词条越少，单条越容易掷到高位。
+     *
+     * @param count 词条数，越界时钳到 {@code [2, 4]}
+     */
+    public static double chanceOf(int count) {
+        return COUNT_WEIGHTS[clampCount(count) - MIN_COUNT] / 100.0D;
     }
 
     /**
