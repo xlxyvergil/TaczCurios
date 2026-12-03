@@ -7,8 +7,7 @@
 3. gradle.properties 里的 `mod_version`，例如 `## 1.5.6`
 
 没有匹配的小节时，回退为按 git 提交自动生成（feat/fix/refactor/... 分组）。
-小节内容会同时作为 GitHub Release、Modrinth、CurseForge 的更新日志，
-本机 `scripts/upload-release.ps1` 也优先读取这里。
+小节内容会同时作为 GitHub Release、Modrinth、CurseForge 的更新日志。
 
 ## 1.5.6
 
