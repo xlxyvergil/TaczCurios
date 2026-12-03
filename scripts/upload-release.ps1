@@ -61,12 +61,39 @@ $jar = Get-Item -LiteralPath (Resolve-Path -LiteralPath $JarPath)
 $version = if ($VersionNumber) { $VersionNumber } else { "$modVersion+$mcVersion" }
 $display = if ($DisplayName) { $DisplayName } else { "$modName $version" }
 
-# 更新日志：显式文件 > release-notes.md > git log > 版本号
+function Get-ChangelogSection {
+    param([string]$Path, [string[]]$Keys)
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    $lines = Get-Content -LiteralPath $Path
+    foreach ($key in $Keys) {
+        if (-not $key) { continue }
+        $capture = New-Object System.Collections.Generic.List[string]
+        $found = $false
+        foreach ($line in $lines) {
+            $line = $line -replace "`r$", ''
+            if ($line -match '^##\s+\S') {
+                if ($found) { break }
+                $h = ($line -replace '^##\s+', '').Trim()
+                if ($h -eq $key) { $found = $true; continue }
+            } elseif ($found) {
+                $capture.Add($line)
+            }
+        }
+        $text = ($capture -join "`n").Trim()
+        if ($text) { return $text }
+    }
+    return $null
+}
+
+# 更新日志：显式文件 > CHANGELOG.md 当前版本小节 > release-notes.md > git log > 版本号
 $changelog = $null
 if ($ChangelogFile) {
     $changelog = Get-Content -LiteralPath $ChangelogFile -Raw
-} elseif (Test-Path -LiteralPath (Join-Path $projectRoot 'release-notes.md')) {
-    $changelog = Get-Content -LiteralPath (Join-Path $projectRoot 'release-notes.md') -Raw
+} else {
+    $changelog = Get-ChangelogSection -Path (Join-Path $projectRoot 'CHANGELOG.md') -Keys @($version, $modVersion)
+    if (-not $changelog -and (Test-Path -LiteralPath (Join-Path $projectRoot 'release-notes.md'))) {
+        $changelog = Get-Content -LiteralPath (Join-Path $projectRoot 'release-notes.md') -Raw
+    }
 }
 if (-not $changelog) {
     $prev = git -C $projectRoot describe --tags --abbrev=0 2>$null
