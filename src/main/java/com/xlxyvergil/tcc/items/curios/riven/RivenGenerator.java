@@ -22,7 +22,11 @@ public final class RivenGenerator {
 
     /** 每多一条词条，可落窗口再收窄 10%：2/3/4 条分别取到配置区间的 80/70/60%。 */
     private static final double WINDOW_SHRINK_PER_AFFIX = 0.10D;
-    private static final int MIN_AFFIXES = 2;
+    /** 窗口顶端固定让出的余量：红到顶也只会落在配置区间的 96% 处，压住顶级值的出率。 */
+    private static final double TOP_GAP = 0.04D;
+
+    /** 锁定词条里已有的极好绿越多，新掷的词条整体越往回退。 */
+    private static final double GREEN_PULL = 0.30D;    private static final int MIN_AFFIXES = 2;
     private static final int MAX_AFFIXES = 4;
 
     private RivenGenerator() {
@@ -72,7 +76,7 @@ public final class RivenGenerator {
                 return false;
             }
             used.add(def.id());
-            affixes.set(i, greenAffix(def, count, severity, type, random));
+            affixes.set(i, greenAffix(def, count, severity, 0.0D, type, random));
         }
 
         RivenData data = new RivenData(type, pool.id(), layout, affixes, 0, 0);
@@ -156,6 +160,8 @@ public final class RivenGenerator {
             }
         }
 
+        double greenFactor = lockedGreenQuality(defs, old, count);
+
         List<RivenAffix> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             if (i < oldCount && old.isLocked(i)) {
@@ -170,7 +176,7 @@ public final class RivenGenerator {
             used.add(def.id());
             result.add(harmful
                     ? redAffix(def, severity, old.type())
-                    : greenAffix(def, count, severity, old.type(), random));
+                    : greenAffix(def, count, severity, greenFactor, old.type(), random));
         }
 
         RivenData data = new RivenData(old.type(), old.poolId(), layout, result,
@@ -264,15 +270,17 @@ public final class RivenGenerator {
      * 窗口起点由 severity 决定，红越狠越贴好的一端。
      */
     private static RivenAffix greenAffix(RivenAffixDef def, int count, double severity,
-                                         RivenType type, RandomSource random) {
+                                         double greenFactor, RivenType type,
+                                         RandomSource random) {
         double lo = def.rangeMin();
         double hi = def.rangeMax();
         double weakEnd = clamp(0.0D, lo, hi);
         double goodEnd = def.isNegativeSign() ? lo : hi;
         double span = Math.abs(goodEnd - weakEnd);
         double slack = clamp(WINDOW_SHRINK_PER_AFFIX * count, 0.0D, 0.9D);
-        double width = span * (1.0D - slack);
-        double offset = span * slack * clamp(severity, 0.0D, 1.0D);
+        double pull = 1.0D - GREEN_PULL * clamp(greenFactor, 0.0D, 1.0D);
+        double width = span * (1.0D - slack - TOP_GAP) * pull;
+        double offset = span * slack * clamp(severity, 0.0D, 1.0D) * pull;
         double value = weakEnd + Math.signum(goodEnd - weakEnd) * (offset + random.nextDouble() * width);
         return build(def, clamp(value, lo, hi), type);
     }
@@ -303,6 +311,43 @@ public final class RivenGenerator {
     }
 
     @Nullable
+
+    /**
+     * 锁定词条里已有益的绿有多接近极好，取平均；没有锁定的绿返回 0。
+     */
+    private static double lockedGreenQuality(List<RivenAffixDef> defs, RivenData old, int count) {
+        double sum = 0.0D;
+        int found = 0;
+        int size = Math.min(old.affixes().size(), count);
+        for (int i = 0; i < size; i++) {
+            if (!old.isLocked(i) || !old.isBeneficial(i)) {
+                continue;
+            }
+            RivenAffix affix = old.affixes().get(i);
+            RivenAffixDef def = findDef(defs, affix.id());
+            if (def != null) {
+                sum += greenQuality(def, affix);
+                found++;
+            }
+        }
+        return found == 0 ? 0.0D : sum / found;
+    }
+
+    /**
+     * 一条绿的数值离好的一端有多近，0 是贴着 0 的最差，1 是顶格。
+     */
+    private static double greenQuality(RivenAffixDef def, RivenAffix affix) {
+        double low = Math.min(def.rangeMin(), def.rangeMax());
+        double high = Math.max(def.rangeMin(), def.rangeMax());
+        double weakEnd = clamp(0.0D, low, high);
+        double goodEnd = def.isNegativeSign() ? low : high;
+        double span = Math.abs(goodEnd - weakEnd);
+        if (span < 1.0E-9D) {
+            return 0.0D;
+        }
+        return clamp(Math.abs(affix.value() - weakEnd) / span, 0.0D, 1.0D);
+    }
+
     private static RivenAffixDef findDef(List<RivenAffixDef> defs, String id) {
         for (RivenAffixDef def : defs) {
             if (def.id().equals(id)) {
