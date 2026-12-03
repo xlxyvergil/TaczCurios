@@ -35,7 +35,6 @@ public record RivenAffix(String id, String attr, double value, boolean negative,
         CompoundTag tag = new CompoundTag();
         tag.putString("id", this.id);
         tag.putString("attr", this.attr);
-        tag.putString("op", RivenAffix.opId(this.operation()));
         tag.putDouble("value", this.value);
         tag.putBoolean("neg", this.negative);
         tag.putString("compute_mode", this.compute);
@@ -54,11 +53,4 @@ public record RivenAffix(String id, String attr, double value, boolean negative,
                 tag.getDouble("value"), tag.getBoolean("neg"), compute, sign);
     }
 
-    public static String opId(AttributeModifier.Operation operation) {
-        return switch (operation) {
-            case MULTIPLY_BASE -> "multiply_base";
-            case MULTIPLY_TOTAL -> "multiply_total";
-            default -> "addition";
-        };
-    }
 }

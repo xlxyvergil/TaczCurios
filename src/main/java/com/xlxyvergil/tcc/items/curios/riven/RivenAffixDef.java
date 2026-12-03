@@ -4,12 +4,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * 数据包中的词条定义（可能按武器类型区分属性名）。
  *
- * <p>一条词条只描述四件事：属性名、数值形态（percent / flat）、
+ * <p>一条词条只描述四件事：属性名、数值形态（add / multiply_base / multiply）、
  * 0 级的取值范围 {@code range = [负向值, 正向值]}、抽中权重 {@code weight}，
  * 再加上一个方向标记 {@code sign}。
  *
@@ -24,12 +23,14 @@ import java.util.Map;
  */
 public final class RivenAffixDef {
 
-    /** 值是小数比例，属性操作固定 MULTIPLY_BASE，tooltip 显示百分比。 */
-    public static final String COMPUTE_PERCENT = "percent";
-    /** 值是属性绝对值，属性操作固定 ADDITION，tooltip 显示原始数字。 */
-    public static final String COMPUTE_FLAT = "flat";
+    /** 属性操作是加法，tooltip 显示原始数字。 */
+    public static final String COMPUTE_ADD = "add";
+    /** 属性操作是乘算（基于基础值），tooltip 显示百分比。 */
+    public static final String COMPUTE_MULTIPLY_BASE = "multiply_base";
+    /** 属性操作是乘算（累加），tooltip 显示百分比。 */
+    public static final String COMPUTE_MULTIPLY = "multiply";
 
-    public static final String DEFAULT_COMPUTE = COMPUTE_PERCENT;
+    public static final String DEFAULT_COMPUTE = COMPUTE_MULTIPLY_BASE;
 
     /** 取 {@code range} 的正半边，显示 {@code +}。 */
     public static final String SIGN_POSITIVE = "positive";
@@ -40,19 +41,17 @@ public final class RivenAffixDef {
 
     private final String id;
     private final String attr;
-    private final Map<RivenType, String> attrByType;
     private final double rangeMin;
     private final double rangeMax;
     private final double weight;
     private final String compute;
     private final String sign;
 
-    public RivenAffixDef(String id, String attr, Map<RivenType, String> attrByType,
+    public RivenAffixDef(String id, String attr,
                          double rangeMin, double rangeMax, double weight,
                          String compute, String sign) {
         this.id = id;
         this.attr = attr;
-        this.attrByType = attrByType;
         this.rangeMin = Math.min(rangeMin, rangeMax);
         this.rangeMax = Math.max(rangeMin, rangeMax);
         this.weight = weight;
@@ -61,10 +60,12 @@ public final class RivenAffixDef {
     }
 
     public static boolean isValidCompute(@Nullable String compute) {
-        return COMPUTE_PERCENT.equals(compute) || COMPUTE_FLAT.equals(compute);
+        return COMPUTE_ADD.equals(compute)
+                || COMPUTE_MULTIPLY_BASE.equals(compute)
+                || COMPUTE_MULTIPLY.equals(compute);
     }
 
-    /** 非法 / 缺省值统一回退 percent；读数据包时由解析器额外 warn。 */
+    /** 非法 / 缺省值统一回退 multiply_base；读数据包时由解析器额外 warn。 */
     public static String normalizeCompute(@Nullable String compute) {
         if (compute == null) {
             return DEFAULT_COMPUTE;
@@ -73,11 +74,13 @@ public final class RivenAffixDef {
         return isValidCompute(key) ? key : DEFAULT_COMPUTE;
     }
 
-    /** 属性操作由 compute 推导：percent -> MULTIPLY_BASE，flat -> ADDITION。 */
+    /** 属性操作由 compute 直接决定。 */
     public static AttributeModifier.Operation operationFor(@Nullable String compute) {
-        return COMPUTE_FLAT.equals(normalizeCompute(compute))
-                ? AttributeModifier.Operation.ADDITION
-                : AttributeModifier.Operation.MULTIPLY_BASE;
+        return switch (normalizeCompute(compute)) {
+            case COMPUTE_MULTIPLY -> AttributeModifier.Operation.MULTIPLY_TOTAL;
+            case COMPUTE_MULTIPLY_BASE -> AttributeModifier.Operation.MULTIPLY_BASE;
+            default -> AttributeModifier.Operation.ADDITION;
+        };
     }
 
     public static boolean isValidSign(@Nullable String sign) {
@@ -151,20 +154,11 @@ public final class RivenAffixDef {
     }
 
     public boolean supports(RivenType type) {
-        if (!this.attrByType.isEmpty()) {
-            return this.attrByType.containsKey(type);
-        }
         return this.attr != null && !this.attr.isEmpty();
     }
 
     @Nullable
     public String attrFor(RivenType type) {
-        if (!this.attrByType.isEmpty()) {
-            String specific = this.attrByType.get(type);
-            if (specific != null) {
-                return specific;
-            }
-        }
         return this.attr;
     }
 }
