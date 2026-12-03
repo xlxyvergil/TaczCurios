@@ -13,6 +13,26 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称；分隔符是 `-`，不要用 `+`。
 对应的 tag 同样写成 `v<mod_version>-<minecraft_version>`。
 
+## 1.5.6hotfix
+
+### 中文
+
+适用于 Forge 1.20.1 / NeoForge 1.21.1（每个平台独立 jar）。
+
+#### 修复
+
+- 补上裂罅工作台（riven_workbench）的合成配方：7 个下界合金块 + 1 个龙首 + 1 个泰辛工作台。1.5.6 的发布 jar 缺这条数据，导致工作台无法合成、JEI 里查不到。
+- 调整部分裂罅词条数据包的数值。
+
+### English
+
+Supported versions: Forge 1.20.1 / NeoForge 1.21.1 (one jar per platform)
+
+#### Fixes
+
+- Added the crafting recipe for the riven workbench that was missing from the 1.5.6 release jar: 7 netherite blocks + 1 dragon head + 1 teshin workbench.
+- Adjusted some values in the riven affix datapacks.
+
 ## 1.5.6
 
 ### 中文
