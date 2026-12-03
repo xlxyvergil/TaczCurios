@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class VillV extends BoundCurioItem {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("b2c3d4e5-f6a7-8901-bcde-f12345678901");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("158864d0-e9bf-44fa-b66d-aa10ffe60109");
 
     public VillV(Properties properties) {
         super(properties);

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class YuxiZhixia extends BoundCurioItem {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("b8c9d0e1-f2a3-4567-bcde-f01234567890");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("d3bb453e-1f0d-4050-850a-9bf7d98ee3b2");
 
     public YuxiZhixia(Properties properties) {
         super(properties);

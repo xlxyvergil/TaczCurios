@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class HuishiZhijuan extends BoundCurioItem implements IDamageMitigation {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("a7b8c9d0-e1f2-3456-abcd-ef0123456789");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("35eaaf13-8d88-4754-a60c-f935c83bd5cd");
 
     public HuishiZhijuan(Properties properties) {
         super(properties);

@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class Griseo extends BoundCurioItem implements IDamageMitigation {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("c8d9e0f1-a2b3-4567-abcd-ef0123456790");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("c91a2447-82b5-4756-a93f-205fd15255d9");
 
     public Griseo(Properties properties) {
         super(properties);

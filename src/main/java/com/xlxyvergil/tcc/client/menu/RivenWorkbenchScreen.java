@@ -84,9 +84,8 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
      */
     private static final int ROW_FILL_LEFT = 11;
     private static final int ROW_FILL_RIGHT = 99;
-    /** 词条行文字：名称起点 x=16，数值右对齐到 x=96（均为 0.8 缩放后的屏幕坐标）。 */
-    private static final int ROW_NAME_X = 16;
-    private static final int ROW_VALUE_RIGHT = 96;
+    /** 词条行文字在行内水平居中的中心 x（填充区 11..99）。 */
+    private static final int ROW_CENTER_X = (ROW_FILL_LEFT + ROW_FILL_RIGHT) / 2;
     private static final int ROW_TEXT_OFFSET_Y = 2;
 
     /** 单按钮：x 85..112（宽 28）、y 83..100（高 18），与左侧输入格的 18×18 框同顶同底；文字顶端 y=86。 */
@@ -282,6 +281,19 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     }
 
     /**
+     * 按给定缩放绘制一段水平居中的文本，(centerX, y) 是中心与缩放后的屏幕顶端。
+     * 与 {@link #drawCenteredString} 同理，偏移量取字体单位的半宽。
+     */
+    private void drawCenteredComponent(GuiGraphics graphics, Component text, int centerX, int y, float scale,
+                                       int color) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(centerX, y, 0);
+        graphics.pose().scale(scale, scale, 1f);
+        graphics.drawString(this.font, text, -this.font.width(text) / 2, 0, color, false);
+        graphics.pose().popPose();
+    }
+
+    /**
      * 按给定缩放绘制一段水平居中的文字，(centerX, y) 是中心与缩放后的屏幕顶端。
      * 平移发生在缩放之前，所以偏移量要用字体单位的半宽 {@code width/2}；写成 {@code width*scale/2}
      * 会让缩放后的位移变成 {@code width*scale²/2}，文字整体偏右（按钮文字、状态面板都会因此不居中）。
@@ -343,12 +355,9 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
                 int y = ROW_TOP + row * ROW_HEIGHT + ROW_TEXT_OFFSET_Y;
                 double shown = RivenModifiers.actualValue(affix, fusion);
                 int color = data.isBeneficial(index) ? 0x55FF55 : 0xFF5555;
-                // 名称从 ROW_NAME_X=16 起排；数值按 0.8 缩放后的宽度右对齐到 ROW_VALUE_RIGHT=96。
-                String name = Component.translatable("riven.affix." + affix.id()).getString();
-                drawScaledString(graphics, name, ROW_NAME_X, y, TEXT_SCALE, color);
-                String amount = RivenModifiers.formatAmount(affix, shown);
-                drawScaledString(graphics, amount,
-                        ROW_VALUE_RIGHT - Math.round(this.font.width(amount) * TEXT_SCALE), y, TEXT_SCALE,
+                // 整行复用 tooltip 的格式化：数值在前、属性名在后，与饰品 tooltip 同一套翻译键。
+                drawCenteredComponent(graphics, RivenModifiers.formatTooltipLine(affix, shown,
+                        Component.translatable("riven.affix." + affix.id())), ROW_CENTER_X, y, TEXT_SCALE,
                         color);
             }
         }

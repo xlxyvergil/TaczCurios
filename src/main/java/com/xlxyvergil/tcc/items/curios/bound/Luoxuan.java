@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class Luoxuan extends BoundCurioItem {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("f2a3b4c5-d6e7-8901-bcde-f12345678902");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("43ba4f0a-b707-44a5-89f7-e23248baecba");
 
     public Luoxuan(Properties properties) {
         super(properties);

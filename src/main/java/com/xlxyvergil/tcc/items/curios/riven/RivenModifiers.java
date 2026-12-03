@@ -1,9 +1,12 @@
 package com.xlxyvergil.tcc.items.curios.riven;
 
+import com.xlxyvergil.tcc.items.BaseCurioItem;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.util.AttributeHelper;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -19,10 +22,10 @@ import java.util.UUID;
 public final class RivenModifiers {
 
     public static final UUID[] MODIFIER_IDS = {
-            UUID.fromString("6f2a9c40-1d3b-4e57-9a8c-000000000001"),
-            UUID.fromString("6f2a9c40-1d3b-4e57-9a8c-000000000002"),
-            UUID.fromString("6f2a9c40-1d3b-4e57-9a8c-000000000003"),
-            UUID.fromString("6f2a9c40-1d3b-4e57-9a8c-000000000004")
+            UUID.fromString("e75f6286-e9aa-4571-a640-34df59d18532"),
+            UUID.fromString("6c8b24cc-843d-40f2-8064-1c845283d278"),
+            UUID.fromString("d93ab499-b751-43be-b6e8-3b4cd6a3d25a"),
+            UUID.fromString("8155d216-9129-43e9-a016-1f6bebf4aa5f")
     };
 
     public static final String[] MODIFIER_NAMES = {
@@ -59,14 +62,13 @@ public final class RivenModifiers {
     }
 
     /**
-     * 词条数值显示文本（不含正负号）：percent 显示百分比，flat 显示原始数字。
+     * 词条 tooltip 行：数值在前、属性名在后，走 {@link BaseCurioItem#formatModifierTooltip}，
+     * 与其它饰品的手写属性行同一套翻译键，形如 {@code -14.2% 后坐力}。
      */
-    public static String formatAmount(RivenAffix affix, double shown) {
-        double abs = Math.abs(shown);
-        if (RivenAffixDef.COMPUTE_FLAT.equals(affix.compute())) {
-            return String.format("%.1f", abs);
-        }
-        return String.format("%.1f%%", abs * 100.0D);
+    public static MutableComponent formatTooltipLine(RivenAffix affix, double shown, Component attrName) {
+        boolean flat = RivenAffixDef.COMPUTE_FLAT.equals(affix.compute());
+        return BaseCurioItem.formatModifierTooltip(flat ? shown : shown * 100.0D,
+                flat ? "%.1f" : "%.1f%%", attrName);
     }
 
     public static void clear(LivingEntity entity) {

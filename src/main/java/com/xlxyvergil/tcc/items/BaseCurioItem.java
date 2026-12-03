@@ -377,7 +377,7 @@ public abstract class BaseCurioItem extends Item implements ICurioItem, Vanishab
     }
 
     
-    protected static MutableComponent formatModifierTooltip(double value, String valueFormat, Component attrName) {
+    public static MutableComponent formatModifierTooltip(double value, String valueFormat, Component attrName) {
         String formatted = String.format(valueFormat, value >= 0 ? value : -value);
         String key = value >= 0 ? "attributeslib.modifier.plus" : "attributeslib.modifier.take";
         return Component.translatable(key, formatted, attrName);

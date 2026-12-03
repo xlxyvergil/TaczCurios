@@ -18,7 +18,7 @@ public class ImaginaryInfectionEffect extends MobEffect {
     /** 每级数值。注册期读不到配置，所以写死在常量里；tooltip 复用同一个常量。 */
     public static final double VALUE_PER_LEVEL = 5.0D;
 
-    private static final UUID RESISTANCE_REDUCTION_UUID = UUID.fromString("d7e8f9a0-b1c2-3d4e-5f67-89abcdef0123");
+    private static final UUID RESISTANCE_REDUCTION_UUID = UUID.fromString("c5e93bb9-7164-4ed3-b2fb-b103a80496b0");
 
     public ImaginaryInfectionEffect() {
         super(MobEffectCategory.NEUTRAL, 0x8B0000);

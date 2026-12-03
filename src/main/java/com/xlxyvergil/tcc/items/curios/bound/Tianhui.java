@@ -31,8 +31,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @Mod.EventBusSubscriber(modid = TaczCurios.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Tianhui extends BoundCurioItem implements IDamageMitigation {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("e5f6a7b8-c9d0-1234-ef56-7890abcdef02");
-    private static final UUID MAX_HEALTH_UUID = UUID.fromString("f6a7b8c9-d0e1-2345-f678-90abcdef0123");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("99a91c60-2f5b-4e2c-9478-4e7592ddbe80");
+    private static final UUID MAX_HEALTH_UUID = UUID.fromString("caf2c1a8-bf1e-426d-8ccc-7fa7cade9002");
 
     public Tianhui(Properties properties) {
         super(properties);

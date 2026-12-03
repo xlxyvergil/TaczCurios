@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class HuajieZhiyan extends BoundCurioItem {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("b2c3d4e5-f6a7-8901-bcde-f12345678902");
-    private static final UUID MAX_HEALTH_UUID = UUID.fromString("c3d4e5f6-a7b8-9012-cdef-123456789024");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("da58845d-74b6-4d1c-bb5a-a67941c5d2ea");
+    private static final UUID MAX_HEALTH_UUID = UUID.fromString("97de771a-9338-4198-a39d-875103c8dae8");
     private static final String ADAPT_ID = "huajie_zhiyan";
     private static final String ADAPT_REGISTERED_KEY = TaczCurios.MODID + ":huajie_zhiyan_adapt_registered";
 

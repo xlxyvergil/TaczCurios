@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class BrahmaBeasts extends BoundCurioItem {
-    private static final UUID IMAGINARY_RESISTANCE_MODIFIER_UUID = UUID.fromString("b2c3d4e5-f6a7-8901-bcde-f12345678901");
+    private static final UUID IMAGINARY_RESISTANCE_MODIFIER_UUID = UUID.fromString("b04ad2ee-f7a3-4f7b-8a2c-32e6b6e1a8e4");
     
     public BrahmaBeasts(Properties properties) {
         super(properties.stacksTo(1).fireResistant());

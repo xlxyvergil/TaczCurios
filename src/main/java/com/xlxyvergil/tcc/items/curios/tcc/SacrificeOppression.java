@@ -21,7 +21,8 @@ import java.util.UUID;
 
 public class SacrificeOppression extends TccCurioItem {
     private static final UUID MELEE_DAMAGE_UUID = UUID.fromString("4eb5ace8-14a3-4f03-8e0c-0a31fe5e4a2c");
-    private static final UUID SET_BONUS_UUID = UUID.fromString("4eb5ace8-14a3-4f03-8e0c-0a31fe5e4a2c");
+    /** 套装加成必须是独立 id：与近战加成同 id 时第二个修正会覆盖第一个。 */
+    private static final UUID SET_BONUS_UUID = UUID.fromString("5b6c4f48-c9c6-4698-902e-043400f8a7ad");
 
     private static final String MELEE_DAMAGE_NAME = "tcc.sacrifice_oppression.melee_damage";
     private static final String SET_BONUS_NAME = "tcc.sacrifice_oppression.set_bonus";

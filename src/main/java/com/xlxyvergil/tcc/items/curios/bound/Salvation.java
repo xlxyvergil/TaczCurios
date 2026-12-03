@@ -34,8 +34,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @Mod.EventBusSubscriber(modid = "tcc", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Salvation extends BoundCurioItem implements IDamageMitigation {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("c3d4e5f6-a7b8-9012-cdef-123456789012");
-    private static final UUID KNOCKBACK_RESISTANCE_UUID = UUID.fromString("f6a7b8c9-d0e1-2345-f012-456789012345");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("415f0451-ba83-4a3d-8e89-63d84689ef30");
+    private static final UUID KNOCKBACK_RESISTANCE_UUID = UUID.fromString("45edd9cc-b2f4-441c-9e17-718e097fe4a7");
     
     public Salvation(Properties properties) {
         super(properties.stacksTo(1).fireResistant());

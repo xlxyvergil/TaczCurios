@@ -25,8 +25,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class Fanxing extends BoundCurioItem implements IDamageMitigation {
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("e1f2a3b4-c5d6-7890-abcd-ef1234567801");
-    private static final UUID LUCK_UUID = UUID.fromString("d4e5f6a7-b8c9-0123-defa-123456789004");
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("03979549-4dfc-450c-9eb3-b4b786fcdd1f");
+    private static final UUID LUCK_UUID = UUID.fromString("04d6df25-15d9-4bf4-ab29-f460ed43d81a");
 
     public Fanxing(Properties properties) {
         super(properties);
