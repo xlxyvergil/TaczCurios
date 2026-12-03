@@ -111,82 +111,49 @@ jobs:
           set -euo pipefail
           tag='${{ steps.meta.outputs.tag }}'
           title='${{ steps.meta.outputs.title }}'
-          mod_version=$(grep -E '^mod_version=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]')
 
-          # 优先使用仓库根目录 CHANGELOG.md 中当前版本的小节；标题可写 tag、去 v 的 tag 或 mod_version。
-          manual_notes=0
-          if [ -f CHANGELOG.md ]; then
-            for key in "$tag" "${tag#v}" "$mod_version"; do
-              [ -z "$key" ] && continue
-              section=$(awk -v key="$key" '
-                { sub(/\r$/, "") }
-                /^##[[:space:]]/ {
-                  if (found) exit
-                  h = $0
-                  sub(/^##[[:space:]]+/, "", h)
-                  sub(/[[:space:]]+$/, "", h)
-                  if (h == key) { found = 1; next }
-                }
-                found { print }
-              ' CHANGELOG.md)
-              if [ -n "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
-                {
-                  echo "## $title"
-                  echo
-                  printf '%s\n' "$section"
-                } > release-notes.md
-                manual_notes=1
-                echo "Using CHANGELOG.md section '$key' as release notes"
-                break
-              fi
-            done
-          fi
-
+          # GitHub Release 的更新日志始终按提交历史生成（旧逻辑）；
+          # CHANGELOG.md 只提供给 Modrinth / CurseForge 的上传说明，不参与 Release 文案。
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists - refreshing its assets"
             gh release upload "$tag" dist/*.jar --clobber
-            if [ "$manual_notes" = "1" ]; then
-              gh release edit "$tag" --title "$title" --notes-file release-notes.md
-            fi
             exit 0
           fi
 
-          if [ "$manual_notes" = "0" ]; then
-            # 以本分支上一个 tag 为 changelog 起点；找不到说明是该分支首发，改用全量提交。
-            prev_tag=$(git describe --tags --abbrev=0 --exclude="$tag" 2>/dev/null || true)
-            if [ -n "$prev_tag" ]; then
-              range="${prev_tag}..${GITHUB_SHA}"
-              echo "Building changelog from $range"
-            else
-              range="${GITHUB_SHA}"
-              echo "First release on this branch - building changelog from the full commit history"
-            fi
-
-            # 仓库直接推提交、不走 PR，GitHub 的 --generate-notes 只会给出一条
-            # compare 链接；所以这里自己按提交类型整理更新日志。
-            {
-              echo "## $title"
-              git log --no-merges --reverse --pretty=format:'%s%x09%h' "$range" \
-                | awk -F'\t' '
-                    {
-                      t = $1; h = $2;
-                      if (t ~ /^feat/)                  g = "新功能";
-                      else if (t ~ /^fix/)              g = "修复";
-                      else if (t ~ /^refactor/)         g = "重构";
-                      else if (t ~ /^docs/)             g = "文档";
-                      else if (t ~ /^(ci|build|chore)/) g = "构建与维护";
-                      else                              g = "其他";
-                      items[g] = items[g] "- " t " (" h ")\n";
-                    }
-                    END {
-                      n = split("新功能|修复|重构|文档|构建与维护|其他", order, "|");
-                      for (i = 1; i <= n; i++) {
-                        k = order[i];
-                        if (k in items) { print ""; print "### " k; printf "%s", items[k] }
-                      }
-                    }'
-            } > release-notes.md
+          # 以本分支上一个 tag 为 changelog 起点；找不到说明是该分支首发，改用全量提交。
+          prev_tag=$(git describe --tags --abbrev=0 --exclude="$tag" 2>/dev/null || true)
+          if [ -n "$prev_tag" ]; then
+            range="${prev_tag}..${GITHUB_SHA}"
+            echo "Building changelog from $range"
+          else
+            range="${GITHUB_SHA}"
+            echo "First release on this branch - building changelog from the full commit history"
           fi
+
+          # 仓库直接推提交、不走 PR，GitHub 的 --generate-notes 只会给出一条
+          # compare 链接；所以这里自己按提交类型整理更新日志。
+          {
+            echo "## $title"
+            git log --no-merges --reverse --pretty=format:'%s%x09%h' "$range" \
+              | awk -F'\t' '
+                  {
+                    t = $1; h = $2;
+                    if (t ~ /^feat/)                  g = "新功能";
+                    else if (t ~ /^fix/)              g = "修复";
+                    else if (t ~ /^refactor/)         g = "重构";
+                    else if (t ~ /^docs/)             g = "文档";
+                    else if (t ~ /^(ci|build|chore)/) g = "构建与维护";
+                    else                              g = "其他";
+                    items[g] = items[g] "- " t " (" h ")\n";
+                  }
+                  END {
+                    n = split("新功能|修复|重构|文档|构建与维护|其他", order, "|");
+                    for (i = 1; i <= n; i++) {
+                      k = order[i];
+                      if (k in items) { print ""; print "### " k; printf "%s", items[k] }
+                    }
+                  }'
+          } > release-notes.md
 
           cat release-notes.md
           gh release create "$tag" dist/*.jar \
@@ -216,7 +183,29 @@ jobs:
           title="${MOD_TITLE:-$tag}"
           jar=$(ls dist/*.jar 2>/dev/null | head -n1 || true)
           if [ -z "$jar" ]; then echo '::error::no jar found in dist'; exit 1; fi
-          changelog=$(cat release-notes.md 2>/dev/null || echo "$tag")
+          changelog=$(cat release-notes.md 2>/dev/null || true)
+          if [ -f CHANGELOG.md ]; then
+            mod_version=$(grep -E '^mod_version=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]' || true)
+            for key in "$tag" "${tag#v}" "$mod_version"; do
+              [ -z "$key" ] && continue
+              section=$(awk -v key="$key" '
+                { sub(/\r$/, "") }
+                /^##[[:space:]]/ {
+                  if (found) exit
+                  h = $0
+                  sub(/^##[[:space:]]+/, "", h)
+                  sub(/[[:space:]]+$/, "", h)
+                  if (h == key) { found = 1; next }
+                }
+                found { print }
+              ' CHANGELOG.md)
+              if [ -n "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
+                changelog="$section"
+                break
+              fi
+            done
+          fi
+          if [ -z "$changelog" ]; then changelog="$tag"; fi
           existing=$(curl -sS "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}/version" | jq -r --arg vn "$version" --arg ld "$loader" '[.[] | select(.version_number == $vn and ((.loaders // []) | index($ld)))][0].id // empty')
           if [ -n "$existing" ]; then
             echo "::notice::Modrinth version ${version} (${loader}) already exists (${existing}) - skipping upload"
@@ -258,7 +247,29 @@ jobs:
           title="${MOD_TITLE:-$tag}"
           jar=$(ls dist/*.jar 2>/dev/null | head -n1 || true)
           if [ -z "$jar" ]; then echo '::error::no jar found in dist'; exit 1; fi
-          changelog=$(cat release-notes.md 2>/dev/null || echo "$tag")
+          changelog=$(cat release-notes.md 2>/dev/null || true)
+          if [ -f CHANGELOG.md ]; then
+            mod_version=$(grep -E '^mod_version=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]' || true)
+            for key in "$tag" "${tag#v}" "$mod_version"; do
+              [ -z "$key" ] && continue
+              section=$(awk -v key="$key" '
+                { sub(/\r$/, "") }
+                /^##[[:space:]]/ {
+                  if (found) exit
+                  h = $0
+                  sub(/^##[[:space:]]+/, "", h)
+                  sub(/[[:space:]]+$/, "", h)
+                  if (h == key) { found = 1; next }
+                }
+                found { print }
+              ' CHANGELOG.md)
+              if [ -n "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
+                changelog="$section"
+                break
+              fi
+            done
+          fi
+          if [ -z "$changelog" ]; then changelog="$tag"; fi
           versions=$(curl -sS -H "X-Api-Token: ${CURSEFORGE_TOKEN}" 'https://minecraft.curseforge.com/api/game/versions')
           mc_id=$(echo "$versions" | jq -r --arg n "$mc" '[.[] | select(.name == $n)][0].id // empty')
           loader_id=$(echo "$versions" | jq -r --arg n "$loader_name" '[.[] | select(.name == $n)][0].id // empty')
