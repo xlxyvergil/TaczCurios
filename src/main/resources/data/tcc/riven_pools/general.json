@@ -1,27 +1,24 @@
 {
-  "pool": "general",
-  "type_weights": {
-    "general": 60
-  },
+  "type_weights": 60,
   "affixes": [
-    { "id": "max_health",           "attr": "minecraft:max_health",            "compute": "percent", "range": [-0.02, 0.02], "weight": 0.25, "sign": "positive" },
-    { "id": "armor",                "attr": "minecraft:armor",                 "compute": "percent", "range": [-0.02, 0.02], "weight": 0.22, "sign": "positive" },
-    { "id": "armor_toughness",      "attr": "minecraft:armor_toughness",       "compute": "percent", "range": [-0.02, 0.02], "weight": 0.15, "sign": "positive" },
-    { "id": "attack_damage",        "attr": "minecraft:attack_damage",         "compute": "percent", "range": [-0.02, 0.02], "weight": 0.25, "sign": "positive" },
-    { "id": "attack_speed",         "attr": "minecraft:attack_speed",          "compute": "percent", "range": [-0.04, 0.04], "weight": 0.20, "sign": "positive" },
-    { "id": "attack_knockback",     "attr": "minecraft:attack_knockback",      "compute": "percent", "range": [-0.04, 0.04], "weight": 0.12, "sign": "positive" },
-    { "id": "knockback_resistance", "attr": "minecraft:knockback_resistance",  "compute": "percent", "range": [-0.04, 0.04], "weight": 0.12, "sign": "positive" },
-    { "id": "crit_chance",          "attr": "fusedcritical:crit_chance",       "compute": "percent", "range": [-0.04, 0.04], "weight": 0.18, "sign": "positive" },
-    { "id": "crit_damage",          "attr": "fusedcritical:crit_damage",       "compute": "percent", "range": [-0.04, 0.04], "weight": 0.18, "sign": "positive" },
-    { "id": "luck",                 "attr": "minecraft:luck",                  "compute": "percent", "range": [-0.08, 0.08], "weight": 0.10, "sign": "positive" },
-    { "id": "life_steal",           "attr": "tcc:life_steal",                  "compute": "percent", "range": [ 0.00, 0.02], "weight": 0.12, "sign": "positive" },
-    { "id": "overheal",             "attr": "tcc:overheal",                    "compute": "percent", "range": [ 0.00, 0.02], "weight": 0.12, "sign": "positive" },
-    { "id": "imaginary_resistance", "attr": "tcc:imaginary_damage_resistance", "compute": "percent", "range": [ 0.00, 0.02], "weight": 0.12, "sign": "positive" },
-    { "id": "movement_speed",       "attr": "minecraft:movement_speed",        "compute": "percent", "range": [-0.04, 0.07], "weight": 0.20, "sign": "positive" },
-    { "id": "flying_speed",         "attr": "minecraft:flying_speed",          "compute": "percent", "range": [-0.04, 0.07], "weight": 0.08, "sign": "positive" },
-    { "id": "swim_speed",           "attr": "neoforge:swim_speed",             "compute": "percent", "range": [-0.04, 0.07], "weight": 0.08, "sign": "positive" },
-    { "id": "block_reach",          "attr": "neoforge:block_reach",            "compute": "percent", "range": [-0.08, 0.08], "weight": 0.10, "sign": "positive" },
-    { "id": "entity_reach",         "attr": "neoforge:entity_reach",           "compute": "percent", "range": [-0.08, 0.08], "weight": 0.10, "sign": "positive" },
-    { "id": "step_height",          "attr": "neoforge:step_height_addition",   "compute": "percent", "range": [-0.08, 0.08], "weight": 0.08, "sign": "positive" }
+    { "id": "max_health",           "attr": "minecraft:max_health",            "compute": "multiply_base", "range": [-0.02, 0.02], "weight": 0.25, "sign": "positive" },
+    { "id": "armor",                "attr": "minecraft:armor",                 "compute": "multiply_base", "range": [-0.02, 0.02], "weight": 0.22, "sign": "positive" },
+    { "id": "armor_toughness",      "attr": "minecraft:armor_toughness",       "compute": "multiply_base", "range": [-0.02, 0.02], "weight": 0.15, "sign": "positive" },
+    { "id": "attack_damage",        "attr": "minecraft:attack_damage",         "compute": "multiply_base", "range": [-0.02, 0.02], "weight": 0.25, "sign": "positive" },
+    { "id": "attack_speed",         "attr": "minecraft:attack_speed",          "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.20, "sign": "positive" },
+    { "id": "attack_knockback",     "attr": "minecraft:attack_knockback",      "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.12, "sign": "positive" },
+    { "id": "knockback_resistance", "attr": "minecraft:knockback_resistance",  "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.12, "sign": "positive" },
+    { "id": "crit_chance",          "attr": "fusedcritical:crit_chance",       "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.18, "sign": "positive" },
+    { "id": "crit_damage",          "attr": "fusedcritical:crit_damage",       "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.18, "sign": "positive" },
+    { "id": "luck",                 "attr": "minecraft:luck",                  "compute": "multiply_base", "range": [-0.08, 0.08], "weight": 0.10, "sign": "positive" },
+    { "id": "life_steal",           "attr": "tcc:life_steal",                  "compute": "multiply_base", "range": [ 0.00, 0.02], "weight": 0.12, "sign": "positive" },
+    { "id": "overheal",             "attr": "tcc:overheal",                    "compute": "multiply_base", "range": [ 0.00, 0.02], "weight": 0.12, "sign": "positive" },
+    { "id": "imaginary_resistance", "attr": "tcc:imaginary_damage_resistance", "compute": "multiply_base", "range": [ 0.00, 0.02], "weight": 0.12, "sign": "positive" },
+    { "id": "movement_speed",       "attr": "minecraft:movement_speed",        "compute": "multiply_base", "range": [-0.04, 0.07], "weight": 0.20, "sign": "positive" },
+    { "id": "flying_speed",         "attr": "minecraft:flying_speed",          "compute": "multiply_base", "range": [-0.04, 0.07], "weight": 0.08, "sign": "positive" },
+    { "id": "swim_speed",           "attr": "neoforge:swim_speed",             "compute": "multiply_base", "range": [-0.04, 0.07], "weight": 0.08, "sign": "positive" },
+    { "id": "block_reach",          "attr": "neoforge:block_reach",            "compute": "multiply_base", "range": [-0.08, 0.08], "weight": 0.10, "sign": "positive" },
+    { "id": "entity_reach",         "attr": "neoforge:entity_reach",           "compute": "multiply_base", "range": [-0.08, 0.08], "weight": 0.10, "sign": "positive" },
+    { "id": "step_height",          "attr": "neoforge:step_height_addition",   "compute": "multiply_base", "range": [-0.08, 0.08], "weight": 0.08, "sign": "positive" }
   ]
 }

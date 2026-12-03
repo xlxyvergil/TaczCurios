@@ -1,10 +1,12 @@
 package com.xlxyvergil.tcc.items.curios.riven;
 
+import com.xlxyvergil.tcc.config.TaczCuriosConfig;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -12,18 +14,14 @@ import java.util.Set;
 /**
  * 裂罅生成与刷新。
  *
- * <p>0 级数值走「窗口落点」模型：词条数 N 决定窗口宽度
- * {@code w(N) = 0.10 + 0.25 * (N - 2)}，先抽窗口上沿 {@code y ∈ [w, 1]}，
- * 再在下沿 {@code x = y - w} 与上沿之间取 {@code v}，最后按词条的 {@code sign}
- * 乘目标方向端点。负面不削弱后续槽的窗口，而是通过 {@code severity}（负面自身的 v）
- * 提高其后槽的「靠边」概率；负面之前的槽不受影响。
+ * <p>掷点分三步：先定词条数与哪一格是红（至多一条，几率可配），
+ * 再掷这条红本身得到「红到多狠」的 severity，最后按 severity 在词条配置区间里
+ * 取一段宽度只占 {@code 1 - 0.10 × 条数} 的连续窗口——红越狠，窗口越贴好的一端。
  */
 public final class RivenGenerator {
 
-    private static final double WINDOW_BASE = 0.10D;
-    private static final double WINDOW_STEP = 0.25D;
-    /** 带一条负面的概率（全局至多一条）。 */
-    private static final double NEGATIVE_CHANCE = 0.30D;
+    /** 每多一条词条，可落窗口再收窄 10%：2/3/4 条分别取到配置区间的 80/70/60%。 */
+    private static final double WINDOW_SHRINK_PER_AFFIX = 0.10D;
     private static final int MIN_AFFIXES = 2;
     private static final int MAX_AFFIXES = 4;
 
@@ -47,25 +45,34 @@ public final class RivenGenerator {
 
         // 词条数先按 35/35/30 抽，池子不够时退到能凑满的最大条数。
         int count = Math.min(RivenLayout.rollCount(random), defs.size());
-        int negativeIndex = random.nextDouble() < NEGATIVE_CHANCE ? random.nextInt(count) : -1;
-        RivenLayout layout = RivenLayout.of(count, negativeIndex);
+        int negativeIndex = rollNegativeIndex(count, random);
 
-        List<RivenAffix> affixes = new ArrayList<>();
+        List<RivenAffix> affixes = new ArrayList<>(Collections.nCopies(count, (RivenAffix) null));
         Set<String> used = new HashSet<>();
-        // 负面之前的槽 severity=0；负面之后的槽吃负面自身的 v。
         double severity = 0.0D;
+
+        // 红先掷：它的质量就是 severity，后面的绿按 severity 决定窗口位置。
+        if (negativeIndex >= 0) {
+            RivenAffixDef redDef = pick(defs, true, used, random);
+            if (redDef == null) {
+                return false;
+            }
+            used.add(redDef.id());
+            severity = random.nextDouble();
+            affixes.set(negativeIndex, redAffix(redDef, severity, type));
+        }
+
+        RivenLayout layout = RivenLayout.of(count, negativeIndex);
         for (int i = 0; i < count; i++) {
-            boolean negativeSlot = layout.isNegativeSlot(i);
-            RivenAffixDef def = pick(defs, negativeSlot, used, random);
+            if (i == negativeIndex) {
+                continue;
+            }
+            RivenAffixDef def = pick(defs, false, used, random);
             if (def == null) {
                 return false;
             }
             used.add(def.id());
-            double normalized = rollNormalized(count, severity, negativeSlot, random);
-            affixes.add(rollAffix(def, normalized, negativeSlot, type));
-            if (negativeSlot) {
-                severity = normalized;
-            }
+            affixes.set(i, greenAffix(def, count, severity, type, random));
         }
 
         RivenData data = new RivenData(type, pool.id(), layout, affixes, 0, 0);
@@ -78,7 +85,7 @@ public final class RivenGenerator {
      *
      * <p>锁定数达到当前词条数时直接返回 false（不写 NBT；调用方负责退费）。
      * 新条数下界是 {@code max(2, 锁定数, 最大锁定下标 + 1)}，保证锁定词条不被挤掉。
-     * 锁定词条里已有负面时不再产新负面；否则按 30% 概率在未锁定下标里重新选负面位置。
+     * 锁定词条里已有红时不再产新红，直接用它反算 severity。
      */
     public static boolean reroll(ItemStack stack, RandomSource random) {
         RivenData old = RivenData.from(stack);
@@ -101,14 +108,9 @@ public final class RivenGenerator {
         List<RivenAffixDef> defs = pool.affixesFor(old.type());
 
         int maxLocked = -1;
-        int lockedNegative = -1;
         for (int i = 0; i < oldCount; i++) {
-            if (!old.isLocked(i)) {
-                continue;
-            }
-            maxLocked = i;
-            if (old.layout().isNegativeSlot(i)) {
-                lockedNegative = i;
+            if (old.isLocked(i)) {
+                maxLocked = i;
             }
         }
         int minCount = Math.max(MIN_AFFIXES, Math.max(lockedCount, maxLocked + 1));
@@ -117,57 +119,79 @@ public final class RivenGenerator {
         }
         int count = Math.min(RivenLayout.rollCount(minCount, random), defs.size());
 
-        int negativeIndex = lockedNegative;
-        if (negativeIndex < 0 && random.nextDouble() < NEGATIVE_CHANCE) {
-            List<Integer> freeSlots = new ArrayList<>();
-            for (int i = 0; i < count; i++) {
-                if (!old.isLocked(i)) {
-                    freeSlots.add(i);
-                }
+        // 锁定的红优先占掉本次唯一的红名额。
+        int lockedHarmful = -1;
+        for (int i = 0; i < Math.min(oldCount, count); i++) {
+            if (old.isLocked(i) && !old.isBeneficial(i)) {
+                lockedHarmful = i;
+                break;
             }
-            if (!freeSlots.isEmpty()) {
-                negativeIndex = freeSlots.get(random.nextInt(freeSlots.size()));
+        }
+        List<Integer> freeSlots = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            if (i >= oldCount || !old.isLocked(i)) {
+                freeSlots.add(i);
+            }
+        }
+        int negativeIndex = lockedHarmful;
+        if (negativeIndex < 0 && !freeSlots.isEmpty()) {
+            int picked = rollNegativeIndex(freeSlots.size(), random);
+            if (picked >= 0) {
+                negativeIndex = freeSlots.get(picked);
             }
         }
         RivenLayout layout = RivenLayout.of(count, negativeIndex);
 
-        Set<String> used = new HashSet<>();
-        for (int i = 0; i < oldCount; i++) {
-            if (!old.isLocked(i)) {
-                continue;
-            }
-            RivenAffix locked = old.affixes().get(i);
-            used.add(locked.id());
+        double severity = 0.0D;
+        if (lockedHarmful >= 0) {
+            severity = harmfulSeverity(defs, old.affixes().get(lockedHarmful));
+        } else if (negativeIndex >= 0) {
+            severity = random.nextDouble();
         }
 
-        // severity 只在走过负面槽之后才生效；锁定负面走到它时用存档里固化的值反算。
-        double severity = 0.0D;
-        List<RivenAffix> result = new ArrayList<>();
+        Set<String> used = new HashSet<>();
+        for (int i = 0; i < Math.min(oldCount, count); i++) {
+            if (old.isLocked(i)) {
+                used.add(old.affixes().get(i).id());
+            }
+        }
+
+        List<RivenAffix> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            boolean negativeSlot = layout.isNegativeSlot(i);
             if (i < oldCount && old.isLocked(i)) {
                 result.add(old.affixes().get(i));
-                if (negativeSlot) {
-                    severity = normalizedHarmfulValue(defs, old.affixes().get(i));
-                }
                 continue;
             }
-            RivenAffixDef def = pick(defs, negativeSlot, used, random);
+            boolean harmful = layout.isNegativeSlot(i);
+            RivenAffixDef def = pick(defs, harmful, used, random);
             if (def == null) {
                 return false;
             }
             used.add(def.id());
-            double normalized = rollNormalized(count, severity, negativeSlot, random);
-            result.add(rollAffix(def, normalized, negativeSlot, old.type()));
-            if (negativeSlot) {
-                severity = normalized;
-            }
+            result.add(harmful
+                    ? redAffix(def, severity, old.type())
+                    : greenAffix(def, count, severity, old.type(), random));
         }
 
         RivenData data = new RivenData(old.type(), old.poolId(), layout, result,
                 old.rolls() + 1, old.lockMask());
         data.write(stack);
         return true;
+    }
+
+    /**
+     * 逐条判定是不是红，命中第一条就停（一张裂罅至多一条红）。
+     *
+     * @return 红的下标；全绿返回 -1
+     */
+    private static int rollNegativeIndex(int count, RandomSource random) {
+        double chance = TaczCuriosConfig.COMMON.rivenNegativeChance.get();
+        for (int i = 0; i < count; i++) {
+            if (random.nextDouble() < chance) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /**
@@ -222,57 +246,38 @@ public final class RivenGenerator {
     }
 
     /**
-     * 窗口落点：返回归一化值 {@code v ∈ [0, 1]}。
+     * 掷一条红：在「刚过 0」到配置区间最差那端之间取数。
      *
-     * <p>{@code pEdge} 控制「靠边」分支的概率；落进靠边分支时
-     * {@code t = rand^0.15} 把质量压向 1（词条的增长端），否则聚在中间。
-     * 负面槽单独用固定的 0.35，不参与下面的公式。
+     * @param u 0 表示几乎没代价，1 表示顶到最差的一端；同一张裂罅里它也是 severity
      */
-    private static double rollNormalized(int count, double severity, boolean negativeSlot,
-                                         RandomSource random) {
-        double width = WINDOW_BASE + WINDOW_STEP * (count - 2);
-        // 负面槽专用：固定 0.35。若套用下面的公式，2 条裂罅的负面几乎必满。
-        // 0.90：基础偏置；-0.15：每多一条词条降一档；+0.30：负面强度补偿（只作用于其后的槽）。
-        double pEdge = negativeSlot
-                ? 0.35D
-                : Math.max(0.05D, Math.min(0.98D,
-                        0.90D - 0.15D * (count - 2) + 0.30D * severity));
-        double t;
-        if (random.nextDouble() < pEdge) {
-            // 边缘分支：pow 0.15 把 U(0,1) 拉伸向 1，中位数约 0.90。
-            t = Math.pow(random.nextDouble(), 0.15D);
-        } else {
-            // 中间分支：0.20..0.80，均值 0.5。
-            t = 0.5D + (random.nextDouble() - 0.5D) * 0.6D;
-        }
-        double y = width + t * (1.0D - width);
-        double x = y - width;
-        double roll = x + random.nextDouble() * (y - x);
-        return clamp(roll, 0.0D, 1.0D);
+    private static RivenAffix redAffix(RivenAffixDef def, double u, RivenType type) {
+        double lo = def.rangeMin();
+        double hi = def.rangeMax();
+        double weakEnd = clamp(0.0D, lo, hi);
+        double badEnd = def.isNegativeSign() ? hi : lo;
+        double value = weakEnd + (badEnd - weakEnd) * clamp(u, 0.0D, 1.0D);
+        return build(def, clamp(value, lo, hi), type);
     }
 
     /**
-     * 掷一条词条的实际值。
-     *
-     * <p>方向：负向槽固定取 {@code rangeMin}（必须有害）；正常槽按词条的
-     * {@code sign} 取 {@code range} 的正半边，negative 词条则按 {@code rangeMax → rangeMin}
-     * 线性映射（低品质时会出现轻微负收益）。
-     * 幅度：目标端点的绝对值 × v，最后钳在 range 内。
+     * 掷一条绿：在配置区间的好侧取一段长度 {@code 1 - 0.10 × 条数} 的连续窗口，
+     * 窗口起点由 severity 决定，红越狠越贴好的一端。
      */
-    private static RivenAffix rollAffix(RivenAffixDef def, double normalized, boolean negativeSlot,
-                                        RivenType type) {
-        double v = clamp(normalized, 0.0D, 1.0D);
-        double value;
-        if (negativeSlot) {
-            value = def.rangeMin() * v;
-        } else if (def.isNegativeSign()) {
-            // negative 词条：v=1 取 rangeMin（最有益），v=0 取 rangeMax（轻微负收益）
-            value = def.rangeMax() + v * (def.rangeMin() - def.rangeMax());
-        } else {
-            value = def.rangeMax() * v;
-        }
-        value = Math.max(def.rangeMin(), Math.min(value, def.rangeMax()));
+    private static RivenAffix greenAffix(RivenAffixDef def, int count, double severity,
+                                         RivenType type, RandomSource random) {
+        double lo = def.rangeMin();
+        double hi = def.rangeMax();
+        double weakEnd = clamp(0.0D, lo, hi);
+        double goodEnd = def.isNegativeSign() ? lo : hi;
+        double span = Math.abs(goodEnd - weakEnd);
+        double slack = clamp(WINDOW_SHRINK_PER_AFFIX * count, 0.0D, 0.9D);
+        double width = span * (1.0D - slack);
+        double offset = span * slack * clamp(severity, 0.0D, 1.0D);
+        double value = weakEnd + Math.signum(goodEnd - weakEnd) * (offset + random.nextDouble() * width);
+        return build(def, clamp(value, lo, hi), type);
+    }
 
+    private static RivenAffix build(RivenAffixDef def, double value, RivenType type) {
         String attr = def.attrFor(type);
         if (attr == null) {
             attr = def.attr();
@@ -282,16 +287,15 @@ public final class RivenGenerator {
     }
 
     /**
-     * 把一条已经固化的负面词条反算成归一化值：{@code |value| / |rangeMin|}。
-     * 负面槽（以及 negative 词条）的幅度都对齐 {@code rangeMin}。
+     * 把一条已经固化的红反算成 severity：{@code |value| / 区间坏侧长度}。
      * 词条定义在当前池里找不到（数据包被改过）时按 0 处理。
      */
-    private static double normalizedHarmfulValue(List<RivenAffixDef> defs, RivenAffix affix) {
+    private static double harmfulSeverity(List<RivenAffixDef> defs, RivenAffix affix) {
         RivenAffixDef def = findDef(defs, affix.id());
         if (def == null) {
             return 0.0D;
         }
-        double magnitude = Math.abs(def.rangeMin());
+        double magnitude = def.isNegativeSign() ? Math.abs(def.rangeMax()) : Math.abs(def.rangeMin());
         if (magnitude <= 1.0E-9D) {
             return 0.0D;
         }

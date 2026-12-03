@@ -12,6 +12,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.item.Rarity;
 import org.jetbrains.annotations.Nullable;
@@ -64,7 +65,7 @@ public final class RivenModifiers {
      * 与其它饰品的手写属性行同一套翻译键，形如 {@code -14.2% 后坐力}。
      */
     public static MutableComponent formatTooltipLine(RivenAffix affix, double shown, Component attrName) {
-        boolean flat = RivenAffixDef.COMPUTE_FLAT.equals(affix.compute());
+        boolean flat = affix.operation() == AttributeModifier.Operation.ADD_VALUE;
         return BaseCurioItem.formatModifierTooltip(flat ? shown : shown * 100.0D,
                 flat ? "%.1f" : "%.1f%%", attrName);
     }

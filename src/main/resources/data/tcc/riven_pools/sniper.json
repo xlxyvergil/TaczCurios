@@ -1,0 +1,19 @@
+{
+  "type_weights": 90,
+  "affixes": [
+    { "id": "gun_damage",   "attr": "taa:bullet_gundamage",      "compute": "multiply_base", "range": [-0.12, 0.17], "weight": 0.45, "sign": "positive" },
+    { "id": "crit_chance",  "attr": "fusedcritical:crit_chance", "compute": "multiply_base", "range": [-0.02, 0.24], "weight": 0.35, "sign": "positive" },
+    { "id": "crit_damage",  "attr": "fusedcritical:crit_damage", "compute": "multiply_base", "range": [-0.02, 0.24], "weight": 0.40, "sign": "positive" },
+    { "id": "fire_rate",    "attr": "taa:rounds_per_minute",     "compute": "multiply_base", "range": [-0.02, 0.08], "weight": 0.35, "sign": "positive" },
+    { "id": "magazine",     "attr": "taa:magazine_capacity",     "compute": "multiply_base", "range": [-0.01, 0.11], "weight": 0.40, "sign": "positive" },
+    { "id": "pierce",       "attr": "taa:pierce",                "compute": "multiply_base", "range": [-0.02, 0.08], "weight": 0.20, "sign": "positive" },
+    { "id": "armor_ignore", "attr": "taa:armor_ignore",          "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.15, "sign": "positive" },
+    { "id": "headshot",     "attr": "taa:headshot_multiplier",   "compute": "multiply_base", "range": [-0.02, 0.11], "weight": 0.18, "sign": "positive" },
+    { "id": "range",        "attr": "taa:effective_range",       "compute": "multiply_base", "range": [-0.04, 0.17], "weight": 0.25, "sign": "positive" },
+    { "id": "bullet_count", "attr": "taa:bullet_count",          "compute": "multiply_base", "range": [-0.12, 0.25], "weight": 0.30, "sign": "positive" },
+    { "id": "recoil",       "attr": "taa:recoil",                "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.30, "sign": "negative" },
+    { "id": "reload",       "attr": "taa:reload_time",           "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.35, "sign": "negative" },
+    { "id": "inaccuracy",   "attr": "taa:inaccuracy",            "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.30, "sign": "negative" },
+    { "id": "ads_time",     "attr": "taa:ads_time",              "compute": "multiply_base", "range": [-0.04, 0.04], "weight": 0.28, "sign": "negative" }
+  ]
+}

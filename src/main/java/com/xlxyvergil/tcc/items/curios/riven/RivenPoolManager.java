@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -53,42 +54,24 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
     }
 
     private static RivenPool parse(ResourceLocation fileId, JsonObject json) {
-        String poolName = GsonHelper.getAsString(json, "pool", fileId.getPath());
         ResourceLocation id = fileId;
-
+        // 文件名就是类型：rifle.json 管步枪，general.json 管通用。
+        RivenType fileType = typeFromFileName(fileId.getPath());
+        if (fileType == null) {
+            throw new IllegalArgumentException("pool " + fileId + " file name does not match any riven type");
+        }
+        // 各类型之间按这个数字比份量，越大越常见。
         Map<RivenType, Double> weights = new EnumMap<>(RivenType.class);
-        if (json.has("type_weights")) {
-            for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("type_weights").entrySet()) {
-                RivenType type = RivenType.byId(entry.getKey());
-                if (type == null) {
-                    LOGGER.warn("Unknown riven type '{}' in pool {}", entry.getKey(), id);
-                    continue;
-                }
-                weights.put(type, entry.getValue().getAsDouble());
-            }
-        }
-        if (weights.isEmpty()) {
-            throw new IllegalArgumentException("pool " + id + " has no type_weights");
-        }
-
+        weights.put(fileType, GsonHelper.getAsDouble(json, "type_weights", 1.0D));
         List<RivenAffixDef> affixes = new ArrayList<>();
         for (JsonElement element : GsonHelper.getAsJsonArray(json, "affixes")) {
             JsonObject affix = element.getAsJsonObject();
             String affixId = GsonHelper.getAsString(affix, "id");
             String attr = affix.has("attr") ? GsonHelper.getAsString(affix, "attr") : null;
-            Map<RivenType, String> attrByType = new EnumMap<>(RivenType.class);
-            if (affix.has("attr_by_type")) {
-                for (Map.Entry<String, JsonElement> entry : affix.getAsJsonObject("attr_by_type").entrySet()) {
-                    RivenType type = RivenType.byId(entry.getKey());
-                    if (type != null) {
-                        attrByType.put(type, entry.getValue().getAsString());
-                    }
-                }
-            }
             double weight = GsonHelper.getAsDouble(affix, "weight", 1.0D);
             String compute = GsonHelper.getAsString(affix, "compute", RivenAffixDef.DEFAULT_COMPUTE);
             if (!RivenAffixDef.isValidCompute(compute)) {
-                LOGGER.warn("Unknown compute '{}' for affix '{}' in pool {}, falling back to percent",
+                LOGGER.warn("Unknown compute '{}' for affix '{}' in pool {}, falling back to multiply_base",
                         compute, affixId, id);
             }
             compute = RivenAffixDef.normalizeCompute(compute);
@@ -115,13 +98,17 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
                 LOGGER.warn("Affix '{}' in pool {} has an empty range, skipping", affixId, id);
                 continue;
             }
-            affixes.add(new RivenAffixDef(affixId, attr, attrByType, rangeMin, rangeMax, weight,
-                    compute, sign));
+            affixes.add(new RivenAffixDef(affixId, attr, rangeMin, rangeMax, weight, compute, sign));
         }
         if (affixes.isEmpty()) {
             throw new IllegalArgumentException("pool " + id + " has no affixes");
         }
-        return new RivenPool(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), poolName), weights, affixes);
+        return new RivenPool(fileId, weights, affixes);
+    }
+    /** 文件名 -> 裂罅类型：rifle.json 得 rifle，general.json 得 general。 */
+    @Nullable
+    private static RivenType typeFromFileName(String fileName) {
+        return RivenType.byId(fileName.toLowerCase(Locale.ROOT));
     }
 
     @Nullable
@@ -143,7 +130,7 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
         return pools.get(id);
     }
 
-    /** 按各池 type_weights 抽取一个类型。 */
+    /** 按各池声明的类型抽取一个类型。 */
     @Nullable
     public static RivenType rollType(RandomSource random) {
         List<RivenType> types = new ArrayList<>();

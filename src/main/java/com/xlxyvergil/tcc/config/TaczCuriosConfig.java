@@ -666,6 +666,7 @@ public class TaczCuriosConfig {
         public final ModConfigSpec.DoubleValue rivenEndChance;
         public final ModConfigSpec.DoubleValue rivenAncientCityChance;
         public final ModConfigSpec.BooleanValue rivenAncientCityIsNetherRatio;
+        public final ModConfigSpec.DoubleValue rivenNegativeChance;
 
         public final ModConfigSpec.IntValue rivenCostBase;
         public final ModConfigSpec.IntValue rivenCostIncrement;
@@ -2441,6 +2442,11 @@ public class TaczCuriosConfig {
                     .define("ancientCityIsNetherRatio", true);
             builder.pop();
 
+            builder.comment("裂罅词条掷点配置").push("riven_roll");
+            rivenNegativeChance = builder
+                    .comment("每条词条单独判定为负面的几率（默认: 0.30）；一条裂罅至多一条负面")
+                    .defineInRange("rivenNegativeChance", 0.30, 0.0, 1.0);
+            builder.pop();
             builder.comment("裂罅循环费用配置").push("riven_cost");
             rivenCostBase = builder
                     .comment("首次循环的赤毒价格（默认: 900）")
