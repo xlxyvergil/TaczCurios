@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     把已构建的模组 jar 直传到 Modrinth 和 CurseForge。
@@ -145,6 +145,7 @@ try {
             game_versions  = @($mcVersion)
             loaders        = @($loader)
             version_type   = $VersionType
+            dependencies   = @()
             project_id     = $env:MODRINTH_PROJECT_ID
             file_parts     = @('file')
             primary_file   = 'file'
