@@ -1,6 +1,7 @@
 package com.xlxyvergil.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.event.TccEvents;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import net.minecraftforge.common.MinecraftForge;
@@ -29,5 +30,8 @@ public class Tcc {
         // 变体定义来自数据包 data/<ns>/curio_variants/*.json。
         // AddReloadListenerEvent 只走 MinecraftForge.EVENT_BUS，挂在 mod bus 上永远收不到。
         MinecraftForge.EVENT_BUS.addListener(VariantDatapackSource::onAddReloadListener);
+
+        // 命中结算（Chamber 的狙击伤害加成走这里，不再走实体属性）
+        TccEvents.register(MinecraftForge.EVENT_BUS);
     }
 }
