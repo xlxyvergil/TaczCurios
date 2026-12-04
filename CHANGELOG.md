@@ -13,6 +13,34 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称；分隔符是 `-`，不要用 `+`。
 对应的 tag 同样写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.5.7fix-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 修复
+
+- 内嵌的 Fused Critical Core 升级到 1.0.3。1.0.2 只提供带参构造器，在 Forge 47.3.0 及更早的 1.20.1 版本上会以 `NoSuchMethodException` 创建 mod 实例失败，导致 `fusedcritical` 从未加载、暴击相关属性不可用。1.0.3 补上了无参构造器，在全部 1.20.1 Forge 版本上都能正常加载。
+- 修复内嵌库元数据中的中文乱码。
+
+#### 注意
+
+- 没有任何游戏内容、数值或数据格式改动。直接替换 1.5.7 的 jar 即可，存档与配置无需处理。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Fixes
+
+- Bundled Fused Critical Core upgraded to 1.0.3. Version 1.0.2 only shipped a parameterized constructor, so on Forge 47.3.0 and earlier 1.20.1 builds the mod container failed to instantiate it with a `NoSuchMethodException` — `fusedcritical` was never loaded and its crit attributes were unavailable. 1.0.3 adds the no-arg constructor and loads on every 1.20.1 Forge build.
+- Fixed mojibake in the bundled library's metadata.
+
+#### Notes
+
+- No gameplay, balance or data-format changes. Drop-in replacement for 1.5.7; existing worlds and configs need no action.
+
 ## 1.5.7
 
 ### 中文
