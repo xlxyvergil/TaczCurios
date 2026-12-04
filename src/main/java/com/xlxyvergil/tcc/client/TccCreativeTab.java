@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.RegisterEvent;
@@ -31,6 +32,9 @@ import org.slf4j.Logger;
 public final class TccCreativeTab {
 
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    /** 已警告过的变体 id，避免每开一次创造栏就刷一行日志。 */
+    private static final java.util.Set<String> WARNED_VARIANTS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** 展示条目总数（普通 15 + 罕见 13 + 稀有 22 + 史诗 20 + 镀层 9 + 裂罅 1）。 */
     public static final int ENTRY_COUNT = 80;
@@ -152,7 +156,27 @@ public final class TccCreativeTab {
                 .build();
     }
 
+    private static void warnMissingVariantOnce(String variantId) {
+        if (WARNED_VARIANTS.add(variantId)) {
+            LOGGER.warn("创造页跳过变体 {}：客户端尚未收到该变体定义（等待服务端同步后重开创造栏即可）", variantId);
+        }
+    }
+
     private static void put(CreativeModeTab.Output output, RegistryObject<Item> host, String variantId) {
-        output.accept(VariantStacks.of(host.get(), variantId));
+        ItemStack stack = VariantStacks.of(host.get(), variantId);
+        // 变体定义还没到达客户端时，VariantStacks.of 返回 ItemStack.EMPTY。
+        // 1.20.1 Forge 的创造模式标签页只接受数量为 1 的栈（ForgeHooks 会抛
+        // IllegalArgumentException: The stack count must be 1），而 EMPTY 是全局单例，
+        // 对它 setCount(1) 会把「空栈」污染成数量 1，后果比崩溃更严重 —— 只能跳过，不能改数量。
+        if (stack.isEmpty()) {
+            warnMissingVariantOnce(variantId);
+            return;
+        }
+        // 非空但数量 > 1 的变体栈同样会被 ForgeHooks 拒绝（The stack count must be 1），
+        // 这里裁到 1 —— 只动非空栈，不会污染 ItemStack.EMPTY 单例。
+        if (stack.getCount() != 1) {
+            stack.setCount(1);
+        }
+        output.accept(stack);
     }
 }

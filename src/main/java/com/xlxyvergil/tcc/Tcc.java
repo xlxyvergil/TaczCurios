@@ -10,9 +10,10 @@ import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.registries.TccMenus;
 import com.xlxyvergil.tcc.registries.TccRecipeSerializers;
 import com.xlxyvergil.tcc.registries.TccRecipeTypes;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
+import com.xlxyvergil.tcclib.net.VariantSync;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -46,8 +47,13 @@ public class Tcc {
         TccCurioSlots.register(bus);
 
         // 变体定义来自数据包 data/<ns>/curio_variants/*.json。
-        // AddReloadListenerEvent 只走 MinecraftForge.EVENT_BUS，挂在 mod bus 上永远收不到。
-        MinecraftForge.EVENT_BUS.addListener(VariantDatapackSource::onAddReloadListener);
+        // 注意：VariantDatapackSource 的 AddReloadListenerEvent 注册由 tcclib 主类负责
+        // （Tcclib 构造器里已经 addListener，监听的是同一个 INSTANCE）。tcc 以前在这里又注册了一次，
+        // 导致同一实例被 apply 两次、日志「变体定义已装载」双打，这里不再重复注册。
+
+        // 变体定义进服/重载时同步到客户端。tcclib 刻意不自带这个监听（库要能配任意命名空间），
+        // 内容模组必须自己挂，否则客户端变体表永远为空 —— 创造页的 80 个变体栈就全是空栈。
+        MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> VariantSync.onDatapackSync(event, Tcc.MODID));
 
         // 裂罅词条池来自数据包 data/<ns>/riven_pools/*.json
         MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener(RivenPoolManager.INSTANCE));

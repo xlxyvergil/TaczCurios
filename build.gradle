@@ -57,6 +57,14 @@ repositories {
         url = 'https://www.cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
+    // Fused Critical Core 官方 maven（GitHub Pages 托管）；只认 fusedcrit-core 这一个模块。
+    // mods.toml 里 fusedcritical 是 mandatory 硬依赖（第 53-59 行），dev 服务端缺它会直接
+    // 报 Missing or unsupported mandatory dependencies: 'fusedcritical'。
+    maven {
+        name = "FusedCritCore"
+        url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
+        content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
+    }
 }
 
 dependencies {
@@ -64,6 +72,21 @@ dependencies {
 
     // tcclib 用 devJar（official 映射）发布，直接引用即可，不要再 fg.deobf
     implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+
+    // jarJar 内嵌 tcclib：必须取 **-prod** 构件（reobf 后的 SRG 生产 jar）。
+    // 内嵌 official 名的 dev jar 在真机会 NoSuchMethodError（tcclib 有 49 个类直接引用 SRG 名）。
+    // 为什么不用 classifier：jarJar.ranged() 要写版本约束，Gradle 禁止给带 artifact 信息的
+    // 依赖加约束，所以 tcclib 另发布一份 tcclib-<mc>-prod。
+    def tcclibJarJar = jarJar("com.xlxyvergil:tcclib-${minecraft_version}-prod:${tcclib_version}")
+    jarJar.ranged(tcclibJarJar, '[0.1.0,1.0.0)')
+
+    // Fused Critical Core（modId: fusedcritical）：mods.toml 里是 mandatory 硬依赖。
+    // fg.deobf 只作用于 implementation 的副本（编译/dev 用 official 名）；jarJar(...) 这个
+    // configuration 保留 maven 里的原始生产 jar 供内嵌。区间与 mods.toml 的 versionRange 对齐。
+    implementation fg.deobf(jarJar("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}")) {
+        transitive = false
+        jarJar.ranged(it, '[1.0.3,2.0.0)')
+    }
     // CurioVariantItem 的父类实现了 ICurioItem，编译期需要 Curios 类型
     implementation fg.deobf("maven.modrinth:curios:${curios_version}")
     // 枪型判定与属性来源
@@ -110,6 +133,9 @@ processResources {
 }
 
 jar {
+    // jarJar 的产物落在 build/libs 并占用正式文件名；plain jar（不含内嵌依赖）挪到
+    // build/jar-plain，避免玩家在 libs 里看到两个 jar 挑错。reobfJar 仍作用在 jar 的输出上。
+    destinationDirectory = layout.buildDirectory.dir('jar-plain')
     manifest {
         attributes([
             "Specification-Title": mod_id,
@@ -119,4 +145,13 @@ jar {
         ])
     }
     finalizedBy 'reobfJar'
+}
+
+// ── jarJar：把 tcclib / fusedcrit-core 内嵌进发布 jar ──────────────────────────
+// build/libs/tcc-0.1.0.jar = reobfJarJar 的输出，即「唯一可发布 jar」。
+jarJar.enable()
+tasks.named('jarJar') {
+    archiveClassifier = ''
+    // FG6 必须显式再把 jarJar 产物 reobf，否则外层类还是 official 名，真机直接崩
+    finalizedBy 'reobfJarJar'
 }
