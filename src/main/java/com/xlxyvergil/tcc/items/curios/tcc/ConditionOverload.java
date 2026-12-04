@@ -1,22 +1,62 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
+import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
+import com.xlxyvergil.tcc.util.FusionData;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
+import java.util.List;
 
 /**
- * 宿主物品 {@code condition_overload}：合并掉 1 个变体。
+ * 宿主物品 {@code condition_overload}：合并掉 1 个旧 id（{@code condition_overload}）。
  *
- * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
  * <ul>
- *   <li>{@code condition_overload} / minecraft:rare / MELEE</li>
+ *   <li>{@code condition_overload} / minecraft:rare / MELEE / {@code ConditionOverload}</li>
  * </ul>
  *
- * <p>S0/S1 阶段只有注册骨架：行为、属性声明、tooltip 一律走父类
- * {@link TccVariantCurioItem} 的变体分派，本类不写任何逻辑。</p>
+ * <p><b>属性</b>：无装备常驻属性——伤害乘算发生在 {@code LivingHurtEvent} 里
+ * （目标每有一种 HARMFUL 效果就乘 {@code 1 + n * perHarmful}，见旧
+ * {@code CurioCombatEventHandler#onLivingHurt}）。本宿主只提供配置值与 tooltip，
+ * 触发点/优先级/判定条件已写进批次 4 报告，由事件切片统一实现。</p>
+ *
+ * <p><b>有意变更</b>：tooltip 从旧的单个 {@code .effect} 复合行改为
+ * {@link com.xlxyvergil.tcclib.items.BaseCurioItem#formatModifierTooltip} 生成的
+ * 近战伤害乘区行（数值来源与旧实现相同：{@code perHarmful * 100}，带正号语义由 %+.0f 保留），
+ * 与其它宿主的行风格统一。</p>
  */
 public class ConditionOverload extends TccVariantCurioItem {
 
     public ConditionOverload(Item.Properties properties) {
         super(properties, "condition_overload");
+    }
+
+    @Override
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                            VariantDefinition definition, TccVariantProfile profile) {
+        // 不声明任何常驻属性：伤害乘算由 LivingHurtEvent 读取配置后直接乘算（与旧实现一致）。
+    }
+
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                         List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        double perHarmful = FusionData.from(stack).getActualValue(TccConfig.CONDITION_OVERLOAD_PER_HARMFUL.get()) * 100;
+
+        tooltip.add(Component.literal(""));
+
+        tooltip.add(Component.translatable("item.tcc.condition_overload.effect",
+                        String.format("%+.0f", perHarmful))
+                .withStyle(ChatFormatting.GOLD));
+
+        tooltip.add(Component.literal(""));
     }
 }

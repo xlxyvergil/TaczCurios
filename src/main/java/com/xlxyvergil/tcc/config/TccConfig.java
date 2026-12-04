@@ -126,6 +126,25 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue TACTICAL_RELOAD_RELOAD_SPEED_BOOST;
     public static final ForgeConfigSpec.DoubleValue TACTICAL_RELOAD_PRIME_RELOAD_SPEED_BOOST;
 
+    public static final ForgeConfigSpec.DoubleValue CONDITION_OVERLOAD_PER_HARMFUL;
+
+    public static final ForgeConfigSpec.DoubleValue CRITICAL_DELAY_CRIT_CHANCE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue CRITICAL_DELAY_FIRE_RATE_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue HOLLOW_POINT_CRIT_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue HOLLOW_POINT_PISTOL_DAMAGE_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue LETHAL_CRIT_CRIT_CHANCE;
+
+    public static final ForgeConfigSpec.DoubleValue OVERLOADED_MAGAZINE_CAPACITY_BOOST;
+    public static final ForgeConfigSpec.DoubleValue OVERLOADED_MAGAZINE_RELOAD_SPEED_REDUCTION;
+
+    public static final ForgeConfigSpec.IntValue SHARP_AMMO_DURATION;
+    public static final ForgeConfigSpec.IntValue SHARP_BULLET_DURATION;
+
+    public static final ForgeConfigSpec.DoubleValue THUNDER_BARREL_CRIT_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue THUNDER_BARREL_PRIME_CRIT_CHANCE;
+
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -498,6 +517,94 @@ public final class TccConfig {
         TACTICAL_RELOAD_PRIME_RELOAD_SPEED_BOOST = builder
                 .comment("tactical_reload_prime 变体的每级装填时间加成 (默认: -0.07 = -7%)")
                 .defineInRange("reloadSpeedBoost", -0.07D, -1.0D, 100.0D);
+        builder.pop();
+
+        builder.pop();
+
+        // ---------------------------------------------------------- condition_overload
+
+        builder.comment("ConditionOverload 家族：目标每有一种负面效果就乘算一次伤害（LivingHurtEvent 内计算，宿主无常驻属性）。");
+        builder.push("condition_overload");
+        CONDITION_OVERLOAD_PER_HARMFUL = builder
+                .comment("每负面效果种数增伤比例 (0 级基础值: 0.06 = 6.2%)")
+                .defineInRange("perHarmful", 0.06D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- critical_delay
+
+        builder.comment("CriticalDelay 家族：暴击几率加成（MULTIPLY_BASE）与射速降低（MULTIPLY_BASE，默认负值）。");
+        builder.push("critical_delay");
+        CRITICAL_DELAY_CRIT_CHANCE_BOOST = builder
+                .comment("暴击几率加成 (0 级基础值: 0.15 = 15.4%)")
+                .defineInRange("critChanceBoost", 0.15D, -1.0D, 100.0D);
+        CRITICAL_DELAY_FIRE_RATE_REDUCTION = builder
+                .comment("射速降低 (0 级基础值: -0.02 = -1.5%)")
+                .defineInRange("fireRateReduction", -0.02D, -1.0D, 0.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- hollow_point
+
+        builder.comment("HollowPoint 家族：暴击伤害加成（MULTIPLY_BASE）与手枪伤害降低（MULTIPLY_BASE，默认负值）。");
+        builder.push("hollow_point");
+        HOLLOW_POINT_CRIT_DAMAGE = builder
+                .comment("暴击伤害加成 (0 级基础值: 0.05 = 4.6%)")
+                .defineInRange("critDamage", 0.05D, -1.0D, 100.0D);
+        HOLLOW_POINT_PISTOL_DAMAGE_REDUCTION = builder
+                .comment("手枪伤害降低 (0 级基础值: -0.01 = -1.2%)")
+                .defineInRange("pistolDamageReduction", -0.01D, -1.0D, 0.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- lethal_crit
+
+        builder.comment("LethalCrit 家族：暴击几率加成（MULTIPLY_BASE，随融合等级缩放）。");
+        builder.push("lethal_crit");
+        LETHAL_CRIT_CRIT_CHANCE = builder
+                .comment("暴击几率加成 (0 级基础值: 0.14 = 13.6%)")
+                .defineInRange("critChance", 0.14D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- overloaded_magazine
+
+        builder.comment("OverloadedMagazine 家族：霰弹枪弹匣容量加成与装填时间增加（均 ADDITION）。");
+        builder.push("overloaded_magazine");
+        OVERLOADED_MAGAZINE_CAPACITY_BOOST = builder
+                .comment("霰弹枪弹匣容量加成 (0 级基础值: 0.046 = 4.6%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
+        OVERLOADED_MAGAZINE_RELOAD_SPEED_REDUCTION = builder
+                .comment("装填时间增加 (0 级基础值: +0.014 = +1.4%)")
+                .defineInRange("reloadSpeedReduction", 0.01D, -1.0D, 1.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- sharp_ammo
+
+        builder.comment("SharpAmmo 家族：击杀后手枪暴击伤害 Buff 的持续秒数（数值由 tcc:sharp_ammo 效果提供）。");
+        builder.push("sharp_ammo");
+        SHARP_AMMO_DURATION = builder
+                .comment("Buff持续时间(秒) (默认: 9)")
+                .defineInRange("duration", 9, 1, 300);
+        builder.pop();
+
+        // ---------------------------------------------------------- sharp_bullet
+
+        builder.comment("SharpBullet 家族：击杀后步枪暴击伤害 Buff 的持续秒数（数值由 tcc:sharp_bullet 效果提供）。");
+        builder.push("sharp_bullet");
+        SHARP_BULLET_DURATION = builder
+                .comment("Buff持续时间(秒) (默认: 9)")
+                .defineInRange("duration", 9, 1, 300);
+        builder.pop();
+
+        // ---------------------------------------------------------- thunder_barrel
+
+        builder.comment("ThunderBarrel 家族：霰弹枪暴击几率加成（MULTIPLY_BASE，随融合等级缩放）。");
+        builder.push("thunder_barrel");
+        THUNDER_BARREL_CRIT_CHANCE = builder
+                .comment("暴击几率加成 (0 级基础值: 0.08 = 8.2%)")
+                .defineInRange("critChance", 0.08D, -1.0D, 100.0D);
+
+        builder.push("thunder_barrel_prime");
+        THUNDER_BARREL_PRIME_CRIT_CHANCE = builder
+                .comment("暴击几率加成 (0 级基础值: 0.13 = 12.7%)")
+                .defineInRange("critChance", 0.13D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();

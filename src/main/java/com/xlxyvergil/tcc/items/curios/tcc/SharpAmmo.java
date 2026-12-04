@@ -1,22 +1,66 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
+import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
+import com.xlxyvergil.tcc.util.FusionData;
+import com.xlxyvergil.tcclib.util.LibEffectValues;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
+import java.util.List;
 
 /**
- * 宿主物品 {@code sharp_ammo}：合并掉 1 个变体。
+ * 宿主物品 {@code sharp_ammo}：合并掉 1 个旧 id（{@code sharp_ammo}）。
  *
- * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
  * <ul>
- *   <li>{@code sharp_ammo} / minecraft:uncommon / PISTOL</li>
+ *   <li>{@code sharp_ammo} / minecraft:uncommon / PISTOL / {@code SharpAmmo}</li>
  * </ul>
  *
- * <p>S0/S1 阶段只有注册骨架：行为、属性声明、tooltip 一律走父类
- * {@link TccVariantCurioItem} 的变体分派，本类不写任何逻辑。</p>
+ * <p><b>属性</b>：无装备常驻属性（旧实现 {@code declareModifiers} 本就是空体）——
+ * 暴击伤害由枪械击杀后施加的 {@code tcc:sharp_ammo} 效果提供，每级 +8% 暴击伤害。
+ * 该数值在 tcclib 里由 {@link LibEffectValues#KEY_SHARP_AMMO} 承载（旧工程写在
+ * {@code effect.SharpAmmoEffect.VALUE_PER_LEVEL = 0.08D}；本工程效果类尚未搬入，
+ * 因此 tooltip 取 tcclib 的同源常量，等效果切片落地后两边自动对齐）。</p>
+ *
+ * <p><b>事件（不在本类实现）</b>：击杀触发点属于事件切片——旧实现在
+ * {@code CurioCombatEventHandler#onGunKill}（{@code EntityKillByGunEvent}，默认优先级）
+ * 里判 {@code hasCurioWithRestriction(player, SHARP_AMMO)} 后
+ * {@code addEffect(sharp_ammo, sharpAmmoDuration * 20, amplifier 0)}（非叠层，不判爆头）。</p>
  */
 public class SharpAmmo extends TccVariantCurioItem {
 
     public SharpAmmo(Item.Properties properties) {
         super(properties, "sharp_ammo");
+    }
+
+    @Override
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                            VariantDefinition definition, TccVariantProfile profile) {
+        // 不声明任何常驻属性：+8%/级 暴击伤害由击杀 Buff 提供（与旧实现一致）。
+    }
+
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                         List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        double baseCritDamage = FusionData.from(stack)
+                .getActualValue(LibEffectValues.value(LibEffectValues.KEY_SHARP_AMMO)) * 100;
+        int duration = TccConfig.SHARP_AMMO_DURATION.get();
+
+        tooltip.add(Component.literal(""));
+
+        tooltip.add(Component.translatable("item.tcc.sharp_ammo.effect",
+                        String.format("%+.0f", baseCritDamage), duration)
+                .withStyle(ChatFormatting.AQUA));
+
+        tooltip.add(Component.literal(""));
     }
 }
