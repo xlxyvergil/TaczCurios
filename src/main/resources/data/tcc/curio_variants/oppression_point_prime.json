@@ -1,0 +1,8 @@
+{
+  "series": "oppression_point",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.oppression_point_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/oppression_point_prime",
+  "modelPredicateValue": 2.0
+}

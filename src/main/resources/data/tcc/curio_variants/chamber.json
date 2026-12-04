@@ -1,0 +1,8 @@
+{
+  "series": "chamber",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.chamber",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/chamber",
+  "modelPredicateValue": 1.0
+}

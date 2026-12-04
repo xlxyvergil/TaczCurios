@@ -1,0 +1,108 @@
+package com.xlxyvergil.tcc.registries;
+
+import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.items.curios.tcc.*;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * 57 个宿主物品的注册表（合并前 85 个注册项 → 合并后 62 个）。
+ *
+ * <p>物品 id 一律复用「基础变体」的旧 id，所以 lang 键与贴图零改名。
+ * 每个宿主只保留一个注册项，组内其它变体靠 NBT {@code tcc_variant} 区分。</p>
+ */
+public final class TccItems {
+
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Tcc.MODID);
+
+    /** 注册顺序（创造页/客户端谓词注册用），元素与下面的字段一一对应。 */
+    private static final List<RegistryObject<Item>> ORDERED = new ArrayList<>();
+
+    private TccItems() {
+    }
+
+    /** 合并后的统一属性：不可堆叠。 */
+    private static Item.Properties props() {
+        return new Item.Properties().stacksTo(1);
+    }
+
+    private static RegistryObject<Item> register(String id, Supplier<Item> supplier) {
+        RegistryObject<Item> object = ITEMS.register(id, supplier);
+        ORDERED.add(object);
+        return object;
+    }
+
+    public static final RegistryObject<Item> ALLOY_DRILL = register("alloy_drill", () -> new AlloyDrill(props()));
+    public static final RegistryObject<Item> ARGON_SCOPE = register("argon_scope", () -> new ArgonScope(props()));
+    public static final RegistryObject<Item> BLAZE_STORM = register("blaze_storm", () -> new BlazeStorm(props()));
+    public static final RegistryObject<Item> BULLET_SPREAD = register("bullet_spread", () -> new BulletSpread(props()));
+    public static final RegistryObject<Item> BURST_RELOAD = register("burst_reload", () -> new BurstReload(props()));
+    public static final RegistryObject<Item> CAREFUL_HEART = register("careful_heart", () -> new CarefulHeart(props()));
+    public static final RegistryObject<Item> CHAMBER = register("chamber", () -> new Chamber(props()));
+    public static final RegistryObject<Item> CLOSE_RANGE_SHOT = register("close_range_shot", () -> new CloseRangeShot(props()));
+    public static final RegistryObject<Item> CONDITION_OVERLOAD = register("condition_overload", () -> new ConditionOverload(props()));
+    public static final RegistryObject<Item> CORRUPT_MAGAZINE = register("corrupt_magazine", () -> new CorruptMagazine(props()));
+    public static final RegistryObject<Item> CRITICAL_DELAY = register("critical_delay", () -> new CriticalDelay(props()));
+    public static final RegistryObject<Item> DEADLY_SURGE = register("deadly_surge", () -> new DeadlySurge(props()));
+    public static final RegistryObject<Item> DEPLETED_RELOAD = register("depleted_reload", () -> new DepletedReload(props()));
+    public static final RegistryObject<Item> DESPICABLE_ACCELERATION = register("despicable_acceleration", () -> new DespicableAcceleration(props()));
+    public static final RegistryObject<Item> DESTRUCTION = register("destruction", () -> new Destruction(props()));
+    public static final RegistryObject<Item> DISMEMBERMENT = register("dismemberment", () -> new Dismemberment(props()));
+    public static final RegistryObject<Item> EVIL_ACCURACY = register("evil_accuracy", () -> new EvilAccuracy(props()));
+    public static final RegistryObject<Item> FEROCIOUS_EXTENSION = register("ferocious_extension", () -> new FerociousExtension(props()));
+    public static final RegistryObject<Item> FRAGMENT_SHOT = register("fragment_shot", () -> new FragmentShot(props()));
+    public static final RegistryObject<Item> GILDED_MARKSMAN = register("gilded_marksman", () -> new GildedMarksman(props()));
+    public static final RegistryObject<Item> GILDED_RIFLE_APTITUDE = register("gilded_rifle_aptitude", () -> new GildedRifleAptitude(props()));
+    public static final RegistryObject<Item> GILDED_SHOTGUN_SAVVY = register("gilded_shotgun_savvy", () -> new GildedShotgunSavvy(props()));
+    public static final RegistryObject<Item> HEAVY_CALIBER_TAG = register("heavy_caliber_tag", () -> new HeavyCaliberTag(props()));
+    public static final RegistryObject<Item> HEAVY_FIREPOWER = register("heavy_firepower", () -> new HeavyFirepower(props()));
+    public static final RegistryObject<Item> HOLLOW_POINT = register("hollow_point", () -> new HollowPoint(props()));
+    public static final RegistryObject<Item> HYDRAULIC_CROSSHAIR = register("hydraulic_crosshair", () -> new HydraulicCrosshair(props()));
+    public static final RegistryObject<Item> INFECTED_MAGAZINE = register("infected_magazine", () -> new InfectedMagazine(props()));
+    public static final RegistryObject<Item> INFERNAL_CHAMBER = register("infernal_chamber", () -> new InfernalChamber(props()));
+    public static final RegistryObject<Item> KIKAKU_ICHIJIN = register("kikaku_ichijin", () -> new KikakuIchijin(props()));
+    public static final RegistryObject<Item> LASER_SCOPE = register("laser_scope", () -> new LaserScope(props()));
+    public static final RegistryObject<Item> LETHAL_CRIT = register("lethal_crit", () -> new LethalCrit(props()));
+    public static final RegistryObject<Item> LIMIT_SPEED = register("limit_speed", () -> new LimitSpeed(props()));
+    public static final RegistryObject<Item> MAGAZINE_BOOST = register("magazine_boost", () -> new MagazineBoost(props()));
+    public static final RegistryObject<Item> MALIGNANT_SPREAD = register("malignant_spread", () -> new MalignantSpread(props()));
+    public static final RegistryObject<Item> OPPRESSION_POINT = register("oppression_point", () -> new OppressionPoint(props()));
+    public static final RegistryObject<Item> OVERLOADED_MAGAZINE = register("overloaded_magazine", () -> new OverloadedMagazine(props()));
+    public static final RegistryObject<Item> PISTOL_MASTERY = register("pistol_mastery", () -> new PistolMastery(props()));
+    public static final RegistryObject<Item> PROPHECY_PACT = register("prophecy_pact", () -> new ProphecyPact(props()));
+    public static final RegistryObject<Item> RED_MOVEMENT_TAG = register("red_movement_tag", () -> new RedMovementTag(props()));
+    public static final RegistryObject<Item> RIFLING = register("rifling", () -> new Rifling(props()));
+    public static final RegistryObject<Item> RIPPING_PRIME = register("ripping_prime", () -> new RippingPrime(props()));
+    public static final RegistryObject<Item> SACRIFICE_OPPRESSION = register("sacrifice_oppression", () -> new SacrificeOppression(props()));
+    public static final RegistryObject<Item> SHARP_AMMO = register("sharp_ammo", () -> new SharpAmmo(props()));
+    public static final RegistryObject<Item> SHARP_BULLET = register("sharp_bullet", () -> new SharpBullet(props()));
+    public static final RegistryObject<Item> SHOTGUN_EXPANSION = register("shotgun_expansion", () -> new ShotgunExpansion(props()));
+    public static final RegistryObject<Item> SOLDIER_BASIC_TAG = register("soldier_basic_tag", () -> new SoldierBasicTag(props()));
+    public static final RegistryObject<Item> SPLIT_CHAMBER = register("split_chamber", () -> new SplitChamber(props()));
+    public static final RegistryObject<Item> STEEL_SLASH = register("steel_slash", () -> new SteelSlash(props()));
+    public static final RegistryObject<Item> SUSTAINED_FIRE = register("sustained_fire", () -> new SustainedFire(props()));
+    public static final RegistryObject<Item> SWORD_WIND = register("sword_wind", () -> new SwordWind(props()));
+    public static final RegistryObject<Item> TACTICAL_RELOAD = register("tactical_reload", () -> new TacticalReload(props()));
+    public static final RegistryObject<Item> TANDEM_MAGAZINE = register("tandem_magazine", () -> new TandemMagazine(props()));
+    public static final RegistryObject<Item> THUNDER_BARREL = register("thunder_barrel", () -> new ThunderBarrel(props()));
+    public static final RegistryObject<Item> URAL_WOLF_TAG = register("ural_wolf_tag", () -> new UralWolfTag(props()));
+    public static final RegistryObject<Item> WASP_STINGER = register("wasp_stinger", () -> new WaspStinger(props()));
+    public static final RegistryObject<Item> WEAKNESS_MASTERY = register("weakness_mastery", () -> new WeaknessMastery(props()));
+    public static final RegistryObject<Item> WEAKNESS_SENSE = register("weakness_sense", () -> new WeaknessSense(props()));
+
+    /** 全部宿主物品，按注册顺序。 */
+    public static List<RegistryObject<Item>> ordered() {
+        return List.copyOf(ORDERED);
+    }
+
+    /** 全部宿主物品实例（客户端谓词注册用）。 */
+    public static Item[] allItems() {
+        return ORDERED.stream().map(RegistryObject::get).toArray(Item[]::new);
+    }
+}

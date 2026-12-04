@@ -1,0 +1,8 @@
+{
+  "series": "hydraulic_crosshair",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.hydraulic_crosshair",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/hydraulic_crosshair",
+  "modelPredicateValue": 1.0
+}

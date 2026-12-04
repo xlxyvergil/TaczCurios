@@ -33,11 +33,42 @@ minecraft {
 }
 
 repositories {
+    mavenLocal()          // tcclib（publishToMavenLocal 发布）
     mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        // 必须带上 fg.repository：deobf 产物（*_mapped_official_*）落在那里，
+        // 否则 exclusiveContent 会把 maven.modrinth 组的解析锁死在 Modrinth 一处
+        forRepositories(fg.repository)
+        filter { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // tcclib 用 devJar（official 映射）发布，直接引用即可，不要再 fg.deobf
+    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+    // CurioVariantItem 的父类实现了 ICurioItem，编译期需要 Curios 类型
+    implementation fg.deobf("maven.modrinth:curios:${curios_version}")
+    // 枪型判定与属性来源
+    implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
+    implementation fg.deobf("curse.maven:taczattributeadd-1393583:${taa_file}")
+}
+
+// 源码/注释含中文，统一 UTF-8（Windows 默认 GBK 会让 javac 报 unmappable character）
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
 
 // mods.toml / pack.mcmeta 里的 ${mod_id} 等由 Gradle expand 替换（与 scaffold 的 {{}} 不冲突）。

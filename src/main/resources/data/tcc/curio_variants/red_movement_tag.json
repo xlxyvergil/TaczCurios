@@ -1,0 +1,8 @@
+{
+  "series": "red_movement_tag",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.red_movement_tag",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/red_movement_tag",
+  "modelPredicateValue": 1.0
+}

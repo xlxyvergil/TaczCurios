@@ -17,3 +17,43 @@ mandatory=true
 modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
+
+# tcclib：变体饰品基类/属性声明/数据包变体来源，硬依赖
+[[dependencies.${mod_id}]]
+modId="tcclib"
+versionRange="[0.1.0,)"
+mandatory=true
+ordering="AFTER"
+side="BOTH"
+
+# Curios：公共签名里有槽位 / 修饰符类型，硬依赖
+[[dependencies.${mod_id}]]
+modId="curios"
+versionRange="[5.0,)"
+mandatory=true
+ordering="AFTER"
+side="BOTH"
+
+# TACZ（modId 仍为 tacz）：枪械类型判定来自它的 API，硬依赖
+[[dependencies.${mod_id}]]
+modId="tacz"
+versionRange="[1.2.0,)"
+mandatory=true
+ordering="AFTER"
+side="BOTH"
+
+# TAA（TaczAttributeAdd）：属性创建等实现细节依赖它，硬依赖
+[[dependencies.${mod_id}]]
+modId="taa"
+versionRange="[1.4.2,)"
+mandatory=true
+ordering="AFTER"
+side="BOTH"
+
+# Fused Critical Core（modId: fusedcritical）：由 tcclib 传递依赖，这里显式声明
+[[dependencies.${mod_id}]]
+modId="fusedcritical"
+versionRange="[1.0,)"
+mandatory=true
+ordering="AFTER"
+side="BOTH"
