@@ -19,9 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 
-/**
- * 裂罅属性施加：4 个与属性解耦的固定 ID。
- */
+/** 裂罅属性施加：4 个固定的修饰符 ID。 */
 public final class RivenModifiers {
 
     public static final ResourceLocation[] MODIFIER_IDS = {
@@ -50,20 +48,13 @@ public final class RivenModifiers {
         }
     }
 
-    /**
-     * 词条实际值：走带属性注册名的 {@link FusionUpgradeUtil#getActualValue(double, int, Rarity, String)}。
-     * NBT / 数据包里存的是「0 级基础值」，等级缩放（× (等级 + 1)，Lv.0 为 1 倍）只发生在施加 / 显示时。
-     * 裂罅固定为 RIFT 稀有度（maxLevel = 12）；level_scale_blacklist 中的开关 / 阈值属性保持基础值。
-     */
+    /** 词条实际值：基础值按等级缩放。 */
     public static double actualValue(RivenAffix affix, @Nullable FusionData fusion) {
         int level = fusion == null ? 0 : fusion.level();
         return FusionUpgradeUtil.getActualValue(affix.value(), level, TccItems.RIFT, affix.attr());
     }
 
-    /**
-     * 词条 tooltip 行：数值在前、属性名在后，走 {@link BaseCurioItem#formatModifierTooltip}，
-     * 与其它饰品的手写属性行同一套翻译键，形如 {@code -14.2% 后坐力}。
-     */
+    /** 格式化一条 tooltip 行。 */
     public static MutableComponent formatTooltipLine(RivenAffix affix, double shown, Component attrName) {
         boolean flat = affix.operation() == AttributeModifier.Operation.ADD_VALUE;
         return BaseCurioItem.formatModifierTooltip(flat ? shown : shown * 100.0D,
@@ -98,7 +89,7 @@ public final class RivenModifiers {
         }
     }
 
-    /** 供外部确认实体身上是否还有裂罅修饰符。 */
+    /** 实体身上是否还有裂罅修饰符。 */
     public static boolean hasAny(@Nullable LivingEntity entity) {
         if (entity == null) {
             return false;

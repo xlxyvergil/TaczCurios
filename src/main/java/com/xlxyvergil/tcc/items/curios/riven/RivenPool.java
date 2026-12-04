@@ -7,11 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 一个数据包词条池（gun.json / general.json）。
- *
- * <p>池级只保留类型权重与词条列表；数值范围下放到每条词条的 {@code range}。
- */
+/** 一个数据包词条池。 */
 public final class RivenPool {
 
     private final ResourceLocation id;

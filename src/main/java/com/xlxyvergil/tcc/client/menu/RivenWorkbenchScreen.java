@@ -144,18 +144,24 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
      * 空槽为揭示（禁用），未揭秘裂罅为揭示（赤毒足够才可用），
      * 已揭示裂罅为循环（可锁定词条尚存且赤毒足够本次消耗），其它物品为揭示（禁用）。
      */
+    /** 创造模式玩家循环免费。 */
+    private boolean isFreeCost() {
+        return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.isCreative();
+    }
+
     private void updateButton() {
         ItemStack input = this.menu.getSlot(RivenWorkbenchMenu.INPUT_SLOT).getItem();
+        boolean free = this.isFreeCost();
         if (input.is(TccItems.RIVEN)) {
             this.buttonReroll = true;
             this.buttonAvailable = this.menu.lockCount() <= RivenCostUtil.maxLocks()
                     && this.menu.lockCount() < this.menu.affixCount()
-                    && this.menu.kuvaLong() >= this.menu.rerollCost();
+                    && (free || this.menu.kuvaLong() >= this.menu.rerollCost());
             return;
         }
+        // 揭示不消耗赤毒，有未揭秘裂罅即可用。
         this.buttonReroll = false;
-        this.buttonAvailable = input.is(TccItems.RIVEN_UNIDENTIFIED)
-                && this.menu.kuvaLong() >= RivenCostUtil.REVEAL_COST;
+        this.buttonAvailable = input.is(TccItems.RIVEN_UNIDENTIFIED);
     }
 
     @Override
@@ -324,12 +330,14 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
                 STATUS_TEXT_SCALE, COLOR_ACCENT_VALUE);
 
         String costLabel = Component.translatable("gui.tcc.riven_workbench.cost.label").getString();
-        int costColor = this.menu.kuvaLong() < this.menu.rerollCost()
-                ? COLOR_TEXT_WARN
-                : COLOR_ACCENT_VALUE;
+        ItemStack costInput = this.menu.getSlot(RivenWorkbenchMenu.INPUT_SLOT).getItem();
+        int shownCost = this.isFreeCost() || !costInput.is(TccItems.RIVEN)
+                ? 0
+                : this.menu.rerollCost();
+        int costColor = this.menu.kuvaLong() < shownCost ? COLOR_TEXT_WARN : COLOR_ACCENT_VALUE;
         drawCenteredString(graphics, costLabel, STATUS_CENTER_X, COST_LABEL_Y, STATUS_TEXT_SCALE,
                 COLOR_TEXT_DIM);
-        drawCenteredString(graphics, formatCompact(this.menu.rerollCost()), STATUS_CENTER_X, COST_VALUE_Y,
+        drawCenteredString(graphics, formatCompact(shownCost), STATUS_CENTER_X, COST_VALUE_Y,
                 STATUS_TEXT_SCALE, costColor);
     }
 

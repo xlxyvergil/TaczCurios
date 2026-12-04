@@ -25,7 +25,7 @@ public final class RivenData {
     public static final String KEY_TYPE = "tcc_riven_type";
     public static final String KEY_POOL = "tcc_riven_pool";
     public static final String KEY_LAYOUT = "tcc_riven_layout";
-    /** 负面词条的存储下标；{@code -1} / 缺省表示没有负面。 */
+    /** 负面词条下标，-1 表示没有。 */
     public static final String KEY_NEG = "tcc_riven_neg";
     public static final String KEY_AFFIXES = "tcc_riven_affixes";
     public static final String KEY_ROLLS = "tcc_riven_rolls";
@@ -150,19 +150,12 @@ public final class RivenData {
         return Integer.bitCount(this.lockMask);
     }
 
-    /**
-     * 该存储下标的词条是否对玩家有益。有益/有害在生成时就写进了词条本身（{@link RivenAffix#beneficial()}），
-     * 不再由数值符号或 {@code sign} 反推——后坐力降低是负数值但属于绿条，符号反推会把它判成有害。
-     * tooltip、工作台列表与重抽时的锁定判定都走这里。
-     */
+    /** 该槽位词条是否对玩家有益。 */
     public boolean isBeneficial(int index) {
         return this.affixes.get(index).beneficial();
     }
 
-    /**
-     * 显示顺序：{@code displayOrder()[行] = 存储下标}。有益词条在前、有害词条垫底，组内按数值幅度（|value|）
-     * 从大到小，排序键相同的按存储下标升序。只影响显示，存储顺序与 {@code tcc_riven_lock} 的位意义不变。
-     */
+    /** 显示顺序：有益在前，组内按 |value| 降序。 */
     public int[] displayOrder() {
         int size = this.affixes.size();
         Integer[] order = new Integer[size];
@@ -202,17 +195,13 @@ public final class RivenData {
 
     public List<Component> tooltipLines(@org.jetbrains.annotations.Nullable com.xlxyvergil.tcc.util.FusionData fusion) {
         List<Component> lines = new ArrayList<>();
-        // 有益在前、有害垫底，组内按幅度降序；显示顺序不改变存储顺序。
         for (int index : displayOrder()) {
             RivenAffix affix = this.affixes.get(index);
             double shown = RivenModifiers.actualValue(affix, fusion);
-            // 颜色只看有益/有害，与数值正负无关（后坐力为负才是有益）。
             ChatFormatting color = isBeneficial(index) ? ChatFormatting.GREEN : ChatFormatting.RED;
             lines.add(RivenModifiers.formatTooltipLine(affix, shown,
                     Component.translatable("riven.affix." + affix.id())).withStyle(color));
         }
-        // 「限定：/全枪械」由 CurioFusionTooltipHandler 依 getWeaponTypeRestriction 统一插入到稀有度之后，
-        // 这里不再自己拼，避免位置跑到词条后面、写法也和普通饰品不一致。
         return lines;
     }
 }
