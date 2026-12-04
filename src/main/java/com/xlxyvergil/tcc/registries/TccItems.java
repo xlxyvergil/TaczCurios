@@ -1,7 +1,13 @@
 package com.xlxyvergil.tcc.registries;
 
+import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.items.curios.riven.RivenItem;
 import com.xlxyvergil.tcc.items.curios.tcc.*;
+import com.xlxyvergil.tcc.items.materials.CoreFusion;
+import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
+import com.xlxyvergil.tcc.items.materials.RiftSilver;
+import com.xlxyvergil.tcc.items.materials.UnidentifiedRivenItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -36,6 +42,14 @@ public final class TccItems {
         RegistryObject<Item> object = ITEMS.register(id, supplier);
         ORDERED.add(object);
         return object;
+    }
+
+    /**
+     * 注册但不进入 {@link #ORDERED}：材料 / 方块物品 / 裂罅不是「57 个宿主」，
+     * 不能拿到创造页与 {@code tcclib:variant} 模型谓词上（它们没有 {@code tcc_variant}）。
+     */
+    private static RegistryObject<Item> registerRaw(String id, Supplier<Item> supplier) {
+        return ITEMS.register(id, supplier);
     }
 
     public static final RegistryObject<Item> ALLOY_DRILL = register("alloy_drill", () -> new AlloyDrill(props()));
@@ -95,6 +109,23 @@ public final class TccItems {
     public static final RegistryObject<Item> WASP_STINGER = register("wasp_stinger", () -> new WaspStinger(props()));
     public static final RegistryObject<Item> WEAKNESS_MASTERY = register("weakness_mastery", () -> new WeaknessMastery(props()));
     public static final RegistryObject<Item> WEAKNESS_SENSE = register("weakness_sense", () -> new WeaknessSense(props()));
+
+    // ---------------------------------------------------------- D-11：材料 / 裂罅（不进 ORDERED）
+
+    /** 内融核心（融合容器的燃料）。 */
+    public static final RegistryObject<Item> CORE_FUSION = registerRaw("core_fusion", () -> new CoreFusion(new Item.Properties()));
+    /** 融合容器。 */
+    public static final RegistryObject<Item> FUSION_VESSEL = registerRaw("fusion_vessel",
+            () -> new FusionVesselItem(new Item.Properties().stacksTo(64)));
+    /** 裂罅碎银（右键从战利品表里抽一件饰品）。 */
+    public static final RegistryObject<Item> RIFT_SILVER = registerRaw("rift_silver", () -> new RiftSilver(new Item.Properties()));
+    /** 已揭示的裂罅（词条全部存在 NBT 里）。 */
+    public static final RegistryObject<Item> RIVEN = registerRaw("riven",
+            () -> new RivenItem(new Item.Properties().stacksTo(1).rarity(LibRarities.RIFT)));
+    /** 未识别的裂罅（工作台揭示用）。 */
+    public static final RegistryObject<Item> RIVEN_UNIDENTIFIED = registerRaw("riven_unidentified",
+            () -> new UnidentifiedRivenItem(new Item.Properties().stacksTo(64)));
+
 
     /** 全部宿主物品，按注册顺序。 */
     public static List<RegistryObject<Item>> ordered() {

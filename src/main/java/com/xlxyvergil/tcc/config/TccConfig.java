@@ -253,6 +253,11 @@ public final class TccConfig {
 
     public static final ForgeConfigSpec.DoubleValue WEAKNESS_MASTERY_PRIME_CRIT_DAMAGE;
 
+    // ---------------------------------------------------------- fusion_vessel
+
+    /** 融合容器（内融核心）容量上限，见 {@code items.materials.FusionVesselItem}。 */
+    public static final ForgeConfigSpec.IntValue FUSION_VESSEL_CAPACITY;
+
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -1238,6 +1243,17 @@ public final class TccConfig {
         WEAKNESS_MASTERY_PRIME_CRIT_DAMAGE = builder
                 .comment("暴击伤害加成 (0 级基础值: 0.09 = 8.5%)")
                 .defineInRange("critDamage", 0.09D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- fusion_vessel
+
+        builder.comment("FusionVessel：融合容器（存内融核心、兼作融合升级燃料）的容量上限。");
+        builder.push("fusion_vessel");
+
+        FUSION_VESSEL_CAPACITY = builder
+                .comment("融合容器容量上限（默认: 655200 = 4 × EPIC 满级消耗）")
+                .defineInRange("capacity", 655200, 1, Integer.MAX_VALUE);
 
         builder.pop();
 
