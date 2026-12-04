@@ -1,0 +1,158 @@
+package com.xlxyvergil.tcc.client;
+
+import com.mojang.logging.LogUtils;
+import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.registries.TccItems;
+import com.xlxyvergil.tcclib.variant.VariantStacks;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.RegisterEvent;
+import net.minecraftforge.registries.RegistryObject;
+import org.slf4j.Logger;
+
+/**
+ * 创造模式物品栏「TACZ Curios」。
+ *
+ * <p>合并后 57 个宿主物品、80 个变体全部挂在同一个物品上，裸 {@code new ItemStack(item)}
+ * 会得到没有任何 NBT 的物品（客户端渲染成紫黑格），所以每个条目一律用
+ * {@link VariantStacks#of(Item, String)} 造带 {@code tcc_variant} 的栈。</p>
+ *
+ * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：普通 → 罕见 → 稀有 →
+ * 史诗 → 镀层 → 裂罅。旧工程的「方块」「材料」两段（铁匠台 / 裂罅工作台 / 融合核心 /
+ * 融合容器 / 裂罅银 / 坍塌水晶）属于尚未迁移的物品注册，等 D-11 那批物品落地后在这里补回。</p>
+ */
+@Mod.EventBusSubscriber(modid = Tcc.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class TccCreativeTab {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    /** 展示条目总数（普通 15 + 罕见 13 + 稀有 22 + 史诗 20 + 镀层 9 + 裂罅 1）。 */
+    public static final int ENTRY_COUNT = 80;
+
+    public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
+
+    public static final ResourceKey<CreativeModeTab> TAB_KEY =
+            ResourceKey.create(Registries.CREATIVE_MODE_TAB, TAB_ID);
+
+    private TccCreativeTab() {
+    }
+
+    @SubscribeEvent
+    public static void onRegister(RegisterEvent event) {
+        if (!event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) {
+            return;
+        }
+        event.register(Registries.CREATIVE_MODE_TAB, TAB_ID, TccCreativeTab::create);
+        LOGGER.info("创造模式物品栏已注册: {} ({} 个条目)", TAB_ID, ENTRY_COUNT);
+    }
+
+    private static CreativeModeTab create() {
+        return CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.tcc.tacz_curio_tab"))
+                .icon(() -> VariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(), "soldier_basic_tag"))
+                .displayItems((parameters, output) -> {
+                    // ---- 普通 (15)
+                    put(output, TccItems.PROPHECY_PACT, "prophecy_pact");
+                    put(output, TccItems.BURST_RELOAD, "burst_reload");
+                    put(output, TccItems.SUSTAINED_FIRE, "sustained_fire");
+                    put(output, TccItems.OPPRESSION_POINT, "oppression_point");
+                    put(output, TccItems.SWORD_WIND, "sword_wind");
+                    put(output, TccItems.SHOTGUN_EXPANSION, "shotgun_expansion");
+                    put(output, TccItems.MAGAZINE_BOOST, "magazine_boost");
+                    put(output, TccItems.TANDEM_MAGAZINE, "tandem_magazine");
+                    put(output, TccItems.LETHAL_CRIT, "lethal_crit");
+                    put(output, TccItems.THUNDER_BARREL, "thunder_barrel");
+                    put(output, TccItems.PISTOL_MASTERY, "pistol_mastery");
+                    put(output, TccItems.STEEL_SLASH, "steel_slash");
+                    put(output, TccItems.DISMEMBERMENT, "dismemberment");
+                    put(output, TccItems.FRAGMENT_SHOT, "fragment_shot");
+                    put(output, TccItems.HYDRAULIC_CROSSHAIR, "hydraulic_crosshair");
+
+                    // ---- 罕见 (13)
+                    put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_basic_tag");
+                    put(output, TccItems.RED_MOVEMENT_TAG, "red_movement_tag");
+                    put(output, TccItems.URAL_WOLF_TAG, "ural_wolf_tag");
+                    put(output, TccItems.LIMIT_SPEED, "limit_speed");
+                    put(output, TccItems.FEROCIOUS_EXTENSION, "ferocious_extension");
+                    put(output, TccItems.RIFLING, "rifling");
+                    put(output, TccItems.CLOSE_RANGE_SHOT, "close_range_shot");
+                    put(output, TccItems.WASP_STINGER, "wasp_stinger");
+                    put(output, TccItems.TACTICAL_RELOAD, "tactical_reload");
+                    put(output, TccItems.WEAKNESS_MASTERY, "weakness_mastery");
+                    put(output, TccItems.SHARP_BULLET, "sharp_bullet");
+                    put(output, TccItems.LASER_SCOPE, "laser_scope");
+                    put(output, TccItems.SHARP_AMMO, "sharp_ammo");
+
+                    // ---- 稀有 (22)
+                    put(output, TccItems.HEAVY_CALIBER_TAG, "heavy_caliber_tag");
+                    put(output, TccItems.DESPICABLE_ACCELERATION, "despicable_acceleration");
+                    put(output, TccItems.ALLOY_DRILL, "alloy_drill");
+                    put(output, TccItems.BLAZE_STORM, "blaze_storm");
+                    put(output, TccItems.EVIL_ACCURACY, "evil_accuracy");
+                    put(output, TccItems.HEAVY_FIREPOWER, "heavy_firepower");
+                    put(output, TccItems.MALIGNANT_SPREAD, "malignant_spread");
+                    put(output, TccItems.CHAMBER, "chamber");
+                    put(output, TccItems.CORRUPT_MAGAZINE, "corrupt_magazine");
+                    put(output, TccItems.SPLIT_CHAMBER, "split_chamber");
+                    put(output, TccItems.OVERLOADED_MAGAZINE, "overloaded_magazine");
+                    put(output, TccItems.INFERNAL_CHAMBER, "infernal_chamber");
+                    put(output, TccItems.INFECTED_MAGAZINE, "infected_magazine");
+                    put(output, TccItems.DEADLY_SURGE, "deadly_surge");
+                    put(output, TccItems.BULLET_SPREAD, "bullet_spread");
+                    put(output, TccItems.DEPLETED_RELOAD, "depleted_reload");
+                    put(output, TccItems.CRITICAL_DELAY, "critical_delay");
+                    put(output, TccItems.WEAKNESS_SENSE, "weakness_sense");
+                    put(output, TccItems.DESTRUCTION, "destruction");
+                    put(output, TccItems.HOLLOW_POINT, "hollow_point");
+                    put(output, TccItems.ARGON_SCOPE, "argon_scope");
+                    put(output, TccItems.CONDITION_OVERLOAD, "condition_overload");
+
+                    // ---- 史诗 (20)
+                    put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_specific_tag");
+                    put(output, TccItems.RIFLING, "merged_rifling");
+                    put(output, TccItems.CAREFUL_HEART, "careful_heart");
+                    put(output, TccItems.BLAZE_STORM, "blaze_storm_prime");
+                    put(output, TccItems.RIPPING_PRIME, "ripping_prime");
+                    put(output, TccItems.CLOSE_RANGE_SHOT, "close_combat_prime");
+                    put(output, TccItems.CHAMBER, "chamber_prime");
+                    put(output, TccItems.OPPRESSION_POINT, "oppression_point_prime");
+                    put(output, TccItems.SWORD_WIND, "sword_wind_prime");
+                    put(output, TccItems.BURST_RELOAD, "burst_reload_prime");
+                    put(output, TccItems.TACTICAL_RELOAD, "tactical_reload_prime");
+                    put(output, TccItems.SHOTGUN_EXPANSION, "shotgun_expansion_prime");
+                    put(output, TccItems.MAGAZINE_BOOST, "magazine_boost_prime");
+                    put(output, TccItems.TANDEM_MAGAZINE, "tandem_magazine_prime");
+                    put(output, TccItems.DESTRUCTION, "destruction_prime");
+                    put(output, TccItems.THUNDER_BARREL, "thunder_barrel_prime");
+                    put(output, TccItems.WEAKNESS_MASTERY, "weakness_mastery_prime");
+                    put(output, TccItems.PISTOL_MASTERY, "pistol_mastery_prime");
+                    put(output, TccItems.SACRIFICE_OPPRESSION, "sacrifice_oppression");
+                    put(output, TccItems.STEEL_SLASH, "sacrifice_steel");
+
+                    // ---- 镀层 (9)
+                    put(output, TccItems.ARGON_SCOPE, "gilded_argon_scope");
+                    put(output, TccItems.SPLIT_CHAMBER, "gilded_split_chamber");
+                    put(output, TccItems.INFERNAL_CHAMBER, "gilded_infernal_chamber");
+                    put(output, TccItems.HYDRAULIC_CROSSHAIR, "gilded_hydraulic_crosshair");
+                    put(output, TccItems.BULLET_SPREAD, "gilded_bullet_spread");
+                    put(output, TccItems.STEEL_SLASH, "gilded_steel_slash");
+                    put(output, TccItems.GILDED_RIFLE_APTITUDE, "gilded_rifle_aptitude");
+                    put(output, TccItems.GILDED_SHOTGUN_SAVVY, "gilded_shotgun_savvy");
+                    put(output, TccItems.GILDED_MARKSMAN, "gilded_marksman");
+
+                    // ---- 裂罅 (1)
+                    put(output, TccItems.KIKAKU_ICHIJIN, "kikaku_ichijin");
+                })
+                .build();
+    }
+
+    private static void put(CreativeModeTab.Output output, RegistryObject<Item> host, String variantId) {
+        output.accept(VariantStacks.of(host.get(), variantId));
+    }
+}

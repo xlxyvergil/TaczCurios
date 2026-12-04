@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XYX",
+    "XAX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:netherite_block"
+    },
+    "Y": {
+      "item": "minecraft:dragon_head"
+    },
+    "A": {
+      "item": "tcc:teshin_workbench"
+    }
+  },
+  "result": {
+    "item": "tcc:riven_workbench"
+  }
+}

@@ -1,6 +1,7 @@
 package com.xlxyvergil.tcc.event;
 
 import com.mojang.logging.LogUtils;
+import com.xlxyvergil.tcc.items.curios.tcc.KikakuIchijin;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
 
@@ -35,6 +36,9 @@ public final class TccEvents {
         // 命中结算：开火记弹匣快照 / 命中时有条件改写本次伤害
         gameBus.register(TccGunEvents.class);
 
-        LOGGER.debug("tcc: registered 1 event handler class on the game bus");
+        // 掎角一阵的献祭结算（旧工程写在宿主类里的 @SubscribeEvent，这里显式注册，不加 @Mod.EventBusSubscriber）
+        gameBus.register(KikakuIchijin.class);
+
+        LOGGER.debug("tcc: registered 2 event handler classes on the game bus");
     }
 }

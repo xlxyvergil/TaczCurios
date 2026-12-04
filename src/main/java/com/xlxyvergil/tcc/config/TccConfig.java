@@ -185,6 +185,74 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue GILDED_RIFLE_APTITUDE_PER_HARMFUL;
     public static final ForgeConfigSpec.DoubleValue GILDED_SHOTGUN_SAVVY_PER_HARMFUL;
 
+    public static final ForgeConfigSpec.DoubleValue HEAVY_CALIBER_TAG_DAMAGE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue HEAVY_CALIBER_TAG_INACCURACY_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue HEAVY_FIREPOWER_DAMAGE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue HEAVY_FIREPOWER_ACCURACY_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue KIKAKU_ICHIJIN_HEALTH_MULTIPLIER;
+    public static final ForgeConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_UNBREAKABLE_BLOCKS;
+    public static final ForgeConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS;
+
+    public static final ForgeConfigSpec.IntValue LASER_SCOPE_DURATION;
+
+    public static final ForgeConfigSpec.DoubleValue LIMIT_SPEED_BULLET_SPEED_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue MALIGNANT_SPREAD_DAMAGE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue MALIGNANT_SPREAD_ACCURACY_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue PROPHECY_PACT_DAMAGE_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue RED_MOVEMENT_TAG_SPEED_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue RIPPING_PRIME_FIRE_RATE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue RIPPING_PRIME_PENETRATION_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue SACRIFICE_OPPRESSION_MELEE_DAMAGE;
+
+    public static final ForgeConfigSpec.DoubleValue STEEL_SLASH_CRIT_CHANCE;
+
+    public static final ForgeConfigSpec.DoubleValue URAL_WOLF_TAG_HEADSHOT_MULTIPLIER_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue WASP_STINGER_DAMAGE_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue WEAKNESS_MASTERY_CRIT_DAMAGE;
+
+    public static final ForgeConfigSpec.DoubleValue WEAKNESS_SENSE_CRIT_DAMAGE;
+
+    public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_NETHER_MIN;
+    public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_NETHER_MAX;
+    public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_END_MIN;
+    public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_END_MAX;
+    public static final ForgeConfigSpec.DoubleValue FUSION_VESSEL_LOOT_NETHER_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue FUSION_VESSEL_LOOT_END_CHANCE;
+
+    public static final ForgeConfigSpec.DoubleValue RIVEN_LOOT_NETHER_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue RIVEN_LOOT_END_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue RIVEN_LOOT_ANCIENT_CITY_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue RIVEN_LOOT_ANCIENT_CITY_IS_NETHER_RATIO;
+
+    public static final ForgeConfigSpec.DoubleValue RIVEN_ROLL_NEGATIVE_CHANCE;
+
+    public static final ForgeConfigSpec.IntValue RIVEN_COST_BASE;
+    public static final ForgeConfigSpec.IntValue RIVEN_COST_INCREMENT;
+    public static final ForgeConfigSpec.IntValue RIVEN_COST_MAX_INCREMENTS;
+    public static final ForgeConfigSpec.IntValue RIVEN_COST_CAP;
+    public static final ForgeConfigSpec.IntValue RIVEN_MAX_LOCKS;
+
+    public static final ForgeConfigSpec.ConfigValue<String> TESHI_SHOP_CURRENCY_ITEM;
+
+    public static final ForgeConfigSpec.DoubleValue SACRIFICE_STEEL_CRIT_CHANCE;
+
+    public static final ForgeConfigSpec.DoubleValue GILDED_STEEL_SLASH_CRIT_CHANCE_BASE;
+    public static final ForgeConfigSpec.IntValue GILDED_STEEL_SLASH_DURATION;
+    public static final ForgeConfigSpec.IntValue GILDED_STEEL_SLASH_MAX_STACKS;
+
+    public static final ForgeConfigSpec.DoubleValue SACRIFICE_SET_BONUS;
+
+    public static final ForgeConfigSpec.DoubleValue WEAKNESS_MASTERY_PRIME_CRIT_DAMAGE;
+
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -825,6 +893,352 @@ public final class TccConfig {
         GILDED_SHOTGUN_SAVVY_PER_HARMFUL = builder
                 .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
                 .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- heavy_caliber_tag
+
+        builder.comment("HeavyCaliberTag：Rifle/Sniper/SMG/LMG/Launcher 的随融合等级缩放的伤害与散布惩罚。");
+        builder.push("heavy_caliber_tag");
+
+        HEAVY_CALIBER_TAG_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成比例 (0 级基础值: 0.13 = 13%)")
+                .defineInRange("damageBoost", 0.13D, -1.0D, 100.0D);
+
+        HEAVY_CALIBER_TAG_INACCURACY_BOOST = builder
+                .comment("枪械散布增加比例 (0 级基础值: 0.04 = 4%)")
+                .defineInRange("inaccuracyBoost", 0.04D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- heavy_firepower
+
+        builder.comment("HeavyFirepower：Pistol 的随融合等级缩放的伤害与散布惩罚。");
+        builder.push("heavy_firepower");
+
+        HEAVY_FIREPOWER_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成比例 (0 级基础值: 0.13 = 13%)")
+                .defineInRange("damageBoost", 0.13D, -1.0D, 100.0D);
+
+        HEAVY_FIREPOWER_ACCURACY_REDUCTION = builder
+                .comment("枪械散布增加比例 (0 级基础值: 0.04 = 4%)")
+                .defineInRange("accuracyReduction", 0.04D, -1.0D, 1.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- kikaku_ichijin
+
+        builder.comment("KikakuIchijin：命中时献祭一名同伴换取本次伤害倍率，并摧毁受害者周围方块。");
+        builder.push("kikaku_ichijin");
+
+        KIKAKU_ICHIJIN_HEALTH_MULTIPLIER = builder
+                .comment("祭品最大生命值转化为伤害的倍率 (默认: 0.2 = 20%)")
+                .defineInRange("healthMultiplier", 0.2D, 0.2D, 1.0D);
+
+        KIKAKU_ICHIJIN_DESTROY_UNBREAKABLE_BLOCKS = builder
+                .comment("是否摧毁不可破坏方块（硬度 < 0）")
+                .define("destroyUnbreakableBlocks", false);
+
+        KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS = builder
+                .comment("是否摧毁普通方块")
+                .define("destroyNormalBlocks", false);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- laser_scope
+
+        builder.comment("LaserScope：爆头后获得的暴击几率 Buff 持续时间（每级数值走 tcclib 的 laser_scope 配置）。");
+        builder.push("laser_scope");
+
+        LASER_SCOPE_DURATION = builder
+                .comment("Buff 持续时间（刻）")
+                .defineInRange("duration", 9, 1, 300);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- limit_speed
+
+        builder.comment("LimitSpeed：随融合等级缩放的子弹速度加成。");
+        builder.push("limit_speed");
+
+        LIMIT_SPEED_BULLET_SPEED_BOOST = builder
+                .comment("子弹速度加成比例 (0 级基础值: 0.06 = 6%)")
+                .defineInRange("bulletSpeedBoost", 0.06D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- malignant_spread
+
+        builder.comment("MalignantSpread：Shotgun 的随融合等级缩放的伤害与散布惩罚。");
+        builder.push("malignant_spread");
+
+        MALIGNANT_SPREAD_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成比例 (0 级基础值: 0.13 = 13%)")
+                .defineInRange("damageBoost", 0.13D, -1.0D, 100.0D);
+
+        MALIGNANT_SPREAD_ACCURACY_REDUCTION = builder
+                .comment("枪械散布增加比例 (0 级基础值: 0.04 = 4%)")
+                .defineInRange("accuracyReduction", 0.04D, -1.0D, 1.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- prophecy_pact
+
+        builder.comment("ProphecyPact：Pistol 的随融合等级缩放的伤害加成。");
+        builder.push("prophecy_pact");
+
+        PROPHECY_PACT_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成比例 (0 级基础值: 0.08 = 8%)")
+                .defineInRange("damageBoost", 0.08D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- red_movement_tag
+
+        builder.comment("RedMovementTag：持枪移动速度加成（随融合等级缩放）。");
+        builder.push("red_movement_tag");
+
+        RED_MOVEMENT_TAG_SPEED_BOOST = builder
+                .comment("持枪移动速度加成比例 (0 级基础值: 0.14 = 14%)")
+                .defineInRange("speedBoost", 0.14D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- ripping_prime
+
+        builder.comment("RippingPrime：撕裂 Prime 的射速与穿透加成（随融合等级缩放）。");
+        builder.push("ripping_prime");
+
+        RIPPING_PRIME_FIRE_RATE_BOOST = builder
+                .comment("射速加成 (0 级基础值: 0.042 = 4.2%)")
+                .defineInRange("fireRateBoost", 0.04D, -1.0D, 100.0D);
+
+        RIPPING_PRIME_PENETRATION_BOOST = builder
+                .comment("穿透加成 (0 级基础值: 0.169 = 16.9%)")
+                .defineInRange("penetrationBoost", 0.17D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- sacrifice_oppression
+
+        builder.comment("SacrificeOppression：牺牲压迫的近战伤害加成（随融合等级缩放）。");
+        builder.push("sacrifice_oppression");
+
+        SACRIFICE_OPPRESSION_MELEE_DAMAGE = builder
+                .comment("近战伤害加成 (0 级基础值: 0.09 = 8.5%)")
+                .defineInRange("meleeDamage", 0.09D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- steel_slash
+
+        builder.comment("SteelSlash：斩铁的暴击几率加成（随融合等级缩放）。");
+        builder.push("steel_slash");
+
+        STEEL_SLASH_CRIT_CHANCE = builder
+                .comment("暴击几率加成 (0 级基础值: 0.11 = 10.9%)")
+                .defineInRange("critChance", 0.11D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- ural_wolf_tag
+
+        builder.comment("UralWolfTag：乌拉尔银狼的爆头倍率加成（随融合等级缩放）。");
+        builder.push("ural_wolf_tag");
+
+        URAL_WOLF_TAG_HEADSHOT_MULTIPLIER_BOOST = builder
+                .comment("爆头倍率加成 (0 级基础值: 0.136 = 13.6%)")
+                .defineInRange("headshotMultiplierBoost", 0.14D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- wasp_stinger
+
+        builder.comment("WaspStinger：黄蜂蜇刺的手枪伤害加成（随融合等级缩放）。");
+        builder.push("wasp_stinger");
+
+        WASP_STINGER_DAMAGE_BOOST = builder
+                .comment("手枪伤害加成 (0 级基础值: 0.2 = 20%)")
+                .defineInRange("damageBoost", 0.2D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- weakness_mastery
+
+        builder.comment("WeaknessMastery：弱点专精的暴击伤害加成（随融合等级缩放）。");
+        builder.push("weakness_mastery");
+
+        WEAKNESS_MASTERY_CRIT_DAMAGE = builder
+                .comment("暴击伤害加成 (0 级基础值: 0.06 = 5.5%)")
+                .defineInRange("critDamage", 0.06D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- weakness_sense
+
+        builder.comment("WeaknessSense：弱点感应的暴击伤害加成（随融合等级缩放）。");
+        builder.push("weakness_sense");
+
+        WEAKNESS_SENSE_CRIT_DAMAGE = builder
+                .comment("暴击伤害加成 (0 级基础值: 0.09 = 9.2%)")
+                .defineInRange("critDamage", 0.09D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- fusion_vessel_loot
+
+        builder.comment("FusionVesselLoot：融合容器战利品（内融核心数量与出现几率）。");
+        builder.push("fusion_vessel_loot");
+
+        FUSION_VESSEL_LOOT_NETHER_MIN = builder
+                .comment("下界要塞/堡垒遗迹中融合容器包含的内融核心最小数量（默认: 10000）")
+                .defineInRange("netherMin", 10000, 1, Integer.MAX_VALUE);
+
+        FUSION_VESSEL_LOOT_NETHER_MAX = builder
+                .comment("下界要塞/堡垒遗迹中融合容器包含的内融核心最大数量（默认: 22760）")
+                .defineInRange("netherMax", 22760, 1, Integer.MAX_VALUE);
+
+        FUSION_VESSEL_LOOT_END_MIN = builder
+                .comment("末地城中融合容器包含的内融核心最小数量（默认: 10000）")
+                .defineInRange("endMin", 10000, 1, Integer.MAX_VALUE);
+
+        FUSION_VESSEL_LOOT_END_MAX = builder
+                .comment("末地城中融合容器包含的内融核心最大数量（默认: 55520）")
+                .defineInRange("endMax", 55520, 1, Integer.MAX_VALUE);
+
+        FUSION_VESSEL_LOOT_NETHER_CHANCE = builder
+                .comment("下界要塞/堡垒遗迹中出现融合容器的几率（0~1，默认: 0.05 = 5%）")
+                .defineInRange("netherChance", 0.05D, 0.0D, 1.0D);
+
+        FUSION_VESSEL_LOOT_END_CHANCE = builder
+                .comment("末地城战利品箱中出现融合容器的几率（0~1，默认: 0.05 = 5%）")
+                .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- riven_loot
+
+        builder.comment("RivenLoot：未揭秘裂罅的战利品生成几率。");
+        builder.push("riven_loot");
+
+        RIVEN_LOOT_NETHER_CHANCE = builder
+                .comment("下界要塞/堡垒遗迹中出现未揭秘裂罅的几率（默认: 0.05 = 5%）")
+                .defineInRange("netherChance", 0.05D, 0.0D, 1.0D);
+
+        RIVEN_LOOT_END_CHANCE = builder
+                .comment("末地城战利品箱中出现未揭秘裂罅的几率（默认: 0.05 = 5%）")
+                .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
+
+        RIVEN_LOOT_ANCIENT_CITY_CHANCE = builder
+                .comment("远古城市战利品箱中出现未揭秘裂罅的几率（默认: 0.04 = 4%）")
+                .defineInRange("ancientCityChance", 0.04D, 0.0D, 1.0D);
+
+        RIVEN_LOOT_ANCIENT_CITY_IS_NETHER_RATIO = builder
+                .comment("远古城市是否沿用下界倍率（默认: true）")
+                .define("ancientCityIsNetherRatio", true);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- riven_roll
+
+        builder.comment("RivenRoll：裂罅词条掷点。");
+        builder.push("riven_roll");
+
+        RIVEN_ROLL_NEGATIVE_CHANCE = builder
+                .comment("每条词条单独判定为负面的几率（默认: 0.30）；一条裂罅至多一条负面")
+                .defineInRange("negativeChance", 0.30D, 0.0D, 1.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- riven_cost
+
+        builder.comment("RivenCost：裂罅循环的费用曲线。");
+        builder.push("riven_cost");
+
+        RIVEN_COST_BASE = builder
+                .comment("首次循环的赤毒价格（默认: 900）")
+                .defineInRange("rivenCostBase", 900, 0, Integer.MAX_VALUE);
+
+        RIVEN_COST_INCREMENT = builder
+                .comment("每循环一次增加的价格（默认: 260）")
+                .defineInRange("rivenCostIncrement", 260, 0, Integer.MAX_VALUE);
+
+        RIVEN_COST_MAX_INCREMENTS = builder
+                .comment("价格增量最多叠加的次数，达到后价格固定在上限（默认: 10）")
+                .defineInRange("rivenCostMaxIncrements", 10, 0, 1000);
+
+        RIVEN_COST_CAP = builder
+                .comment("单次循环价格的上限，锁定翻倍发生在上限之后（默认: 3500）")
+                .defineInRange("rivenCostCap", 3500, 1, Integer.MAX_VALUE);
+
+        RIVEN_MAX_LOCKS = builder
+                .comment("最多可同时锁定的词条数，读取时钳制到 1~3（默认: 3）")
+                .defineInRange("rivenMaxLocks", 3, 1, 99);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- teshin_shop
+
+        builder.comment("TeshiShop：泰辛工作台商店的货币物品。");
+        builder.push("teshin_shop");
+
+        TESHI_SHOP_CURRENCY_ITEM = builder
+                .comment("商店货币物品的注册名（默认: minecraft:netherite_scrap = 下界合金碎片）。",
+                        "改成别的物品后，商品价格数字不变，只是扣取的物品换成它；显示名同样取该物品自身的译名。",
+                        "写不存在或未注册的物品名时按默认的下界合金碎片处理。")
+                .define("currencyItem", "minecraft:netherite_scrap");
+
+        builder.pop();
+
+        // ---------------------------------------------------------- sacrifice_steel
+
+        builder.comment("SacrificeSteel：牺牲斩铁的暴击几率加成（随融合等级缩放）。");
+        builder.push("sacrifice_steel");
+
+        SACRIFICE_STEEL_CRIT_CHANCE = builder
+                .comment("暴击几率加成 (0 级基础值: 0.17 = 16.9%)")
+                .defineInRange("critChance", 0.17D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- gilded_steel_slash
+
+        builder.comment("GildedSteelSlash：镀层斩铁的暴击几率 Buff（每级数值与持续时间走这里）。");
+        builder.push("gilded_steel_slash");
+
+        GILDED_STEEL_SLASH_CRIT_CHANCE_BASE = builder
+                .comment("基础暴击几率 (0 级基础值: 0.09 = 8.5%)")
+                .defineInRange("critChanceBase", 0.09D, -1.0D, 100.0D);
+
+        GILDED_STEEL_SLASH_DURATION = builder
+                .comment("Buff持续时间(秒) (基础值: 20)")
+                .defineInRange("duration", 20, 1, 300);
+
+        GILDED_STEEL_SLASH_MAX_STACKS = builder
+                .comment("最大buff等级 (基础值: 48)")
+                .defineInRange("maxStacks", 48, 1, 200);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- sacrifice_set
+
+        builder.comment("SacrificeSet：牺牲套装（压迫点 + 斩铁）同时装备的加成倍率。");
+        builder.push("sacrifice_set");
+
+        SACRIFICE_SET_BONUS = builder
+                .comment("套装加成倍率 (默认: 1.25)")
+                .defineInRange("setBonus", 1.25D, -1.0D, 100.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- weakness_mastery_prime
+
+        builder.comment("WeaknessMasteryPrime：弱点专精 Prime 的暴击伤害加成（随融合等级缩放）。");
+        builder.push("weakness_mastery_prime");
+
+        WEAKNESS_MASTERY_PRIME_CRIT_DAMAGE = builder
+                .comment("暴击伤害加成 (0 级基础值: 0.09 = 8.5%)")
+                .defineInRange("critDamage", 0.09D, -1.0D, 100.0D);
+
         builder.pop();
 
         SPEC = builder.build();
