@@ -2,6 +2,7 @@ package com.xlxyvergil.tcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.registries.TccBlocks;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import net.minecraft.core.registries.Registries;
@@ -25,9 +26,9 @@ import org.slf4j.Logger;
  * 会得到没有任何 NBT 的物品（模型走 {@code tcc:item/invalid_variant} 贴图，即「变体未设置」），
  * 所以每个条目一律用 {@link VariantStacks#of(Item, String)} 造带 {@code tcc_variant} 的栈。</p>
  *
- * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：普通 → 罕见 → 稀有 →
- * 史诗 → 镀层 → 裂罅。旧工程的「方块」「材料」两段（铁匠台 / 裂罅工作台 / 融合核心 /
- * 融合容器 / 裂罅银 / 坍塌水晶）属于尚未迁移的物品注册，等 D-11 那批物品落地后在这里补回。</p>
+ * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：工作方块 → 材料 → 普通 →
+ * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅。前两段是普通物品 / 方块物品，直接 {@code output.accept}
+ * 注册表项，不能走变体栈助手。旧版材料段的 {@code COLLAPSE_CRYSTAL}（崩坏结晶）归 xlvb，这里不收。</p>
  */
 @Mod.EventBusSubscriber(modid = Tcc.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class TccCreativeTab {
@@ -37,8 +38,8 @@ public final class TccCreativeTab {
     /** 已警告过的变体 id，避免每开一次创造栏就刷一行日志。 */
     private static final java.util.Set<String> WARNED_VARIANTS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** 展示条目总数（普通 15 + 罕见 13 + 稀有 22 + 史诗 20 + 镀层 9 + 裂罅 1）。 */
-    public static final int ENTRY_COUNT = 80;
+    /** 展示条目总数（工作方块 2 + 材料 3 + 裂罅单体 2 + 变体 80）。 */
+    public static final int ENTRY_COUNT = 87;
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
 
@@ -85,6 +86,19 @@ public final class TccCreativeTab {
                 .withTabsBefore(CreativeModeTabs.COMBAT)
                 .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
+                    // ---- 工作方块 (2)
+                    output.accept(TccBlocks.TESHIN_WORKBENCH_ITEM.get());
+                    output.accept(TccBlocks.RIVEN_WORKBENCH_ITEM.get());
+
+                    // ---- 材料 (3)；崩坏结晶归 xlvb，这里不收
+                    output.accept(TccItems.CORE_FUSION.get());
+                    output.accept(TccItems.FUSION_VESSEL.get());
+                    output.accept(TccItems.RIFT_SILVER.get());
+
+                    // ---- 裂罅本体 (2)：普通物品，不是变体栈
+                    output.accept(TccItems.RIVEN.get());
+                    output.accept(TccItems.RIVEN_UNIDENTIFIED.get());
+
                     // ---- 普通 (15)
                     put(output, TccItems.PROPHECY_PACT, "prophecy_pact");
                     put(output, TccItems.BURST_RELOAD, "burst_reload");
