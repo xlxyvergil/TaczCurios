@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -21,8 +22,8 @@ import org.slf4j.Logger;
  * 创造模式物品栏「TACZ Curios」。
  *
  * <p>合并后 57 个宿主物品、80 个变体全部挂在同一个物品上，裸 {@code new ItemStack(item)}
- * 会得到没有任何 NBT 的物品（客户端渲染成紫黑格），所以每个条目一律用
- * {@link VariantStacks#of(Item, String)} 造带 {@code tcc_variant} 的栈。</p>
+ * 会得到没有任何 NBT 的物品（模型走 {@code tcc:item/invalid_variant} 贴图，即「变体未设置」），
+ * 所以每个条目一律用 {@link VariantStacks#of(Item, String)} 造带 {@code tcc_variant} 的栈。</p>
  *
  * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：普通 → 罕见 → 稀有 →
  * 史诗 → 镀层 → 裂罅。旧工程的「方块」「材料」两段（铁匠台 / 裂罅工作台 / 融合核心 /
@@ -47,6 +48,19 @@ public final class TccCreativeTab {
     private TccCreativeTab() {
     }
 
+    /**
+     * 页签图标。优先用基础变体栈（有正确贴图）；万一变体数据没到（客户端没收到同步 / 数据包被删），
+     * 退化成裸栈 —— 裸栈渲染的是 {@code tcc:item/invalid_variant} 贴图，至少是「看得见」的图标，
+     * 不会像空栈那样被画成一个空框，让整个页签像是没注册。
+     */
+    private static ItemStack iconStack() {
+        ItemStack variant = VariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(), "soldier_basic_tag");
+        if (variant != null && !variant.isEmpty()) {
+            return variant;
+        }
+        return new ItemStack(TccItems.SOLDIER_BASIC_TAG.get());
+    }
+
     @SubscribeEvent
     public static void onRegister(RegisterEvent event) {
         if (!event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) {
@@ -59,7 +73,17 @@ public final class TccCreativeTab {
     private static CreativeModeTab create() {
         return CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tcc.tacz_curio_tab"))
-                .icon(() -> VariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(), "soldier_basic_tag"))
+                .icon(TccCreativeTab::iconStack)
+                // ---- 排序锚点（为什么必须写两条边）
+                // Forge 的 CreativeModeTabRegistry.sortTabs() 给「没声明顺序」的模组页签只补一条
+                // 「最后一个原版页签 -> 自己」的边，之后用 TopologicalSort 按注册名（ResourceLocation
+                // 全名）字典序破同层：curios:* < fusedcrit:* < tacz:* < tcc:*。
+                // 也就是说只写单条边的话，本页签永远排在所有模组页签的最后（实测落到第 3/3 页），
+                // 用户开创造栏停在第 1 页，观感就是「页签不见了」。
+                // 因此这里同时声明「在 COMBAT 之后」与「FOOD_AND_DRINKS 在我之后」，
+                // 把本页签钉死在原版 剑(COMBAT) 与 苹果(FOOD_AND_DRINKS) 之间，稳定出现在第 1 页。
+                .withTabsBefore(CreativeModeTabs.COMBAT)
+                .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
                     // ---- 普通 (15)
                     put(output, TccItems.PROPHECY_PACT, "prophecy_pact");
