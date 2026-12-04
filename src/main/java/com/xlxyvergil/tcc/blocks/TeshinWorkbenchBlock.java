@@ -3,6 +3,7 @@ package com.xlxyvergil.tcc.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,10 +16,11 @@ import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 泰辛工作台：只保留方块本体、粒子环与顶部自旋核心的渲染锚点。
+ * 泰辛工作台：方块本体、粒子环、顶部自旋核心的渲染锚点，右键打开泰辛商店。
  *
- * <p>旧实现的右键入口打开泰辛商店（{@code TccShopMenuProvider} + {@code teshin_shop} 菜单），
- * 商店系统（菜单、{@code TeshinShopScreen}、网络包）属于商店切片，D-12 切片不迁。</p>
+ * <p>商店链路：{@code TeshinWorkbenchBlock#use} → {@code TccShopMenuProvider} →
+ * {@code teshin_shop} 菜单（{@code TccMenus.TESHIN_SHOP}）→ 客户端 {@code TeshinShopScreen}；
+ * 下单走 {@code network.ShopBuyC2SPacket}，服务端在 {@code ShopPurchaseHandler} 里扣货币发饰品。</p>
  */
 public class TeshinWorkbenchBlock extends Block implements EntityBlock {
 
@@ -31,17 +33,26 @@ public class TeshinWorkbenchBlock extends Block implements EntityBlock {
 
 
     /**
-     * 右键入口 <b>故意留空</b>：旧版这里打开泰辛商店（{@code TccShopMenuProvider} → {@code teshin_shop}），
-     * 商店的菜单、界面与网络包属于后续「商店切片」，本切片（D-12，只做两个工作台 GUI 的客户端部分）
-     * 不迁它。返回 {@link InteractionResult#PASS} 与 {@code Block#use} 的默认实现完全一致：
-     * 空手右键无反应、手持方块右键照常放置 —— 保持现状，不是漏写。
+     * 右键入口：打开泰辛商店。
      *
-     * <p>商店切片迁回时，把这里替换成 {@code NetworkHooks.openScreen(serverPlayer, provider, pos)}，
-     * 实现可参考 {@code RivenWorkbenchBlock#use}。</p>
+     * <p>方块坐标随开界面包一起下发（{@code NetworkHooks.openScreen(player, provider, pos)} 的
+     * 第三参），菜单里只用它做 {@code stillValid} 校验；服务端不保存任何商店状态。
+     * 潜行右键保持 PASS，方便叠方块。</p>
      */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
+        if (player.isSecondaryUseActive()) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer,
+                    new com.xlxyvergil.tcc.shop.TccShopMenuProvider(pos), pos);
+            return InteractionResult.CONSUME;
+        }
         return InteractionResult.PASS;
     }
 
