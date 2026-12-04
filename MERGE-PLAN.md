@@ -1,4 +1,4 @@
-# tcc 1.20.1 迁移方案：互斥组 → 变体物品（80 → 57 物品，85 → 62 注册项）
+# tcc 1.20.1 迁移方案：互斥组 → 变体物品（80 → 57 物品，86 → 63 注册项）
 
 > 本文只描述方案，不含任何落地代码。所有「旧代码是这么做的」均给出 `文件:行`；标「未查到」的是我没有读到证据的地方；标「实测」的是我在本机跑命令/字节码核对过的数据。
 >
@@ -20,7 +20,9 @@
 | tcc_slot 饰品物品 | 80 | **57** | 80 − 23 合并节省 |
 | 互斥组 | 24 条（21 对 + 3 条三成员） | 2 条显式规则 | `OLD/src/main/java/com/xlxyvergil/tcc/config/TaczCuriosConfig.java:2325-2348`（实测 24 行） |
 | 组内成员（去重） | 49 | — | 47 在 `tcc_slot` 内 + 2 个神之键不在（见 §0.4） |
-| 注册项 | 85 | **62** | 85 = 80 + riven + riven_unidentified + kongbai_zhijian + heaven_fire_judgment + heaven_fire_apocalypse（推断，与 85/62 差值 23 自洽） |
+| 注册项 | 86 | **63** | 86 = 80 饰品 + 6 个非 `tcc_slot` 注册项（`riven`、`riven_unidentified`、`kongbai_zhijian`、`heaven_fire_judgment`、`heaven_fire_apocalypse`、`heaven_fire_apocalypse_endless`）；63 = 57 + 6，与 86 − 23 = 63 自洽（实测） |
+
+> **订正（Lead 审计）**：注册项一栏原写「85 → 62」。**原 85/62 的偏差来源是漏算 `heaven_fire_apocalypse_endless`** —— 它在 `OLD/src/main/java/com/xlxyvergil/tcc/registries/TccItems.java:233` 是独立字段、`:949` 是独立注册，不属于 `tcc_slot` 的 80 个饰品，但同样是 `Item` 注册项。正确账目：旧 **86 = 80 + 6**，新 **63 = 57 + 6**（23 个旧 id 降级为变体 id，注册项同步减少 23）。全文凡出现「85/62」的账目一律按 86/63 读。
 
 **57 的构成**（把 C14 按裁决拆开之后）：
 
@@ -30,7 +32,7 @@
 - 33 个单变体物品 → 33 件
 - 合计 21 + 1 + 2 + 33 = **57**，节省 **23**（即 23 个旧 id 降级为变体 id）
 
-**关键取舍（需上级确认，否则会与「57」对不上）**：`critical_delay` 出现在 3 个组里（`TaczCuriosConfig.java:2338/2339/2340`）。按裁决 2「不据此做连通分量合并」+ 裁决 3 的同类逻辑，本文把 `critical_delay` 从 `lethal_crit` 那一组里也摘出来单飞，只保留 2 条跨物品规则（§2）。若按「一组=一物品」的字面把 `lethal_crit + critical_delay` 也并成一件，结果会是 58 物品 / 63 注册项，与用户给的 57/62 不符。**本文按 57/62 写。**
+**关键取舍（需上级确认，否则会与「57」对不上）**：`critical_delay` 出现在 3 个组里（`TaczCuriosConfig.java:2338/2339/2340`）。按裁决 2「不据此做连通分量合并」+ 裁决 3 的同类逻辑，本文把 `critical_delay` 从 `lethal_crit` 那一组里也摘出来单飞，只保留 2 条跨物品规则（§2）。若按「一组=一物品」的字面把 `lethal_crit + critical_delay` 也并成一件，结果会是 58 物品 / 64 注册项，与用户给的 57/63 不符。**本文按 57/63 写。**
 
 ### 0.2 新物品 id 的命名规则
 
@@ -55,9 +57,9 @@
 
 ### 0.4 与「已裁决事项」相关的事实（必须知情，不是推翻裁决）
 
-1. **裁决 1 的 57/62 成立，但依赖 §0.1 的取舍**：C14 的 6 个成员必须拆成 4 件（`lethal_crit`、`critical_delay` 单飞 + `thunder_barrel*` + `pistol_mastery*`），否则得 58/63。
+1. **裁决 1 的 57/63 成立，但依赖 §0.1 的取舍**：C14 的 6 个成员必须拆成 4 件（`lethal_crit`、`critical_delay` 单飞 + `thunder_barrel*` + `pistol_mastery*`），否则得 58/64。
 2. **裁决 2 与实现机制天然吻合**：合并后 21 对组内互斥由基类「同一 Item 全域判重」自动提供（`LIB/src/main/java/com/xlxyvergil/tcclib/items/BaseCurioItem.java:129-148`，跨全部栏位比较 `worn.getItem() == stack.getItem()`）。旧实现只在**同一 slot** 内按注册名扫描（`OLD/items/BaseCurioItem.java:124-162`）。所以显式规则只剩「跨物品」的 2 条，正好就是用户要的那 2 条。
-3. **裁决 3 与事实一致**：`heaven_fire_judgment` / `heaven_fire_apocalypse` **不在** `tcc_slot` 标签里（实测：80 饰品清单逐项比对，仅这两项 missing），只在 `curios:tcc_tdk`（`OLD/data/curios/tags/items/tcc_tdk.json`，37 项）。所以它们本来就不进 57 口径，维持不合并 ✓。
+3. **裁决 3 与事实一致**：`heaven_fire_judgment` / `heaven_fire_apocalypse` **不在** `tcc_slot` 标签里（实测：80 饰品清单逐项比对，仅这两项 missing），只在 `curios:tcc_tdk`（`OLD/data/curios/tags/items/tcc_tdk.json`，37 项）。所以它们本来就不进 57 口径，维持不合并 ✓。同族的 `heaven_fire_apocalypse_endless` 同样不在 `tcc_slot`（它在 `tcc_tdk.json:7`），是 §0.1 那 6 个非 `tcc_slot` 注册项之一 —— 它**不是**饰品宿主，而是独立注册的神之键侧物品，不进 57。
 4. **裁决 4 有硬证据支撑**：47 个分成员里，**只有 `critical_delay` 的限制与同组其他成员不同**（它是 `ALL7`，而 `lethal_crit` 是 FIVE、`thunder_barrel*` 是 SHOTGUN、`pistol_mastery*` 是 PISTOL，见 §1.3 全表）。同一物品跨变体限制不同 ⇒ **不存在「一个物品一个限制」的实现路径**，必须按变体分派（§3）。`riven_type` 侧另有 8 份池子数据可作轴心：`OLD/data/tcc/riven_pools/{general,rifle,sniper,smg,mg,pistol,shotgun,rpg}.json`（实测 8 个文件，`rifle.json` 内 `type_weights: 120` + 14 条 affix 定义）。
 5. **裁决 5 可行**：tcclib 变体层是可变体扩展的，官方给的扩展点是 `VariantDefinition.fromJson` 的「先建基类再拷入子类」路径（`LIB/src/main/java/com/xlxyvergil/tcclib/variant/VariantDefinition.java:83-86`）+ `VariantDatapackSource.setDefinitionFactory`（`LIB/.../VariantDatapackSource.java:89-98`）。**注意 tcclib 自带的 `curio_variants` 数据目录是空的**（实测 LIB 资源里只有 lang 与 1 个 damage_type），80 份变体 JSON 必须由 tcc 自己提供在 `NEW/src/main/resources/data/tcc/curio_variants/`。
 6. **「创造页按稀有度分段会失效」只对了一半**：分段本身仍成立，因为 prime 变体和 base 变体稀有度不同（COMMON vs EPIC），只要段内改为发**变体栈**即可。真正失效的是 `output.accept(item)` 这种「注册名即物品」的写法——它会产出**无 NBT 栈**，而合并后无 NBT 栈 = 无变体 = 红名 + 不可装备（`LIB/variant/CurioVariantItem.java:91-98`、`:160-170`）。
@@ -336,6 +338,23 @@
 
 > 实测证据：对 23 个将消失的 id 在 `OLD/src/main/resources` 全量 `*.json/*.mcmeta`（347 个文件）里按 `"tcc:<id>"` 精确匹配，**每个 id 恰好命中 4 个文件**：`epic_curios.json`、`no_stealing.json`、`rift_silver_curios.json`、`tcc_slot.json`。没有出现在 recipe / advancement / affix / riven_pool 里。这大幅缩小了 §7 S5 的数据改造面。
 
+### 1.8 变体模型与贴图命名（数据层硬规则）
+
+**模型文件名 = `<变体id>_v`。** 57 个宿主 id 与同组「基础变体」id 相同（§0.2），若变体模型再叫 `assets/tcc/models/item/<变体id>.json`，就会和宿主自己的根模型同名互撞（同一路径只能有一份）。所以变体模型统一加 `_v` 后缀：
+
+- 根模型：`assets/tcc/models/item/<宿主id>.json`（57 个）——只有 `overrides`，`layer0` 指向一个**故意不存在**的贴图 `tcc:item/invalid_variant`（仓库里不放这个 png，于是无变体栈稳定渲染成紫黑缺图格）。
+- 变体模型：`assets/tcc/models/item/<变体id>_v.json`（80 个）——`layer0` 直接指向旧贴图 `tcc:item/<变体id>`（贴图文件名 = 旧 id，**零改名**，80 个模型复用旧 169 张里的对应 80 张）。
+- 每条 `overrides` 形如 `{"predicate":{"tcclib:variant":<值>},"model":"tcc:item/<变体id>_v"}`。
+
+这条与 `xlvb` 同源同规则：`D:\Mods Engineering\TccMods\1.20.1\xlvergilbaubles\src\main\resources\assets\xlvergilbaubles\models\item\aponia.json:6-12` 的 override 指向 `item/aponia_v`，而 `aponia_v.json:1-6` 的 `layer0` 仍是 `item/aponia`；根模型 `layer0` 指向不存在的 `item/invalid_variant`（`aponia.json:4`，该 png 在资源目录里查无此文件）。
+
+**谓词值口径（硬规则，S5 生成脚本必须断言 `modelPredicateValue >= 1.0`）**：`0.0` 只表示「无效变体」，**第一档从 `1.0` 起递增** —— 两档族 `1.0/2.0`，三档族 `1.0/2.0/3.0`。理由链：
+
+1. 库侧规定无效变体的谓词恒返 `0.0F`：`LIB/src/main/java/com/xlxyvergil/tcclib/client/VariantModelProperties.java:26-30`（无变体 NBT / NBT 非法 / 数据包查不到定义 → `VariantPredicateRegistry.DEFAULT_VALUE`），常量值见 `LIB/src/main/java/com/xlxyvergil/tcclib/variant/VariantPredicateRegistry.java:40`（`DEFAULT_VALUE = 0.0F`）。
+2. 宿主的 `layer0` 指向不存在的贴图 ⇒ 谓词落 `0.0` 且没有 override 命中时，渲染成缺图格，与「无 NBT = 无效物品」的语义一致。
+3. **若第一档也用 `0.0` 并给了贴图**，裸 `give` 出来的无 NBT 物品就和真一档长得一模一样——「无 NBT 不回退」在视觉上作废，只剩 `CurioVariantItem` 的红名与 `canEquip=false` 兜底（`LIB/variant/CurioVariantItem.java:91-98`、`:160-170`），玩家在创造页/背包里分辨不出。
+4. 库**不会**替你拦这个错：`VariantDefinition.requireFloat` 只校验「字段存在 / 是数字 / 有限」（`LIB/src/main/java/com/xlxyvergil/tcclib/variant/VariantDefinition.java:285-297`），写 `0.0` 会被静默接受。所以这条只能靠 tcc 侧生成脚本断言，不能指望加载期报错。
+
 ---
 
 ## 2. `curio_conflicts` 的新形态
@@ -399,35 +418,36 @@ canEquip(slotContext, stack):
 | 45 个类内守卫 | 各类 `declareModifiers` 顶部 `if (matchesRestriction(livingEntity))`（实测 45 处，行号见 §3.3） | ❌ |
 | 事件处理器 | `OLD/event/CurioCombatEventHandler.java:38` `return curio.matchesRestriction(entity);` | ❌ |
 
+**口径（钉死）**：tooltip 只读 `getWeaponTypeRestriction(ItemStack)`；无参 `getWeaponTypeRestriction()` 只服务实体判定路径（`matchesRestriction` / `matchesRestrictionEitherHand` 内部），不再承载任何提示文案。
+
 **根因**：变体信息只存在于 NBT，而 80% 的调用点只有 `entity`。
 
-### 3.2 新基类的取栈策略（唯一必要的间接层）
+### 3.2 新基类的取栈策略（口径已钉死）
 
-`TccVariantCurioItem extends CurioVariantItem`（tcclib 的具体类，可直接 `new`，`LIB/variant/CurioVariantItem.java:49-51`）新增两件事：
+`TccVariantCurioItem extends CurioVariantItem` —— **完整类名 `com.xlxyvergil.tcclib.variant.CurioVariantItem`**（不是 `...tcclib.api.items.`：`api/items` 下只有 `IFluidWalk` / `IDamageMitigation` / `IBindable` 三个接口；变体类在 `LIB/src/main/java/com/xlxyvergil/tcclib/variant/CurioVariantItem.java:1`、`:49-51`，可直接 `new`）。本类只做三件事，**不引入第三个方法名**（原方案设想的 `matchesVariantRestriction(entity, stack)` 间接层作废）：
 
-1. `protected boolean matchesVariantRestriction(LivingEntity entity, ItemStack stack)` —— **所有内容类改调这个**，从 `stack` 直接取变体定义。
-2. `public boolean matchesRestriction(LivingEntity entity)` 覆写：在 `entity` 的 curios 里找「`getItem() == this.getItem()` 的已装备栈」，取到就委托 `matchesVariantRestriction`；取不到则**返回 true（从宽）并打一次 DEBUG 日志**。
-   - 理由：无栈场景只出现在「非装备上下文」的调用点（`CurioCombatEventHandler:38` 这类），从宽不会让配错枪的属性生效（属性声明与事件主路径都走带栈版本），从严反而会让某些事件触发器假失败。
-   - 实现对 entity 的 curios 遍历方式：沿用旧代码风格（旧 `isSameItemAlreadyWorn` 用 `CuriosApi.getCuriosInventory(entity)` 遍历全部栏位，`OLD/items/BaseCurioItem.java:208-227`）；具体 API 名以 S3 片读 tcclib/Curios 实际签名为准（**本方案未逐字核实该 API 调用，标为待实测**）。
-
-3. `public List<String> getWeaponTypeRestriction(ItemStack stack)` 覆写：`definitionOf(stack)` → `((TccVariantDefinition) def).weaponTypeRestriction()`，无定义返回 null。
-4. 无参 `getWeaponTypeRestriction()` 覆写为 `return null`（不再被任何路径使用；保留以兼容外部可能调用的地方）。
+1. **`public List<String> getWeaponTypeRestriction(ItemStack stack)` —— 唯一的按变体分派点**：`definitionOf(stack)` → 变体定义里的枪型列表；无定义返回 `null`。tcclib 父类已有该重载、默认转调无参版本（`LIB/src/main/java/com/xlxyvergil/tcclib/items/BaseCurioItem.java:332-339`），所以在变体基类覆写这一处，**57 个宿主类都不用再各自实现限制**。
+2. **限制提示（tooltip）只走带栈版本**：`OLD/src/main/java/com/xlxyvergil/tcc/client/CurioFusionTooltipHandler.java:76` 调的就是 `getWeaponTypeRestriction(stack)`，因此 tooltip 自动跟随变体、零改动；tcclib 自己的限制行同样读带栈版本（`LIB/src/main/java/com/xlxyvergil/tcclib/client/LibClientTooltip.java:159`）。
+3. **`public boolean matchesRestriction(LivingEntity)` 与 `protected boolean matchesRestrictionEitherHand(LivingEntity)` 必须整段覆写**（不是「转调父类再补一层」）：在 `entity` 的 curios 里找 `getItem() == this` 的已装备栈，取到则用带栈版本按变体判定；取不到栈则回落到无参版本（无参版本只服务这条实体判定路径，**不覆写、不置 null**）。
+   - 为什么必须整段覆写：父类两个方法的内部实现固定读无参 `getWeaponTypeRestriction()`（`LIB/items/BaseCurioItem.java:284-298`、`:305-319`），根本拿不到栈；只改无参的返回值会把一件物品的所有变体压成同一个答案。
+   - 取不到栈时**从宽（返回 true）并打一次 DEBUG 日志**：无栈场景只出现在非装备上下文的调用点（`OLD/event/CurioCombatEventHandler.java:38` 一类），从宽不会让配错枪的属性生效（属性声明与事件主路径都走带栈版本），从严反而会让某些事件触发器假失败。
+   - 遍历 entity curios 的具体 API 名以 S3 片读 tcclib/Curios 实际签名为准（旧写法见 `OLD/items/BaseCurioItem.java:208-227`）；**本方案未逐字核实该 API 调用，标为待实测**（附录 B-1）。
 
 ### 3.3 改动点清单（文件:行）
 
 | # | 文件:行 | 现状 | 改法 |
 |---|---|---|---|
-| 1 | `NEW/.../items/variant/TccVariantCurioItem.java`（新建） | — | 上述 4 个方法 + 守卫集中 |
-| 2 | `OLD/items/BaseCurioItem.java:342-356` | 无参限制判定 | 被 tcclib `BaseCurioItem.java:284-298` 取代；tcc 基类覆写（§3.2-2） |
-| 3 | `OLD/items/BaseCurioItem.java:363-377` | 双手判定 | tcc 基类覆写（tcclib 版在 `:305-319`，protected 可覆写） |
-| 4 | `OLD/items/BaseCurioItem.java:396-399` | 带栈默认转调 | tcc 基类实现（§3.2-3） |
+| 1 | `NEW/.../items/variant/TccVariantCurioItem.java`（新建） | — | 上述 3 件事 + 守卫集中 |
+| 2 | `OLD/items/BaseCurioItem.java:342-356` | 无参限制判定 | 被 tcclib `BaseCurioItem.java:284-298` 取代；tcc 基类**整段覆写**（§3.2-3） |
+| 3 | `OLD/items/BaseCurioItem.java:363-377` | 双手判定 | tcc 基类**整段覆写**（tcclib 版在 `:305-319`，protected 可覆写；§3.2-3） |
+| 4 | `OLD/items/BaseCurioItem.java:396-399` | 带栈默认转调 | tcc 基类实现（§3.2-1）：唯一的变体分派点，tooltip 只读它 |
 | 5 | `OLD/client/CurioFusionTooltipHandler.java:76` | `getWeaponTypeRestriction(stack)` | **不用改**，自动跟随变体；但 `:102-110` 的稀有度名分派要改（§4.4） |
-| 6 | 24 个宿主类（原 45 个内容类）的 `declareModifiers` 顶部守卫 | `if (matchesRestriction(livingEntity))` | **删掉**，改由 tcc 基类统一在 `declareVariantModifiers` 入口判定（`LIB/variant/CurioVariantItem.java:181-188` → `:196-197` 扩展点），内容类只保留「额外条件」 |
+| 6 | 57 个宿主类（原 45 个内容类）的 `declareModifiers` 顶部守卫 | `if (matchesRestriction(livingEntity))` | **删掉**，改由 tcc 基类统一在 `declareVariantModifiers` 入口用**带栈**版本判定（`LIB/variant/CurioVariantItem.java:181-188` → `:196-197` 扩展点），内容类只保留「额外条件」 |
 | 7 | `Chamber.java:36` / `ChamberPrime.java:34` | `matchesRestriction(...) && GunTypeChecker.isHoldingGunWithFullMagazine(...)` | 保留后半段，前半段删（基类已判） |
-| 8 | `OLD/event/CurioCombatEventHandler.java:38` | `curio.matchesRestriction(entity)` | 争取改带栈调用（需读该方法上下文 20-45 行确认能否拿到栈）；不能则依赖 §3.2-2 的从宽回退，并在 S3 记录 |
+| 8 | `OLD/event/CurioCombatEventHandler.java:38` | `curio.matchesRestriction(entity)` | 争取改带栈调用（需读该方法上下文 20-45 行确认能否拿到栈）；不能则依赖 §3.2-3 的从宽回退，并在 S3 记录 |
 | 9 | 神之键 30+ 类的同款守卫（`OLD/items/curios/bound/*.java`，行号见 §3.4） | `matchesRestriction(livingEntity)` | **不动**：神之键不合并，继续继承 tcclib `BaseCurioItem`（非变体类），其无参 `getWeaponTypeRestriction()` 覆写照旧生效 |
 
-> 为什么神之键不继承新基类：`CurioVariantItem` 对「无变体」的栈会返回红名 + `tooltip.tcclib.invalid_variant`，且 `canEquip` 直接 false（`LIB/variant/CurioVariantItem.java:91-98`、`:160-170`）。神之键没有变体 NBT，必须留在纯 `BaseCurioItem` 上。**因此 tcc 会同时存在两个基类**：变体的 24 个宿主用 `TccVariantCurioItem`，神之键/其它 30+ 个用 tcclib `BaseCurioItem`。
+> 为什么神之键不继承新基类：`CurioVariantItem` 对「无变体」的栈会返回红名 + `tooltip.tcclib.invalid_variant`，且 `canEquip` 直接 false（`LIB/variant/CurioVariantItem.java:91-98`、`:160-170`）。神之键没有变体 NBT，必须留在纯 `BaseCurioItem` 上。**因此 tcc 会同时存在两个基类**：变体侧 **57 个宿主全部**用 `TccVariantCurioItem`——其中 **22 个是多变体宿主**（21 个两成员组 + `steel_slash` 三成员组），另 **35 个是单变体宿主**（含 `lethal_crit`、`critical_delay` 两个原 C14 单飞），这 35 个同样必须用变体基类：它们的裸物品没有变体 NBT 就 `canEquip=false`、且只能靠变体定义拿到名字/稀有度/限制；神之键/其它 30+ 个用 tcclib `BaseCurioItem`。
 
 ### 3.4 神之键侧调用点（仅备案，不改）
 
@@ -546,12 +566,12 @@ canEquip(slotContext, stack):
 
 | 片 | 内容 | 文件清单 | 依赖 | 验收标准 | 并行 |
 |---|---|---|---|---|---|
-| **S0** 构建与主类 | 接线、主类、元数据 | `NEW/build.gradle`（补 mixin 插件/refmap、curios 5.14.1、tacz 9454481、taa 8996993、`com.xlxyvergil:tcclib-1.20.1:0.1.0`、fusedcrit 1.0.3 + jarJar、`flatDir libs`、run `--port 25566`/`--nogui`）、`NEW/gradle.properties`（mod_version、依赖区间）、`NEW/src/main/resources/META-INF/mods.toml`（addModListener 依赖段：curios/tacz/taa/tcclib 必需；`displayTest` 与旧一致 `IGNORE_ALL_VERSION` 或 `MATCH_VERSION`，以旧文件为准）、`NEW/.../Tcc.java`（注册 4 个槽、`VariantDatapackSource.setDefinitionFactory`、`VariantDatapackSource.onAddReloadListener` 挂 game bus、`ModConfigEvent` 回调、`LootTableEventHandler`）、`NEW/.../registries/TccItems.java`（162→62 项骨架） | — | `mc_gradle build` 通过；`runServer` 起服无异常；槽 `tcc_slot/3rd/tdk/kb` 出现在 Curios | 否 |
+| **S0** 构建与主类 | 接线、主类、元数据 | `NEW/build.gradle`（补 mixin 插件/refmap、curios 5.14.1、tacz 9454481、taa 8996993、`com.xlxyvergil:tcclib-1.20.1:0.1.0`、fusedcrit 1.0.3 + jarJar、`flatDir libs`、run `--port 25566`/`--nogui`）、`NEW/gradle.properties`（mod_version、依赖区间）、`NEW/src/main/resources/META-INF/mods.toml`（addModListener 依赖段：curios/tacz/taa/tcclib 必需；`displayTest` 与旧一致 `IGNORE_ALL_VERSION` 或 `MATCH_VERSION`，以旧文件为准）、`NEW/.../Tcc.java`（注册 4 个槽、`VariantDatapackSource.setDefinitionFactory`、`VariantDatapackSource.onAddReloadListener` 挂 game bus、`ModConfigEvent` 回调、`LootTableEventHandler`）、`NEW/.../registries/TccItems.java`（饰品注册项 80 → 57；加 6 个非 `tcc_slot` 项，共 **63** 项骨架） | — | `mc_gradle build` 通过；`runServer` 起服无异常；槽 `tcc_slot/3rd/tdk/kb` 出现在 Curios | 否 |
 | **S1** 变体基础设施 | 定义/工厂/注册分发 | `NEW/.../items/variant/TccVariantDefinition.java`、`TccVariantCurioItem.java`（骨架：守卫+限制+名字/稀有度已由父类）、`variant/TccVariantRegistry.java`（把 57 物品 + 80 变体 JSON 关联）、`client/TccVariantClient.java`（`VariantModelProperties`/`VariantSubtypeInterpreter` 注册，参照 `LIB/client/`） | S0 | 单测式冒烟：用 `/give tcc:chamber{"tcc_variant":"tcc:chamber_prime"}` 得到 EPIC + 只认狙击；无 NBT 栈显示红名且不可装备 | 否 |
-| **S2** 24 个宿主类 | 47 个成员类合并为 24 个，删 23 个类 | `OLD/items/curios/tcc/*.java`（47 个）→ `NEW/.../items/curios/tcc/*.java`（24 个）；每个宿主类实现 `declareVariantModifiers` 的变体分支、删顶部守卫（§3.3-6/7） | S1 | 编译通过；24 个宿主类逐个对照 §1.1 的变体数与限制；无残留 `matchesRestriction(livingEntity)` | 可与 S5/S6a 并行 |
+| **S2** 22 个多变体宿主类（+2 个原 C14 单飞） | 47 个成员类合并为 **24 个变体宿主类**：22 个多变体宿主（21 个两成员组 + `steel_slash` 三成员组）\+ 2 个单变体宿主（`lethal_crit`、`critical_delay`）；删 23 个类。**注意 24 只是「由 47 个成员类派生」的宿主数，不是多变体宿主数**（多变体宿主 = 22）；24 + 33 个无旧成员类的借用宿主 = 57 个宿主，全部继承变体基类 | `OLD/items/curios/tcc/*.java`（47 个）→ `NEW/.../items/curios/tcc/*.java`（24 个：22 多变体 + 2 单变体）；每个宿主类实现 `declareVariantModifiers` 的变体分支、删顶部守卫（§3.3-6/7） | S1 | 编译通过；22 个多变体宿主逐个对照 §1.1 的变体数与限制；全部 57 个宿主统一继承 `TccVariantCurioItem`（含 35 个单变体宿主，裸物品不可装备）；无残留 `matchesRestriction(livingEntity)` | 可与 S5/S6a 并行 |
 | **S3** 三路径与 tooltip | §3 改动点 1-9 | `TccVariantCurioItem.matchesRestriction/matchesRestrictionEitherHand/getWeaponTypeRestriction(ItemStack)`、`client/CurioFusionTooltipHandler.java`（`:76` 不动、`:102-110` 改 LibRarities）、`event/CurioCombatEventHandler.java:38` | S2 | 手持手枪/狙击/步枪三组实测：`critical_delay` 全枪生效、`thunder_barrel` 仅霰弹、`pistol_mastery` 仅手枪；tooltip 限制行随变体变化 | 否 |
 | **S4** 冲突规则 | §2 | `TccConflictTable.java`、`TaczCuriosConfig.java`（新 `curio_conflicts` 段，删 24 行组默认值——即 `:2325-2348`）、`TccVariantCurioItem.canEquip`、`TaczCurios.java:119-120` 重载回调 | S1 | 同一个槽：`critical_delay` 与 `thunder_barrel`/`pistol_mastery`（任一变体）不可共存；`lethal_crit` 与 `critical_delay` 可共存（裁决后果，§8-R3） | 可与 S5 并行 |
-| **S5** 数据资源 | 80 份变体 JSON、模型、tags、loot、lang | `NEW/src/main/resources/data/tcc/curio_variants/*.json`（80）、`assets/tcc/models/item/<宿主>.json`（57 个，加 `overrides` + `tcclib:variant` 谓词）、57 个贴图沿用旧 169 张中的对应项、`data/curios/tags/items/tcc_slot.json`（57+riven）、`data/revelationfix/tags/items/no_stealing.json`、`data/tcc/tags/items/{common,uncommon,rare,epic}_curios.json`、`data/tcc/loot_tables/rift_silver_curios.json`（51 条 + `tcc:set_variant`）、`loot/SetVariantFunction.java`、`assets/tcc/lang/*.json`（原样搬） | S0（json 可在 S1 前写） | `runData`/手写校验：51 条 loot 全部能产出带 NBT 的栈；tag 里 57 个 id 全部可解析；`/reload` 后变体无 rejected（`VariantDatapackSource` 会 warn） | 是 |
+| **S5** 数据资源 | 80 份变体 JSON、模型、tags、loot、lang | `NEW/src/main/resources/data/tcc/curio_variants/*.json`（80）、`assets/tcc/models/item/<宿主id>.json`（57 个根模型）+ `<变体id>_v.json`（80 个变体模型，命名与谓词口径见 §1.8）、贴图沿用旧 169 张中对应的 80 张（文件名 = 旧 id，不改）、`data/curios/tags/items/tcc_slot.json`（57+riven）、`data/revelationfix/tags/items/no_stealing.json`、`data/tcc/tags/items/{common,uncommon,rare,epic}_curios.json`、`data/tcc/loot_tables/rift_silver_curios.json`（51 条 + `tcc:set_variant`）、`loot/SetVariantFunction.java`、`assets/tcc/lang/*.json`（原样搬） | S0（json 可在 S1 前写） | `runData`/手写校验：51 条 loot 全部能产出带 NBT 的栈；tag 里 57 个 id 全部可解析；`/reload` 后变体无 rejected（`VariantDatapackSource` 会 warn） | 是 |
 | **S6a** 商店/背包/工作台/菜单 | 非饰品内容（不依赖变体） | `OLD/shop/*`、`OLD/network/{ShopBuyC2SPacket,ShopPurchaseHandler,ShopResultS2CPacket}.java`、`OLD/menu/*`、`OLD/client/shop/*`、`OLD/client/menu/*`、`OLD/blocks/*`、`OLD/registries/{TccMenus,TeshinWorkbenchBlock}.java`、`OLD/recipes/*`（8+3）、`OLD/advancements/*`（75） | S0 | 商店能买到带变体的物品（`TccShopEntry.stack()` 改造后）；工作台 GUI 打开无异常 | 与 S2 并行 |
 | **S6b** 其它内容 | 神之键/效果/进化/网络/属性/JEI/riven | `OLD/items/curios/bound/*`、`OLD/items/curios/riven/*`、`OLD/effect/*`（20）、`OLD/evolution/*`（14）、`OLD/network/*`（其余 17）、`OLD/attribute/*`、`OLD/capabilities/*`、`OLD/compat/*`、`OLD/jei/*`、`OLD/datapack/*`、`OLD/registries/*` 其余、`data/tcc/{affixes,riven_pools,damage_type}` | S0、S5（loot 函数） | 神之键类仍继承纯 `BaseCurioItem`（§3.3-9）；`runClient` 无 mixin 崩溃 | 与 S3 可部分并行 |
 | **S7** 配置迁移 | §5 | `TaczCuriosConfig.java`（100 段重排：57 顶层 + 23 子段）；内容类字段读取路径同步 | S2 | 生成的 `config/tcc-common.toml` 有 57 顶层段 + 23 子段；改 prime 的键只影响 prime 变体 | 否 |
@@ -585,7 +605,7 @@ canEquip(slotContext, stack):
 | R9 | **融合数值随稀有度变化**：`FusionData.from` 用 `getRarity(stack)`，变体稀有度会影响 `maxLevel` 与实际值 | `OLD/util/FusionData.java:14-26` | 属于预期修正；冒烟第 7 条覆盖 |
 | R10 | **数据包/第三方按旧 id 引用**（KubeJS、FTB Quests、任务书、别的模组 softdep）：23 个 id 消失 | 实测：旧资源内 0 处（advancement/recipe 干净），但**外部**不可控 | Release note 给「旧 id → 新 (物品,变体)」表（§1.2 直接可贴） |
 | R11 | **tcclib 版本耦合**：依赖 `setDefinitionFactory` 与 `VariantStacks.of` 的现有签名；tcclib 若改签名，tcc 全挂 | `LIB/variant/VariantDatapackSource.java:89-98`、`VariantStacks.java:59-70` | `gradle.properties` 固定 `tcclib-1.20.1:0.1.0`；mods.toml 声明 `mandatory`+版本区间 |
-| R12 | **模型谓词冲突**：一个宿主 2~3 个变体，`tcclib:variant` 谓词值必须唯一且与 JSON 的 `modelPredicateValue` 一致，否则贴图串台 | `LIB/variant/VariantPredicateRegistry.java:86-96`、`VariantDefinition.java:98-166`（必填 `modelPredicateValue`） | S5 用脚本生成「按 series 递增 0/1/2」并校验唯一性 |
+| R12 | **模型谓词冲突**：一个宿主 2~3 个变体，`tcclib:variant` 谓词值必须唯一且与 JSON 的 `modelPredicateValue` 一致，否则贴图串台 | `LIB/variant/VariantPredicateRegistry.java:86-96`、`VariantDefinition.java:98-166`（必填 `modelPredicateValue`） | S5 用脚本生成「**第一档 1.0 起**递增：两档 1.0/2.0、三档 1.0/2.0/3.0」并校验同一宿主内唯一；`0.0` 只留给无效变体（§1.8） |
 | R13 | **RIFT 稀有度对象迁移**：`TccItems.RIFT/RIFT_LEGACY` 消失，任何 `==` 比较会静默失配 | `CurioFusionTooltipHandler.java:102-110` | §4.4 改 id 比较；全量 grep `RIFT_LEGACY`/`RIFT` 的对象用法 |
 
 ---
@@ -599,11 +619,34 @@ canEquip(slotContext, stack):
 5. Forge 47.4.0 mapped jar 字节码：`ItemStack.getRarity()` → `Item.getRarity(ItemStack)`，后者先判 `isEnchanted()`。
 6. tcclib：`grep -i conflict` 0 命中；`curio_variants` 数据目录为空；`VariantStacks.create` 只写 `tcc_variant`/`tcc_series` 两个 NBT 键（`VariantNbt.java:30-31`）。
 7. `TccCreativeTab.java` 9 段行号、`TccShopCatalog.java` 5 档 35 条、`TccShopEntry.stack()` 的 `new ItemStack(item)`。
+8. `heaven_fire_apocalypse_endless`：`OLD/src/main/java/com/xlxyvergil/tcc/registries/TccItems.java:233` 独立字段、`:949` `registry.register(id("heaven_fire_apocalypse_endless"), ...)`；不在 `tcc_slot`（`data/curios/tags/items/tcc_slot.json`），在 `tcc_tdk.json:7`。
+9. `xlvb` 变体模型命名与谓词口径：`D:\Mods Engineering\TccMods\1.20.1\xlvergilbaubles\src\main\resources\assets\xlvergilbaubles\models\item\aponia.json`（根模型 `layer0: item/invalid_variant`，override 值从 1 起）与 `aponia_v.json`（变体模型，`layer0: item/aponia`）；`invalid_variant` 无对应 png。
 
 ## 附录 B：未查到 / 待实测
 
-1. **`CuriosApi` 取「实体身上该物品栈」的具体签名**（§3.2-2 的实体扫描实现）——未在本次核对，S3 片读 Curios 5.14.1 源码后确定。
-2. **85 的精确构成**：只确认 85−23=62 自洽，未逐一列 85 项（80 饰品 + riven + riven_unidentified + kongbai_zhijian + heaven_fire_judgment + heaven_fire_apocalypse 系推断）。
+1. **`CuriosApi` 取「实体身上该物品栈」的具体签名**（§3.2-3 的实体扫描实现）——未在本次核对，S3 片读 Curios 5.14.1 源码后确定。
+2. ~~**85 的精确构成**~~ **已订正，不再是未核实项**：旧注册项 = 80 饰品 + 6 个非 `tcc_slot` 项 = **86**（漏算的是 `heaven_fire_apocalypse_endless`：`TccItems.java:233` 独立字段、`:949` 独立注册）；新注册项 = 57 + 6 = **63**。见 §0.1 与「订正记录」第 1 条。
 3. **`en_us.json` 的对应键数**（只实测 zh_cn 114；用户口径 111 的来源未定）。
 4. **`TccShopCatalog` 之外是否还有 `new ItemStack(item)` 发放点**（S6 grep 确认）。
 5. **`evolution/*.json` 与 `AchievementDefinitions`（`OLD/evolution/AchievementDefinitions.java:404` 用 `type.getDescriptionId()`）是否引用物品 id**——实测 75 个 advancement 与 8 个 recipe 无引用，但 evolution 数据目录本次未枚举。
+
+---
+
+## 订正记录（Lead 审计）
+
+> 本节记录被实测证伪的原文数字/事实，按 Lead 给出的实证改写；其余章节未改。路径前缀沿用文首约定（`OLD` / `NEW` / `LIB`）。改完后全文以本节为准，正文里若有残留旧数字，一律按本表读。
+
+| # | 位置 | 原文 | 实测值 | 证据（`文件:行`） |
+|---|---|---|---|---|
+| 1 | 标题、§0.1（表 + 订正说明）、§0.2 取舍段、§0.4-1、S0、附录 A-8、附录 B-2 | 注册项 `85 → 62`；非 `tcc_slot` 注册项 5 个（`riven`、`riven_unidentified`、`kongbai_zhijian`、`heaven_fire_judgment`、`heaven_fire_apocalypse`） | **86 → 63**：86 = 80 饰品 + 6 个非 `tcc_slot` 项（多 `heaven_fire_apocalypse_endless`）；63 = 57 + 6。**偏差来源是漏算 `heaven_fire_apocalypse_endless`** | `OLD/src/main/java/com/xlxyvergil/tcc/registries/TccItems.java:233`（`HEAVEN_FIRE_APOCALYPSE_ENDLESS` 独立字段）、`:949`（`registry.register(id("heaven_fire_apocalypse_endless"), …)` 独立注册）；`OLD/src/main/resources/data/curios/tags/items/tcc_slot.json:4-84`（80 饰品 + `tcc:riven`）；`OLD/.../tags/items/tcc_tdk.json:7` |
+| 2 | §3.2 开头 | `com.xlxyvergil.tcclib.api.items.CurioVariantItem`（注：本 md 原文只写类名、未写全限定名，检索 `tcclib\.api\.items` 在本文件 0 命中；此处按 Lead 指出的错写方式记为「原文」，并把**正确 FQN 明确写进 §3.2 开头**） | **`com.xlxyvergil.tcclib.variant.CurioVariantItem`**；`tcclib.api.items` 下只有 `IFluidWalk`、`IDamageMitigation`、`IBindable` 三个接口，没有 `CurioVariantItem` | `LIB/src/main/java/com/xlxyvergil/tcclib/variant/CurioVariantItem.java:1`（`package com.xlxyvergil.tcclib.variant;`）、`:49`（`public class CurioVariantItem extends BaseCurioItem`）；`LIB/src/main/java/com/xlxyvergil/tcclib/api/items/`（3 个文件） |
+| 3 | §3.3 的表第 6 行、§3.3 注、S2 | 「24 个宿主用变体基类」（把 24 当成多变体宿主数） | **22 个多变体宿主** = 21 个两成员组 + `steel_slash` 三成员组；**35 个单变体宿主**（22 + 35 = 57）。**57 个宿主统一继承变体基类**——35 个单变体宿主同样要变体 NBT 才合法（裸物品 `canEquip=false`）。旧的 24 是「47 个成员类派生出的宿主数」= 22 多变体 + 2 个原 C14 单飞，**不是**多变体宿主数 | §1.1 全表 57 行逐行核对（21 行 2 变体 + `steel_slash` 3 变体 + 35 行 1 变体）；`LIB/src/main/java/com/xlxyvergil/tcclib/variant/CurioVariantItem.java:160-170`（无变体 `canEquip` 返回 false） |
+| 4 | §1.8（新增小节）、S5 | 只写「`<宿主>.json` 加 overrides」，未定变体模型文件名 | 变体模型统一 **`assets/tcc/models/item/<变体id>_v.json`**；根模型 `layer0` 指向不存在的 `tcc:item/invalid_variant`；变体模型 `layer0` 复用旧贴图 `tcc:item/<变体id>` | `D:\Mods Engineering\TccMods\1.20.1\xlvergilbaubles\src\main\resources\assets\xlvergilbaubles\models\item\aponia_v.json:1-6`（变体模型 `_v`，`layer0: item/aponia`）与 `aponia.json:4`、`:6-12`（根模型 `layer0: item/invalid_variant`，override 指向 `item/aponia_v`）；`invalid_variant.png` 在资源目录中不存在 |
+| 5 | §1.8（新增硬规则）、R12 | 「按 series 递增 0/1/2」 | **`0.0` 只能表示「无效变体」，第一档从 `1.0` 起**：两档族 `1.0/2.0`，三档族 `1.0/2.0/3.0` | `LIB/src/main/java/com/xlxyvergil/tcclib/client/VariantModelProperties.java:26-30`（无 NBT/非法/查无定义一律返 `DEFAULT_VALUE` = `0.0F`，`layer0` 指向不存在贴图）；`LIB/src/main/java/com/xlxyvergil/tcclib/variant/VariantPredicateRegistry.java:40`（`DEFAULT_VALUE = 0.0F`）；`LIB/src/main/java/com/xlxyvergil/tcclib/variant/VariantDefinition.java:285-297`（`requireFloat` 不校验正数，写 0.0 静默通过） |
+| 6 | §3.1 表下的口径句、§3.2 全节、§3.3 行 1-4/8 | 「新增 `matchesVariantRestriction(entity, stack)` 间接层」「无参 `getWeaponTypeRestriction()` 覆写为 `return null`（不再被任何路径使用）」 | 限制提示**只走** `getWeaponTypeRestriction(ItemStack)`（变体基类覆写这一处即可，内容类不再各写限制）；无参版本**只服务实体判定路径**（不覆写、不置 null）；`matchesRestriction` / `matchesRestrictionEitherHand` **整段覆写**（取栈后按变体判定，取不到栈才回落无参版本并从宽） | `LIB/src/main/java/com/xlxyvergil/tcclib/items/BaseCurioItem.java:332-339`（javadoc：「Tooltip 走这个重载，无参版本仍服务于 matchesRestriction 等实体判定路径」）、`:284-298`、`:305-319`（两个实体判定方法固定读无参）；`OLD/src/main/java/com/xlxyvergil/tcc/client/CurioFusionTooltipHandler.java:76`（tooltip 调带栈版本）；`LIB/src/main/java/com/xlxyvergil/tcclib/client/LibClientTooltip.java:159` |
+
+### 未核实（本次未处置，不进正文数字）
+
+1. **22 个多变体宿主里各变体的谓词值分配表**（哪个变体拿 1.0、哪个拿 2.0）尚未逐条列出 —— §1.8 只钉了口径，具体映射留 S5 生成脚本产出后回填。
+2. **`heaven_fire_apocalypse_endless` 是否有自己的 `.effect`/`.set_bonus` 专属 lang 键**：本次只核到它不在 `tcc_slot`、在 `tcc_tdk.json:7`，未逐个比对 lang 键（不影响 §6 的「零改名」结论，因为 §6 只处理 47 个成员；但若它也走 `translationKey` 机制需另核）。
+3. **旧 169 张贴图与 80 个变体 id 的一一对应**：§1.8 按「贴图文件名 = 旧 id」写，未逐个 `ls` 验证 80 张 png 都存在（缺图会在 S5 冒烟第 8 条暴露）。

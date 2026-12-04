@@ -1,5 +1,6 @@
 package com.xlxyvergil.tcc;
 
+import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import net.minecraftforge.common.MinecraftForge;
@@ -11,8 +12,16 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class Tcc {
     public static final String MODID = "tcc";
 
-    public Tcc() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+    /**
+     * 构造器注入（{@code FMLJavaModLoadingContext}）要求 Forge 47.4.0 及以上：
+     * 47.3.0 的 {@code FMLModContainer.constructMod} 只找无参构造器，会抛
+     * {@code NoSuchMethodException}。见 {@code gradle.properties} 的 {@code forge_version}。
+     */
+    public Tcc(FMLJavaModLoadingContext context) {
+        IEventBus bus = context.getModEventBus();
+
+        // COMMON 配置（tcc-common.toml）
+        TccConfig.register(context);
 
         // 57 个合并后的宿主物品
         TccItems.ITEMS.register(bus);
