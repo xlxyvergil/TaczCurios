@@ -5,46 +5,24 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import javax.annotation.Nullable;
 import java.util.Locale;
 
-/**
- * 数据包中的词条定义（可能按武器类型区分属性名）。
- *
- * <p>一条词条描述四件事：属性名、数值形态（add / multiply_base / multiply）、
- * 方向标记 {@code sign}、有益段 / 有害段两个「幅度区间」，再加上抽中权重 {@code chance}。
- * 幅度区间只描述「离 0 有多远」，恒为非负且递增：
- * {@code buff = [弱端, 强端]}、{@code debuff = [轻端, 重端]}。
- * 具体取区间里的哪一点由生成器的「质量落点」{@code D} 决定（见 {@code RivenGenerator}），
- * 词条本身不携带任何偏向参数。
- *
- * <p>实际数值的方向完全由 {@code sign} 决定：{@code positive} 输出 {@code +幅度}，
- * {@code negative} 输出 {@code -幅度}。所以 {@code sign} 只表示方向，不表示「有益 / 有害」——
- * 后坐力词条是 {@code negative}，数值降低恰恰是玩家想要的。
- *
- * <p>{@code debuff = [0, 0]}（或 {@code max == 0}）表示该词条永不发红；
- * 两侧同时为空（{@code buff} 退化到 0 且 {@code debuff} 为 {@code [0, 0]}）的词条在读取时跳过。
- */
+/** 数据包中的词条定义：属性名、compute、sign、两段幅度区间与抽取权重。 */
 public final class RivenAffixDef {
 
-    /** 属性操作是加法，tooltip 显示原始数字。 */
+    /** 加法，tooltip 显示原始数字。 */
     public static final String COMPUTE_ADD = "add";
-    /** 属性操作是乘算（基于基础值），tooltip 显示百分比。 */
+    /** 基于基础值乘算，tooltip 显示百分比。 */
     public static final String COMPUTE_MULTIPLY_BASE = "multiply_base";
-    /** 属性操作是乘算（累加），tooltip 显示百分比。 */
+    /** 累加乘算，tooltip 显示百分比。 */
     public static final String COMPUTE_MULTIPLY = "multiply";
 
     public static final String DEFAULT_COMPUTE = COMPUTE_MULTIPLY_BASE;
 
-    /** 输出 {@code +幅度}。 */
+    /** 输出 +幅度。 */
     public static final String SIGN_POSITIVE = "positive";
-    /** 输出 {@code -幅度}。 */
+    /** 输出 -幅度。 */
     public static final String SIGN_NEGATIVE = "negative";
 
     public static final String DEFAULT_SIGN = SIGN_POSITIVE;
-
-    /** 缺省抽中权重。 */
-    public static final double DEFAULT_CHANCE = 0.4D;
-
-    /** 跨度小于这个值就当作这一侧不存在（幅度恒为 0）。 */
-    private static final double EMPTY_SPAN = 1.0E-9D;
 
     private final String id;
     private final String attr;
@@ -63,10 +41,10 @@ public final class RivenAffixDef {
                          String compute, String sign) {
         this.id = id;
         this.attr = attr;
-        this.buffMin = Math.min(buffMin, buffMax);
-        this.buffMax = Math.max(buffMin, buffMax);
-        this.debuffMin = Math.min(debuffMin, debuffMax);
-        this.debuffMax = Math.max(debuffMin, debuffMax);
+        this.buffMin = buffMin;
+        this.buffMax = buffMax;
+        this.debuffMin = debuffMin;
+        this.debuffMax = debuffMax;
         this.chance = chance;
         this.compute = normalizeCompute(compute);
         this.sign = normalizeSign(sign);
@@ -78,7 +56,7 @@ public final class RivenAffixDef {
                 || COMPUTE_MULTIPLY.equals(compute);
     }
 
-    /** 非法 / 缺省值统一回退 multiply_base；读数据包时由解析器额外 warn。 */
+    /** 非法或缺省回退 multiply_base。 */
     public static String normalizeCompute(@Nullable String compute) {
         if (compute == null) {
             return DEFAULT_COMPUTE;
@@ -87,7 +65,7 @@ public final class RivenAffixDef {
         return isValidCompute(key) ? key : DEFAULT_COMPUTE;
     }
 
-    /** 属性操作由 compute 直接决定。 */
+    /** 由 compute 映射属性操作。 */
     public static AttributeModifier.Operation operationFor(@Nullable String compute) {
         return switch (normalizeCompute(compute)) {
             case COMPUTE_MULTIPLY -> AttributeModifier.Operation.MULTIPLY_TOTAL;
@@ -100,7 +78,7 @@ public final class RivenAffixDef {
         return SIGN_POSITIVE.equals(sign) || SIGN_NEGATIVE.equals(sign);
     }
 
-    /** 非法 / 缺省值统一回退 positive；读数据包时由解析器额外 warn。 */
+    /** 非法或缺省回退 positive。 */
     public static String normalizeSign(@Nullable String sign) {
         if (sign == null) {
             return DEFAULT_SIGN;
@@ -109,9 +87,44 @@ public final class RivenAffixDef {
         return isValidSign(key) ? key : DEFAULT_SIGN;
     }
 
-    /** 幅度区间两端都必须大于 0 且严格递增：池里不允许出现 0 值端点。 */
-    public static boolean isValidBand(double min, double max) {
-        return min > 0.0D && max > min;
+    /**
+     * 把 buff 的两个端点排成 弱端 → 强端，两端都必须落在有益一侧。
+     *
+     * @return 排好序的端点，非法时返回 null
+     */
+    @Nullable
+    public static double[] orderBuff(double x, double y, @Nullable String sign) {
+        return orderBand(x, y, sign, true);
+    }
+
+    /**
+     * 把 debuff 的两个端点排成 轻端 → 重端，两端都必须落在有害一侧。
+     *
+     * @return 排好序的端点，非法时返回 null
+     */
+    @Nullable
+    public static double[] orderDebuff(double x, double y, @Nullable String sign) {
+        return orderBand(x, y, sign, false);
+    }
+
+    @Nullable
+    private static double[] orderBand(double x, double y, @Nullable String sign, boolean beneficial) {
+        double dir = isNegativeSign(sign) ? -1.0D : 1.0D;
+        double bx = dir * x;
+        double by = dir * y;
+        if (bx == 0.0D || by == 0.0D || bx == by) {
+            return null;
+        }
+        if (beneficial ? (bx < 0.0D || by < 0.0D) : (bx > 0.0D || by > 0.0D)) {
+            return null;
+        }
+        boolean xFirst = beneficial ? bx < by : bx > by;
+        return xFirst ? new double[]{x, y} : new double[]{y, x};
+    }
+
+    /** sign 是否表示数值越小越好。 */
+    public static boolean isNegativeSign(@Nullable String sign) {
+        return SIGN_NEGATIVE.equals(normalizeSign(sign));
     }
 
     public String id() {
@@ -123,22 +136,22 @@ public final class RivenAffixDef {
         return this.attr;
     }
 
-    /** 有益段的弱端幅度，恒 {@code >= 0}。 */
+    /** 有益段弱端。 */
     public double buffMin() {
         return this.buffMin;
     }
 
-    /** 有益段的强端幅度，恒 {@code >= buffMin}。 */
+    /** 有益段强端。 */
     public double buffMax() {
         return this.buffMax;
     }
 
-    /** 有害段的轻端幅度，恒 {@code >= 0}。 */
+    /** 有害段轻端。 */
     public double debuffMin() {
         return this.debuffMin;
     }
 
-    /** 有害段的重端幅度，恒 {@code >= debuffMin}。 */
+    /** 有害段重端。 */
     public double debuffMax() {
         return this.debuffMax;
     }
@@ -151,7 +164,7 @@ public final class RivenAffixDef {
         return this.debuffMax - this.debuffMin;
     }
 
-    /** 只表示抽中权重，不参与数值计算；{@code <= 0} 视为禁用。 */
+    /** 抽取权重，解析期已保证大于 0。 */
     public double chance() {
         return this.chance;
     }
@@ -164,7 +177,7 @@ public final class RivenAffixDef {
         return this.sign;
     }
 
-    /** 数值方向是否取负。只描述方向，不表示有害。 */
+    /** 数值是否取负。 */
     public boolean isNegativeSign() {
         return SIGN_NEGATIVE.equals(this.sign);
     }

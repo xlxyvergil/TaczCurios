@@ -3,9 +3,7 @@ package com.xlxyvergil.tcc.items.curios.riven;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/**
- * 裂罅类型。GENERAL 不受手持武器限制，永远生效。
- */
+/** 裂罅类型，GENERAL 不受武器限制。 */
 public enum RivenType {
     PISTOL("pistol"),
     RIFLE("rifle"),
@@ -44,7 +42,7 @@ public enum RivenType {
         return null;
     }
 
-    /** 可参与权重抽取的枪械类型（不含 GENERAL）。 */
+    /** 可参与抽取的枪械类型，不含 GENERAL。 */
     public static List<RivenType> gunTypes() {
         return List.of(PISTOL, RIFLE, SHOTGUN, SNIPER, SMG, MG, RPG);
     }

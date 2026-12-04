@@ -212,8 +212,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
     }
 
     /**
-     * 揭示：扣 {@link RivenCostUtil#REVEAL_COST} 赤毒，生成裂罅，输入格减 1，产物进点击者背包。
-     * 生成失败或背包放不下时回滚输入格与赤毒。
+     * 揭示：校验输入与背包空间后生成，产物进背包，不消耗赤毒。
      */
     public boolean reveal(ServerPlayer player) {
         if (this.blockEntity == null) {
@@ -223,31 +222,24 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         if (!input.is(TccItems.RIVEN_UNIDENTIFIED)) {
             return false;
         }
-        if (!this.blockEntity.consumeKuva(RivenCostUtil.REVEAL_COST)) {
+        if (!hasInventoryRoom(player)) {
             return false;
         }
-        ItemStack original = input.copy();
         ItemStack result = new ItemStack(TccItems.RIVEN);
         if (!RivenGenerator.generate(result, player.level().random)) {
-            this.blockEntity.refundKuva(RivenCostUtil.REVEAL_COST);
             return false;
         }
         ItemStack remaining = input.copy();
         remaining.shrink(1);
         this.inputContainer.setItem(INPUT_SLOT, remaining);
-        if (!player.getInventory().add(result)) {
-            this.inputContainer.setItem(INPUT_SLOT, original);
-            this.blockEntity.refundKuva(RivenCostUtil.REVEAL_COST);
-            return false;
-        }
+        player.getInventory().add(result);
         return true;
     }
 
     /**
-     * 循环：读本地输入格，扣赤毒后由 {@link RivenGenerator#reroll} 原地写 NBT，
-     * 再把栈重新 set 回去（SimpleContainer 不会自动感知 NBT 变化）。
+     * 循环：先校验赤毒，成功后按实际消耗扣费，再把栈重新 set 回去。
      */
-    public boolean reroll() {
+    public boolean reroll(ServerPlayer player) {
         if (this.blockEntity == null || this.blockEntity.getLevel() == null) {
             return false;
         }
@@ -257,19 +249,30 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             return false;
         }
         if (data.lockCount() > RivenCostUtil.maxLocks()) {
-            // 锁定位数量超出配置上限：按无效按键处理，不扣费。
             return false;
         }
-        int cost = RivenCostUtil.cost(data.rolls(), data.lockCount());
-        if (!this.blockEntity.consumeKuva(cost)) {
+        // 创造模式消耗为 0。
+        int cost = player.isCreative() ? 0 : RivenCostUtil.cost(data.rolls(), data.lockCount());
+        if (this.blockEntity.kuvaLong() < (long) cost) {
             return false;
         }
         if (!RivenGenerator.reroll(input, this.blockEntity.getLevel().random)) {
-            this.blockEntity.refundKuva(cost);
             return false;
         }
+        this.blockEntity.consumeKuva(cost);
         this.inputContainer.setItem(INPUT_SLOT, input);
         return true;
+    }
+
+    /** 玩家背包是否至少有一格空位。 */
+    private static boolean hasInventoryRoom(Player player) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 切换本地输入格裂罅的第 {@code index} 条词条锁定状态。 */
@@ -305,7 +308,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             return this.reveal(serverPlayer);
         }
         if (id == BUTTON_REROLL) {
-            return this.reroll();
+            return this.reroll(serverPlayer);
         }
         if (id >= BUTTON_LOCK_BASE && id < BUTTON_LOCK_BASE + 4) {
             int index = id - BUTTON_LOCK_BASE;

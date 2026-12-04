@@ -13,6 +13,36 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称；分隔符是 `-`，不要用 `+`。
 对应的 tag 同样写成 `v<mod_version>-<minecraft_version>`。
 
+## 1.5.7
+
+### 中文
+
+适用于 Forge 1.20.1 / NeoForge 1.21.1（每个平台独立 jar）。
+
+#### 变更
+
+- 重做裂罅词条的刷新算法：词条质量改由「质量落点」决定（`a×b + 0.1×e − 0.1×f + c`）。红条越狠，同一张裂罅上的绿条越强；已锁定的词条不再重掷，只按质量折算进本次计算。落点贴近区间两端时有 50% 几率被直接推到极值。
+- 调整裂罅数据包的属性数值池结构：词条由单区间改为 `buff` / `debuff` 两个区间（`debuff` 写成 `buff` 的负值），`sign` 只表示方向，`weight` / `bias` 移除。旧格式数据包不再兼容，8 个内置池已全部重写。
+- 揭晓裂罅不再消耗赤毒；创造模式的玩家循环裂罅也不消耗赤毒。
+
+#### 注意
+
+- 1.5.6 及更早版本生成的裂罅词条没有 `ben` 标记，升级后一律按红条显示与结算。
+
+### English
+
+Supported versions: Forge 1.20.1 / NeoForge 1.21.1 (one jar per platform)
+
+#### Changes
+
+- Reworked the riven affix roll algorithm: affix quality now comes from a single landing value (`a×b + 0.1×e − 0.1×f + c`). A harsher red affix lifts the green affixes on the same riven, and locked affixes are never rerolled — only their quality is folded into the calculation. A landing close to either end of the window has a 50% chance to snap to the absolute extreme.
+- Restructured the riven datapack pools: each affix now carries a `buff` and a `debuff` band (`debuff` written as the negative of `buff`) instead of a single range, `sign` only marks the direction, and `weight` / `bias` are gone. Datapacks in the old format are no longer supported; all eight bundled pools were rewritten.
+- Revealing no longer costs Kuva, and creative-mode players never consume Kuva when rerolling.
+
+#### Note
+
+- Rivens rolled on 1.5.6 or earlier carry no `ben` marker and are treated as red affixes after upgrading.
+
 ## 1.5.6hotfix
 
 ### 中文

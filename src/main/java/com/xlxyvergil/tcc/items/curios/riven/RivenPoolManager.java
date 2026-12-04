@@ -21,12 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * 词条池数据包加载器：data/tcc/riven_pools/*.json。
- *
- * <p>词条只描述两段「幅度区间」（{@code buff} / {@code debuff}）与一个方向 {@code sign}，
- * 数值的方向在这里不参与计算，交给 {@link RivenGenerator} 按 {@code sign} 折算。
- */
+/** 词条池数据包加载器：data/tcc/riven_pools/*.json。 */
 public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("tcc-riven-pools");
@@ -58,58 +53,66 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
 
     private static RivenPool parse(ResourceLocation fileId, JsonObject json) {
         ResourceLocation id = fileId;
-        // 文件名就是类型：rifle.json 管步枪，general.json 管通用。
+        // 文件名即类型
         RivenType fileType = typeFromFileName(fileId.getPath());
         if (fileType == null) {
             throw new IllegalArgumentException("pool " + fileId + " file name does not match any riven type");
         }
-        // 各类型之间按这个数字比份量，越大越常见。
+        // 类型权重，越大越常见
         Map<RivenType, Double> weights = new EnumMap<>(RivenType.class);
         weights.put(fileType, GsonHelper.getAsDouble(json, "type_weights", 1.0D));
         List<RivenAffixDef> affixes = new ArrayList<>();
         for (JsonElement element : GsonHelper.getAsJsonArray(json, "affixes")) {
             JsonObject affix = element.getAsJsonObject();
             String affixId = GsonHelper.getAsString(affix, "id");
-            String attr = affix.has("attr") ? GsonHelper.getAsString(affix, "attr") : null;
-            String compute = GsonHelper.getAsString(affix, "compute", RivenAffixDef.DEFAULT_COMPUTE);
+            String attr = affix.has("attr") ? GsonHelper.getAsString(affix, "attr").trim() : "";
+            if (attr.isEmpty()) {
+                LOGGER.warn("Affix '{}' in pool {} has no attr, skipping", affixId, id);
+                continue;
+            }
+            String compute = GsonHelper.getAsString(affix, "compute", RivenAffixDef.DEFAULT_COMPUTE)
+                    .trim().toLowerCase(java.util.Locale.ROOT);
             if (!RivenAffixDef.isValidCompute(compute)) {
-                LOGGER.warn("Unknown compute '{}' for affix '{}' in pool {}, falling back to multiply_base",
-                        compute, affixId, id);
+                LOGGER.warn("Affix '{}' in pool {} has an unknown compute, skipping", affixId, id);
+                continue;
             }
-            compute = RivenAffixDef.normalizeCompute(compute);
-            // sign 只描述数值方向：positive 输出 +幅度、negative 输出 -幅度；缺省 positive。
-            String sign = GsonHelper.getAsString(affix, "sign", RivenAffixDef.DEFAULT_SIGN);
+            // sign 只决定数值方向
+            String sign = GsonHelper.getAsString(affix, "sign", RivenAffixDef.DEFAULT_SIGN)
+                    .trim().toLowerCase(java.util.Locale.ROOT);
             if (!RivenAffixDef.isValidSign(sign)) {
-                LOGGER.warn("Unknown sign '{}' for affix '{}' in pool {}, falling back to positive",
-                        sign, affixId, id);
+                LOGGER.warn("Affix '{}' in pool {} has an unknown sign, skipping", affixId, id);
+                continue;
             }
-            sign = RivenAffixDef.normalizeSign(sign);
-            // buff 必填：有益段的幅度区间 [弱端, 强端]，非负递增。
+            // buff 必填，写绿条最终的数值区间
             double[] buff = readBand(affix, "buff");
             if (buff == null) {
                 LOGGER.warn("Affix '{}' in pool {} has no valid buff band, skipping", affixId, id);
                 continue;
             }
-            if (!RivenAffixDef.isValidBand(buff[0], buff[1])) {
-                LOGGER.warn("Affix '{}' in pool {} has a zero, negative or descending buff band, skipping",
+            buff = RivenAffixDef.orderBuff(buff[0], buff[1], sign);
+            if (buff == null) {
+                LOGGER.warn("Affix '{}' in pool {} has a zero end or the wrong side for its sign in buff, skipping",
                         affixId, id);
                 continue;
             }
-            // debuff 必填：直接写成 buff 的负值（有害段的幅度区间）。
-            // 符号和书写顺序都不作要求，读取时统一取绝对值再升序还原成 [轻端, 重端]。
-            // 缺失即视这条词条无效，整条跳过。
+            // debuff 必填，写红条最终的数值区间
             double[] debuff = readBand(affix, "debuff");
-            if (debuff != null) {
-                double debuffMin = Math.min(Math.abs(debuff[0]), Math.abs(debuff[1]));
-                double debuffMax = Math.max(Math.abs(debuff[0]), Math.abs(debuff[1]));
-                debuff = new double[]{debuffMin, debuffMax};
-            }
-            if (debuff == null || !RivenAffixDef.isValidBand(debuff[0], debuff[1])) {
-                LOGGER.warn("Affix '{}' in pool {} has a missing or invalid debuff band, skipping", affixId, id);
+            if (debuff == null) {
+                LOGGER.warn("Affix '{}' in pool {} has no valid debuff band, skipping", affixId, id);
                 continue;
             }
-            // chance 缺省 0.4，<= 0 视为禁用（保留定义，供旧裂罅反算质量）。
-            double chance = GsonHelper.getAsDouble(affix, "chance", RivenAffixDef.DEFAULT_CHANCE);
+            debuff = RivenAffixDef.orderDebuff(debuff[0], debuff[1], sign);
+            if (debuff == null) {
+                LOGGER.warn("Affix '{}' in pool {} has a zero end or the wrong side for its sign in debuff, skipping",
+                        affixId, id);
+                continue;
+            }
+            // chance 必填且为正，缺失或非正数都视为无效数据
+            double chance = GsonHelper.getAsDouble(affix, "chance", 0.0D);
+            if (!(chance > 0.0D)) {
+                LOGGER.warn("Affix '{}' in pool {} has a missing or non-positive chance, skipping", affixId, id);
+                continue;
+            }
             RivenAffixDef def = new RivenAffixDef(affixId, attr,
                     buff[0], buff[1], debuff[0], debuff[1], chance, compute, sign);
             affixes.add(def);
@@ -120,9 +123,7 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
         return new RivenPool(fileId, weights, affixes);
     }
 
-    /**
-     * 读一个两元素数字数组（{@code [min, max]}）；缺失、不是数组、元素不足或不是数字时返回 {@code null}。
-     */
+    /** 读取 [min, max] 数组，非法返回 null。 */
     @Nullable
     private static double[] readBand(JsonObject json, String key) {
         if (!json.has(key)) {
@@ -148,7 +149,7 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
         }
     }
 
-    /** 文件名 -> 裂罅类型：rifle.json 得 rifle，general.json 得 general。 */
+    /** 文件名转裂罅类型。 */
     @Nullable
     private static RivenType typeFromFileName(String fileName) {
         return RivenType.byId(fileName.toLowerCase(Locale.ROOT));
@@ -173,7 +174,7 @@ public final class RivenPoolManager extends SimpleJsonResourceReloadListener {
         return pools.get(id);
     }
 
-    /** 按各池声明的类型抽取一个类型。 */
+    /** 按池权重抽一个类型。 */
     @Nullable
     public static RivenType rollType(RandomSource random) {
         List<RivenType> types = new ArrayList<>();

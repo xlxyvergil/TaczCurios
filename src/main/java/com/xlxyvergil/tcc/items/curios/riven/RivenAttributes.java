@@ -6,9 +6,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import javax.annotation.Nullable;
 
-/**
- * 1.20.1 属性名解析：原样 → minecraft:generic. → minecraft:player. 三段式。
- */
+/** 属性名解析：原名、generic、player 三段回退。 */
 public final class RivenAttributes {
 
     public static final RivenAttributeDef[] NONE = new RivenAttributeDef[0];
@@ -48,7 +46,7 @@ public final class RivenAttributes {
         return net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValue(location);
     }
 
-    /** 占位类型，避免外部误用；实际属性统一走 {@link Attribute}。 */
+    /** 占位类型，实际属性走 Attribute。 */
     public record RivenAttributeDef(Attribute attribute, AttributeModifier.Operation operation) {
     }
 }
