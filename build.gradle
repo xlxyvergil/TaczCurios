@@ -4,6 +4,11 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
+    // Mixin：生成 refmap + 把配置登记进 manifest（与 xlvergilbaubles 同版本）。
+    // 没有它，Curios 自带 refmap 里的 SRG 名在 dev 环境不会被重映射到 official 名，
+    // dev 服务端会在启动阶段崩溃：InvalidAccessorException: No candidates were found
+    // matching f_19803_:Z in net.minecraft.world.entity.Entity for AccessorEntity#getFirstTick。
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = "0.1.0"
@@ -64,6 +69,25 @@ dependencies {
     // 枪型判定与属性来源
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:${taa_file}")
+
+    // Mixin 注解处理器：生成 tcc.refmap.json（official 名 → SRG 名映射表）。
+    // dev 环境靠它把被混入方（Curios 等发布的）refmap 里的 SRG 名反查到 official 名。
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // MixinExtras：当前 tcc 还没有自己的 mixin 类，先与 xlvergilbaubles 保持同一套接线，
+    // 避免将来加 @WrapOperation 等注解时缺类。坐标照 xlvb（0.5.3）。
+    // 注意：implementation 只作用于 dev 类路径，发布 jar 不带它；真机由 Forge 自带的
+    // MixinExtras 提供（版本较老）。所以真要用 MixinExtras API 时，必须 jarJar 内嵌
+    // 或改成 compileOnly（xlvb 的做法），否则 dev 能跑、真机 NoSuchMethodError。
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.3'
+    implementation 'io.github.llamalad7:mixinextras-forge:0.5.3'
+}
+
+// Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致（都是 tcc）。
+// mixin 按配置名原样去类路径找资源，写错只会静默不加载，不报错。
+mixin {
+    add sourceSets.main, 'tcc.refmap.json'
+    config 'META-INF/tcc.mixins.json'
 }
 
 // 源码/注释含中文，统一 UTF-8（Windows 默认 GBK 会让 javac 报 unmappable character）
@@ -90,6 +114,8 @@ jar {
         attributes([
             "Specification-Title": mod_id,
             "Implementation-Version": project.version,
+            // 与 mixin { config } 里的配置名逐字一致
+            "MixinConfigs": "META-INF/tcc.mixins.json",
         ])
     }
     finalizedBy 'reobfJar'
