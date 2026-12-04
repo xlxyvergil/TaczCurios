@@ -145,6 +145,29 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue THUNDER_BARREL_CRIT_CHANCE;
     public static final ForgeConfigSpec.DoubleValue THUNDER_BARREL_PRIME_CRIT_CHANCE;
 
+    public static final ForgeConfigSpec.DoubleValue CORRUPT_MAGAZINE_CAPACITY_BOOST;
+    public static final ForgeConfigSpec.DoubleValue CORRUPT_MAGAZINE_RELOAD_SPEED_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue INFECTED_MAGAZINE_CAPACITY_BOOST;
+    public static final ForgeConfigSpec.DoubleValue INFECTED_MAGAZINE_RELOAD_SPEED_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue TANDEM_MAGAZINE_CAPACITY_BOOST;
+    public static final ForgeConfigSpec.DoubleValue TANDEM_MAGAZINE_PRIME_CAPACITY_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue DEPLETED_RELOAD_MAGAZINE_CAPACITY_PENALTY;
+    public static final ForgeConfigSpec.DoubleValue DEPLETED_RELOAD_RELOAD_SPEED_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue SUSTAINED_FIRE_RELOAD_SPEED_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue FEROCIOUS_EXTENSION_RANGE_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue ALLOY_DRILL_ARMOR_PENETRATION_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue CAREFUL_HEART_EXPLOSION_DAMAGE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue CAREFUL_HEART_EXPLOSION_RADIUS_BOOST;
+    public static final ForgeConfigSpec.DoubleValue CAREFUL_HEART_EXPLOSION_ENABLED;
+
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -607,6 +630,103 @@ public final class TccConfig {
                 .defineInRange("critChance", 0.13D, -1.0D, 100.0D);
         builder.pop();
 
+        builder.pop();
+
+        // ---------------------------------------------------------- corrupt_magazine
+
+        builder.comment("CorruptMagazine 家族：弹匣容量加成与装填时间增加（均 ADDITION）。");
+        builder.push("corrupt_magazine");
+        CORRUPT_MAGAZINE_CAPACITY_BOOST = builder
+                .comment("弹匣容量加成 (0 级基础值: +0.051 = +5.1%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
+        CORRUPT_MAGAZINE_RELOAD_SPEED_REDUCTION = builder
+                .comment("装填时间增加 (0 级基础值: +0.025 = +2.5%)")
+                .defineInRange("reloadSpeedReduction", 0.03D, -1.0D, 1.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- infected_magazine
+
+        builder.comment("InfectedMagazine 家族：手枪弹匣容量加成与装填时间增加（均 ADDITION）。");
+        builder.push("infected_magazine");
+        INFECTED_MAGAZINE_CAPACITY_BOOST = builder
+                .comment("手枪弹匣容量加成 (0 级基础值: 0.046 = 4.6%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
+        INFECTED_MAGAZINE_RELOAD_SPEED_REDUCTION = builder
+                .comment("装填时间增加 (0 级基础值: +0.023 = +2.3%)")
+                .defineInRange("reloadSpeedReduction", 0.02D, -1.0D, 1.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- tandem_magazine
+
+        builder.comment("TandemMagazine 家族：手枪弹匣容量加成（ADDITION，随融合等级缩放）。");
+        builder.push("tandem_magazine");
+        TANDEM_MAGAZINE_CAPACITY_BOOST = builder
+                .comment("tandem_magazine 变体的每级弹匣容量加成 (0 级基础值: 0.027 = 2.7%)")
+                .defineInRange("capacityBoost", 0.03D, -1.0D, 100.0D);
+
+        builder.push("tandem_magazine_prime");
+        TANDEM_MAGAZINE_PRIME_CAPACITY_BOOST = builder
+                .comment("tandem_magazine_prime 变体的每级弹匣容量加成 (0 级基础值: 0.042 = 4.2%)")
+                .defineInRange("capacityBoost", 0.04D, -1.0D, 100.0D);
+        builder.pop();
+
+        builder.pop();
+
+        // ---------------------------------------------------------- depleted_reload
+
+        builder.comment("DepletedReload 家族：弹匣容量减少与装填时间加成（均 ADDITION，负值=更快）。");
+        builder.push("depleted_reload");
+        DEPLETED_RELOAD_MAGAZINE_CAPACITY_PENALTY = builder
+                .comment("弹匣容量减少 (0 级基础值: -0.046 = -4.6%)")
+                .defineInRange("magazineCapacityPenalty", -0.05D, -1.0D, 0.0D);
+        DEPLETED_RELOAD_RELOAD_SPEED_BOOST = builder
+                .comment("装填时间加成 (0 级基础值: -0.037 = -3.7%)")
+                .defineInRange("reloadSpeedBoost", -0.04D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- sustained_fire
+
+        builder.comment("SustainedFire 家族：手枪装填时间加成（ADDITION，负值=更快）。");
+        builder.push("sustained_fire");
+        SUSTAINED_FIRE_RELOAD_SPEED_BOOST = builder
+                .comment("手枪装填时间加成 (0 级基础值: -0.044 = -4.4%)")
+                .defineInRange("reloadSpeedBoost", -0.04D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- ferocious_extension
+
+        builder.comment("FerociousExtension 家族：子弹射程加成（MULTIPLY_BASE，随融合等级缩放）。");
+        builder.push("ferocious_extension");
+        FEROCIOUS_EXTENSION_RANGE_BOOST = builder
+                .comment("子弹射程加成 (0 级基础值: 0.109 = 10.9%)")
+                .defineInRange("rangeBoost", 0.11D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- alloy_drill
+
+        builder.comment("AlloyDrill 家族：护甲穿透加成（MULTIPLY_BASE，随融合等级缩放）。");
+        builder.push("alloy_drill");
+        ALLOY_DRILL_ARMOR_PENETRATION_BOOST = builder
+                .comment("护甲穿透加成 (0 级基础值: 0.154 = 15.4%)")
+                .defineInRange("armorPenetrationBoost", 0.15D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- careful_heart
+
+        builder.comment("CarefulHeart 家族：重型武器伤害 / 爆炸伤害 / 爆炸范围加成（均 ADDITION）与爆炸启用阈值。");
+        builder.push("careful_heart");
+        CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST = builder
+                .comment("重型武器伤害加成 (0 级基础值: 0.115 = 11.5%)")
+                .defineInRange("launcherDamageBoost", 0.12D, -1.0D, 100.0D);
+        CAREFUL_HEART_EXPLOSION_DAMAGE_BOOST = builder
+                .comment("爆炸伤害加成 (0 级基础值: 0.115 = 11.5%)")
+                .defineInRange("explosionDamageBoost", 0.12D, -1.0D, 100.0D);
+        CAREFUL_HEART_EXPLOSION_RADIUS_BOOST = builder
+                .comment("爆炸范围加成 (0 级基础值: 0.115 = 11.5%)")
+                .defineInRange("explosionRadiusBoost", 0.12D, -1.0D, 100.0D);
+        CAREFUL_HEART_EXPLOSION_ENABLED = builder
+                .comment("爆炸启用属性：不随融合等级缩放，直接取原值 (默认: 2.0)")
+                .defineInRange("explosionEnabled", 2.0D, -1.0D, 100.0D);
         builder.pop();
 
         SPEC = builder.build();
