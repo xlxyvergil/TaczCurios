@@ -72,26 +72,7 @@ public class Chamber extends TccVariantCurioItem {
     @Override
     protected void applySideEffects(LivingEntity entity, ItemStack stack) {
         super.applySideEffects(entity, stack);
-        purgeLegacyModifiers(entity);
         updateTaczCache(entity);
-    }
-
-    /**
-     * 幂等摘除「上一版把加成声明成属性」留下的 {@code BULLET_GUNDAMAGE} 修饰符。
-     *
-     * <p>上一版通过 {@code AttributeHelper} 写入，而它是 {@code addPermanentModifier}
-     * ——<b>会写进实体 NBT</b>，重启不会自己消失。本版改成命中结算后没有摘除点，
-     * 若不清理会与命中加成双叠（0.03 与 0.03 → ×1.0609）。
-     * 只摘本宿主两个变体的 UUID，对不存在的情况是空操作。</p>
-     */
-    public static void purgeLegacyModifiers(LivingEntity entity) {
-        if (entity == null) {
-            return;
-        }
-        AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE,
-                uuidFor("chamber", AttributeHelper.BULLET_GUNDAMAGE));
-        AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE,
-                uuidFor("chamber_prime", AttributeHelper.BULLET_GUNDAMAGE));
     }
 
     /*

@@ -1,9 +1,6 @@
 package com.xlxyvergil.tcc.event;
 
 import com.mojang.logging.LogUtils;
-import com.xlxyvergil.tcc.items.curios.tcc.Chamber;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
 
@@ -38,14 +35,6 @@ public final class TccEvents {
         // 命中结算：开火记弹匣快照 / 命中时有条件改写本次伤害
         gameBus.register(TccGunEvents.class);
 
-        // 一次性清理：chamber 上一版把加成声明成实体属性（applyIfChanged 走 addPermanentModifier，
-        // 会写进玩家 NBT）。改成命中结算后不再有人摘它，登录时幂等摘一次，避免与新的命中加成双叠。
-        gameBus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                Chamber.purgeLegacyModifiers(player);
-            }
-        });
-
-        LOGGER.debug("tcc: registered 1 event handler class + login cleanup on the game bus");
+        LOGGER.debug("tcc: registered 1 event handler class on the game bus");
     }
 }
