@@ -168,6 +168,23 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue CAREFUL_HEART_EXPLOSION_RADIUS_BOOST;
     public static final ForgeConfigSpec.DoubleValue CAREFUL_HEART_EXPLOSION_ENABLED;
 
+    public static final ForgeConfigSpec.DoubleValue DEADLY_SURGE_FIRE_RATE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue DEADLY_SURGE_BULLET_COUNT_BOOST;
+
+    public static final ForgeConfigSpec.DoubleValue DESPICABLE_ACCELERATION_FIRE_RATE_BOOST;
+    public static final ForgeConfigSpec.DoubleValue DESPICABLE_ACCELERATION_DAMAGE_REDUCTION;
+
+    public static final ForgeConfigSpec.DoubleValue DISMEMBERMENT_CRIT_DAMAGE;
+
+    public static final ForgeConfigSpec.DoubleValue EVIL_ACCURACY_RECOIL_REDUCTION;
+    public static final ForgeConfigSpec.DoubleValue EVIL_ACCURACY_FIRE_RATE_REDUCTION;
+
+    public static final ForgeConfigSpec.IntValue FRAGMENT_SHOT_DURATION;
+
+    public static final ForgeConfigSpec.DoubleValue GILDED_MARKSMAN_PER_HARMFUL;
+    public static final ForgeConfigSpec.DoubleValue GILDED_RIFLE_APTITUDE_PER_HARMFUL;
+    public static final ForgeConfigSpec.DoubleValue GILDED_SHOTGUN_SAVVY_PER_HARMFUL;
+
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -727,6 +744,87 @@ public final class TccConfig {
         CAREFUL_HEART_EXPLOSION_ENABLED = builder
                 .comment("爆炸启用属性：不随融合等级缩放，直接取原值 (默认: 2.0)")
                 .defineInRange("explosionEnabled", 2.0D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- deadly_surge
+
+        builder.comment("DeadlySurge 家族：手枪射速与弹头数量加成（均 ADDITION，随融合等级缩放）。");
+        builder.push("deadly_surge");
+        DEADLY_SURGE_FIRE_RATE_BOOST = builder
+                .comment("手枪射速加成 (0 级基础值: 0.046 = 4.6%)")
+                .defineInRange("fireRateBoost", 0.05D, -1.0D, 100.0D);
+        DEADLY_SURGE_BULLET_COUNT_BOOST = builder
+                .comment("弹头数量加成 (0 级基础值: 0.046 = 4.6%)")
+                .defineInRange("bulletCountBoost", 0.05D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- despicable_acceleration
+
+        builder.comment("DespicableAcceleration 家族：射速加成与伤害惩罚（均 ADDITION，随融合等级缩放）。");
+        builder.push("despicable_acceleration");
+        DESPICABLE_ACCELERATION_FIRE_RATE_BOOST = builder
+                .comment("射击速度加成 (0 级基础值: 0.069 = 6.9%)")
+                .defineInRange("fireRateBoost", 0.07D, -1.0D, 100.0D);
+        DESPICABLE_ACCELERATION_DAMAGE_REDUCTION = builder
+                .comment("伤害降低 (0 级基础值: -0.012 = -1.2%)")
+                .defineInRange("damageReduction", -0.01D, -1.0D, 0.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- dismemberment
+
+        builder.comment("Dismemberment 家族：暴击伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
+        builder.push("dismemberment");
+        DISMEMBERMENT_CRIT_DAMAGE = builder
+                .comment("暴击伤害加成 (0 级基础值: 0.08 = 8.2%)")
+                .defineInRange("critDamage", 0.08D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- evil_accuracy
+
+        builder.comment("EvilAccuracy 家族：后坐力降低与射速降低（均 ADDITION，随融合等级缩放）。");
+        builder.push("evil_accuracy");
+        EVIL_ACCURACY_RECOIL_REDUCTION = builder
+                .comment("后坐力降低 (0 级基础值: -0.069 = -6.9%)")
+                .defineInRange("recoilReduction", -0.07D, -1.0D, 1.0D);
+        EVIL_ACCURACY_FIRE_RATE_REDUCTION = builder
+                .comment("射速降低 (0 级基础值: -0.028 = -2.8%)")
+                .defineInRange("fireRateReduction", -0.03D, -1.0D, 0.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- fragment_shot
+
+        builder.comment("FragmentShot 家族：击杀后暴击伤害 Buff 的持续时间。");
+        builder.push("fragment_shot");
+        FRAGMENT_SHOT_DURATION = builder
+                .comment("Buff持续时间(秒) (默认: 9)")
+                .defineInRange("duration", 9, 1, 300);
+        builder.pop();
+
+        // ---------------------------------------------------------- gilded_marksman
+
+        builder.comment("GildedMarksman 家族：每负面效果种数的增伤比例（LivingHurtEvent 乘算，随融合等级缩放）。");
+        builder.push("gilded_marksman");
+        GILDED_MARKSMAN_PER_HARMFUL = builder
+                .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
+                .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- gilded_rifle_aptitude
+
+        builder.comment("GildedRifleAptitude 家族：每负面效果种数的增伤比例（LivingHurtEvent 乘算，随融合等级缩放）。");
+        builder.push("gilded_rifle_aptitude");
+        GILDED_RIFLE_APTITUDE_PER_HARMFUL = builder
+                .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
+                .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- gilded_shotgun_savvy
+
+        builder.comment("GildedShotgunSavvy 家族：每负面效果种数的增伤比例（LivingHurtEvent 乘算，随融合等级缩放）。");
+        builder.push("gilded_shotgun_savvy");
+        GILDED_SHOTGUN_SAVVY_PER_HARMFUL = builder
+                .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
+                .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
         builder.pop();
 
         SPEC = builder.build();
