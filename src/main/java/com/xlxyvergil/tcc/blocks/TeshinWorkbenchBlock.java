@@ -3,19 +3,22 @@ package com.xlxyvergil.tcc.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 泰辛工作台：只保留方块本体、粒子环与顶部自旋核心的渲染锚点。
  *
- * <p>旧实现的右键入口打开泰辛商店（{@code TccShopMenuProvider}），商店系统不在本次迁移切片内，
- * 因此这里不再覆盖 {@code use}，右键行为退回原版默认（潜行可垫方块、空手无反应）。
- * 商店切片迁回时在此补回 {@code use} 与 {@code NetworkHooks.openScreen}。</p>
+ * <p>旧实现的右键入口打开泰辛商店（{@code TccShopMenuProvider} + {@code teshin_shop} 菜单），
+ * 商店系统（菜单、{@code TeshinShopScreen}、网络包）属于商店切片，D-12 切片不迁。</p>
  */
 public class TeshinWorkbenchBlock extends Block implements EntityBlock {
 
@@ -26,6 +29,21 @@ public class TeshinWorkbenchBlock extends Block implements EntityBlock {
         super(properties);
     }
 
+
+    /**
+     * 右键入口 <b>故意留空</b>：旧版这里打开泰辛商店（{@code TccShopMenuProvider} → {@code teshin_shop}），
+     * 商店的菜单、界面与网络包属于后续「商店切片」，本切片（D-12，只做两个工作台 GUI 的客户端部分）
+     * 不迁它。返回 {@link InteractionResult#PASS} 与 {@code Block#use} 的默认实现完全一致：
+     * 空手右键无反应、手持方块右键照常放置 —— 保持现状，不是漏写。
+     *
+     * <p>商店切片迁回时，把这里替换成 {@code NetworkHooks.openScreen(serverPlayer, provider, pos)}，
+     * 实现可参考 {@code RivenWorkbenchBlock#use}。</p>
+     */
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        return InteractionResult.PASS;
+    }
 
     /** 向外扩散的深蓝粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格。 */
     @Override

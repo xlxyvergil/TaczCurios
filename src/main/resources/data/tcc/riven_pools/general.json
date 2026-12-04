@@ -1,0 +1,24 @@
+{
+  "type_weights": 60,
+  "affixes": [
+    { "id": "max_health",           "attr": "minecraft:max_health",            "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.25 },
+    { "id": "armor",                "attr": "minecraft:armor",                 "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.22 },
+    { "id": "armor_toughness",      "attr": "minecraft:armor_toughness",       "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.15 },
+    { "id": "attack_damage",        "attr": "minecraft:attack_damage",         "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.25 },
+    { "id": "attack_speed",         "attr": "minecraft:attack_speed",          "compute": "multiply_base", "sign": "positive", "buff": [0.01, 0.04], "debuff": [-0.01, -0.04], "chance": 0.20 },
+    { "id": "attack_knockback",     "attr": "minecraft:attack_knockback",      "compute": "multiply_base", "sign": "positive", "buff": [0.01, 0.04], "debuff": [-0.01, -0.04], "chance": 0.12 },
+    { "id": "knockback_resistance", "attr": "minecraft:knockback_resistance",  "compute": "multiply_base", "sign": "positive", "buff": [0.01, 0.04], "debuff": [-0.01, -0.04], "chance": 0.12 },
+    { "id": "crit_chance",          "attr": "fusedcritical:crit_chance",       "compute": "multiply_base", "sign": "positive", "buff": [0.01, 0.04], "debuff": [-0.01, -0.04], "chance": 0.18 },
+    { "id": "crit_damage",          "attr": "fusedcritical:crit_damage",       "compute": "multiply_base", "sign": "positive", "buff": [0.01, 0.04], "debuff": [-0.01, -0.04], "chance": 0.18 },
+    { "id": "luck",                 "attr": "minecraft:luck",                  "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
+    { "id": "life_steal",           "attr": "tcc:life_steal",                  "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.12 },
+    { "id": "overheal",             "attr": "tcc:overheal",                    "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.12 },
+    { "id": "imaginary_resistance", "attr": "tcc:imaginary_damage_resistance", "compute": "multiply_base", "sign": "positive", "buff": [0.005, 0.02], "debuff": [-0.005, -0.02], "chance": 0.12 },
+    { "id": "movement_speed",       "attr": "minecraft:movement_speed",        "compute": "multiply_base", "sign": "positive", "buff": [0.018, 0.07], "debuff": [-0.018, -0.07], "chance": 0.20 },
+    { "id": "flying_speed",         "attr": "minecraft:flying_speed",          "compute": "multiply_base", "sign": "positive", "buff": [0.018, 0.07], "debuff": [-0.018, -0.07], "chance": 0.08 },
+    { "id": "swim_speed",           "attr": "forge:swim_speed",                "compute": "multiply_base", "sign": "positive", "buff": [0.018, 0.07], "debuff": [-0.018, -0.07], "chance": 0.08 },
+    { "id": "block_reach",          "attr": "forge:block_reach",               "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
+    { "id": "entity_reach",         "attr": "forge:entity_reach",              "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
+    { "id": "step_height",          "attr": "forge:step_height_addition",      "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.08 }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type_weights": 120,
+  "affixes": [
+    { "id": "gun_damage",   "attr": "taa:bullet_gundamage",      "compute": "multiply_base", "sign": "positive", "buff": [0.042, 0.17], "debuff": [-0.042, -0.17], "chance": 0.45 },
+    { "id": "crit_chance",  "attr": "fusedcritical:crit_chance", "compute": "multiply_base", "sign": "positive", "buff": [0.042, 0.17], "debuff": [-0.042, -0.17], "chance": 0.35 },
+    { "id": "crit_damage",  "attr": "fusedcritical:crit_damage", "compute": "multiply_base", "sign": "positive", "buff": [0.042, 0.17], "debuff": [-0.042, -0.17], "chance": 0.40 },
+    { "id": "fire_rate",    "attr": "taa:rounds_per_minute",     "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.35 },
+    { "id": "magazine",     "attr": "taa:magazine_capacity",     "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.40 },
+    { "id": "pierce",       "attr": "taa:pierce",                "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.20 },
+    { "id": "armor_ignore", "attr": "taa:armor_ignore",          "compute": "multiply_base", "sign": "positive", "buff": [0.01, 0.04], "debuff": [-0.01, -0.04], "chance": 0.15 },
+    { "id": "headshot",     "attr": "taa:headshot_multiplier",   "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.18 },
+    { "id": "range",        "attr": "taa:effective_range",       "compute": "multiply_base", "sign": "positive", "buff": [0.042, 0.17], "debuff": [-0.042, -0.17], "chance": 0.25 },
+    { "id": "bullet_count", "attr": "taa:bullet_count",          "compute": "multiply_base", "sign": "positive", "buff": [0.04, 0.16], "debuff": [-0.04, -0.16], "chance": 0.30 },
+    { "id": "recoil",       "attr": "taa:recoil",                "compute": "multiply_base", "sign": "negative", "buff": [-0.01, -0.04], "debuff": [0.01, 0.04], "chance": 0.30 },
+    { "id": "reload",       "attr": "taa:reload_time",           "compute": "multiply_base", "sign": "negative", "buff": [-0.01, -0.04], "debuff": [0.01, 0.04], "chance": 0.35 },
+    { "id": "inaccuracy",   "attr": "taa:inaccuracy",            "compute": "multiply_base", "sign": "negative", "buff": [-0.01, -0.04], "debuff": [0.01, 0.04], "chance": 0.30 },
+    { "id": "ads_time",     "attr": "taa:ads_time",              "compute": "multiply_base", "sign": "negative", "buff": [-0.01, -0.04], "debuff": [0.01, 0.04], "chance": 0.28 }
+  ]
+}
