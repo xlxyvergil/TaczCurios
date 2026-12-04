@@ -23,7 +23,7 @@ GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使�
 
 - 重做裂罅词条的刷新算法：词条质量改由「质量落点」决定（`a×b + 0.1×e − 0.1×f + c`）。红条越狠，同一张裂罅上的绿条越强；已锁定的词条不再重掷，只按质量折算进本次计算。落点贴近区间两端时有 50% 几率被直接推到极值。
 - 调整裂罅数据包的属性数值池结构：词条由单区间改为 `buff` / `debuff` 两个区间（`debuff` 写成 `buff` 的负值），`sign` 只表示方向，`weight` / `bias` 移除。旧格式数据包不再兼容，8 个内置池已全部重写。
-- 调整裂罅工作台的费用：揭晓不再消耗赤毒，循环消耗随循环次数与锁定条数递增。
+- 调整裂罅工作台的费用：揭晓不再消耗赤毒；循环消耗随循环次数线性递增到上限，每多锁一条词条再翻倍，两者都可在配置里调整。
 - 创造模式下揭晓与循环裂罅均不消耗赤毒。
 
 #### 注意
@@ -38,7 +38,7 @@ Supported versions: Forge 1.20.1 / NeoForge 1.21.1 (one jar per platform)
 
 - Reworked the riven affix roll algorithm: affix quality now comes from a single landing value (`a×b + 0.1×e − 0.1×f + c`). A harsher red affix lifts the green affixes on the same riven, and locked affixes are never rerolled — only their quality is folded into the calculation. A landing close to either end of the window has a 50% chance to snap to the absolute extreme.
 - Restructured the riven datapack pools: each affix now carries a `buff` and a `debuff` band (`debuff` written as the negative of `buff`) instead of a single range, `sign` only marks the direction, and `weight` / `bias` are gone. Datapacks in the old format are no longer supported; all eight bundled pools were rewritten.
-- Adjusted riven workbench costs: revealing no longer consumes Kuva, and the reroll cost scales with the roll count and the number of locked affixes.
+- Adjusted riven workbench costs: revealing no longer consumes Kuva; the reroll cost climbs with the roll count up to a cap and doubles for every locked affix, both adjustable in the config.
 - Creative mode never consumes Kuva when revealing or rerolling.
 
 #### Note
