@@ -2,6 +2,7 @@ package com.xlxyvergil.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.event.TccEvents;
+import com.xlxyvergil.tcc.registries.TccCurioSlots;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import net.minecraftforge.common.MinecraftForge;
@@ -26,6 +27,9 @@ public class Tcc {
 
         // 57 个合并后的宿主物品
         TccItems.ITEMS.register(bus);
+
+        // Curios 槽位：只注册 tcc_slot（神之键 / 天火 / 空白之键三个槽归 xlvergilbaubles）
+        TccCurioSlots.register(bus);
 
         // 变体定义来自数据包 data/<ns>/curio_variants/*.json。
         // AddReloadListenerEvent 只走 MinecraftForge.EVENT_BUS，挂在 mod bus 上永远收不到。
