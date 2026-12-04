@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: tcc
+Specification-Vendor: YourName
+Specification-Version: 1
+Implementation-Title: tcc
+Implementation-Version: 0.1.0
+Implementation-Vendor: YourName
+Implementation-Timestamp: 2026-12-04T22:40:35+0800
+
