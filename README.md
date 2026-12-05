@@ -1,242 +1,52 @@
-# TaczCurios Mod
+# TACZ Curios
 
-一个为Minecraft 1.20.1版本设计的饰品模组，添加了多种具有特殊效果的饰品。
+Gun attachments and curios for **TACZ (Timeless and Classics Zero)**: 88 weapon-attachment variants on 58 host
+items, the Riven (裂罅) system, a workbench that converts curios into Kuva, plus an accessory shop. Runs on both
+client and server.
 
-## 依赖项
+## Requirements
 
-- Curios API
-- TaczAttributeAdd (TAA)
+| | Version |
+|---|---|
+| Minecraft | 1.20.1 |
+| Mod loader | Forge 47.x |
+| Java | 17 |
+| Required mods | **TCC Lib**, Curios, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
+| Optional | JEI |
 
-## 饰品列表与效果
+## Install
 
-### 传说级饰品 (EPIC)
+1. Install the loader for 1.20.1.
+2. Drop `tcc-1.6.0.jar`, TCC Lib and the required mods above into your `mods/` folder.
+3. Launch the game once and check `config/tcc-common.toml`.
 
-#### 天火劫灭
-- **描述**：踏上前来
-- **效果**：以当前生命值的100%作为倍率提升通用伤害、爆炸范围和爆炸伤害，造成伤害后扣除100%当前生命值。这是一个高风险高回报的饰品，适合在关键时刻使用。
-- **获取命令**：`/give @p tcc:heaven_fire_apocalypse`
+The same jar works on a dedicated server; nothing is client-only.
 
-#### 抵近射击Prime
-- **描述**：近距离战斗的极致强化
-- **效果**：增加165%特定枪械伤害属性（乘算），影响7种枪械类型：手枪、步枪、霰弹枪、狙击枪、冲锋枪、轻机枪、发射器。适合需要在近距离爆发输出的场合。
-- **获取命令**：`/give @p tcc:close_combat_prime`
+## Versions
 
-#### 撕裂Prime
-- **描述**：极致的射击速度配合强大的穿透能力
-- **效果**：增加55%射速(乘算)，增加2.2穿透(加算)。可以快速射击并穿透多个目标，适合对付集群敌人。
-- **获取命令**：`/give @p tcc:ripping_prime`
+| Minecraft | Branch | Loader | Artifact |
+|---|---|---|---|
+| 1.20.1 | `main` | Forge 47.x | `tcc-<version>.jar` |
+| 1.21.1 | `1.21.1` | NeoForge 21.1.x | `tcc-<version>.jar` |
 
-#### 卑劣加速
-- **描述**：以降低通用伤害为代价换取极致的射击速度
-- **效果**：提升90%射击速度，降低15%通用伤害和全部特定枪械伤害。适合需要极高射速但可以接受较低伤害的场合。
-- **获取命令**：`/give @p tcc:despicable_acceleration`
+## Build from source
 
-#### 我小心海也绝非鳝类
-- **描述**：我小心海绝非鳝类，发射器力量的三倍强化
-- **效果**：提升300%发射器伤害加成，300%爆炸伤害加成，300%爆炸范围加成。专门强化发射器类武器的饰品，对爆炸类武器有极大提升。
-- **获取命令**：`/give @p tcc:careful_heart`
+```sh
+gradlew.bat build     # Windows
+./gradlew build       # Linux / macOS
+```
 
-#### 烈焰风暴Prime
-- **描述**：极致的爆炸掌控能力，战场上的烈焰君王
-- **效果**：增加66%爆炸范围(乘算)，增加66%爆炸伤害(乘算)。大幅提升爆炸类武器的威力和影响范围，适合AOE输出。
-- **获取命令**：`/give @p tcc:blaze_storm_prime`
+Output: `build/libs/tcc-1.6.0.jar`. In an IDE, `gradlew runClient` / `runServer` / `runData`.
 
-#### 膛室Prime
-- **描述**：极致提升狙击枪伤害
-- **效果**：针对性提升100%狙击枪伤害，无法与膛室同时装备。
-- **获取命令**：`/give @p tcc:chamber_prime`
+## Release
 
-#### 压迫点Prime
-- **描述**：极致增强近战攻击力的神秘饰品
-- **效果**：提升165%近战伤害。大幅提升使用枪械进行近战攻击时的伤害。
-- **获取命令**：`/give @p tcc:oppression_point_prime`
+Pushing a tag `v<mod_version>-<minecraft_version>` triggers `.github/workflows/build.yml`: build, GitHub release,
+CurseForge upload. Release notes come from [CHANGELOG.md](CHANGELOG.md).
 
-#### 剑风Prime
-- **描述**：极致扩大近战攻击范围的神秘饰品
-- **效果**：提升3近战距离。大幅增加使用枪械进行近战攻击时的攻击距离。
-- **获取命令**：`/give @p tcc:sword_wind_prime`
+## License
 
-### 稀有级饰品 (RARE)
+GPL-3.0. See [LICENSE.md](LICENSE.md).
 
-#### 重口径
-- **描述**：将攻击力转化为更强大的枪械伤害倍率
-- **效果**：将10%攻击力转换为枪械伤害倍率，但增加150%枪械重量。适合高攻击力角色，但会影响武器操控性。
-- **获取命令**：`/give @p tcc:heavy_caliber_tag`
+---
 
-#### 乌拉尔银狼
-- **描述**：精准致命的一击，展现猎手的本能
-- **效果**：提供150%爆头倍率加成。大幅提升爆头伤害，适合精准射击玩家。
-- **获取命令**：`/give @p tcc:ural_wolf_tag`
-
-#### 天火圣裁
-- **描述**：我将发动一次牛逼的攻击
-- **效果**：以当前生命值的50%作为倍率提升通用伤害，造成伤害后扣除50%当前生命值。相比天火劫灭风险较低，适合中等风险偏好玩家。
-- **获取命令**：`/give @p tcc:heaven_fire_judgment`
-
-#### 合金钻头
-- **描述**：由特殊合金制成，拥有极强的穿透能力
-- **效果**：提升200%穿透能力。可以穿透更多目标或障碍物，适合对付有掩体保护的敌人。
-- **获取命令**：`/give @p tcc:alloy_drill`
-
-#### 烈焰风暴
-- **描述**：掌控爆炸的力量，将战场化为炼狱
-- **效果**：增加24%爆炸范围(乘算)，增加24%爆炸伤害(乘算)。中等幅度提升爆炸类武器性能，适合常规爆炸输出。
-- **获取命令**：`/give @p tcc:blaze_storm`
-
-#### 极恶精准
-- **描述**：极致的控制力，降低后坐力的同时牺牲射速
-- **效果**：降低90%后坐力，降低36%射速(都加算)。极大提升射击稳定性，但牺牲了射速，适合追求精准度的玩家。
-- **获取命令**：`/give @p tcc:evil_accuracy`
-
-#### 膛线
-- **描述**：提升特定枪械伤害的膛线技术
-- **效果**：提升165%步枪、狙击枪、冲锋枪、机枪、发射器伤害，无法与并合膛线同时装备。
-- **获取命令**：`/give @p tcc:rifling`
-
-#### 抵近射击
-- **描述**：近距离战斗的强化饰品
-- **效果**：提升90%霰弹枪伤害。
-- **获取命令**：`/give @p tcc:close_range_shot`
-
-#### 重装火力
-- **描述**：增强手枪火力，但影响精准度
-- **效果**：提升165%手枪伤害，降低55%精准度。
-- **获取命令**：`/give @p tcc:heavy_firepower`
-
-#### 黄蜂蜇刺
-- **描述**：增强手枪伤害的特殊饰品
-- **效果**：提升220%手枪伤害。
-- **获取命令**：`/give @p tcc:wasp_stinger`
-
-#### 恶性扩散
-- **描述**：增强霰弹枪火力，但影响精准度
-- **效果**：提升165%霰弹枪伤害，降低55%精准度。
-- **获取命令**：`/give @p tcc:malignant_spread`
-
-#### 膛室
-- **描述**：提升狙击枪伤害
-- **效果**：针对性提升40%狙击枪伤害，无法与膛室Prime同时装备。
-- **获取命令**：`/give @p tcc:chamber`
-
-#### 腐败弹匣
-- **描述**：容量更大但装填更慢的弹匣
-- **效果**：提升66%步枪、狙击枪、冲锋枪、机枪、发射器弹匣容量，降低33%装填速度。
-- **获取命令**：`/give @p tcc:corrupt_magazine`
-
-#### 分裂膛室
-- **描述**：使单发子弹分裂成多发的技术
-- **效果**：提升90%步枪、狙击枪、冲锋枪、机枪、发射器弹头数量。
-- **获取命令**：`/give @p tcc:split_chamber`
-
-#### 过载弹匣
-- **描述**：容量更大但装填更慢的弹匣
-- **效果**：提升60%霰弹枪弹匣容量，降低18%装填速度。
-- **获取命令**：`/give @p tcc:overloaded_magazine`
-
-#### 地狱弹膛
-- **描述**：使单发子弹分裂成多发的技术
-- **效果**：提升120%霰弹枪弹头数量。
-- **获取命令**：`/give @p tcc:infernal_chamber`
-
-#### 感染弹匣
-- **描述**：容量更大但装填更慢的弹匣
-- **效果**：提升60%手枪弹匣容量，降低30%装填速度。
-- **获取命令**：`/give @p tcc:infected_magazine`
-
-#### 致命洪流
-- **描述**：高射速配合多弹头的致命组合
-- **效果**：提升60%手枪射速，提升60%弹头数量。
-- **获取命令**：`/give @p tcc:deadly_surge`
-
-#### 弹头扩散
-- **描述**：使单发子弹分裂成多发的技术
-- **效果**：提升120%手枪弹头数量。
-- **获取命令**：`/give @p tcc:bullet_spread`
-
-### 精良级饰品 (UNCOMMON)
-
-#### 士兵基础挂牌
-- **描述**：基础作战技能的象征，佩戴者可获得更强的基础伤害
-- **效果**：提供50%所有枪械基础伤害加成。全面提升所有枪械的基础伤害，适合各种武器使用者。
-- **获取命令**：`/give @p tcc:soldier_basic_tag`
-
-#### 士兵特定挂牌
-- **描述**：针对特定武器类型进行优化训练的标识
-- **效果**：提供50%特定枪械伤害加成，影响7种枪械类型：手枪、步枪、霰弹枪、狙击枪、冲锋枪、轻机枪、发射器。针对性提升特定武器伤害。
-- **获取命令**：`/give @p tcc:soldier_specific_tag`
-
-#### 红-有-三
-- **描述**：快速移动与精准射击的完美结合
-- **效果**：提供150%持枪移动速度加成。大幅提升持枪时的移动速度，增强战场机动性。
-- **获取命令**：`/give @p tcc:red_movement_tag`
-
-#### 预言契约
-- **描述**：提升手枪伤害的神秘契约
-- **效果**：提升90%手枪伤害。
-- **获取命令**：`/give @p tcc:prophecy_pact`
-
-#### 并合膛线
-- **描述**：融合多种膛线技术的综合性强化方案
-- **效果**：提升155%通用伤害和25%持枪移动速度。全面增强伤害输出和移动速度，适合多面手玩家。
-- **获取命令**：`/give @p tcc:merged_rifling`
-
-#### 凶恶延伸
-- **描述**：让子弹飞得更远，打击更远处的敌人
-- **效果**：提高120%子弹射程(乘算)。大幅提升子弹飞行距离，适合远程狙击手。
-- **获取命令**：`/give @p tcc:ferocious_extension`
-
-#### 极限速度
-- **描述**：让弹药以极限速度飞行
-- **效果**：提高60%弹药速度(加算)。提升子弹飞行速度，减少弹道下坠和命中延迟。
-- **获取命令**：`/give @p tcc:limit_speed`
-
-#### 弹匣增幅
-- **描述**：快速高效的装填技术
-- **效果**：提升30%步枪、狙击枪、冲锋枪、机枪、发射器装填速度。
-- **获取命令**：`/give @p tcc:magazine_boost`
-
-#### 战术上膛
-- **描述**：快速高效的装填技术
-- **效果**：提升60%霰弹枪装填速度。
-- **获取命令**：`/give @p tcc:tactical_reload`
-
-#### 持续火力
-- **描述**：稳定的火力输出保障
-- **效果**：提升48%手枪装填速度。
-- **获取命令**：`/give @p tcc:sustained_fire`
-
-#### 压迫点
-- **描述**：增强近战攻击力的神秘饰品
-- **效果**：提升120%近战伤害。提升使用枪械进行近战攻击时的伤害。
-- **获取命令**：`/give @p tcc:oppression_point`
-
-#### 剑风
-- **描述**：扩大近战攻击范围的神秘饰品
-- **效果**：提升1.1近战距离。增加使用枪械进行近战攻击时的攻击距离。
-- **获取命令**：`/give @p tcc:sword_wind`
-
-## 饰品互斥规则
-
-- 烈焰风暴 与 烈焰风暴Prime 不能同时装备
-- 天火圣裁 与 天火劫灭 不能同时装备
-- 膛线 与 并合膛线 不能同时装备
-- 膛室 与 膛室Prime 不能同时装备
-
-## 使用方法
-
-1. 确保已安装Curios API和TaczAttributeAdd模组
-2. 将本模组放入mods文件夹
-3. 启动游戏
-
-## 装备饰品
-
-1. 打开玩家背包
-2. 点击饰品图标打开Curios界面
-3. 将饰品拖拽到"Tacz饰品栏"中
-
-## 注意事项
-
-- 部分饰品效果强大但有负面效果，请谨慎使用
-- 某些饰品之间存在互斥关系，无法同时装备
-- 饰品效果基于TACZ枪械模组设计，建议搭配使用
-- 天火系列饰品在造成伤害后会扣除使用者的生命值
+TACZ Curios 是枪械配件与饰品线，需与 TCC Lib 一起安装。
