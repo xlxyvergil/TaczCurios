@@ -1,0 +1,8 @@
+{
+  "series": "dismemberment",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.dismemberment",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/dismemberment",
+  "modelPredicateValue": 1.0
+}

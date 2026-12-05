@@ -1,10 +1,9 @@
 package com.xlxyvergil.tcc.items.materials;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.registries.TccItems;
-import com.xlxyvergil.tcc.util.ItemNbtHelper;
 import com.xlxyvergil.tcc.util.FusionData;
-import com.xlxyvergil.tcc.util.ItemNbtHelper;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
@@ -45,7 +44,7 @@ public class FusionVesselItem extends Item {
      * 获取融合容器容量上限（从 Config 读取）。
      */
     public static int getCapacity() {
-        return TaczCuriosConfig.COMMON.fusionVesselCapacity.get();
+        return TccConfig.FUSION_VESSEL_CAPACITY.get();
     }
 
     // NBT 读写
@@ -59,7 +58,7 @@ public class FusionVesselItem extends Item {
     }
 
     public static void setFusionCount(ItemStack stack, int count) {
-        ItemNbtHelper.updateTag(stack, t -> t.putInt(TAG_COUNT, Math.max(0, Math.min(count, getCapacity()))));
+        ItemNbtHelper.updateTag(stack, tag -> tag.putInt(TAG_COUNT, Math.max(0, Math.min(count, getCapacity()))));
     }
 
     public static boolean isAutoMode(ItemStack stack) {
@@ -69,9 +68,9 @@ public class FusionVesselItem extends Item {
 
     public static void setAutoMode(ItemStack stack, boolean auto) {
         if (auto) {
-            ItemNbtHelper.updateTag(stack, t -> t.putBoolean(TAG_AUTO, true));
+            ItemNbtHelper.updateTag(stack, tag -> tag.putBoolean(TAG_AUTO, true));
         } else {
-            ItemNbtHelper.updateTag(stack, t -> t.remove(TAG_AUTO));
+            ItemNbtHelper.updateTag(stack, tag -> tag.remove(TAG_AUTO));
         }
     }
 
@@ -103,7 +102,6 @@ public class FusionVesselItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        Level level = context.level();
         super.appendHoverText(stack, context, tooltip, flag);
         int count = getFusionCount(stack);
         int capacity = getCapacity();
@@ -140,7 +138,7 @@ public class FusionVesselItem extends Item {
      * 使用时长设为极大值，使长按期间一直处于"使用中"状态，从而防止 use 被反复调用。
      */
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack, LivingEntity holder) {
         return Integer.MAX_VALUE;
     }
 
@@ -162,7 +160,7 @@ public class FusionVesselItem extends Item {
             if (freeCapacity <= 0) break;
 
             ItemStack invStack = inventory.get(i);
-            if (invStack.getItem() != TccItems.CORE_FUSION) continue;
+            if (invStack.getItem() != TccItems.CORE_FUSION.get()) continue;
 
             int takeCount = Math.min(invStack.getCount(), freeCapacity);
             if (takeCount <= 0) continue;
@@ -195,7 +193,7 @@ public class FusionVesselItem extends Item {
             if (fusionCount <= 0) return false;
 
             int takeCount = Math.min(MAX_TAKE, fusionCount);
-            ItemStack coreStack = new ItemStack(TccItems.CORE_FUSION, takeCount);
+            ItemStack coreStack = new ItemStack(TccItems.CORE_FUSION.get(), takeCount);
             slot.safeInsert(coreStack);
 
             // safeInsert 会就地扣减 coreStack，未放入的剩余数量留在 coreStack 中；
@@ -203,13 +201,13 @@ public class FusionVesselItem extends Item {
             int taken = takeCount - coreStack.getCount();
             setFusionCount(vessel, fusionCount - taken);
             if (getFusionCount(vessel) <= 0) {
-                ItemNbtHelper.updateTag(vessel, t -> t.remove(TAG_COUNT));
+                com.xlxyvergil.tcclib.util.ItemNbtHelper.updateTag(vessel, tag -> tag.remove(TAG_COUNT));
             }
             return true;
         }
 
         // 2. 内融核心格子 → 存入容器
-        if (slotItem.getItem() == TccItems.CORE_FUSION) {
+        if (slotItem.getItem() == TccItems.CORE_FUSION.get()) {
             int capacity = getCapacity();
             int freeCapacity = capacity - fusionCount;
             if (freeCapacity <= 0) return false;

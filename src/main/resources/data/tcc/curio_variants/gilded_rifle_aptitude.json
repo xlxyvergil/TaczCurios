@@ -1,0 +1,8 @@
+{
+  "series": "gilded_rifle_aptitude",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.gilded_rifle_aptitude",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_rifle_aptitude",
+  "modelPredicateValue": 1.0
+}

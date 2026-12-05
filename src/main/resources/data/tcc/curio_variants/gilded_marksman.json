@@ -1,0 +1,8 @@
+{
+  "series": "gilded_marksman",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.gilded_marksman",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_marksman",
+  "modelPredicateValue": 1.0
+}

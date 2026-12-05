@@ -1,0 +1,8 @@
+{
+  "series": "steel_slash",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.steel_slash",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/steel_slash",
+  "modelPredicateValue": 1.0
+}

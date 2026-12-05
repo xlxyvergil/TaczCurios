@@ -1,7 +1,20 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/destruction",
-    "layer1": "tcc:item/border_rare"
-  }
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/destruction_v"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2.0
+      },
+      "model": "tcc:item/destruction_prime_v"
+    }
+  ]
 }

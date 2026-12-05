@@ -77,8 +77,6 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
                 return 0;
             }
             if (index == DATA_KUVA_LOW) {
-                // 数据槽走 ClientboundContainerSetDataPacket，值以 short 传输；
-                // 赤毒是 long，拆成低/高两个 16 位通道（见 DATA_KUVA_HIGH 的说明）。
                 return (int) (workbench.kuvaLong() & 0xFFFFL);
             }
             if (index == DATA_KUVA_HIGH) {
@@ -111,7 +109,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
     }
 
     public RivenWorkbenchMenu(int id, Inventory inventory, BlockPos pos) {
-        super(TccMenus.RIVEN_WORKBENCH, id);
+        super(TccMenus.RIVEN_WORKBENCH.get(), id);
         this.pos = pos;
         this.clientSide = inventory.player.level().isClientSide;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
@@ -126,7 +124,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.inputContainer, INPUT_SLOT, 64, 84) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED);
+                return stack.is(TccItems.RIVEN.get()) || stack.is(TccItems.RIVEN_UNIDENTIFIED.get());
             }
 
             @Override
@@ -168,16 +166,16 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         return RivenData.from(this.inputContainer.getItem(INPUT_SLOT));
     }
 
-    /** 赤毒（int 视图，GUI 用）；超过 {@link Integer#MAX_VALUE} 时钳到上限。 */
-    public int kuvaCount() {
-        return (int) Math.min(Integer.MAX_VALUE, kuvaLong());
-    }
-
-    /** 赤毒（long，完整精度）；客户端由 low/high 两个 16 位通道拼回。 */
+    /** 赤毒（long）：客户端把两个 16 位通道拼回来。 */
     public long kuvaLong() {
         long low = this.data.get(DATA_KUVA_LOW) & 0xFFFFL;
         long high = this.data.get(DATA_KUVA_HIGH) & 0xFFFFL;
         return (high << 16) | low;
+    }
+
+    /** 赤毒（int）：GUI 与旧调用点用，超过 {@link Integer#MAX_VALUE} 时钳到上限。 */
+    public int kuvaCount() {
+        return (int) Math.min(Integer.MAX_VALUE, kuvaLong());
     }
 
     /** 第 {@code index} 格转换进度；客户端读同步缓存。 */
@@ -221,13 +219,13 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             return false;
         }
         ItemStack input = this.inputContainer.getItem(INPUT_SLOT);
-        if (!input.is(TccItems.RIVEN_UNIDENTIFIED)) {
+        if (!input.is(TccItems.RIVEN_UNIDENTIFIED.get())) {
             return false;
         }
         if (!hasInventoryRoom(player)) {
             return false;
         }
-        ItemStack result = new ItemStack(TccItems.RIVEN);
+        ItemStack result = new ItemStack(TccItems.RIVEN.get());
         if (!RivenGenerator.generate(result, player.level().random)) {
             return false;
         }
@@ -337,7 +335,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             if (!this.moveItemStackTo(stack, PLAYER_START, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED)) {
+        } else if (stack.is(TccItems.RIVEN.get()) || stack.is(TccItems.RIVEN_UNIDENTIFIED.get())) {
             // 玩家背包里的裂罅移入本地输入格。
             if (!this.moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 1, false)) {
                 return ItemStack.EMPTY;
@@ -383,6 +381,6 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(this.access, player, TccBlocks.RIVEN_WORKBENCH);
+        return stillValid(this.access, player, TccBlocks.RIVEN_WORKBENCH.get());
     }
 }

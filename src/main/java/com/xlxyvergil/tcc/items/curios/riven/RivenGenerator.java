@@ -1,6 +1,7 @@
 package com.xlxyvergil.tcc.items.curios.riven;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcclib.variant.VariantNbt;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
@@ -105,6 +106,8 @@ public final class RivenGenerator {
 
         RivenData data = new RivenData(type, pool.id(), RivenLayout.of(count, negativeIndex), affixes, 0, 0);
         data.write(stack);
+        // 类型只由变体 id 表达：与 RivenData 分开写，两者用 updateTag 合并到同一个根 tag。
+        new VariantNbt(RivenData.variantIdFor(type), RivenData.SERIES_ID).write(stack);
         return true;
     }
 
@@ -226,7 +229,7 @@ public final class RivenGenerator {
 
     /** 逐条判定红条位置，全绿返回 -1。 */
     private static int rollNegativeIndex(int count, RandomSource random) {
-        double chance = TaczCuriosConfig.COMMON.rivenNegativeChance.get();
+        double chance = TccConfig.RIVEN_ROLL_NEGATIVE_CHANCE.get();
         for (int i = 0; i < count; i++) {
             if (random.nextDouble() < chance) {
                 return i;

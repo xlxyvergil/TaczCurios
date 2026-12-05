@@ -1,21 +1,18 @@
 package com.xlxyvergil.tcc.blocks;
 
-import com.xlxyvergil.tcc.menu.RivenWorkbenchMenu;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -28,6 +25,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -40,8 +38,8 @@ import java.util.List;
  * <p>掉落模型的分区规则：
  * <ul>
  *     <li><b>菜单本地槽</b>（玩家自己放进去的那一个裂罅）由 {@code Menu.removed} 归还，与方块内容无关；</li>
- *     <li><b>方块实体内容</b>（9 格转换输入 + 赤毒）只有 {@link #onRemove} 一个出口，
- *     装进带 {@code block_entity_data} 组件的方块物品后弹出；</li>
+ *     <li><b>方块实体内容</b>（9 格转换输入 + 赤毒）只有 {@link #playerDestroy} 一个出口，
+ *     装进带 {@code BlockEntityTag} 的方块物品后弹出；</li>
  *     <li>{@link #getDrops} 返回空列表，原版掉落链不再产出任何东西，避免与上面的掉落重复。</li>
  * </ul>
  */
@@ -49,6 +47,7 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
 
     /** 正面朝向：供悬浮倒三角决定自转轴，模型本身是中心对称的，四个朝向共用一份模型。 */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
 
     /** 深红粒子环：从方块中心向外扩散，颜色比核心更深。 */
     private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.42F, 0.04F, 0.12F), 0.5F);
@@ -77,6 +76,8 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
     public BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
+
+
 
     /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格。 */
     @Override
@@ -120,27 +121,27 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
     }
 
     @Override
-    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-                                            BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
         if (player.isSecondaryUseActive()) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof RivenWorkbenchBlockEntity workbench) {
-            MenuProvider provider = new SimpleMenuProvider(
-                    (id, inventory, p) -> new RivenWorkbenchMenu(id, inventory, pos),
+            net.minecraft.world.MenuProvider provider = new net.minecraft.world.SimpleMenuProvider(
+                    (id, inventory, p) -> new com.xlxyvergil.tcc.menu.RivenWorkbenchMenu(id, inventory, pos),
                     workbench.getDisplayName());
-            serverPlayer.openMenu(provider, buf -> buf.writeBlockPos(pos));
-            return InteractionResult.CONSUME;
+            serverPlayer.openMenu(provider, pos);
+            return ItemInteractionResult.CONSUME;
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     /**
-     * 原版掉落链一律不给东西：方块内容由 {@link #onRemove} 装进方块物品弹出，
+     * 原版掉落链一律不给东西：方块内容由 {@link #playerDestroy} 装进方块物品弹出，
      * 两边都掉就会复制。{@code BlockBehaviour.BlockStateBase#getDrops} 会转发到这里。
      */
     @Override
@@ -156,8 +157,6 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
      *     爆炸、创造模式、{@code /setblock}、结构方块）都不再单独掉落；</li>
      *     <li>因此不存在「两边都碰同一份数据」的复制窗口。</li>
      * </ul>
-     *
-     * <p>{@code moved} 为真表示方块被活塞式移动（{@code flags & 64}），此时内容跟着方块走、不弹出。
      */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
@@ -181,9 +180,8 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
 
     /** 创造模式中键：同样带上赤毒与输入格。 */
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
-                                       Player player) {
-        ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        ItemStack stack = super.getCloneItemStack(level, pos, state);
         if (level.getBlockEntity(pos) instanceof RivenWorkbenchBlockEntity workbench) {
             workbench.saveToItem(stack, level.registryAccess());
         }

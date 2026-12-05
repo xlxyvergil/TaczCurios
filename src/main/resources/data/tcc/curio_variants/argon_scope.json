@@ -1,0 +1,8 @@
+{
+  "series": "argon_scope",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.argon_scope",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/argon_scope",
+  "modelPredicateValue": 1.0
+}

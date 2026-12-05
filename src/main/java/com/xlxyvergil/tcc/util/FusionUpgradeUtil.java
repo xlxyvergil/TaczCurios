@@ -1,6 +1,8 @@
 package com.xlxyvergil.tcc.util;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcclib.registry.LibRarities;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -9,6 +11,9 @@ import javax.annotation.Nullable;
 
 /**
  * 集中管理饰品升级的 NBT 读写、公式计算与 Config 读取；被属性修饰符应用、Tooltip 显示、异况事件处理器统一调用。
+ *
+ * <p>从旧工程的 COMMON 配置迁移到 {@link TccConfig}：稀有度键名改为
+ * {@code fusion_upgrade} 段下的 {@code ebc*} / {@code maxLevel*}。</p>
  */
 public class FusionUpgradeUtil {
 
@@ -17,7 +22,8 @@ public class FusionUpgradeUtil {
     // NBT 读写
 
     /**
-     * 读取饰品当前等级；无 NBT 标签时返回 0（新饰品初始等级），并按 0..maxLevel 安全夹取。
+     * 读取饰品当前等级；无 NBT 标签时返回 0（新饰品初始等级）。
+     * 安全夹取：下限 0；上限为该物品稀有度的封顶等级（仅 maxLevel > 0 时夹）。
      */
     public static int getLevel(ItemStack stack) {
         if (stack.isEmpty()) return 0;
@@ -33,41 +39,53 @@ public class FusionUpgradeUtil {
     }
 
     public static void setLevel(ItemStack stack, int level) {
-        ItemNbtHelper.updateTag(stack, t -> t.putInt(NBT_KEY_LEVEL, Math.max(0, level)));
+        ItemNbtHelper.updateTag(stack, tag -> tag.putInt(NBT_KEY_LEVEL, Math.max(0, level)));
     }
 
     // Config 读取
 
     /**
-     * 指定稀有度的封顶等级；RIFT 及非 tcc_slot 稀有度返回 0（不参与升级）。
+     * 指定稀有度的封顶等级；RIFT 读 {@code fusion_upgrade.maxLevelRift}，
+     * 其余凡不是 COMMON/UNCOMMON/RARE/EPIC 的自定义稀有度返回 0（不参与升级）。
+     *
+     * <p>旧实现比较 {@code TccItems.RIFT}（旧工程自己的 {@code tcc_rift}），那个常量已随合并消失；
+     * 现在 RIFT 由 tcclib 的 {@link LibRarities#RIFT} 提供。</p>
+     *
+     * <p><b>不认 {@link LibRarities#RIFT_LEGACY}</b>：旧工程星辉档 {@code kikaku_ichijin} 用的是
+     * {@code tcc_rift_legacy}，而旧 {@code getMaxLevel} 只比较 {@code TccItems.RIFT} —— 也就是说
+     * 星辉档在旧版不可升级、EBC 与分解产出都是 0。这里照旧，不由「看起来都是裂罅色」来放宽。</p>
      */
-    public static int getMaxLevel(Rarity rarity) {
-        if (rarity == com.xlxyvergil.tcc.registries.TccItems.RIFT) {
-            return TaczCuriosConfig.COMMON.fusionMaxLevelRift.get();
+    public static int getMaxLevel(@Nullable Rarity rarity) {
+        if (rarity == null) return 0;
+        if (isRift(rarity)) {
+            return TccConfig.MAX_LEVEL_RIFT.get();
         }
-        return switch (rarity) {
-            case COMMON   -> TaczCuriosConfig.COMMON.fusionMaxLevelCommon.get();
-            case UNCOMMON -> TaczCuriosConfig.COMMON.fusionMaxLevelUncommon.get();
-            case RARE     -> TaczCuriosConfig.COMMON.fusionMaxLevelRare.get();
-            case EPIC     -> TaczCuriosConfig.COMMON.fusionMaxLevelEpic.get();
-            default       -> 0;
-        };
+        // 用等值比较而非 switch：Rarity 在 1.20.1 是带 create() 的类，不是枚举。
+        if (rarity == Rarity.COMMON) return TccConfig.MAX_LEVEL_COMMON.get();
+        if (rarity == Rarity.UNCOMMON) return TccConfig.MAX_LEVEL_UNCOMMON.get();
+        if (rarity == Rarity.RARE) return TccConfig.MAX_LEVEL_RARE.get();
+        if (rarity == Rarity.EPIC) return TccConfig.MAX_LEVEL_EPIC.get();
+        return 0;
     }
 
     /**
      * 指定稀有度的 EBC（基础内融核心消耗）。
      */
-    public static int getEBC(Rarity rarity) {
-        if (rarity == com.xlxyvergil.tcc.registries.TccItems.RIFT) {
-            return TaczCuriosConfig.COMMON.fusionEbcRift.get();
+    public static int getEBC(@Nullable Rarity rarity) {
+        if (rarity == null) return 0;
+        if (isRift(rarity)) {
+            return TccConfig.EBC_RIFT.get();
         }
-        return switch (rarity) {
-            case COMMON   -> TaczCuriosConfig.COMMON.fusionEbcCommon.get();
-            case UNCOMMON -> TaczCuriosConfig.COMMON.fusionEbcUncommon.get();
-            case RARE     -> TaczCuriosConfig.COMMON.fusionEbcRare.get();
-            case EPIC     -> TaczCuriosConfig.COMMON.fusionEbcEpic.get();
-            default       -> 0;
-        };
+        if (rarity == Rarity.COMMON) return TccConfig.EBC_COMMON.get();
+        if (rarity == Rarity.UNCOMMON) return TccConfig.EBC_UNCOMMON.get();
+        if (rarity == Rarity.RARE) return TccConfig.EBC_RARE.get();
+        if (rarity == Rarity.EPIC) return TccConfig.EBC_EPIC.get();
+        return 0;
+    }
+
+    /** 只有 {@link LibRarities#RIFT}（裂罅，含裂罅饰品）算裂罅档；RIFT_LEGACY 是星辉档，旧版不参与升级。 */
+    private static boolean isRift(Rarity rarity) {
+        return rarity == LibRarities.RIFT;
     }
 
     // 公式计算
@@ -77,8 +95,8 @@ public class FusionUpgradeUtil {
     }
 
     /**
-     * 按等级换算实际值并截断到 4 位小数：实际值 = 0 级基础值 × (等级 + 1)。
-     * Lv.0 即基础值，每级线性增加一份基础值；baseValue 为 0 级基础值。
+     * 按等级计算实际值并截断到 4 位小数：实际值 = 0 级基础值 × (等级 + 1)。
+     * Lv.0 为 0 级基础值；Lv.MAX 为 基础值 × (maxLevel + 1)。rarity 为 null（非可升级饰品）时直接返回基础值。
      * 截断而非四舍五入，保证 7.2% → 7%、-7.2% → -7%，与 tooltip 显示一致。
      */
     public static double getActualValue(double baseValue, int level, @Nullable Rarity rarity) {
@@ -100,7 +118,7 @@ public class FusionUpgradeUtil {
     public static boolean isLevelScaleExcluded(@Nullable String attributeId) {
         if (attributeId == null) return false;
         try {
-            for (String id : TaczCuriosConfig.COMMON.levelScaleAttributeBlacklist.get()) {
+            for (String id : TccConfig.LEVEL_SCALE_BLACKLIST.get()) {
                 if (attributeId.equals(id)) return true;
             }
         } catch (Exception ignored) {
@@ -122,16 +140,15 @@ public class FusionUpgradeUtil {
     /**
      * 分解产出 CoreFusion 数量：COMMON 为 (10/3)×等级+5，UNCOMMON 为 7.5×等级+10，RARE 为 12.5×等级+15，EPIC 为 (1+等级)×20。
      */
-    public static int getDecompositionOutput(Rarity rarity, int level) {
-        if (rarity == com.xlxyvergil.tcc.registries.TccItems.RIFT) {
+    public static int getDecompositionOutput(@Nullable Rarity rarity, int level) {
+        if (rarity == null) return 0;
+        if (isRift(rarity)) {
             return (1 + level) * 20;
         }
-        return switch (rarity) {
-            case COMMON   -> (int) Math.floor((10.0 / 3.0) * level + 5);
-            case UNCOMMON -> (int) Math.floor(7.5 * level + 10);
-            case RARE     -> (int) Math.floor(12.5 * level + 15);
-            case EPIC     -> (1 + level) * 20;
-            default       -> 0;
-        };
+        if (rarity == Rarity.COMMON) return (int) Math.floor((10.0 / 3.0) * level + 5);
+        if (rarity == Rarity.UNCOMMON) return (int) Math.floor(7.5 * level + 10);
+        if (rarity == Rarity.RARE) return (int) Math.floor(12.5 * level + 15);
+        if (rarity == Rarity.EPIC) return (1 + level) * 20;
+        return 0;
     }
 }

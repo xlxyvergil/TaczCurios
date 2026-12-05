@@ -1,0 +1,8 @@
+{
+  "series": "weakness_sense",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.weakness_sense",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/weakness_sense",
+  "modelPredicateValue": 1.0
+}

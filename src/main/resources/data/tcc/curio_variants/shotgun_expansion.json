@@ -1,0 +1,8 @@
+{
+  "series": "shotgun_expansion",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.shotgun_expansion",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/shotgun_expansion",
+  "modelPredicateValue": 1.0
+}

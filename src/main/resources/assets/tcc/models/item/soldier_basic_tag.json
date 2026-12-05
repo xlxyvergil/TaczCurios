@@ -1,7 +1,20 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/soldier_basic_tag",
-    "layer1": "tcc:item/border_uncommon"
-  }
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/soldier_basic_tag_v"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2.0
+      },
+      "model": "tcc:item/soldier_specific_tag_v"
+    }
+  ]
 }

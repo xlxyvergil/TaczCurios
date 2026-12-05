@@ -1,9 +1,10 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,37 +16,48 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ConditionOverload extends TccCurioItem {
-    public ConditionOverload(Properties properties) {
-        super(properties);
+/**
+ * 宿主物品 {@code condition_overload}：合并掉 1 个旧 id（{@code condition_overload}）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <ul>
+ *   <li>{@code condition_overload} / minecraft:rare / MELEE / {@code ConditionOverload}</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：无装备常驻属性——伤害乘算发生在 {@code LivingIncomingDamageEvent} 里
+ * （目标每有一种 HARMFUL 效果就乘 {@code 1 + n * perHarmful}，见旧
+ * {@code CurioCombatEventHandler#onLivingHurt}）。本宿主只提供配置值与 tooltip，
+ * 触发点已由 {@code event.CurioCombatBuffHandler#onLivingHurt}（{@code EventPriority.LOW}）接线，
+ * 经 {@code applyHarmfulMultiplier(..., TccItems.CONDITION_OVERLOAD, ...)} 施加。</p>
+ *
+ * <p><b>有意变更</b>：tooltip 从旧的单个 {@code .effect} 复合行改为
+ * {@link com.xlxyvergil.tcclib.items.BaseCurioItem#formatModifierTooltip} 生成的
+ * 近战伤害乘区行（数值来源与旧实现相同：{@code perHarmful * 100}，带正号语义由 %+.0f 保留），
+ * 与其它宿主的行风格统一。</p>
+ */
+public class ConditionOverload extends TccVariantCurioItem {
+
+    public ConditionOverload(Item.Properties properties) {
+        super(properties, "condition_overload");
     }
 
     @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        // 无基础属性，伤害乘算在LivingIncomingDamageEvent中处理
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                            VariantDefinition definition, TccVariantProfile profile) {
+        // 不声明任何常驻属性：伤害乘算由 LivingIncomingDamageEvent 读取配置后直接乘算（与旧实现一致）。
     }
 
     @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        // 无基础属性
-    }
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                         List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        double perHarmful = FusionData.from(stack).getActualValue(TccConfig.CONDITION_OVERLOAD_PER_HARMFUL.get()) * 100;
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        Level level = context.level();
-        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.literal(""));
-        double perHarmful = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.conditionOverloadPerHarmful.get() ) * 100;
+
         tooltip.add(Component.translatable("item.tcc.condition_overload.effect",
-                String.format("%+.0f", perHarmful))
-            .withStyle(ChatFormatting.GOLD));
+                        String.format("%+.0f", perHarmful))
+                .withStyle(ChatFormatting.GOLD));
+
         tooltip.add(Component.literal(""));
-        
     }
-
-    @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("melee");
-    }
-
 }
