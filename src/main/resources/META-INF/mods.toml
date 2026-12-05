@@ -57,3 +57,11 @@ versionRange="[1.0,)"
 mandatory=true
 ordering="AFTER"
 side="BOTH"
+
+# JEI：仅客户端展示用软依赖，缺它时模组照常运行，只是没有 JEI 页面
+[[dependencies.${mod_id}]]
+modId="jei"
+mandatory=false
+versionRange="*"
+ordering="AFTER"
+side="CLIENT"

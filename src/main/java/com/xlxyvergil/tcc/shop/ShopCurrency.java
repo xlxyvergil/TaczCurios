@@ -27,11 +27,24 @@ public final class ShopCurrency {
     private static String cachedId;
     private static Item cachedItem = FALLBACK;
 
+    /**
+     * 服务端同步下来的货币物品（只会在客户端被赋值）。
+     *
+     * <p>{@code null} = 还没有收到同步包（或同步包里没有可用 id），此时一律按本地配置解析；
+     * 专用服务器上永远是 {@code null}。volatile 是因为收包在 Netty 线程里执行。</p>
+     */
+    @Nullable
+    private static volatile Item syncedItem;
+
     private ShopCurrency() {
     }
 
-    /** 当前货币物品。配置写错/物品未注册时退回下界合金碎片。 */
+    /** 当前货币物品。服务端同步值优先；没有同步值时退回本地配置。 */
     public static Item item() {
+        Item synced = syncedItem;
+        if (synced != null) {
+            return synced;
+        }
         String id = TccConfig.TESHI_SHOP_CURRENCY_ITEM.get();
         if (id != null && id.equals(cachedId)) {
             return cachedItem;
@@ -39,6 +52,21 @@ public final class ShopCurrency {
         cachedId = id;
         cachedItem = resolve(id);
         return cachedItem;
+    }
+
+    /**
+     * 客户端专用：收下服务端同步的货币物品。
+     *
+     * @param id 服务端下发的物品注册名；{@code null} 或客户端没有注册该物品时清除覆盖，
+     *           回落到本地配置（不允许因为物品缺失而出现 null 物品 / NPE）
+     */
+    public static void applySynced(@Nullable ResourceLocation id) {
+        syncedItem = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+    }
+
+    /** 清除服务端覆盖，回到本地配置。 */
+    public static void clearSynced() {
+        syncedItem = null;
     }
 
     @Nullable

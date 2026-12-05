@@ -65,6 +65,17 @@ repositories {
         url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
         content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
     }
+    // JEI（仅客户端展示用软依赖）：BlameJared / ModMaven 两个源，只认 mezz.jei 组。
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+    maven {
+        name = 'ModMaven'
+        url = 'https://modmaven.dev'
+        content { includeGroup 'mezz.jei' }
+    }
 }
 
 dependencies {
@@ -92,6 +103,12 @@ dependencies {
     // 枪型判定与属性来源
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:${taa_file}")
+
+    // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
+    // API 走 compileOnly，dev 运行时用完整 jar；写法与坐标与 xlvergilbaubles 完全一致。
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
+    runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     // Mixin 注解处理器：生成 tcc.refmap.json（official 名 → SRG 名映射表）。
     // dev 环境靠它把被混入方（Curios 等发布的）refmap 里的 SRG 名反查到 official 名。
