@@ -4,8 +4,6 @@ import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcclib.gun.TaczCache;
-import com.xlxyvergil.tcclib.items.BaseCurioItem;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -94,11 +92,14 @@ public class Chamber extends TccVariantCurioItem {
 
         tooltip.add(Component.literal(""));
 
-        // 数值由命中时判定，属性面板不再显示这条加成；文案与配色保持原样，
-        // 百分比仍是「满匣狙击枪命中的那一发」的伤害提升幅度。
+        // 数值由命中时判定，属性面板不再显示这条加成，所以这一行<b>不能</b>再用
+        // BaseCurioItem 的 formatModifierTooltip：那个助手渲染的是「属性修饰符」句式
+        // （「+39% 枪械伤害倍率」+ 属性名），会被读成「戴着就一直有这条属性加成」，
+        // 与现在的实现（命中瞬间按融合等级改这一次伤害）不符。改用专用键写清「哪一发、加多少」。
         double damageBoost = FusionData.from(stack).getActualValue(sniperDamageBoost(variantId)) * 100;
-        tooltip.add(BaseCurioItem.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
+        String amount = String.format(java.util.Locale.ROOT, "%.0f", damageBoost);
+        tooltip.add(Component.translatable(prime ? "item.tcc.chamber_prime.hit_bonus" : "item.tcc.chamber.hit_bonus",
+                        amount)
                 .withStyle(prime ? ChatFormatting.WHITE : ChatFormatting.GOLD));
         tooltip.add(Component.translatable(prime ? "item.tcc.chamber_prime.note" : "item.tcc.chamber.note")
                 .withStyle(ChatFormatting.GRAY));
