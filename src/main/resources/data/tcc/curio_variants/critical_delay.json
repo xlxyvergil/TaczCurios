@@ -1,0 +1,8 @@
+{
+  "series": "critical_delay",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.critical_delay",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/critical_delay",
+  "modelPredicateValue": 1.0
+}

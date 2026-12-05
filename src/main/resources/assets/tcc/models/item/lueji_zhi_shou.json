@@ -1,7 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "tcc:item/lueji_zhi_shou",
-    "layer1": "tcc:item/border_epic"
-  }
-}

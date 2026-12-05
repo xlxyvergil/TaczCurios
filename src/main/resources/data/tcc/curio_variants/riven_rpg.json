@@ -1,0 +1,8 @@
+{
+  "series": "riven",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.riven.rpg",
+  "rarity": "tcclib:rift",
+  "icon": "tcc:item/border_rift",
+  "modelPredicateValue": 7.0
+}

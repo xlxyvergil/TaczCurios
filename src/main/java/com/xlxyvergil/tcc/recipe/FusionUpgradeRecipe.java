@@ -44,7 +44,7 @@ public class FusionUpgradeRecipe extends CustomRecipe {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) continue;
 
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 if (!vessel.isEmpty()) return false; // 只能有 1 个容器
                 vessel = stack;
             } else if (isUpgradeableCurio(stack)) {
@@ -76,7 +76,7 @@ public class FusionUpgradeRecipe extends CustomRecipe {
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 vessel = stack;
             } else if (isUpgradeableCurio(stack)) {
                 curio = stack;
@@ -125,12 +125,12 @@ public class FusionUpgradeRecipe extends CustomRecipe {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) continue;
 
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 // 找到饰品计算消耗
                 ItemStack curio = ItemStack.EMPTY;
                 for (int j = 0; j < container.getContainerSize(); j++) {
                     ItemStack s = container.getItem(j);
-                    if (!s.isEmpty() && s.getItem() != TccItems.FUSION_VESSEL && isUpgradeableCurio(s)) {
+                    if (!s.isEmpty() && s.getItem() != TccItems.FUSION_VESSEL.get() && isUpgradeableCurio(s)) {
                         curio = s;
                         break;
                     }

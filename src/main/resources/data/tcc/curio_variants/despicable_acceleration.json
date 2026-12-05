@@ -1,0 +1,8 @@
+{
+  "series": "despicable_acceleration",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.despicable_acceleration",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/despicable_acceleration",
+  "modelPredicateValue": 1.0
+}

@@ -1,7 +1,14 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/malignant_spread",
-    "layer1": "tcc:item/border_rare"
-  }
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/malignant_spread_v"
+    }
+  ]
 }

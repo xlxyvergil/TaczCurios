@@ -1,7 +1,20 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/rifling",
-    "layer1": "tcc:item/border_uncommon"
-  }
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/rifling_v"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2.0
+      },
+      "model": "tcc:item/merged_rifling_v"
+    }
+  ]
 }

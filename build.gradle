@@ -1,133 +1,45 @@
 plugins {
+    // 钉选 6.0.54（MDK 写 [6.0,6.2)）；版本更新时同步 versions.js 矩阵。
+    id 'net.minecraftforge.gradle' version '6.0.54'
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    // Mixin：生成 refmap + 把配置登记进 manifest（与 xlvergilbaubles 同版本）。
+    // 没有它，Curios 自带 refmap 里的 SRG 名在 dev 环境不会被重映射到 official 名，
+    // dev 服务端会在启动阶段崩溃：InvalidAccessorException: No candidates were found
+    // matching f_19803_:Z in net.minecraft.world.entity.Entity for AccessorEntity#getFirstTick。
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
-// 版本命名与 1.21.1 对齐：mod_version-minecraft_version（如 1.5.6-1.20.1）。
-// 分隔符必须是 "-"，不要用 "+"：出货 jar 的文件名固定为 tcc-<mod版本>-<mc版本>.jar。
-mod_version = "${mod_version}-${minecraft_version}"
 version = mod_version
-group = mod_group_id
+group = "com.xlxyvergil.tcc"
+archivesBaseName = "tcc"
 
-base {
-    archivesName = mod_id
-}
-
-// Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
-    // The mappings can be changed at any time and must be in the following format.
-    // Channel:   Version:
-    // official   MCVersion             Official field/method names from Mojang mapping files
-    // parchment  YYYY.MM.DD-MCVersion  Open community-sourced parameter names and javadocs layered on top of official
-    //
-    // You must be aware of the Mojang license when using the 'official' or 'parchment' mappings.
-    // See more information here: https://github.com/MinecraftForge/MCPConfig/blob/master/Mojang.md
-    //
-    // Parchment is an unofficial project maintained by ParchmentMC, separate from MinecraftForge
-    // Additional setup is needed to use their mappings: https://parchmentmc.org/docs/getting-started
-    //
-    // Use non-default mappings at your own risk. They may not always work.
-    // Simply re-run your setup task after changing the mappings to update your workspace.
     mappings channel: mapping_channel, version: mapping_version
-
-    // When true, this property will have all Eclipse/IntelliJ IDEA run configurations run the "prepareX" task for the given run configuration before launching the game.
-    // In most cases, it is not necessary to enable.
-    // enableEclipsePrepareRuns = true
-    // enableIdeaPrepareRuns = true
-
-    // This property allows configuring Gradle's ProcessResources task(s) to run on IDE output locations before launching the game.
-    // It is REQUIRED to be set to true for this template to function.
-    // See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
     copyIdeResources = true
-
-    // When true, this property will add the folder name of all declared run configurations to generated IDE run configurations.
-    // The folder name can be set on a run configuration using the "folderName" property.
-    // By default, the folder name of a run configuration is the name of the Gradle project containing it.
-    // generateRunFolders = true
-
-    // This property enables access transformers for use in development.
-    // They will be applied to the Minecraft artifact.
-    // The access transformer file can be anywhere in the project.
-    // However, it must be at "META-INF/accesstransformer.cfg" in the final mod jar to be loaded by Forge.
-    // This default location is a best practice to automatically put the file in the right place in the final jar.
-    // See https://docs.minecraftforge.net/en/latest/advanced/accesstransformers/ for more information.
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-
-    // Default run configurations.
-    // These can be tweaked, removed, or duplicated as needed.
     runs {
-        // applies to all the run configs below
-        configureEach {
-            workingDirectory project.file('run')
-
-            // Recommended logging data for a userdev environment
-            // The markers can be added/remove as needed separated by commas.
-            // "SCAN": For mods scan.
-            // "REGISTRIES": For firing of registry events.
-            // "REGISTRYDUMP": For getting the contents of all registries.
-            property 'forge.logging.markers', 'REGISTRIES'
-
-            // Recommended logging level for the console
-            // You can set various levels here.
-            // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            property 'forge.logging.console.level', 'debug'
-
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                }
-            }
-        }
-
         client {
-            // Isolated run dir: the mcdev probe reads/writes here, and sharing one
-            // dir with the server makes the dev client login time out (file locks).
-            workingDirectory project.file('run-client')
-            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            property 'forge.enabledGameTestNamespaces', mod_id
-            // No --quickPlayMultiplayer: mcdev_prepare waits for TitleScreen and then
-            // calls the client probe's /connect explicitly. quickPlay races the Forge
-            // handshake and intermittently times out.
+            workingDirectory project.file('run')
         }
-
         server {
-            workingDirectory project.file('run-server')
-            property 'forge.enabledGameTestNamespaces', mod_id
-            // 25566 is mcdev_prepare's default joinPort; the probe connects the client here.
-            args '--nogui', '--port', '25566'
+            workingDirectory project.file('run')
         }
-
-        // This run config launches GameTestServer and runs all registered gametests, then exits.
-        // By default, the server will crash when no gametests are provided.
-        // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            workingDirectory project.file('run')
         }
-
         data {
-            // example of overriding the workingDirectory set in configureEach above
-            workingDirectory project.file('run-data')
-
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            workingDirectory project.file('run')
+            args '--mod', mod_id, '--all'
         }
     }
 }
 
-// Include resources generated by data generators.
-sourceSets.main.resources { srcDir 'src/generated/resources' }
-
 repositories {
-    // Put repositories for dependencies here
-    // ForgeGradle automatically adds the Forge maven and Maven Central for you
-
-    // Modrinth Maven for TACZ
+    mavenLocal()          // tcclib（publishToMavenLocal 发布）
+    mavenCentral()
     exclusiveContent {
         forRepository {
             maven {
@@ -135,223 +47,114 @@ repositories {
                 url = 'https://api.modrinth.com/maven'
             }
         }
+        // 必须带上 fg.repository：deobf 产物（*_mapped_official_*）落在那里，
+        // 否则 exclusiveContent 会把 maven.modrinth 组的解析锁死在 Modrinth 一处
         forRepositories(fg.repository)
-        filter {
-            includeGroup 'maven.modrinth'
-        }
-    }
-
-    // CurseMaven for Apothic Attributes (modid: attributeslib) and its dependency Placebo.
-    // Apotheosis (CurseForge 313970) is NOT a Gradle dependency of this project.
-    maven {
-        url "https://www.cursemaven.com"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-
-    // JEI official maven (and ModMaven mirror) for optional JEI API dependency
-    maven {
-        name = "Progwml6 maven"
-        url = "https://dvs1.progwml6.com/files/maven/"
-        content {
-            includeGroup "mezz.jei"
-        }
+        filter { includeGroup 'maven.modrinth' }
     }
     maven {
-        name = "ModMaven"
-        url = "https://modmaven.dev"
-        content {
-            includeGroup "mezz.jei"
-        }
+        name = 'CurseMaven'
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
     }
-
-    // If you have mod jar dependencies in ./libs, you can declare them as a repository like so.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html#sub:flat_dir_resolver
-    flatDir {
-        dir 'libs'
-    }
-
-    // Fused Critical Core：官方 maven（GitHub Pages 托管）。以 jarJar 内嵌进本模组 jar，
-    // 玩家无需单独安装（见文件末尾的 jarJar 配置）。
-    // 与 TAA Local 同为 com.xlxyvergil 组，必须排在其前面才能优先命中。
+    // Fused Critical Core 官方 maven（GitHub Pages 托管）；只认 fusedcrit-core 这一个模块。
+    // mods.toml 里 fusedcritical 是 mandatory 硬依赖（第 53-59 行），dev 服务端缺它会直接
+    // 报 Missing or unsupported mandatory dependencies: 'fusedcritical'。
     maven {
         name = "FusedCritCore"
         url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
-        content {
-            // 只认 fusedcrit-core 这一个模块，避免与 ./local-maven 里的 com.xlxyvergil:taa 抢仓库
-            includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}")
-        }
+        content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
     }
-
-    // 本地 TAA（TaczAttributeAdd）1.20.1 开发版：由 TAA 工程 build 出的生产 jar 经 maven 布局
-    // 放进 ./local-maven，再用 fg.deobf 依赖，dev 运行时与编译期都能拿到最新本地 TAA。
+    // JEI（仅客户端展示用软依赖）：BlameJared / ModMaven 两个源，只认 mezz.jei 组。
     maven {
-        name = "TAA Local"
-        url = uri("${projectDir}/local-maven")
-        content {
-            includeGroup "com.xlxyvergil"
-        }
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+    maven {
+        name = 'ModMaven'
+        url = 'https://modmaven.dev'
+        content { includeGroup 'mezz.jei' }
     }
 }
 
 dependencies {
-    // Specify the version of Minecraft to use.
-    // Any artifact can be supplied so long as it has a "userdev" classifier artifact and is a compatible patcher artifact.
-    // The "userdev" classifier will be requested and setup by ForgeGradle.
-    // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
-    // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // Curios API dependency from Modrinth (1.20.1 compatible)
-    implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
-    // TaczAttributeAdd dependency: 发布版 TAA 1.4.2。
-    // 本地联调 TAA 新版时改成下面这行（前提是把 TAA 工程 build 出的 jar 按 maven 布局放进 ./local-maven）：
-    //   implementation fg.deobf("com.xlxyvergil:taa:1.4.6-1.20.1")
-    implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
-    // TACZ dependency from CurseForge (1.2.0)
-    implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
-    // Touhou Little Maid (optional dependency, compile only)
-    compileOnly fg.deobf("maven.modrinth:touhou-little-maid:1.1.14")
-    // Apothic Attributes (modid: attributeslib) is no longer a build dependency at all.
-    // Curio modifiers are declared through CurioAttributeModifierEvent, which Curios itself owns, and the
-    // attribute-panel source icons come from Apothic's own CuriosCompat. Nothing here references Apothic classes.
-    // Fused Critical Core（modid: fusedcritical）：硬依赖，1.0.2 以 jarJar 内嵌进本模组 jar。
-    // Provides fusedcritical:crit_chance / crit_damage and owns the crit calculation (LivingHurtEvent).
-    // 坐标来自官方 maven https://xlxyvergil.github.io/fusedcrit-core/（上方 repositories 已声明）。
-    implementation fg.deobf(jarJar("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}")) {
-        transitive = false
-        jarJar.ranged(it, "[1.0,2.0)")
-    }
-    // Iron's Spells 'n Spellbooks (optional, for true_invisibility effect)
-    compileOnly fg.deobf("curse.maven:irons-spells-n-spellbooks-855414:8202274")
-    // Lootr (optional, compile only) - 用于"高亮未开启的 Lootr 战利品箱子"功能
-    // 所有对 Lootr 类的引用均封装在 compat/lootr/LootrCompatInternal 中（包私有），由 LootrCompat 以 ModList.isLoaded("lootr") 短路保护
-    compileOnly fg.deobf("curse.maven:lootr-361276:7263076")
+    // tcclib 用 devJar（official 映射）发布，直接引用即可，不要再 fg.deobf。
+    // 自本版起 tcclib 是「独立必需模组」，不再 jarJar 内嵌（mods.toml 里 mandatory=true）：
+    // jarJar 只能嵌一层，而 tcclib 自己内嵌 fusedcrit-core，再嵌就变成两层、内层不加载。
+    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
 
-    // JEI (optional, compile only) - 用于显示饰品进化路径与崩坏结晶合成
+    // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
+    // 这里只需要编译期类型与 dev 运行期 classpath，因此不再 jarJar、也不再在 mods.toml 里声明。
+    implementation fg.deobf("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") {
+        transitive = false
+    }
+    // CurioVariantItem 的父类实现了 ICurioItem，编译期需要 Curios 类型
+    implementation fg.deobf("maven.modrinth:curios:${curios_version}")
+    // 枪型判定与属性来源
+    implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
+    implementation fg.deobf("curse.maven:taczattributeadd-1393583:${taa_file}")
+
+    // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
+    // API 走 compileOnly，dev 运行时用完整 jar；写法与坐标与 xlvergilbaubles 完全一致。
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-    // runtime 提供完整 JEI，便于开发环境测试；发布时不打包
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
-    // Mixin annotation processor for refmap generation
+    // Mixin 注解处理器：生成 tcc.refmap.json（official 名 → SRG 名映射表）。
+    // dev 环境靠它把被混入方（Curios 等发布的）refmap 里的 SRG 名反查到 official 名。
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    // MixinExtras for @WrapOperation (从 Maven Central 拉取，非 JitPack)
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
-    compileOnly("io.github.llamalad7:mixinextras-forge:0.5.3")
-
-    // For more info:
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+    // MixinExtras：当前 tcc 还没有自己的 mixin 类，先与 xlvergilbaubles 保持同一套接线，
+    // 避免将来加 @WrapOperation 等注解时缺类。坐标照 xlvb（0.5.3）。
+    // 注意：implementation 只作用于 dev 类路径，发布 jar 不带它；真机由 Forge 自带的
+    // MixinExtras 提供（版本较老）。所以真要用 MixinExtras API 时，必须 jarJar 内嵌
+    // 或改成 compileOnly（xlvb 的做法），否则 dev 能跑、真机 NoSuchMethodError。
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.3'
+    implementation 'io.github.llamalad7:mixinextras-forge:0.5.3'
 }
 
+// Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致（都是 tcc）。
+// mixin 按配置名原样去类路径找资源，写错只会静默不加载，不报错。
 mixin {
     add sourceSets.main, 'tcc.refmap.json'
-    config 'tcc.mixins.json'
+    config 'META-INF/tcc.mixins.json'
 }
 
-// This block of code expands all declared replace properties in the specified resource targets.
-// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
-// When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
-// See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
-tasks.named('processResources', ProcessResources).configure {
-    var replaceProperties = [
-            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
-            forge_version: forge_version, forge_version_range: forge_version_range,
-            loader_version_range: loader_version_range,
-            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
-            mod_authors: mod_authors, mod_description: mod_description,
-    ]
-    inputs.properties replaceProperties
-
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
-        expand replaceProperties + [project: project]
-    }
-    
-    // Set duplicates strategy to include to handle duplicate resources
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+// 源码/注释含中文，统一 UTF-8（Windows 默认 GBK 会让 javac 报 unmappable character）
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
 
-// Example for how to get properties into the manifest for reading at runtime.
-tasks.named('jar', Jar).configure {
-    // 纯模组 jar 只是中间产物（reobf / jarJar 的输入），改落到 build/jar-plain，
-    // build/libs 里只保留 jarJar 产出的、含内嵌 fusedcrit-core 的那一个 jar。
-    destinationDirectory = layout.buildDirectory.dir('jar-plain')
+// mods.toml / pack.mcmeta 里的 ${mod_id} 等由 Gradle expand 替换（与 scaffold 的 {{}} 不冲突）。
+def replaceProperties = [
+    minecraft_version: minecraft_version, forge_version: forge_version,
+    minecraft_version_range: minecraft_version_range,
+    forge_version_range: forge_version_range,
+    loader_version_range: loader_version_range,
+    mod_id: mod_id, mod_name: mod_name, mod_license: mod_license,
+    mod_version: mod_version, mod_authors: mod_authors, mod_description: mod_description,
+]
+
+processResources {
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand replaceProperties }
+}
+
+jar {
     manifest {
         attributes([
-                'Specification-Title'     : mod_id,
-                'Specification-Vendor'    : mod_authors,
-                'Specification-Version'   : '1', // We are version 1 of ourselves
-                'Implementation-Title'    : project.name,
-                'Implementation-Version'  : project.jar.archiveVersion,
-                'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+            "Specification-Title": mod_id,
+            "Implementation-Version": project.version,
+            // 与 mixin { config } 里的配置名逐字一致
+            "MixinConfigs": "META-INF/tcc.mixins.json",
         ])
     }
-
-    // This is the preferred method to reobfuscate your jar file
     finalizedBy 'reobfJar'
 }
 
-// However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing:
-// tasks.named('publish').configure {
-//     dependsOn 'reobfJar'
-// }
-
-// Example configuration to allow publishing using the maven-publish plugin
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            // 发布 jarJar 产物：它才是含内嵌 fusedcrit-core、玩家直接可用的完整 jar。
-            // 注意 publishing 作用域内裸写 jarJar 会解析到 FG6 的 jarJar 扩展，必须显式取任务。
-            artifact tasks.named('jarJar')
-        }
-    }
-    repositories {
-        maven {
-            url "file://${project.projectDir}/mcmodsrepo"
-        }
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
-
-// ── jarJar：把 fusedcrit-core 内嵌进出口 jar ──────────────────────────────────
-// 出货产物是 build/libs/tcc-<version>.jar（jarJar 输出，含 META-INF/jarjar/ 与
-// META-INF/jarjar/metadata.json）；纯模组 jar 改名 tcc-<version>-plain.jar，两者不撞名。
-// manifest 由 FG6 的 InheritManifest 从 jar 任务继承（含 MixinConfigs）。
-jarJar.enable()
-
-tasks.named('jarJar') {
-    archiveClassifier = ''
-    finalizedBy 'reobfJarJar'
-}
-
-tasks.withType(GenerateModuleMetadata) {
-    enabled = false
-}
-// ─── 每次构建前清空编译输出，杜绝“源码已删除、.class 残留”被打进发布包 ───────────────
-// 事故记录（1.5.5 / 1.5.6，1.21.1）：增量构建把 build/classes/java/main 里残留的
-// com/xlxyvergil/tcc/dev/DevAbsorptionSelfTest.class 打进了发布 jar；该类带
-// @EventBusSubscriber(modid = "tcc")，在 ServerStartedEvent 里跑完自检后调用
-// MinecraftServer.halt(false)，表现为“进存档永远停在加载界面、日志里服务器启动约 1.5 秒后
-// 干净地 Stopping server、无任何异常与崩溃报告”。
-// 因此：每次构建先清空编译输出目录并强制全量重编译（跳过 up-to-date 与 build cache），
-// 让“jar 里到底有什么”完全由当前源码决定，而不是由上一轮的残留决定。
-tasks.withType(JavaCompile).configureEach { compileTask ->
-    options.incremental = false
-    outputs.upToDateWhen { false }
-    outputs.cacheIf { false }
-    // 只用 java.io.File 的删除，不引用 Project/脚本对象，保证 configuration cache 可序列化
-    def outDirProvider = compileTask.destinationDirectory
-    compileTask.doFirst {
-        File outDir = outDirProvider.get().asFile
-        if (outDir.exists() && !outDir.deleteDir()) {
-            throw new GradleException("无法清空编译输出目录: " + outDir)
-        }
-    }
-}
+// ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「tcclib 是独立必需模组」）────────────
+// jarJar 只能嵌一层（Forge 的 JarSelector / 依赖定位器只处理顶层 mod 的内嵌清单），
+// tcclib 自己还要内嵌 fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
+// 因此这里没有 jarJar.enable()，jar 直接落在 build/libs，reobf 后就是唯一可发布产物。

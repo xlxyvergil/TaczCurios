@@ -11,14 +11,15 @@ import java.util.function.Supplier;
 
 /**
  * 客户端 → 服务端：购买购物车里的商品。
- * <p>只传「目录下标 + 数量」，价格与物品一律由服务端按 {@code TccShopCatalog} 重新查表，
- * 客户端改数字也买不到便宜货。
+ *
+ * <p>只传「目录下标 + 数量」，价格与物品一律由服务端按 {@link TccShopCatalog} 重新查表，
+ * 客户端改数字也买不到便宜货。</p>
  */
 public record ShopBuyC2SPacket(List<Line> lines) {
 
     /**
      * 单行数量上限：纯粹是玩法层面的夹紧（正常交易到不了这个数），
-     * 和包体积无关——每行只有 index(1B) + count(2B)，37 行一共一百多字节。
+     * 和包体积无关 —— 每行只有 index + count 两个 varint，37 行一共一百多字节。
      */
     public static final int MAX_COUNT_PER_LINE = 9999;
 

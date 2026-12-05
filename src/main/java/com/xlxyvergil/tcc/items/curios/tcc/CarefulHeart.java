@@ -1,96 +1,116 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
-public class CarefulHeart extends TccCurioItem {
-    // 属性修饰符UUID - 用于唯一标识这些修饰符
-    private static final UUID LAUNCHER_DAMAGE_UUID = UUID.fromString("81343572-fe9a-4cf2-bdf9-253af5a153c1");
-    private static final UUID EXPLOSION_DAMAGE_UUID = UUID.fromString("2fd98843-cf54-4ca7-949d-e8d50e295c86");
-    private static final UUID EXPLOSION_RADIUS_UUID = UUID.fromString("e966cd29-d1c2-4770-a422-0f71c2ef4409");
-    private static final UUID EXPLOSION_ENABLED_UUID = UUID.fromString("248f06a5-5144-4770-b56a-6d830ade21b9");
-    
-    // 修饰符名称
-    private static final String LAUNCHER_DAMAGE_NAME = "tcc.careful_heart.launcher_damage";
-    private static final String EXPLOSION_DAMAGE_NAME = "tcc.careful_heart.explosion_damage";
-    private static final String EXPLOSION_RADIUS_NAME = "tcc.careful_heart.explosion_radius";
-    private static final String EXPLOSION_ENABLED_NAME = "tcc.careful_heart.explosion_enabled";
-    
-    public CarefulHeart(Properties properties) {
-        super(properties);
+/**
+ * 宿主物品 {@code careful_heart}：合并掉 1 个旧 id（{@code careful_heart}）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <ul>
+ *   <li>{@code careful_heart} / minecraft:epic / RPG+MG / {@code CarefulHeart}</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：{@code BULLET_GUNDAMAGE_LAUNCHER}（重型武器伤害）、
+ * {@code EXPLOSION_DAMAGE}（爆炸伤害）、{@code EXPLOSION_RADIUS}（爆炸范围）与
+ * {@code EXPLOSION_ENABLED}（爆炸启用阈值）均为 <b>{@code ADDITION}</b>。
+ * 前三条随融合等级缩放；{@code EXPLOSION_ENABLED} 是开关/阈值型属性，
+ * 按旧实现<b>直接取配置原值、不乘融合等级</b>（与 {@code BlazeStorm} 同口径）。</p>
+ *
+ * <p><b>有意变更</b>：旧实现把四条声明包在 {@code matchesRestriction} 里，不满足时直接 return
+ * 且不 remove；现在恒声明，条件不满足由 {@code gated(...)} 传中性值 0.0
+ * （收集模式下 {@code AttributeHelper.removeModifier} 是空操作）。
+ * RPG+MG 枪型守卫由基类按 profile 判定。旧类无 {@code @SubscribeEvent}。
+ * tooltip 只展示三条可命名百分比属性，{@code EXPLOSION_ENABLED} 是阈值不展示（与旧类一致）。</p>
+ */
+public class CarefulHeart extends TccVariantCurioItem {
+
+    public CarefulHeart(Item.Properties properties) {
+        super(properties, "careful_heart");
     }
-    
-    @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        if (matchesRestriction(livingEntity)) {
-            double launcherDamageBoost = FusionData.from(stack).getActualValue(
-                    TaczCuriosConfig.COMMON.carefulHeartLauncherDamageBoost.get());
-            double explosionDamageBoost = FusionData.from(stack).getActualValue(
-                    TaczCuriosConfig.COMMON.carefulHeartExplosionDamageBoost.get());
-            double explosionRadiusBoost = FusionData.from(stack).getActualValue(
-                    TaczCuriosConfig.COMMON.carefulHeartExplosionRadiusBoost.get());
-            double explosionEnabled = TaczCuriosConfig.COMMON.carefulHeartExplosionEnabled.get();
 
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, launcherDamageBoost, LAUNCHER_DAMAGE_UUID, LAUNCHER_DAMAGE_NAME, AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.EXPLOSION_DAMAGE, explosionDamageBoost, EXPLOSION_DAMAGE_UUID, EXPLOSION_DAMAGE_NAME, AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.EXPLOSION_RADIUS, explosionRadiusBoost, EXPLOSION_RADIUS_UUID, EXPLOSION_RADIUS_NAME, AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.EXPLOSION_ENABLED, explosionEnabled, EXPLOSION_ENABLED_UUID, EXPLOSION_ENABLED_NAME, AttributeModifier.Operation.ADDITION);
+    @Override
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                            VariantDefinition definition, TccVariantProfile profile) {
+        String variantId = profile.variantId();
+        FusionData data = FusionData.from(stack);
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER,
+                gated(entity, profile, data.getActualValue(TccConfig.CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST.get())),
+                uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER),
+                "tcc." + variantId + ".launcher_damage",
+                AttributeModifier.Operation.ADDITION);
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.EXPLOSION_DAMAGE,
+                gated(entity, profile, data.getActualValue(TccConfig.CAREFUL_HEART_EXPLOSION_DAMAGE_BOOST.get())),
+                uuidFor(variantId, AttributeHelper.EXPLOSION_DAMAGE),
+                "tcc." + variantId + ".explosion_damage",
+                AttributeModifier.Operation.ADDITION);
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.EXPLOSION_RADIUS,
+                gated(entity, profile, data.getActualValue(TccConfig.CAREFUL_HEART_EXPLOSION_RADIUS_BOOST.get())),
+                uuidFor(variantId, AttributeHelper.EXPLOSION_RADIUS),
+                "tcc." + variantId + ".explosion_radius",
+                AttributeModifier.Operation.ADDITION);
+
+        // 阈值型属性：不随融合等级缩放，直接取配置原值
+        AttributeHelper.applyModifier(entity, AttributeHelper.EXPLOSION_ENABLED,
+                gated(entity, profile, TccConfig.CAREFUL_HEART_EXPLOSION_ENABLED.get()),
+                uuidFor(variantId, AttributeHelper.EXPLOSION_ENABLED),
+                "tcc." + variantId + ".explosion_enabled",
+                AttributeModifier.Operation.ADDITION);
+    }
+
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (String variantId : this.variantIds()) {
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER,
+                    uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER));
+            AttributeHelper.removeModifier(entity, AttributeHelper.EXPLOSION_DAMAGE,
+                    uuidFor(variantId, AttributeHelper.EXPLOSION_DAMAGE));
+            AttributeHelper.removeModifier(entity, AttributeHelper.EXPLOSION_RADIUS,
+                    uuidFor(variantId, AttributeHelper.EXPLOSION_RADIUS));
+            AttributeHelper.removeModifier(entity, AttributeHelper.EXPLOSION_ENABLED,
+                    uuidFor(variantId, AttributeHelper.EXPLOSION_ENABLED));
         }
     }
-    
-    @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, LAUNCHER_DAMAGE_UUID);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.EXPLOSION_DAMAGE, EXPLOSION_DAMAGE_UUID);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.EXPLOSION_RADIUS, EXPLOSION_RADIUS_UUID);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.EXPLOSION_ENABLED, EXPLOSION_ENABLED_UUID);
-    }
 
     @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("rpg", "mg");
-    }
-    
-
-    
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                         List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        FusionData data = FusionData.from(stack);
 
         tooltip.add(Component.literal(""));
 
-        double launcherDamageBoost = FusionData.from(stack).getActualValue(
-                TaczCuriosConfig.COMMON.carefulHeartLauncherDamageBoost.get()) * 100;
-        double explosionDamageBoost = FusionData.from(stack).getActualValue(
-                TaczCuriosConfig.COMMON.carefulHeartExplosionDamageBoost.get()) * 100;
-        double explosionRadiusBoost = FusionData.from(stack).getActualValue(
-                TaczCuriosConfig.COMMON.carefulHeartExplosionRadiusBoost.get()) * 100;
-        tooltip.add(formatModifierTooltip(launcherDamageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.getDescriptionId()))
-            .withStyle(ChatFormatting.WHITE));
-        tooltip.add(formatModifierTooltip(explosionDamageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.EXPLOSION_DAMAGE.getDescriptionId()))
-            .withStyle(ChatFormatting.WHITE));
-        tooltip.add(formatModifierTooltip(explosionRadiusBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.EXPLOSION_RADIUS.getDescriptionId()))
-            .withStyle(ChatFormatting.WHITE));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(
+                        data.getActualValue(TccConfig.CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST.get()) * 100, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.getDescriptionId()))
+                .withStyle(ChatFormatting.WHITE));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(
+                        data.getActualValue(TccConfig.CAREFUL_HEART_EXPLOSION_DAMAGE_BOOST.get()) * 100, "%.0f%%",
+                        Component.translatable(AttributeHelper.EXPLOSION_DAMAGE.getDescriptionId()))
+                .withStyle(ChatFormatting.WHITE));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(
+                        data.getActualValue(TccConfig.CAREFUL_HEART_EXPLOSION_RADIUS_BOOST.get()) * 100, "%.0f%%",
+                        Component.translatable(AttributeHelper.EXPLOSION_RADIUS.getDescriptionId()))
+                .withStyle(ChatFormatting.WHITE));
 
         tooltip.add(Component.literal(""));
-
     }
-
 }

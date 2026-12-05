@@ -1,98 +1,123 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
-public class HeavyCaliberTag extends TccCurioItem {
-    // 属性修饰符UUID - 用于唯一标识这些修饰
-    private static final UUID[] DAMAGE_UUIDS = {
-        UUID.fromString("0de3ed5d-9cb1-4c22-8bd1-c9b68ac13e9f"),
-        UUID.fromString("86c52112-49e1-4d80-84b1-5a327ffbc971"),
-        UUID.fromString("216b141e-17b3-44f0-a03c-ddfc5758a15e"),
-        UUID.fromString("7df0af83-2c3e-4680-b17f-4c37dc55dea8"),
-        UUID.fromString("006a5e24-258e-487f-9301-dfb07c08caa3")
-    };
-    
-    // 修饰符名
-    private static final String[] DAMAGE_NAMES = {
-        "tcc.heavy_caliber.rifle_damage",
-        "tcc.heavy_caliber.sniper_damage",
-        "tcc.heavy_caliber.smg_damage",
-        "tcc.heavy_caliber.lmg_damage",
-        "tcc.heavy_caliber.launcher_damage"
-    };
-    
-    private static final UUID INACCURACY_UUID = UUID.fromString("4a8f7c31-22d9-4b74-8c5d-1a9e6f0b3d2e");
-    private static final String INACCURACY_NAME = "tcc.heavy_caliber.inaccuracy";
-    
-    public HeavyCaliberTag(Properties properties) {
-        super(properties);
+/**
+ * 宿主物品 {@code heavy_caliber_tag}：合并掉 1 个变体。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <ul>
+ *   <li>{@code heavy_caliber_tag} / minecraft:rare / FIVE</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：5 条枪型专属子弹伤害（{@code BULLET_GUNDAMAGE_RIFLE / SNIPER / SMG / LMG / LAUNCHER}）
+ * 与 {@code INACCURACY}，全部 {@code ADDITION}。旧实现只在枪型限制成立时声明（不成立走
+ * {@code removeModifiers}）；新框架下收集模式无法撤销，因此改为<b>恒声明 6 条</b>，
+ * 枪型不满足时由 {@code gated(...)} 给中性值 {@code 0.0D}。</p>
+ */
+public class HeavyCaliberTag extends TccVariantCurioItem {
+
+    public HeavyCaliberTag(Item.Properties properties) {
+        super(properties, "heavy_caliber_tag");
     }
-    
+
     @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        double damageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.heavyCaliberTagDamageBoost.get());
-        double inaccuracyBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.heavyCaliberTagInaccuracyBoost.get());
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                           VariantDefinition definition, TccVariantProfile profile) {
+        String variantId = profile.variantId();
+        double damageBoost = FusionData.from(stack)
+                .getActualValue(TccConfig.HEAVY_CALIBER_TAG_DAMAGE_BOOST.get());
+        double inaccuracyBoost = FusionData.from(stack)
+                .getActualValue(TccConfig.HEAVY_CALIBER_TAG_INACCURACY_BOOST.get());
 
-        // 枪械伤害加成只在主手持有对应武器类型时生效；切换武器时由 GunSwitchEventHandler 触发 refreshEffects 重新评估
-        if (matchesRestriction(livingEntity)) {
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, damageBoost, DAMAGE_UUIDS[0], DAMAGE_NAMES[0], AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, damageBoost, DAMAGE_UUIDS[1], DAMAGE_NAMES[1], AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SMG, damageBoost, DAMAGE_UUIDS[2], DAMAGE_NAMES[2], AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LMG, damageBoost, DAMAGE_UUIDS[3], DAMAGE_NAMES[3], AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, damageBoost, DAMAGE_UUIDS[4], DAMAGE_NAMES[4], AttributeModifier.Operation.ADDITION);
+        applyGunDamage(entity, profile, variantId, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, damageBoost, "rifle_damage");
+        applyGunDamage(entity, profile, variantId, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, damageBoost, "sniper_damage");
+        applyGunDamage(entity, profile, variantId, AttributeHelper.BULLET_GUNDAMAGE_SMG, damageBoost, "smg_damage");
+        applyGunDamage(entity, profile, variantId, AttributeHelper.BULLET_GUNDAMAGE_LMG, damageBoost, "lmg_damage");
+        applyGunDamage(entity, profile, variantId, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, damageBoost, "launcher_damage");
 
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.INACCURACY, inaccuracyBoost, INACCURACY_UUID, INACCURACY_NAME, AttributeModifier.Operation.ADDITION);
+        AttributeHelper.applyModifier(entity, AttributeHelper.INACCURACY,
+                gated(entity, profile, inaccuracyBoost),
+                uuidFor(variantId, AttributeHelper.INACCURACY),
+                "tcc." + variantId + ".inaccuracy",
+                AttributeModifier.Operation.ADDITION);
+    }
+
+    /** 5 条伤害加成的单一写法：属性不同、数值与修饰符名按枪型区分。 */
+    private static void applyGunDamage(LivingEntity entity, TccVariantProfile profile, String variantId,
+                                       Attribute attribute, double value, String modifierName) {
+        AttributeHelper.applyModifier(entity, attribute,
+                gated(entity, profile, value),
+                uuidFor(variantId, attribute),
+                "tcc." + variantId + "." + modifierName,
+                AttributeModifier.Operation.ADDITION);
+    }
+
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (String variantId : this.variantIds()) {
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_RIFLE,
+                    uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_RIFLE));
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_SNIPER,
+                    uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_SNIPER));
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_SMG,
+                    uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_SMG));
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_LMG,
+                    uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_LMG));
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER,
+                    uuidFor(variantId, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER));
+            AttributeHelper.removeModifier(entity, AttributeHelper.INACCURACY,
+                    uuidFor(variantId, AttributeHelper.INACCURACY));
         }
     }
-    
-    @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, DAMAGE_UUIDS[0]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, DAMAGE_UUIDS[1]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SMG, DAMAGE_UUIDS[2]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LMG, DAMAGE_UUIDS[3]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, DAMAGE_UUIDS[4]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.INACCURACY, INACCURACY_UUID);
-    }
-    
 
     @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("rifle", "sniper", "smg", "mg", "rpg");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        FusionData fusion = FusionData.from(stack);
+        double damageBoost = fusion.getActualValue(TccConfig.HEAVY_CALIBER_TAG_DAMAGE_BOOST.get()) * 100;
+        double inaccuracyBoost = fusion.getActualValue(TccConfig.HEAVY_CALIBER_TAG_INACCURACY_BOOST.get()) * 100;
 
         tooltip.add(Component.literal(""));
 
-        double damageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.heavyCaliberTagDamageBoost.get() ) * 100;
-        double inaccuracyBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.heavyCaliberTagInaccuracyBoost.get() ) * 100;
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%", Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_RIFLE.getDescriptionId())).withStyle(ChatFormatting.GOLD));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%", Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SNIPER.getDescriptionId())).withStyle(ChatFormatting.GOLD));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%", Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SMG.getDescriptionId())).withStyle(ChatFormatting.GOLD));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%", Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LMG.getDescriptionId())).withStyle(ChatFormatting.GOLD));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%", Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.getDescriptionId())).withStyle(ChatFormatting.GOLD));
-        tooltip.add(formatModifierTooltip(inaccuracyBoost, "%.0f%%", Component.translatable(AttributeHelper.INACCURACY.getDescriptionId())).withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(damageBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_RIFLE.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(damageBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SNIPER.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(damageBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SMG.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(damageBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LMG.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(damageBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(inaccuracyBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.INACCURACY.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
 
         tooltip.add(Component.literal(""));
-
     }
 
 }

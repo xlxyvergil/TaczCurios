@@ -1,0 +1,8 @@
+{
+  "series": "burst_reload",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.burst_reload",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/burst_reload",
+  "modelPredicateValue": 1.0
+}
