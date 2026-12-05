@@ -1,0 +1,8 @@
+{
+  "series": "tandem_magazine",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.tandem_magazine",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/tandem_magazine",
+  "modelPredicateValue": 1.0
+}

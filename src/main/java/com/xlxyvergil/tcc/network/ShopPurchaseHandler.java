@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +16,12 @@ import java.util.TreeMap;
 
 /**
  * 服务端购买事务：校验 → 算总价 → 数货币 → 模拟背包容量 → 扣货币 → 发货。
+ *
  * <p>全程在同一 tick 内完成。扣货币一定发生在发货之前，且扣货币只会让背包更空，
- * 因此「模拟时放得下」在扣货币之后依然成立；不会出现扣了货币却发不出货的情况。
+ * 因此「模拟时放得下」在扣货之后依然成立；不会出现扣了货币却发不出货的情况。</p>
+ *
+ * <p>商品栈由 {@link TccShopEntry#stack(int)} 出（饰品走 {@code VariantStacks.of(host, variantId)}），
+ * 数量按行叠加；饰品 {@code stacksTo(1)}，所以多件会各占一格，容量模拟已按此计算。</p>
  */
 public final class ShopPurchaseHandler {
 
@@ -71,7 +74,7 @@ public final class ShopPurchaseHandler {
         List<ItemStack> results = new ArrayList<>(merged.size());
         for (Map.Entry<Integer, Integer> entry : merged.entrySet()) {
             TccShopEntry shopEntry = TccShopCatalog.entries().get(entry.getKey());
-            results.add(new ItemStack(shopEntry.item(), entry.getValue()));
+            results.add(shopEntry.stack(entry.getValue()));
         }
 
         if (!canFit(player, results)) {
@@ -87,9 +90,9 @@ public final class ShopPurchaseHandler {
         player.containerMenu.broadcastChanges();
         inventory.setChanged();
 
-        player.displayClientMessage(
-                Component.translatable("tcc.shop.bought", totalCost, ShopCurrency.name()), true);
-        PacketDistributor.sendToPlayer(player, new ShopResultS2CPacket(true));
+        player.displayClientMessage(Component.translatable("tcc.shop.bought", totalCost, ShopCurrency.name()),
+                true);
+        NetworkHandler.sendShopResult(player);
     }
 
     private static void fail(ServerPlayer player, Component message) {

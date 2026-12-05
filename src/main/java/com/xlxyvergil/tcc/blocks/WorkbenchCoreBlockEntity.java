@@ -13,4 +13,6 @@ public class WorkbenchCoreBlockEntity extends BlockEntity {
     public WorkbenchCoreBlockEntity(BlockPos pos, BlockState state) {
         super(TccBlockEntities.TESHIN_WORKBENCH.get(), pos, state);
     }
+
+    // 1.21.1 的渲染包围盒不再由 BlockEntity 暴露，改由渲染器（SpinningCoreRenderer#getRenderBoundingBox）提供。
 }

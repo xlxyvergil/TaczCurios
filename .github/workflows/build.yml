@@ -36,8 +36,8 @@ jobs:
           mc_version=$(grep -E '^minecraft_version=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]')
           # 出货文件名全流程统一为 <mod_id>-<mod_version>-<mc_version>.jar，
           # 分隔符必须是 "-"，不要用 "+"（GitHub 附件 / Modrinth / CurseForge 名称都取这个名字）。
-          echo "jar_expected=${mod_id}-${mod_version}-${mc_version}.jar" >> "$GITHUB_OUTPUT"
-          echo "resolved ${mod_id}-${mod_version}-${mc_version}.jar"
+          echo "jar_expected=${mod_id}-${mod_version}.jar" >> "$GITHUB_OUTPUT"
+          echo "resolved ${mod_id}-${mod_version}.jar"
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -187,6 +187,7 @@ jobs:
       # 未配置 Secrets/Variables 时自动跳过，不影响 GitHub Release。
       - name: Upload to Modrinth
         id: modrinth
+        if: false
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}

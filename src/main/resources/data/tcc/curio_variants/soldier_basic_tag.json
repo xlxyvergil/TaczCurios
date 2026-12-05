@@ -1,0 +1,8 @@
+{
+  "series": "soldier_basic_tag",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.soldier_basic_tag",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/soldier_basic_tag",
+  "modelPredicateValue": 1.0
+}

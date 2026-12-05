@@ -1,89 +1,109 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
-import com.xlxyvergil.tcc.util.GunTypeChecker;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.gun.TaczCache;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-import net.minecraft.resources.ResourceLocation;
-import com.xlxyvergil.tcc.TaczCurios;
-public class Chamber extends TccCurioItem {
-    // 属性修饰符UUID - 用于唯一标识修饰符
-    private static final ResourceLocation DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "chamber_0d407ca4_f2ed");
-    
-    // 修饰符名称
-    
-    public Chamber(Properties properties) {
-        super(properties);
-    }
-    
-    @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        boolean shouldApply = matchesRestriction(livingEntity) && GunTypeChecker.isHoldingGunWithFullMagazine(livingEntity);
+/**
+ * 宿主物品 {@code chamber}：合并掉 2 个变体（chamber / chamber_prime）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <ul>
+ *   <li>{@code chamber} / minecraft:rare / sniper</li>
+ *   <li>{@code chamber_prime} / minecraft:epic / sniper</li>
+ * </ul>
+ *
+ * <p><b>本宿主不声明任何实体属性</b>：狙击枪伤害加成改为「命中结算时现场判定、直接改这一次伤害」，
+ * 见 {@code com.xlxyvergil.tcc.event.TccGunEvents}。原因与等价性：</p>
+ * <ul>
+ *   <li>旧写法是 {@code BULLET_GUNDAMAGE} 的 {@code MULTIPLY_BASE}（基础值 1.0）→ 伤害 ×(1 + 加成)，
+ *       但它必须靠「主手是狙击枪且弹匣已满」的<b>每 tick 声明</b>来开关，而「弹匣已满」在命中/换弹的
+ *       任何瞬间都会被打破，于是加成的实际生效时机和「这一发是不是从满匣打出去的」并不对应；</li>
+ *   <li>新写法在开火时记「这一发是否来自满匣」（TACZ 扣弹前的 {@code GunFireEvent}），在命中时按
+ *       当时的佩戴物与融合等级结算，语义就是「满匣打出的那一发，伤害 ×(1 + 加成)」。</li>
+ * </ul>
+ */
+public class Chamber extends TccVariantCurioItem {
 
-        if (shouldApply) {
-            double damageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.chamberSniperDamageBoost.get());
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE, damageBoost, DAMAGE_ID, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        } else {
-            AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE, DAMAGE_ID);
-        }
-
+    public Chamber(Item.Properties properties) {
+        super(properties, "chamber", "chamber_prime");
     }
+
+    /**
+     * 该变体的狙击枪伤害加成基础值（0 级）。
+     *
+     * <p>不再是属性声明的一部分，而是 {@code TccGunEvents} 在命中结算时读取的等级参数：
+     * 调用方会再套一层 {@code FusionData#getActualValue}。公开是刻意的——结算点在事件包里，
+     * 变体 → 配置键的映射只有这一份，不复制第二套。</p>
+     */
+    public static double sniperDamageBoost(String variantId) {
+        return "chamber_prime".equals(variantId)
+                ? TccConfig.CHAMBER_PRIME_SNIPER_DAMAGE_BOOST.get()
+                : TccConfig.CHAMBER_SNIPER_DAMAGE_BOOST.get();
+    }
+
+    // ---------------------------------------------------------------- 不再声明属性
+
+    /*
+     * 这里原先是 declareProfileModifiers：声明 BULLET_GUNDAMAGE 的 MULTIPLY_BASE，
+     * 条件为「手持狙击枪且弹匣已满」，不满足时由 gated(...) 传中性值 0。
+     *
+     * 已整体删除。因为父类的声明通道是「先收集、再施加」，不声明等于保留上一次的值，
+     * 而本宿主现在<b>一次都不声明</b> BULLET_GUNDAMAGE，所以也不需要在收集通道里写中性值——
+     * 保持默认空实现即可（见 TccVariantCurioItem#declareProfileModifiers 的默认实现）。
+     * 数值现在由命中事件改写这一次伤害，属性面板里不再出现这条加成。
+     */
 
     /** TACZ 缓存刷新是副作用，不能出现在声明里。 */
     @Override
-    protected void applySideEffects(LivingEntity livingEntity, ItemStack stack) {
-        updateTaczCache(livingEntity);
+    protected void applySideEffects(LivingEntity entity, ItemStack stack) {
+        super.applySideEffects(entity, stack);
+        updateTaczCache(entity);
+    }
+
+    /*
+     * 这里原先是 removeVariantModifiers：摘下时移除 chamber / chamber_prime 两个 BULLET_GUNDAMAGE
+     * 修饰符再刷 TACZ 缓存。现在没有声明就不会有残留，摘除是无意义的空操作，已删除；
+     * 缓存刷新仍由 applySideEffects 在装备/更新路径上完成。
+     */
+
+    /** TACZ 缓存刷新是副作用，不能出现在声明里；统一走 tcclib 的三级兜底出口（主手→副手→空栈）。 */
+    private static void updateTaczCache(LivingEntity entity) {
+        TaczCache.refreshHands(entity);
     }
 
     @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE, DAMAGE_ID);
-        updateTaczCache(livingEntity);
-    }
-
-    private void updateTaczCache(LivingEntity livingEntity) {
-        ItemStack mainHandItem = livingEntity.getMainHandItem();
-        if (mainHandItem.getItem() instanceof IGun) {
-            AttachmentPropertyManager.postChangeEvent(livingEntity, mainHandItem);
-        }
-    }
-
-    @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("sniper");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        Level level = context.level();
-        super.appendHoverText(stack, context, tooltip, flag);
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        String variantId = definition.id().getPath();
+        boolean prime = "chamber_prime".equals(variantId);
 
         tooltip.add(Component.literal(""));
 
-        double damageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.chamberSniperDamageBoost.get() ) * 100;
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId()))
-            .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("item.tcc.chamber.note").withStyle(ChatFormatting.GRAY));
+        // 数值由命中时判定，属性面板不再显示这条加成，所以这一行<b>不能</b>再用
+        // BaseCurioItem 的 formatModifierTooltip：那个助手渲染的是「属性修饰符」句式
+        // （「+39% 枪械伤害倍率」+ 属性名），会被读成「戴着就一直有这条属性加成」，
+        // 与现在的实现（命中瞬间按融合等级改这一次伤害）不符。改用专用键写清「哪一发、加多少」。
+        double damageBoost = FusionData.from(stack).getActualValue(sniperDamageBoost(variantId)) * 100;
+        String amount = String.format(java.util.Locale.ROOT, "%.0f", damageBoost);
+        tooltip.add(Component.translatable(prime ? "item.tcc.chamber_prime.hit_bonus" : "item.tcc.chamber.hit_bonus",
+                        amount)
+                .withStyle(prime ? ChatFormatting.WHITE : ChatFormatting.GOLD));
+        tooltip.add(Component.translatable(prime ? "item.tcc.chamber_prime.note" : "item.tcc.chamber.note")
+                .withStyle(ChatFormatting.GRAY));
 
         tooltip.add(Component.literal(""));
-
     }
-    
 }

@@ -1,0 +1,8 @@
+{
+  "series": "pistol_mastery",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.pistol_mastery",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/pistol_mastery",
+  "modelPredicateValue": 1.0
+}

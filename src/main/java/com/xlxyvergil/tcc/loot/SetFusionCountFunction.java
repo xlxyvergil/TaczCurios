@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
-import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
@@ -12,14 +11,22 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
+import java.util.List;
+
+/**
+ * 战利品函数 {@code tcc:set_fusion_count}：把生成的融合容器（FusionVessel）的内融核心数量
+ * 设为 [min, max] 区间内的随机值，供 {@link LootTableEventHandler} 在战利品池里挂载。
+ *
+ * <p>1.21.1 的战利品函数改用 {@link MapCodec} 序列化（旧版是 {@code Serializer} 内部类 +
+ * Gson 手工读写）；json 里的字段名保持 {@code min} / {@code max} 不变，数据包无需改写。</p>
+ */
 public class SetFusionCountFunction extends LootItemConditionalFunction {
 
-    public static final MapCodec<SetFusionCountFunction> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> commonFields(instance)
-                    .and(instance.group(
-                            Codec.INT.fieldOf("min").forGetter(f -> f.minCount),
-                            Codec.INT.fieldOf("max").forGetter(f -> f.maxCount)))
-                    .apply(instance, SetFusionCountFunction::new));
+    public static final MapCodec<SetFusionCountFunction> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            commonFields(instance).and(instance.group(
+                    Codec.INT.fieldOf("min").forGetter(function -> function.minCount),
+                    Codec.INT.fieldOf("max").forGetter(function -> function.maxCount)
+            )).apply(instance, SetFusionCountFunction::new));
 
     private final int minCount;
     private final int maxCount;

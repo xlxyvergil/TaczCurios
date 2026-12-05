@@ -1,0 +1,8 @@
+{
+  "series": "overloaded_magazine",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.overloaded_magazine",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/overloaded_magazine",
+  "modelPredicateValue": 1.0
+}

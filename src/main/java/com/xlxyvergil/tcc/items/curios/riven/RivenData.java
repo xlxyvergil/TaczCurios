@@ -1,9 +1,11 @@
 package com.xlxyvergil.tcc.items.curios.riven;
 
-import com.xlxyvergil.tcc.util.GunTypeChecker;
-import com.xlxyvergil.tcc.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.util.GunTypeChecker;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.variant.VariantNbt;
+import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.util.FusionData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -19,10 +21,20 @@ import java.util.Set;
 
 /**
  * 裂罅物品的 NBT 数据。
+ *
+ * <p><b>类型不再单独存 NBT</b>：裂罅已并入变体体系，类型（{@link RivenType}）的唯一来源是
+ * {@code tcc_variant} 变体 id —— {@code tcc:riven_pistol} … {@code tcc:riven_general}。
+ * 这里只保存词条池 / 布局 / 词条 / 循环次数 / 锁定掩码这些「变体之外」的数据。
+ * 旧存档没有 {@code tcc_variant} 时一律视为无效裂罅（{@link #from(ItemStack)} 返回 {@code null}），
+ * 不做任何兜底。</p>
  */
 public final class RivenData {
 
-    public static final String KEY_TYPE = "tcc_riven_type";
+    /** 变体 id 前缀（路径部分），完整 id 形如 {@code tcc:riven_pistol}。 */
+    public static final String VARIANT_PREFIX = "riven_";
+    /** 全部裂罅变体所属的系列 id。 */
+    public static final String SERIES_ID = "riven";
+
     public static final String KEY_POOL = "tcc_riven_pool";
     public static final String KEY_LAYOUT = "tcc_riven_layout";
     /** 负面词条下标，-1 表示没有。 */
@@ -49,16 +61,44 @@ public final class RivenData {
         this.lockMask = lockMask;
     }
 
+    /**
+     * 类型的唯一来源：变体 id。{@code tcc:riven_pistol} → {@link RivenType#PISTOL}。
+     *
+     * @param variantId 变体 id（带命名空间或不带都行）
+     * @return 无法解析成裂罅类型时返回 {@code null}（调用方按无效裂罅处理）
+     */
     @Nullable
-    public static RivenData from(ItemStack stack) {
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        if (!tag.contains(KEY_TYPE)) {
+    public static RivenType typeOfVariant(@Nullable String variantId) {
+        if (variantId == null) {
             return null;
         }
-        RivenType type = RivenType.byId(tag.getString(KEY_TYPE));
+        ResourceLocation id = ResourceLocation.tryParse(variantId);
+        if (id == null) {
+            return null;
+        }
+        String path = id.getPath();
+        if (!path.startsWith(VARIANT_PREFIX)) {
+            return null;
+        }
+        return RivenType.byId(path.substring(VARIANT_PREFIX.length()));
+    }
+
+    /** 该类型对应的变体 id（写入 {@code tcc_variant} 用）。 */
+    public static String variantIdFor(RivenType type) {
+        return Tcc.MODID + ":" + VARIANT_PREFIX + type.id();
+    }
+
+    @Nullable
+    public static RivenData from(ItemStack stack) {
+        VariantNbt variant = VariantNbt.read(stack);
+        if (variant == null) {
+            return null;
+        }
+        RivenType type = typeOfVariant(variant.variantId());
         if (type == null) {
             return null;
         }
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
         ResourceLocation poolId = ResourceLocation.tryParse(tag.getString(KEY_POOL));
         if (poolId == null) {
             poolId = ResourceLocation.fromNamespaceAndPath("tcc", type == RivenType.GENERAL ? "general" : "gun_" + type.id());
@@ -83,9 +123,12 @@ public final class RivenData {
                 tag.getInt(KEY_ROLLS), tag.getInt(KEY_LOCK));
     }
 
+    /**
+     * 写入词条数据。类型不写（类型由变体 id 表达，见类 javadoc），变体键由调用方用
+     * {@link VariantNbt#write(ItemStack)} 写。
+     */
     public void write(ItemStack stack) {
         ItemNbtHelper.updateTag(stack, tag -> {
-            tag.putString(KEY_TYPE, this.type.id());
             tag.putString(KEY_POOL, this.poolId.toString());
             tag.putString(KEY_LAYOUT, this.layout.id());
             tag.putInt(KEY_NEG, this.layout.negativeIndex());
@@ -97,12 +140,11 @@ public final class RivenData {
             tag.putInt(KEY_ROLLS, this.rolls);
             tag.putInt(KEY_LOCK, this.lockMask);
         });
-        stack.set(DataComponents.CUSTOM_NAME, this.displayName());
     }
 
+    /** 清掉词条数据；变体键属于变体体系，这里不动（要清变体用 {@link VariantNbt#clear(ItemStack)}）。 */
     public static void clear(ItemStack stack) {
         ItemNbtHelper.updateTag(stack, tag -> {
-            tag.remove(KEY_TYPE);
             tag.remove(KEY_POOL);
             tag.remove(KEY_LAYOUT);
             tag.remove(KEY_NEG);
@@ -111,7 +153,6 @@ public final class RivenData {
             tag.remove(KEY_LOCK);
             tag.remove(KEY_SEED);
         });
-        stack.remove(DataComponents.CUSTOM_NAME);
     }
 
     public RivenType type() {
@@ -193,7 +234,7 @@ public final class RivenData {
                 || GunTypeChecker.isHoldingValidGunType(entity, Set.of(this.type.id()));
     }
 
-    public List<Component> tooltipLines(@org.jetbrains.annotations.Nullable com.xlxyvergil.tcc.util.FusionData fusion) {
+    public List<Component> tooltipLines(@Nullable FusionData fusion) {
         List<Component> lines = new ArrayList<>();
         for (int index : displayOrder()) {
             RivenAffix affix = this.affixes.get(index);

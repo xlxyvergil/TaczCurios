@@ -10,37 +10,48 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 /**
- * 赤毒转换配方的序列化器（1.21.1：{@link MapCodec} + {@link StreamCodec}）。
- * {@code time} 缺省 40，且强制 &gt;= 1；{@code kuva} 必须 &gt;= 1。
+ * 赤毒转换配方的序列化器（1.21.1 形态：{@code codec()} + {@code streamCodec()}）。
+ *
+ * <p>1.21.1 的 {@code RecipeSerializer} 只有两个抽象方法：{@code MapCodec codec()} 与
+ * {@code StreamCodec<RegistryFriendlyByteBuf, T> streamCodec()}，旧的 fromJson/toNetwork 全部移除。
+ * {@code ingredient} 走原版 {@link Ingredient#CODEC_NONEMPTY}（物品、标签、数组三种写法都支持），
+ * {@code kuva} 与 {@code time} 在读完参数后统一校验，语义与原 fromJson 完全一致。</p>
  */
 public class KuvaConversionRecipeSerializer implements RecipeSerializer<KuvaConversionRecipe> {
 
-    private static final Codec<Integer> POSITIVE_INT = Codec.intRange(1, Integer.MAX_VALUE);
+    public static final MapCodec<KuvaConversionRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(KuvaConversionRecipe::ingredient),
+            Codec.INT.fieldOf("kuva").forGetter(KuvaConversionRecipe::kuva),
+            Codec.INT.optionalFieldOf("time", 40).forGetter(KuvaConversionRecipe::time)
+    ).apply(instance, KuvaConversionRecipeSerializer::create));
 
-    private final MapCodec<KuvaConversionRecipe> codec;
-    private final StreamCodec<RegistryFriendlyByteBuf, KuvaConversionRecipe> streamCodec;
+    public static final StreamCodec<RegistryFriendlyByteBuf, KuvaConversionRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                    Ingredient.CONTENTS_STREAM_CODEC, KuvaConversionRecipe::ingredient,
+                    ByteBufCodecs.VAR_INT, KuvaConversionRecipe::kuva,
+                    ByteBufCodecs.VAR_INT, KuvaConversionRecipe::time,
+                    KuvaConversionRecipeSerializer::create);
 
-    public KuvaConversionRecipeSerializer() {
-        this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                        Ingredient.MAP_CODEC_NONEMPTY.fieldOf("ingredient")
-                                .forGetter(KuvaConversionRecipe::ingredient),
-                        POSITIVE_INT.fieldOf("kuva").forGetter(KuvaConversionRecipe::kuva),
-                        POSITIVE_INT.optionalFieldOf("time", 40).forGetter(KuvaConversionRecipe::time))
-                .apply(instance, KuvaConversionRecipe::new));
-        this.streamCodec = StreamCodec.composite(
-                Ingredient.CONTENTS_STREAM_CODEC, KuvaConversionRecipe::ingredient,
-                ByteBufCodecs.VAR_INT, KuvaConversionRecipe::kuva,
-                ByteBufCodecs.VAR_INT, KuvaConversionRecipe::time,
-                KuvaConversionRecipe::new);
+    /**
+     * 从数据包读完参数后统一校验：材料不能为空、赤毒产量必须为正、时间至少 1 tick。
+     */
+    private static KuvaConversionRecipe create(Ingredient ingredient, int kuva, int time) {
+        if (ingredient.isEmpty()) {
+            throw new IllegalArgumentException("Kuva conversion recipe has an empty ingredient");
+        }
+        if (kuva <= 0) {
+            throw new IllegalArgumentException("Kuva conversion needs a positive kuva value, was " + kuva);
+        }
+        return new KuvaConversionRecipe(ingredient, kuva, Math.max(1, time));
     }
 
     @Override
     public MapCodec<KuvaConversionRecipe> codec() {
-        return this.codec;
+        return CODEC;
     }
 
     @Override
     public StreamCodec<RegistryFriendlyByteBuf, KuvaConversionRecipe> streamCodec() {
-        return this.streamCodec;
+        return STREAM_CODEC;
     }
 }

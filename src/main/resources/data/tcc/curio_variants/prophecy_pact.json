@@ -1,0 +1,8 @@
+{
+  "series": "prophecy_pact",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.prophecy_pact",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/prophecy_pact",
+  "modelPredicateValue": 1.0
+}

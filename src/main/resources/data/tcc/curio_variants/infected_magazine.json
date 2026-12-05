@@ -1,0 +1,8 @@
+{
+  "series": "infected_magazine",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.infected_magazine",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/infected_magazine",
+  "modelPredicateValue": 1.0
+}

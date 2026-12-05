@@ -1,0 +1,8 @@
+{
+  "series": "ripping_prime",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.ripping_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/ripping_prime",
+  "modelPredicateValue": 1.0
+}

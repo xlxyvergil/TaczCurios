@@ -1,7 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "tcc:item/gilded_infernal_chamber",
-    "layer1": "tcc:item/border_gilded"
-  }
-}

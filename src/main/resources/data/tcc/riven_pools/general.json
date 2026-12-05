@@ -17,8 +17,8 @@
     { "id": "movement_speed",       "attr": "minecraft:movement_speed",        "compute": "multiply_base", "sign": "positive", "buff": [0.018, 0.07], "debuff": [-0.018, -0.07], "chance": 0.20 },
     { "id": "flying_speed",         "attr": "minecraft:flying_speed",          "compute": "multiply_base", "sign": "positive", "buff": [0.018, 0.07], "debuff": [-0.018, -0.07], "chance": 0.08 },
     { "id": "swim_speed",           "attr": "neoforge:swim_speed",                "compute": "multiply_base", "sign": "positive", "buff": [0.018, 0.07], "debuff": [-0.018, -0.07], "chance": 0.08 },
-    { "id": "block_reach",          "attr": "neoforge:block_reach",               "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
-    { "id": "entity_reach",         "attr": "neoforge:entity_reach",              "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
-    { "id": "step_height",          "attr": "neoforge:step_height_addition",      "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.08 }
+    { "id": "block_reach",          "attr": "minecraft:player.block_interaction_range",               "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
+    { "id": "entity_reach",         "attr": "minecraft:player.entity_interaction_range",              "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.10 },
+    { "id": "step_height",          "attr": "minecraft:generic.step_height",      "compute": "multiply_base", "sign": "positive", "buff": [0.02, 0.08], "debuff": [-0.02, -0.08], "chance": 0.08 }
   ]
 }

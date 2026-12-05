@@ -1,0 +1,8 @@
+{
+  "series": "close_range_shot",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.close_combat_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/close_combat_prime",
+  "modelPredicateValue": 2.0
+}

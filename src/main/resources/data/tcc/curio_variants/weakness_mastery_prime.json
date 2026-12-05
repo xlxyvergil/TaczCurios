@@ -1,0 +1,8 @@
+{
+  "series": "weakness_mastery",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.weakness_mastery_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/weakness_mastery_prime",
+  "modelPredicateValue": 2.0
+}
