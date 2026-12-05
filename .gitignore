@@ -29,3 +29,7 @@ Thumbs.db
 
 # mcdev 工具产物
 .mcdev/
+/.dbg
+/.tmp
+/ck
+/local-maven
