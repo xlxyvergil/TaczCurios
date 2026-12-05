@@ -110,7 +110,18 @@ public final class TccVariantRestrictions {
         // RPG + MG（1）
         put(RPG_MG, "careful_heart");
 
-        // 不设限（1，故意不入表，restrictionOf 返回 null）
+        // 裂罅（7 个类型各一条，与 {@code RivenItem#getWeaponTypeRestriction(ItemStack)} 同口径；
+        // riven_general 故意不入表 = 通用裂罅不设限）。裂罅宿主只有 1 个物品、8 个变体，
+        // 栈版覆写负责 tooltip 与开枪判定，这里补的是 matchesRestriction（战斗 Buff 等）路径。
+        put(PISTOL, "riven_pistol");
+        put(List.of("rifle"), "riven_rifle");
+        put(SHOTGUN, "riven_shotgun");
+        put(SNIPER, "riven_sniper");
+        put(List.of("smg"), "riven_smg");
+        put(List.of("mg"), "riven_mg");
+        put(List.of("rpg"), "riven_rpg");
+
+        // 不设限（2，故意不入表，restrictionOf 返回 null）：heiyuan_baihua / riven_general
     }
 
     private TccVariantRestrictions() {

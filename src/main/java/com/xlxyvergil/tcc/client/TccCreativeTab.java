@@ -2,13 +2,7 @@ package com.xlxyvergil.tcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.tcc.Tcc;
-import com.xlxyvergil.tcc.items.curios.riven.RivenAffix;
-import com.xlxyvergil.tcc.items.curios.riven.RivenAffixDef;
 import com.xlxyvergil.tcc.items.curios.riven.RivenData;
-import com.xlxyvergil.tcc.items.curios.riven.RivenLayout;
-import com.xlxyvergil.tcc.items.curios.riven.RivenPool;
-import com.xlxyvergil.tcc.items.curios.riven.RivenPoolManager;
-import com.xlxyvergil.tcc.items.curios.riven.RivenType;
 import com.xlxyvergil.tcc.registries.TccBlocks;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
@@ -26,7 +20,6 @@ import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.registries.RegistryObject;
 import org.slf4j.Logger;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,11 +33,11 @@ import java.util.List;
  * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅。前两段是普通物品 / 方块物品，直接 {@code output.accept}
  * 注册表项，不能走变体栈助手。旧版材料段的 {@code COLLAPSE_CRYSTAL}（崩坏结晶）归 xlvb，这里不收。</p>
  *
- * <p>裂罅（{@code tcc:riven}）没有「变体」概念，区分信息全在 NBT（{@code tcc_riven_type} 等）。旧工程
- * 这里只放一条裸栈，按类型取值看不出区别；现在改为<b>每种枪械类型各一条带完整 NBT 的样品</b>
- * （{@link RivenType#gunTypes()} 七型 + {@link RivenType#GENERAL}），与变体物品「一个 NBT 一条」的口径一致。
- * 样品取该池词条表的前若干条，首条按有害（红）出、其余按有益（绿）出，数值取各词条区间下界，
- * 不引入随机数 —— 每次开创造栏看到的是同一批栈。</p>
+ * <p>裂罅（{@code tcc:riven}）已并入变体体系：类型不再写在独立的类型键上，
+ * 而是 8 个变体 {@code tcc:riven_pistol} … {@code tcc:riven_general}。所以裂罅段同样用
+ * {@link VariantStacks#build(Item, String)} 按系列 {@code riven} 造 8 条栈，再补一条未揭秘的裸栈；
+ * 每条样品再写入一组固定词条（1 红 3 绿，见 {@link RivenCreativeSamples}），只为让人在创造页看出
+ * 「裂罅的词条长什么样」。真实词条由工作台揭示/战利品生成，随机且带 rolls。</p>
  */
 @Mod.EventBusSubscriber(modid = Tcc.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class TccCreativeTab {
@@ -54,17 +47,8 @@ public final class TccCreativeTab {
     /** 已警告过的变体 id，避免每开一次创造栏就刷一行日志。 */
     private static final java.util.Set<String> WARNED_VARIANTS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** 展示条目总数（工作方块 2 + 材料 3 + 裂罅 9（样品 8 + 未揭秘 1）+ 变体 80）。 */
+    /** 展示条目总数（工作方块 2 + 材料 3 + 裂罅 9（变体 8 + 未揭秘 1）+ 变体 80）。 */
     public static final int ENTRY_COUNT = 94;
-
-    /** 裂罅样品按此顺序生成：七种枪械类型在前，通用型收尾。 */
-    private static final List<RivenType> RIVEN_SAMPLE_TYPES;
-
-    static {
-        List<RivenType> types = new ArrayList<>(RivenType.gunTypes());
-        types.add(RivenType.GENERAL);
-        RIVEN_SAMPLE_TYPES = List.copyOf(types);
-    }
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
 
@@ -220,70 +204,44 @@ public final class TccCreativeTab {
     }
 
     /**
-     * 生成裂罅样品并逐个塞进创造栏。
+     * 裂罅段：按变体系列 {@code riven} 出 8 条栈（类型 = 变体 id，{@code tcc:riven_pistol} … {@code tcc:riven_general}）。
      *
-     * <p>词条数据来自数据包（{@link RivenPoolManager}）。客户端在数据包同步完成前可能还没有池数据，
-     * 此时退化成一个裸栈（旧版行为），并只警告一次 —— 不能因为数据没到就让整段消失。</p>
+     * <p>变体定义由服务端同步到客户端，数据没到之前 {@link VariantStacks#build(Item, String)} 返回空表：
+     * 此时退化成一条裸栈（渲染 {@code invalid_variant} 贴图）并只警告一次 —— 不能因为数据没到就让整段消失。</p>
+     *
+     * <p>词条按「1 红 3 绿、全部取该词条的最低值」预置：取池里该类型可用的<b>前 4 条</b>词条，
+     * 第 1 条用 {@code debuffMin()}（最轻的惩罚）记为红条，其余用 {@code buffMin()}（最小的增益）
+     * 记为绿条，负面下标固定为 0。这样 8 条样品固定可复现、不依赖随机源，玩家一眼能看出
+     * 「这个类型能出什么词条、下限是多少」。词条不足 2 条的类型退回裸变体栈并只警告一次。</p>
      */
     private static void addRivenSamples(CreativeModeTab.Output output) {
+        List<ItemStack> stacks = VariantStacks.build(TccItems.RIVEN.get(), RivenData.SERIES_ID);
         boolean any = false;
-        for (RivenType type : RIVEN_SAMPLE_TYPES) {
-            ItemStack stack = rivenSample(type);
+        for (ItemStack stack : stacks) {
             if (stack.isEmpty()) {
                 continue;
             }
-            output.accept(stack);
+            // 非空但数量不为 1 的栈会被 ForgeHooks 拒绝（The stack count must be 1），这里裁到 1。
+            if (stack.getCount() != 1) {
+                stack.setCount(1);
+            }
+            output.accept(withSampleAffixes(stack));
             any = true;
         }
         if (!any) {
-            warnMissingRivenPoolsOnce();
+            warnMissingVariantOnce(RivenData.SERIES_ID);
             output.accept(TccItems.RIVEN.get());
         }
     }
 
     /**
-     * 造一条指定类型的裂罅样品：词条取该池前若干条，首条按有害出、其余按有益出，数值全部取区间下界。
+     * 给裂罅样品补上确定性词条：第 1 条红、第 2~4 条绿，全部取最低值。
      *
-     * <p>走与 {@code RivenGenerator} 相同的数据通道（{@link RivenData#write(ItemStack)}），
-     * 不手写 NBT 结构，避免 {@code tcc_riven_type/affixes/layout} 的键名或格式漂移。</p>
-     *
-     * @return 池数据缺失或词条不足两条时返回 {@link ItemStack#EMPTY}
+     * <p>词条表是硬编码的（见 {@link RivenCreativeSamples}）：词条池只挂在服务端重载器上，
+     * 客户端内存里是空表，创造页这个纯客户端界面拿不到池数据。</p>
      */
-    private static ItemStack rivenSample(RivenType type) {
-        RivenPool pool = RivenPoolManager.poolFor(type);
-        if (pool == null) {
-            return ItemStack.EMPTY;
-        }
-        List<RivenAffixDef> defs = pool.affixesFor(type);
-        if (defs.size() < 2) {
-            return ItemStack.EMPTY;
-        }
-        int count = Math.min(4, defs.size());
-        List<RivenAffix> affixes = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            RivenAffixDef def = defs.get(i);
-            // 首条用有害词条（红），其余有益（绿）：一眼能看出既不是全增益也不是全惩罚。
-            boolean harmful = i == 0;
-            double value = harmful ? def.debuffMin() : def.buffMin();
-            affixes.add(new RivenAffix(def.id(), def.attrFor(type), value, !harmful, def.compute()));
-        }
-        ItemStack stack = new ItemStack(TccItems.RIVEN.get());
-        new RivenData(type, pool.id(), RivenLayout.of(count, 0), affixes, 0, 0).write(stack);
-        if (RivenData.from(stack) == null) {
-            return ItemStack.EMPTY;
-        }
-        stack.setCount(1);
-        return stack;
-    }
-
-    private static volatile boolean rivenPoolsWarned;
-
-    private static void warnMissingRivenPoolsOnce() {
-        if (rivenPoolsWarned) {
-            return;
-        }
-        rivenPoolsWarned = true;
-        LOGGER.warn("创造页的裂罅样品退回裸栈：客户端还没有 riven_pools 数据（等数据包同步后重开创造栏即可）");
+    private static ItemStack withSampleAffixes(ItemStack stack) {
+        return RivenCreativeSamples.fill(stack);
     }
 
     private static void warnMissingVariantOnce(String variantId) {

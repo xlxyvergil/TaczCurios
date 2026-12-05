@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
- * 客户端接线：把 {@code tcclib:variant} 模型谓词注册到 57 个宿主物品上，并把裂罅工作台菜单绑到界面。
+ * 客户端接线：把 {@code tcclib:variant} 模型谓词注册到全部宿主物品（57 个饰品宿主 + 裂罅），并把裂罅工作台菜单绑到界面。
  *
  * <p>谓词值来自变体 JSON 的 {@code modelPredicateValue}（无效变体 = 0.0，真变体从 1.0 起），
  * 所以宿主模型默认的 {@code layer0} 指向不存在的 {@code tcc:item/invalid_variant}：
@@ -43,16 +43,5 @@ public final class TccClientSetup {
             // 泰辛商店：右键泰辛工作台时由 NetworkHooks.openScreen 打开。
             MenuScreens.register(TccMenus.TESHIN_SHOP.get(), TeshinShopScreen::new);
         });
-    }
-
-    /**
-     * 裂罅模型谓词：{@code tcc:riven_type}，让 {@code tcc:riven} 按 NBT 类型换底图。
-     *
-     * <p>独立成一个事件方法而不是塞进 {@link #onClientSetup}，避免与界面切片的改动相互覆盖；
-     * 与 {@code ItemProperties.register} 同一约束——必须在模型烘焙之前入队。</p>
-     */
-    @SubscribeEvent
-    public static void onClientSetupRivenModels(FMLClientSetupEvent event) {
-        event.enqueueWork(RivenModelProperties::register);
     }
 }

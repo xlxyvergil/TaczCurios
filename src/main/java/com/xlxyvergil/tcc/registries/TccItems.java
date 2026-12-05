@@ -45,7 +45,7 @@ public final class TccItems {
     }
 
     /**
-     * 注册但不进入 {@link #ORDERED}：材料 / 方块物品 / 裂罅不是「57 个宿主」，
+     * 注册但不进入 {@link #ORDERED}：材料 / 方块物品不是「变体宿主」，
      * 不能拿到创造页与 {@code tcclib:variant} 模型谓词上（它们没有 {@code tcc_variant}）。
      */
     private static RegistryObject<Item> registerRaw(String id, Supplier<Item> supplier) {
@@ -119,8 +119,8 @@ public final class TccItems {
             () -> new FusionVesselItem(new Item.Properties().stacksTo(64)));
     /** 裂罅碎银（右键从战利品表里抽一件饰品）。 */
     public static final RegistryObject<Item> RIFT_SILVER = registerRaw("rift_silver", () -> new RiftSilver(new Item.Properties()));
-    /** 已揭示的裂罅（词条全部存在 NBT 里）。 */
-    public static final RegistryObject<Item> RIVEN = registerRaw("riven",
+    /** 已揭示的裂罅（变体宿主：8 个变体 riven_pistol…riven_general，词条存在 NBT 里）。 */
+    public static final RegistryObject<Item> RIVEN = register("riven",
             () -> new RivenItem(new Item.Properties().stacksTo(1).rarity(LibRarities.RIFT)));
     /** 未识别的裂罅（工作台揭示用）。 */
     public static final RegistryObject<Item> RIVEN_UNIDENTIFIED = registerRaw("riven_unidentified",

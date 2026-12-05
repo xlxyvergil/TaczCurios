@@ -34,19 +34,49 @@ public final class RivenModifiers {
     private RivenModifiers() {
     }
 
-    public static void apply(LivingEntity entity, net.minecraft.world.item.ItemStack stack, RivenData data) {
+    /**
+     * 施加 4 个词条的属性修饰符（UUID 固定，与 {@link #clear} 对称）。
+     *
+     * <p><b>恒声明</b>：{@code allowed} 为假（没拿对应枪型）时写入中性值 {@code 0.0D}，
+     * 而不是跳过 —— 声明通道收集模式下无法撤销，跳过就等于保留上一次的值。</p>
+     *
+     * @param allowed 枪型门禁是否满足；{@code false} 时全部写中性值
+     */
+    public static void apply(LivingEntity entity, net.minecraft.world.item.ItemStack stack, RivenData data,
+                             boolean allowed) {
         if (entity == null || data == null) {
             return;
         }
         FusionData fusion = FusionData.from(stack);
+        int written = 0;
         for (int i = 0; i < data.affixes().size() && i < MODIFIER_IDS.length; i++) {
+            written = i + 1;
             RivenAffix affix = data.affixes().get(i);
             Attribute attribute = RivenAttributes.resolve(affix.attr());
             if (attribute == null) {
                 continue;
             }
-            AttributeHelper.applyModifier(entity, attribute, actualValue(affix, fusion),
+            double value = allowed ? actualValue(affix, fusion) : 0.0D;
+            AttributeHelper.applyModifier(entity, attribute, value,
                     MODIFIER_IDS[i], MODIFIER_NAMES[i], affix.operation());
+        }
+        // 词条不足 4 条时（布局只有 2/3 条，或数据包把词条改少）把多出来的槽位显式摘掉：
+        // 否则上一次的 3/4 号修饰符会留在实体身上，表现为「多了一条看不见的词条」。
+        // 收集模式下无法撤销（{@code AttributeHelper.removeModifier} 首行直接 return），
+        // 这里只在非收集写入路径生效，收集期残留由 {@link #clear} 负责。
+        for (int i = written; i < MODIFIER_IDS.length; i++) {
+            removeSlotEverywhere(entity, MODIFIER_IDS[i]);
+        }
+    }
+
+    /** 把某个槽位的固定 UUID 从实体所有属性上摘掉（收集期跳过）。 */
+    private static void removeSlotEverywhere(LivingEntity entity, UUID modifierId) {
+        if (AttributeHelper.isCollecting()) {
+            return;
+        }
+        Collection<AttributeInstance> instances = entity.getAttributes().getSyncableAttributes();
+        for (AttributeInstance instance : instances) {
+            instance.removeModifier(modifierId);
         }
     }
 
