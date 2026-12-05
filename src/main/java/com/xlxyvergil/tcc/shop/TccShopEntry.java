@@ -50,9 +50,10 @@ public record TccShopEntry(Item host, @Nullable String variantId, int cost) {
     /**
      * 出货用的物品栈（数量 1）。
      *
-     * <p>变体定义来自数据包，客户端要等 {@code VariantSync} 同步过来才有；此刻
-     * {@link VariantStacks#of(Item, String)} 会返回空栈。这里退回宿主本体而不是空栈，
-     * 保证界面与购买流程都不会拿到空气（视觉上是「未就绪的变体」，不会静默发空货）。</p>
+     * <p>变体定义由客户端自己读 jar 里的 {@code data/<ns>/curio_variants}，正常情况下两端一致；
+     * 若某个包缺了定义（或被数据包删掉），{@link VariantStacks#of(Item, String)} 会返回空栈。
+     * 这里退回宿主本体而不是空栈，保证界面与购买流程都不会拿到空气
+     * （视觉上是「未就绪的变体」，不会静默发空货）。</p>
      */
     public ItemStack stack() {
         if (this.variantId == null) {
