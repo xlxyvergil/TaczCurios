@@ -28,8 +28,8 @@ import java.util.Set;
  * 不可装备」处理 —— 前两者由 {@code CurioVariantItem} 的父类逻辑保证（红名 + 提示），
  * 本类保证不会把别的物品的变体画像套到自己头上。</p>
  *
- * <p>注意：tcc 没有「档位（tier）」概念，不注册 {@code VariantDatapackSource.setDefinitionFactory}，
- * 直接使用库的 {@link VariantDefinition}。</p>
+ * <p>注意：tcc 没有「档位（tier）」概念，也不需要向共用库登记任何解析钩子，
+ * 变体定义一律由库按公共字段解析；本模组没有私有字段要读。</p>
  */
 public class TccVariantCurioItem extends CurioVariantItem {
 
