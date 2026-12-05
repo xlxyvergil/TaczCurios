@@ -63,8 +63,19 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
     /** 深红粒子环：从方块中心向外扩散，颜色比核心更深。 */
     private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.42F, 0.04F, 0.12F), 0.5F);
 
-    /** 转换进行中沿光柱上升的亮红火星。 */
-    private static final DustParticleOptions EMBER = new DustParticleOptions(new org.joml.Vector3f(1.0F, 0.18F, 0.14F), 0.75F);
+    /** 转换进行中从基座涌向核心的红色水流粒子：偏亮、颗粒略大，才看得出「水滴」的体积。 */
+    private static final DustParticleOptions EMBER = new DustParticleOptions(new org.joml.Vector3f(1.0F, 0.22F, 0.18F), 0.9F);
+
+    /**
+     * 核心自转中心的高度（相对方块底面）。
+     *
+     * <p>必须与 {@code client.renderer.SpinningCoreRenderer} 的 {@code CENTER_Y} 对齐，
+     * 否则粒子流会在核心下方或上方断掉，看起来像喷了一半就灭了。</p>
+     */
+    private static final double CORE_CENTER_Y = 1.10D;
+
+    /** 每 tick 沿立柱铺多少颗水流粒子；调高会更「满」，但客户端粒子预算也跟着涨。 */
+    private static final int MOTES_PER_TICK = 8;
 
     public RivenWorkbenchBlock(Properties properties) {
         super(properties);
@@ -97,7 +108,7 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
 
 
 
-    /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格；转换中转速翻倍并沿光柱冒火星。 */
+    /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格；转换中转速翻倍并向核心涌红色水流。 */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         long time = level.getGameTime();
@@ -123,13 +134,21 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
             return;
         }
 
-        // 沿光柱上升的亮红火星：视觉上把「光柱在往上蹿」坐实。
-        for (int i = 0; i < 3; i++) {
+        // 从基座涌向核心的红色水流：每 tick 铺一列粒子，越往上半径越收拢，
+        // 于是看上去是「红色水滴从底下持续被吸进旋转体」，而不是飘在空中的火星。
+        for (int i = 0; i < MOTES_PER_TICK; i++) {
+            double t = random.nextDouble();
             double angle = random.nextDouble() * Math.PI * 2.0D;
-            double radius = 0.16D + random.nextDouble() * 0.10D;
-            double y = pos.getY() + 0.6D + random.nextDouble() * 1.4D;
-            level.addParticle(EMBER, centerX + Math.cos(angle) * radius, y, centerZ + Math.sin(angle) * radius,
-                    0.0D, 0.045D, 0.0D);
+            double y = pos.getY() + 0.28D + t * (CORE_CENTER_Y - 0.28D);
+            // 底部散开（半径 0.56）→ 顶部收进核心（半径 0.10），形成漏斗状的收束。
+            double radius = 0.46D * (1.0D - t) + 0.10D;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            // 越低越快，接近核心时减速，视觉上像被吸住而不是穿过去。
+            double rise = 0.07D + (1.0D - t) * 0.07D;
+            level.addParticle(EMBER,
+                    centerX + cos * radius, y, centerZ + sin * radius,
+                    -cos * 0.022D, rise, -sin * 0.022D);
         }
 
         // 低频嗡鸣：每 3 秒一次，音量压得很低，只在工作站附近听得到。
