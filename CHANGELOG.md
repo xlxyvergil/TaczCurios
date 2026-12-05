@@ -9,10 +9,55 @@
 小节内容只用于 Modrinth / CurseForge 的更新说明；GitHub Release 的说明始终由提交历史自动生成。
 没有匹配的小节时，站点更新说明回退为按 git 提交生成的分组日志。
 
-发布产物文件名固定为 `tcc-<mod_version>-<minecraft_version>.jar`（例如 `tcc-1.5.6-1.20.1.jar`），
-GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称；分隔符是 `-`，不要用 `+`。
-对应的 tag 同样写成 `v<mod_version>-<minecraft_version>`。
+发布产物文件名固定为 `tcc-<mod_version>.jar`（例如 `tcc-1.6.0.jar`）——1.6.0 起按游戏版本拆分支发布，MC 版本由分支决定，不再写进文件名。
+GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
+对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.20.1`），发布流程用它校验平台。
 
+## v1.6.0-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 变更
+
+- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 XLVerGil Baubles，两者共用的基础代码抽成 TCC Lib（`tcclib`）。三个 jar 需要一起安装。
+- 依赖结构调整：Fused Critical Core 改为内嵌在 TCC Lib 中，不再需要单独下载；本模组不再内嵌 TCC Lib，改为把 `tcclib` 声明为必需依赖。
+- **饰品改为数据包驱动的变体体系**：一个物品按变体定义出多个档位（88 个变体 / 58 个宿主物品），稀有度、栏位、贴图、属性全部由 `data/tcc/curio_variants/*.json` 决定，不再为每个档位单独注册物品。
+- 变体贴图改为双层：底层图标 + 稀有度边框（常见 / 罕见 / 稀有 / 史诗 / 裂罅五档），按变体定义的 `rarity` 自动上边框。
+- 裂罅改为变体：通用与各枪型的裂罅是 `riven_*` 变体，裂罅类型不再存进 NBT。
+- 创造模式物品栏重整：工作方块 + 材料 + 裂罅 + 全部变体，共 94 条，变体条目自带完整 NBT，可直接取用。
+- JEI：新增赤毒转换、融合升级、融合容器合成三个配方页；变体注册为物品子类型，不再每个物品只显示一条。
+- 商店货币改为由服务端同步到客户端，避免两端显示不一致。
+- 新增饰品栏白名单标签 `tcc:common_curios` / `uncommon_curios` / `rare_curios` / `epic_curios` / `rift_curios`，供 L2Hostility 防封印与 GoetyRevelation 防窃取引用。
+
+#### 注意
+
+- **数据格式不兼容**：1.5.7 及更早版本里的独立物品 id（如 `*_prime`）在 1.6.0 中已变成宿主的变体，存档中的旧物品会被视为未知物品；裂罅类型也改由变体 id 表达。建议新开存档，或自行把旧物品换成对应变体。
+- 必须同时安装 `tcclib` 0.1.0 及以上版本，缺失时游戏会提示缺少必需依赖。
+- 变体定义由客户端直接读取模组 jar 内的资源，服务端下发的数据包仅用于服务端逻辑。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Changes
+
+- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to XLVerGil Baubles, and the shared base code became TCC Lib (`tcclib`). All three jars must be installed together.
+- Dependency layout changed: Fused Critical Core is now bundled inside TCC Lib and no longer needs a separate download; this mod no longer bundles TCC Lib and instead declares `tcclib` as a required dependency.
+- **Curios are now a datapack-driven variant system**: one item defines multiple tiers through variant definitions (88 variants over 58 host items). Rarity, slot, texture and stats all come from `data/tcc/curio_variants/*.json`, so each tier no longer needs its own registered item.
+- Variant textures are now two-layered: base icon plus a rarity border (common / uncommon / rare / epic / rift), applied automatically from the variant's `rarity`.
+- Rivens are now variants: the generic and per-weapon-type rivens are `riven_*` variants, so the riven type is no longer stored in NBT.
+- Reworked the creative tab: workstations, materials, rivens and every variant, 94 entries in total, with each variant entry carrying its full NBT.
+- JEI: added Kuva conversion, fusion upgrade and fusion vessel combine categories; variants are registered as item subtypes instead of collapsing to one entry per item.
+- Shop currency is now synced from the server instead of being recomputed client-side.
+- Added the curio tag whitelists `tcc:common_curios` / `uncommon_curios` / `rare_curios` / `epic_curios` / `rift_curios`, used by L2Hostility's seal protection and GoetyRevelation's steal protection.
+
+#### Notes
+
+- **Incompatible data format**: standalone item ids from 1.5.7 and earlier (e.g. `*_prime`) are now variants of their host item, so old items in a world are seen as unknown items; the riven type is expressed by the variant id as well. Starting a fresh world is recommended, or convert the old items to the matching variants yourself.
+- `tcclib` 0.1.0 or newer is required; the loader blocks startup when it is missing.
+- Variant definitions are read by the client straight out of the mod jar; server-sent datapacks only drive server-side logic.
 ## v1.5.7fix-1.20.1
 
 ### 中文
