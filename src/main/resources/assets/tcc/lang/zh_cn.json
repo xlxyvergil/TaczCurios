@@ -116,6 +116,7 @@
   "item.tcc.rift_silver": "§d裂罅碎银",
   "item.tcc.rift_silver.effect": "右键使用可随机获得一个饰品",
   "item.tcc.rift_silver.usage": "使用后随机获得1个饰品。",
+  "item.tcc.rift_silver.empty": "裂罅碎银：战利品表里没有可抽取的饰品（检查 tcc:rift_silver_curios 是否被数据包改坏）",
   "item.tcc.tactical_reload": "§b战术上膛",
   "item.tcc.tactical_reload.effect": "%1$s%%霰弹枪装填时间",
   "item.tcc.overloaded_magazine": "§6过载弹匣",

@@ -107,6 +107,7 @@
   "item.tcc.rift_silver": "§dRiven Silver",
   "item.tcc.rift_silver.effect": "Right-click to randomly obtain a curio",
   "item.tcc.rift_silver.usage": "Use to randomly obtain 1 curio.",
+  "item.tcc.rift_silver.empty": "Riven Silver: the loot table has no obtainable curio (check tcc:rift_silver_curios)",
   "item.tcc.tactical_reload": "§bTactical Reload",
   "item.tcc.tactical_reload.effect": "%1$s%% shotgun reload time",
   "item.tcc.overloaded_magazine": "§6Overloaded Magazine",
