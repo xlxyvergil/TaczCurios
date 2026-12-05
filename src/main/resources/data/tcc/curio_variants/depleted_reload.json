@@ -1,0 +1,8 @@
+{
+  "series": "depleted_reload",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.depleted_reload",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/depleted_reload",
+  "modelPredicateValue": 1.0
+}

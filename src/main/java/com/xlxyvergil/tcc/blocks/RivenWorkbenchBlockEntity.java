@@ -19,8 +19,9 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * 裂罅工作台方块实体：9 个共享的赤毒转换材料输入格（每格独立计时，逐格并行，与原赤毒汲取器一致），
@@ -135,6 +136,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     public AABB getRenderBoundingBox() {
         return new AABB(this.worldPosition).inflate(0.5D).expandTowards(0.0D, 1.6D, 0.0D);
     }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, RivenWorkbenchBlockEntity workbench) {
         workbench.tick();
     }
@@ -248,9 +250,9 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         this.handler.invalidate();
     }
 
-    @NotNull
+    @Nonnull
     @Override
-    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             return this.handler.cast();
         }

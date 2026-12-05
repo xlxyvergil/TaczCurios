@@ -1,0 +1,8 @@
+{
+  "series": "destruction",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.destruction",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/destruction",
+  "modelPredicateValue": 1.0
+}

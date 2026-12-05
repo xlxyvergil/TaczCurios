@@ -124,7 +124,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.inputContainer, INPUT_SLOT, 64, 84) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED);
+                return stack.is(TccItems.RIVEN.get()) || stack.is(TccItems.RIVEN_UNIDENTIFIED.get());
             }
 
             @Override
@@ -219,13 +219,13 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             return false;
         }
         ItemStack input = this.inputContainer.getItem(INPUT_SLOT);
-        if (!input.is(TccItems.RIVEN_UNIDENTIFIED)) {
+        if (!input.is(TccItems.RIVEN_UNIDENTIFIED.get())) {
             return false;
         }
         if (!hasInventoryRoom(player)) {
             return false;
         }
-        ItemStack result = new ItemStack(TccItems.RIVEN);
+        ItemStack result = new ItemStack(TccItems.RIVEN.get());
         if (!RivenGenerator.generate(result, player.level().random)) {
             return false;
         }
@@ -335,7 +335,7 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             if (!this.moveItemStackTo(stack, PLAYER_START, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (stack.is(TccItems.RIVEN) || stack.is(TccItems.RIVEN_UNIDENTIFIED)) {
+        } else if (stack.is(TccItems.RIVEN.get()) || stack.is(TccItems.RIVEN_UNIDENTIFIED.get())) {
             // 玩家背包里的裂罅移入本地输入格。
             if (!this.moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 1, false)) {
                 return ItemStack.EMPTY;
@@ -381,6 +381,6 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(this.access, player, TccBlocks.RIVEN_WORKBENCH);
+        return stillValid(this.access, player, TccBlocks.RIVEN_WORKBENCH.get());
     }
 }

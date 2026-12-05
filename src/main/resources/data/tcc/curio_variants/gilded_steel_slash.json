@@ -1,0 +1,8 @@
+{
+  "series": "steel_slash",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.gilded_steel_slash",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_steel_slash",
+  "modelPredicateValue": 3.0
+}

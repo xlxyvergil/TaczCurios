@@ -1,0 +1,8 @@
+{
+  "series": "fragment_shot",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.fragment_shot",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/fragment_shot",
+  "modelPredicateValue": 1.0
+}

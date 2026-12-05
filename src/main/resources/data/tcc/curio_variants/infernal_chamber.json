@@ -1,0 +1,8 @@
+{
+  "series": "infernal_chamber",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.infernal_chamber",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/infernal_chamber",
+  "modelPredicateValue": 1.0
+}

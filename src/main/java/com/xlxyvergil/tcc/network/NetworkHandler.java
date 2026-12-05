@@ -1,97 +1,54 @@
 package com.xlxyvergil.tcc.network;
 
-import com.xlxyvergil.tcc.TaczCurios;
-import com.xlxyvergil.tcc.capability.TccPlayerDataCapability;
-import com.xlxyvergil.tcc.evolution.AchievementDefinitions;
-import net.minecraft.core.BlockPos;
+import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.shop.ShopCurrency;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 泰辛商店的网络通道（本工程新建，不新开第二个 channel：全部包都在这条 {@code tcc:main} 上）。
+ *
+ * <p>{@code Tcc.java} 是别的切片在维护的入口文件，这里不改它：通道由 {@link NetworkSetup}
+ * 在 {@link net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent} 里初始化（两侧都会触发），
+ * 既保证在任何玩家连入之前完成注册，又不需要动 mod 构造器。</p>
+ *
+ * <p>包 id 从 0 起按注册顺序分配，与其它 mod 无关（simple channel 按 channel 隔离）；
+ * 以后加包一律往后追加，不要插入。</p>
+ */
 public final class NetworkHandler {
 
-    private static final String PROTOCOL_VERSION = "1";
+    /**
+     * 协议版本：新增/改动包的字段后必须 +1（与 xlvergilbaubles 的 {@code XlvbNet.PROTOCOL} 同一套写法）。
+     * 1 → 2：新增 {@link SyncShopCurrencyS2CPacket}。
+     */
+    private static final String PROTOCOL_VERSION = "2";
+
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(TaczCurios.MODID, "main"),
+            new ResourceLocation(Tcc.MODID, "main"),
             () -> PROTOCOL_VERSION,
             PROTOCOL_VERSION::equals,
-            PROTOCOL_VERSION::equals
-    );
-
-    static final String VISITED_DIMENSIONS_KEY = "tcc_visited_dimensions";
-    static final String VISITED_BIOMES_KEY = "tcc_visited_biomes";
+            PROTOCOL_VERSION::equals);
 
     private static int packetId;
+    private static boolean initialized;
 
-    private NetworkHandler() {}
+    private NetworkHandler() {
+    }
 
+    /** 幂等：重复调用只注册一次（FMLCommonSetupEvent 在两侧各触发一次）。 */
     public static void init() {
-        CHANNEL.registerMessage(packetId++, SyncProgressS2CPacket.class,
-                SyncProgressS2CPacket::encode,
-                SyncProgressS2CPacket::decode,
-                SyncProgressS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, PacketSyncPlayTime.class,
-                PacketSyncPlayTime::encode,
-                PacketSyncPlayTime::decode,
-                PacketSyncPlayTime::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, SyncLootrHighlightsS2CPacket.class,
-                SyncLootrHighlightsS2CPacket::encode,
-                SyncLootrHighlightsS2CPacket::decode,
-                SyncLootrHighlightsS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, SyncSpawnerHighlightsS2CPacket.class,
-                SyncSpawnerHighlightsS2CPacket::encode,
-                SyncSpawnerHighlightsS2CPacket::decode,
-                SyncSpawnerHighlightsS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, SyncConfigS2CPacket.class,
-                SyncConfigS2CPacket::encode,
-                SyncConfigS2CPacket::decode,
-                SyncConfigS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, SyncDataFilesS2CPacket.class,
-                SyncDataFilesS2CPacket::encode,
-                SyncDataFilesS2CPacket::decode,
-                SyncDataFilesS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, ResetRavenChargeS2CPacket.class,
-                ResetRavenChargeS2CPacket::encode,
-                ResetRavenChargeS2CPacket::decode,
-                ResetRavenChargeS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, SyncAttributeLinksS2CPacket.class,
-                SyncAttributeLinksS2CPacket::encode,
-                SyncAttributeLinksS2CPacket::decode,
-                SyncAttributeLinksS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, ActivateHighlightC2SPacket.class,
-                ActivateHighlightC2SPacket::encode,
-                ActivateHighlightC2SPacket::decode,
-                ActivateHighlightC2SPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(packetId++, ActivateZhenWoBarrierC2SPacket.class,
-                ActivateZhenWoBarrierC2SPacket::encode,
-                ActivateZhenWoBarrierC2SPacket::decode,
-                ActivateZhenWoBarrierC2SPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(packetId++, SyncZhenWoBarrierS2CPacket.class,
-                SyncZhenWoBarrierS2CPacket::encode,
-                SyncZhenWoBarrierS2CPacket::decode,
-                SyncZhenWoBarrierS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, EdenSeriesSkillC2SPacket.class,
-                EdenSeriesSkillC2SPacket::encode,
-                EdenSeriesSkillC2SPacket::decode,
-                EdenSeriesSkillC2SPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+
         CHANNEL.registerMessage(packetId++, ShopBuyC2SPacket.class,
                 ShopBuyC2SPacket::encode,
                 ShopBuyC2SPacket::decode,
@@ -102,15 +59,11 @@ public final class NetworkHandler {
                 ShopResultS2CPacket::decode,
                 ShopResultS2CPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-    }
-
-    public static void sendToPlayer(ServerPlayer player, Object packet) {
-        CHANNEL.sendTo(packet, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
-    }
-
-    /** 客户端按下伊甸系列技能键后请求服务端结算一次光环（只应在客户端调用）。 */
-    public static void sendActivateEdenSeriesSkill() {
-        CHANNEL.sendToServer(new EdenSeriesSkillC2SPacket());
+        CHANNEL.registerMessage(packetId++, SyncShopCurrencyS2CPacket.class,
+                SyncShopCurrencyS2CPacket::encode,
+                SyncShopCurrencyS2CPacket::decode,
+                SyncShopCurrencyS2CPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     /** 客户端下单：把购物车里的「目录下标 + 数量」发给服务端（只应在客户端调用）。 */
@@ -120,106 +73,19 @@ public final class NetworkHandler {
 
     /** 服务端确认购买成功，令客户端清空购物车。 */
     public static void sendShopResult(ServerPlayer player) {
-        sendToPlayer(player, new ShopResultS2CPacket(true));
-    }
-
-    /** 把服务端当前的 COMMON 配置下发给玩家，使客户端读取到的配置值与服务端一致。 */
-    public static void syncConfig(ServerPlayer player) {
-        sendToPlayer(player, SyncConfigS2CPacket.capture());
-    }
-
-    /** 把服务端实际生效的成就/进化/阶位 JSON 下发给玩家，使客户端显示与服务端一致。 */
-    public static void syncDataFiles(ServerPlayer player) {
-        sendToPlayer(player, SyncDataFilesS2CPacket.capture());
-    }
-
-    /** 下发空白之键联动规则，使客户端 tooltip 与服务端一致。 */
-    public static void syncAttributeLinks(ServerPlayer player) {
-        sendToPlayer(player, SyncAttributeLinksS2CPacket.capture());
-    }
-
-    public static void sendLootrHighlights(ServerPlayer player, List<BlockPos> positions) {
-        sendToPlayer(player, new SyncLootrHighlightsS2CPacket(positions));
-    }
-
-    public static void sendSpawnerHighlights(ServerPlayer player, List<BlockPos> positions) {
-        sendToPlayer(player, new SyncSpawnerHighlightsS2CPacket(positions));
-    }
-
-    /** 客户端按键后请求服务端扫描并刷新高亮（只应在客户端调用）。 */
-    public static void sendActivateHighlight() {
-        CHANNEL.sendToServer(new ActivateHighlightC2SPacket());
-    }
-
-    /** 客户端按下真我结界技能键后请求服务端校验并展开结界（只应在客户端调用）。 */
-    public static void sendActivateZhenWoBarrier() {
-        CHANNEL.sendToServer(new ActivateZhenWoBarrierC2SPacket());
+        CHANNEL.sendTo(new ShopResultS2CPacket(true), player.connection.connection,
+                NetworkDirection.PLAY_TO_CLIENT);
     }
 
     /**
-     * 结界开启后把剩余 tick 发给"佩戴者本人 + 所有正在追踪他的玩家"，
-     * 使结界在多人环境下对谁都可见，且客户端可以自己倒计时。
+     * 服务端把当前生效的商店货币物品发给玩家（打开泰辛商店菜单时调用一次）。
+     *
+     * <p>取的是本端配置解析后的结果（{@link ShopCurrency#item()} 自带兜底，永远不会是 null）；
+     * 若连注册名都取不到，就发 null，客户端据此清除覆盖、回落到自己的本地配置。</p>
      */
-    public static void syncZhenWoBarrier(ServerPlayer player, int remainingTicks) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                new SyncZhenWoBarrierS2CPacket(player.getId(), remainingTicks));
-    }
-
-    /** 命中造成伤害后通知客户端清零渡鸦神之键的开镜蓄力 HUD。 */
-    public static void resetRavenCharge(ServerPlayer player) {
-        sendToPlayer(player, new ResetRavenChargeS2CPacket());
-    }
-
-    public static void syncAchievementProgress(ServerPlayer player, String achievementId, int progress) {
-        sendToPlayer(player, new SyncProgressS2CPacket("progress_" + achievementId, progress));
-    }
-
-    public static void syncCustomStat(ServerPlayer player, String statKey, int value) {
-        sendToPlayer(player, new SyncProgressS2CPacket("stat_" + statKey, value));
-    }
-
-    
-    public static void syncPlayTime(ServerPlayer player) {
-        sendToPlayer(player, new PacketSyncPlayTime(
-                TccPlayerDataCapability.getPlayTimeGriseo(player),
-                TccPlayerDataCapability.getPlayTimeHuishiZhijuan(player),
-                TccPlayerDataCapability.getPlayTimeFanxing(player),
-                TccPlayerDataCapability.getPlayTimeQishiZhijian(player)
-        ));
-    }
-
-    public static void syncVisited(ServerPlayer player, String nbtKey, String id) {
-        sendToPlayer(player, new SyncProgressS2CPacket("visited_" + nbtKey + "#" + id, 1));
-    }
-
-    public static void syncAllForPlayer(ServerPlayer player) {
-        for (AchievementDefinitions.AchievementDef def : AchievementDefinitions.all()) {
-            int progress = TccPlayerDataCapability.getAchievementProgress(player, def.id());
-            if (progress > 0) {
-                syncAchievementProgress(player, def.id(), progress);
-            }
-        }
-
-        var handler = player.getCapability(TccPlayerDataCapability.CAPABILITY).orElse(null);
-        if (handler != null) {
-            for (String dim : handler.getVisitedDimensions()) {
-                syncVisited(player, VISITED_DIMENSIONS_KEY, dim);
-            }
-            for (String biome : handler.getVisitedBiomes()) {
-                syncVisited(player, VISITED_BIOMES_KEY, biome);
-            }
-        }
-
-        syncEventStat(player, "tcc:zombie_villager_cured");
-        syncEventStat(player, "tcc:items_crafted");
-        syncPlayTime(player);
-    }
-
-    
-    private static void syncEventStat(ServerPlayer player, String statKey) {
-        int value = TccPlayerDataCapability.getCustomStat(player, statKey);
-        if (value > 0) {
-            syncCustomStat(player, statKey, value);
-        }
+    public static void sendShopCurrency(ServerPlayer player) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(ShopCurrency.item());
+        CHANNEL.sendTo(new SyncShopCurrencyS2CPacket(id), player.connection.connection,
+                NetworkDirection.PLAY_TO_CLIENT);
     }
 }

@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraftforge.server.ServerLifecycleHooks;
-import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -25,7 +25,8 @@ import java.util.function.Supplier;
  * 所以这里不再自己监听数据包重载，只负责按物品查找。
  *
  * <p>服务端取 {@link MinecraftServer#getRecipeManager()}；客户端没有服务端实例，由客户端入口
- * （{@code client.ClientEventHandler}）注册自己的配方表来源，避免在公共代码里直接引用客户端类。
+ * （{@code client.TccClientRecipeSetup} 注册 {@code client.ClientRecipeSource}）提供自己的配方表来源，
+ * 避免在公共代码里直接引用客户端类。还没进入世界 / 还没注册来源时 {@code find} 返回 {@code null}（不崩）。
  */
 public final class KuvaConversionManager {
 

@@ -1,0 +1,8 @@
+{
+  "series": "alloy_drill",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.alloy_drill",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/alloy_drill",
+  "modelPredicateValue": 1.0
+}
