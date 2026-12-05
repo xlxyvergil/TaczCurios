@@ -4,6 +4,8 @@ import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,23 +51,38 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
     /** 正面朝向：供悬浮倒三角决定自转轴，模型本身是中心对称的，四个朝向共用一份模型。 */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
+    /**
+     * 是否正在转换（赤毒转换进行中）。
+     *
+     * <p>这个状态放在**方块状态**里而不是只放在方块实体里：方块状态由原版自动同步给客户端，
+     * 渲染器、粒子、音效都能直接读到它，不必依赖方块实体数据包 —— 通用机械那类机器也是用
+     * {@code active} 方块状态驱动模型与特效的。</p>
+     */
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     /** 深红粒子环：从方块中心向外扩散，颜色比核心更深。 */
     private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.42F, 0.04F, 0.12F), 0.5F);
 
+    /** 转换进行中沿光柱上升的亮红火星。 */
+    private static final DustParticleOptions EMBER = new DustParticleOptions(new org.joml.Vector3f(1.0F, 0.18F, 0.14F), 0.75F);
+
     public RivenWorkbenchBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(ACTIVE, Boolean.FALSE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, ACTIVE);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(ACTIVE, Boolean.FALSE);
     }
 
     @Override
@@ -79,24 +97,45 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
 
 
 
-    /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格。 */
+    /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格；转换中转速翻倍并沿光柱冒火星。 */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         long time = level.getGameTime();
-        if (time % 6L != 0L) {
-            return;
-        }
-        double phase = (time % 42L) / 42.0D;
-        double radius = 0.95D - phase * 0.75D;
+        boolean active = state.getValue(ACTIVE);
         double centerX = pos.getX() + 0.5D;
         double centerZ = pos.getZ() + 0.5D;
-        double y = pos.getY() + 0.25D + phase * 0.85D;
-        for (int i = 0; i < 44; i++) {
-            double angle = Math.PI * 2.0D * i / 44.0D;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
-                    -cos * 0.010D, 0.0D, -sin * 0.010D);
+
+        // 转换中把环的刷新间隔减半，观感上「转得更急」。
+        if (time % (active ? 3L : 6L) == 0L) {
+            double phase = (time % 42L) / 42.0D;
+            double radius = 0.95D - phase * 0.75D;
+            double y = pos.getY() + 0.25D + phase * 0.85D;
+            for (int i = 0; i < 44; i++) {
+                double angle = Math.PI * 2.0D * i / 44.0D;
+                double cos = Math.cos(angle);
+                double sin = Math.sin(angle);
+                level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
+                        -cos * 0.010D, 0.0D, -sin * 0.010D);
+            }
+        }
+
+        if (!active) {
+            return;
+        }
+
+        // 沿光柱上升的亮红火星：视觉上把「光柱在往上蹿」坐实。
+        for (int i = 0; i < 3; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            double radius = 0.16D + random.nextDouble() * 0.10D;
+            double y = pos.getY() + 0.6D + random.nextDouble() * 1.4D;
+            level.addParticle(EMBER, centerX + Math.cos(angle) * radius, y, centerZ + Math.sin(angle) * radius,
+                    0.0D, 0.045D, 0.0D);
+        }
+
+        // 低频嗡鸣：每 3 秒一次，音量压得很低，只在工作站附近听得到。
+        if (time % 60L == 0L) {
+            level.playLocalSound(centerX, pos.getY() + 0.9D, centerZ, SoundEvents.BEACON_AMBIENT,
+                    SoundSource.BLOCKS, 0.45F, 1.35F, false);
         }
     }
 

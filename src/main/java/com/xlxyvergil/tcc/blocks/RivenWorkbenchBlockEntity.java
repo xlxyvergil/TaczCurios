@@ -126,6 +126,22 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         return index >= 0 && index < INPUT_COUNT ? this.total[index] : 0;
     }
 
+    /**
+     * 是否有任意一格正在转换（有配方在走进度）。
+     *
+     * <p>服务端由 {@link #tick()} 依据进度判定；客户端读的是同步过来的
+     * {@code Progress} / {@code ActiveRecipe} 两个标签（默认的 {@code getUpdateTag} 就会带上），
+     * 因此客户端也能拿到同一个结论用于渲染。</p>
+     */
+    public boolean isConverting() {
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            if (this.progress[i] > 0 || this.activeRecipe[i] != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // 1.21.1 的渲染包围盒改由渲染器（SpinningCoreRenderer#getRenderBoundingBox）提供。
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RivenWorkbenchBlockEntity workbench) {
@@ -175,6 +191,13 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         }
         if (changed) {
             setChanged();
+        }
+        // 转换开始 / 结束各同步一次方块状态：渲染器读它决定自转提速、核心发红光、头顶开光柱，
+        // animateTick 读它决定粒子与音效。方块状态由原版同步，比每 tick 发方块实体包便宜得多。
+        boolean converting = isConverting();
+        BlockState state = this.getBlockState();
+        if (this.level != null && state.getValue(RivenWorkbenchBlock.ACTIVE) != converting) {
+            this.level.setBlock(this.worldPosition, state.setValue(RivenWorkbenchBlock.ACTIVE, converting), 3);
         }
     }
 
