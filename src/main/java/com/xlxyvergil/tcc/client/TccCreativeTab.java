@@ -258,7 +258,7 @@ public final class TccCreativeTab {
 
     private static void warnMissingVariantOnce(String variantId) {
         if (WARNED_VARIANTS.add(variantId)) {
-            LOGGER.warn("创造页跳过变体 {}：客户端尚未收到该变体定义（等待服务端同步后重开创造栏即可）", variantId);
+            LOGGER.warn("创造页跳过变体 {}：本地变体定义里找不到它（检查 data/tcc/curio_variants 是否被打包或数据包删除）", variantId);
         }
     }
 
