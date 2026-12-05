@@ -1,0 +1,8 @@
+{
+  "series": "thunder_barrel",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.thunder_barrel",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/thunder_barrel",
+  "modelPredicateValue": 1.0
+}

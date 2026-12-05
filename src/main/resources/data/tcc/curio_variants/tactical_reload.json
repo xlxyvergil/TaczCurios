@@ -1,0 +1,8 @@
+{
+  "series": "tactical_reload",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.tactical_reload",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/tactical_reload",
+  "modelPredicateValue": 1.0
+}

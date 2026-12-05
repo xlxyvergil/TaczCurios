@@ -30,7 +30,6 @@ public class RiftSilver extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        Level level = context.level();
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("item.tcc.rift_silver.usage"));
     }
@@ -43,7 +42,8 @@ public class RiftSilver extends Item {
         
         if (!world.isClientSide && world instanceof ServerLevel serverLevel) {
             LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(
-                ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("tcc", "rift_silver_curios"))
+                ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath("tcc", "rift_silver_curios"))
             );
             
             if (lootTable != null) {

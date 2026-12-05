@@ -1,0 +1,8 @@
+{
+  "series": "sustained_fire",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.sustained_fire",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/sustained_fire",
+  "modelPredicateValue": 1.0
+}

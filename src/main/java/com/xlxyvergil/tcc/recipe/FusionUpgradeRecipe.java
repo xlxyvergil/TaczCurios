@@ -22,6 +22,9 @@ import net.minecraft.world.level.Level;
 /**
  * 饰品升级合成：饰品 + 融合容器 → 升级后的饰品 + 融合容器（返还）。
  * 依据容器 NBT 中的 CoreFusion 数量升级，合成后扣除对应数量并返还容器。
+ *
+ * <p>1.21.1 迁移：配方不再自带 id（由 {@code RecipeHolder} 提供），输入从 {@code CraftingContainer}
+ * 改为 {@code CraftingInput}，{@code RegistryAccess} 改为 {@code HolderLookup.Provider}。</p>
  */
 public class FusionUpgradeRecipe extends CustomRecipe {
 
@@ -44,7 +47,7 @@ public class FusionUpgradeRecipe extends CustomRecipe {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
 
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 if (!vessel.isEmpty()) return false; // 只能有 1 个容器
                 vessel = stack;
             } else if (isUpgradeableCurio(stack)) {
@@ -69,14 +72,14 @@ public class FusionUpgradeRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider provider) {
         ItemStack curio = ItemStack.EMPTY;
         ItemStack vessel = ItemStack.EMPTY;
 
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 vessel = stack;
             } else if (isUpgradeableCurio(stack)) {
                 curio = stack;
@@ -125,12 +128,12 @@ public class FusionUpgradeRecipe extends CustomRecipe {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
 
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 // 找到饰品计算消耗
                 ItemStack curio = ItemStack.EMPTY;
                 for (int j = 0; j < input.size(); j++) {
                     ItemStack s = input.getItem(j);
-                    if (!s.isEmpty() && s.getItem() != TccItems.FUSION_VESSEL && isUpgradeableCurio(s)) {
+                    if (!s.isEmpty() && s.getItem() != TccItems.FUSION_VESSEL.get() && isUpgradeableCurio(s)) {
                         curio = s;
                         break;
                     }

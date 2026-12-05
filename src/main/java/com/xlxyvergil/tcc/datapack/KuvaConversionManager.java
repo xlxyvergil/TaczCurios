@@ -6,7 +6,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -19,27 +18,29 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * 赤毒转换表的只读视图：转换表本身已经是真正的 {@link KuvaConversionRecipe}，
- * 由原版 {@link RecipeManager} 从 {@code data/tcc/recipe/kuva_conversion/*.json} 加载，
- * 因此服务端和客户端都能读到同一份（同步/重载由原版配方系统负责）。
+ * 赤毒转换表的只读视图。
  *
- * <p>对外 API 保持不变：调用方仍然使用 {@link #find(ItemStack)} 与 {@link #all()}。
- * 每次完成一个周期只消耗 1 个材料；转换产物不是物品，而是直接累加到工作台方块实体上的赤毒整数。
+ * <p>转换表已经是真正的 {@link KuvaConversionRecipe}，数据由原版 {@link RecipeManager} 从
+ * {@code data/tcc/recipes/kuva_conversion/*.json} 读取并随原版配方同步到客户端，
+ * 所以这里不再自己监听数据包重载，只负责按物品查找。
+ *
+ * <p>服务端取 {@link MinecraftServer#getRecipeManager()}；客户端没有服务端实例，由客户端入口
+ * （{@code client.TccClientRecipeSetup} 注册 {@code client.ClientRecipeSource}）提供自己的配方表来源，
+ * 避免在公共代码里直接引用客户端类。还没进入世界 / 还没注册来源时 {@code find} 返回 {@code null}（不崩）。
  */
 public final class KuvaConversionManager {
 
-    private static final Comparator<RecipeHolder<KuvaConversionRecipe>> BY_ID =
+    /** 按配方 id 排序，保证“第一个匹配”在两次查询之间稳定（与原加载器的行为一致）。 */
+    private static final Comparator<net.minecraft.world.item.crafting.RecipeHolder<KuvaConversionRecipe>> BY_ID =
             Comparator.comparing(holder -> holder.id());
 
-    /**
-     * 客户端配方表来源，由客户端入口注册（避免公共代码直接引用客户端类）。
-     */
+    /** 客户端配方表来源；服务端永远是 {@code null}。 */
     private static volatile Supplier<RecipeManager> clientSource = () -> null;
 
     private KuvaConversionManager() {
     }
 
-    /** 客户端入口在类加载时调用。 */
+    /** 客户端专用：注册本端配方表来源，由客户端事件入口在类加载时调用。 */
     public static void registerClientSource(Supplier<RecipeManager> source) {
         clientSource = source;
     }
@@ -50,15 +51,19 @@ public final class KuvaConversionManager {
             return null;
         }
         RecipeManager manager = recipeManager();
-        return manager == null ? null : find(manager, stack);
-    }
-
-    @Nullable
-    public static Conversion find(RecipeManager manager, ItemStack stack) {
-        if (stack.isEmpty() || manager == null) {
+        if (manager == null) {
             return null;
         }
-        for (RecipeHolder<KuvaConversionRecipe> holder : sorted(manager)) {
+        return find(manager, stack);
+    }
+
+    /** 在指定的配方表里查找第一个匹配的转换。 */
+    @Nullable
+    public static Conversion find(RecipeManager manager, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        for (net.minecraft.world.item.crafting.RecipeHolder<KuvaConversionRecipe> holder : sorted(manager)) {
             KuvaConversionRecipe recipe = holder.value();
             if (recipe.matches(stack)) {
                 return new Conversion(holder.id(), recipe.ingredient(), recipe.kuva(), recipe.time());
@@ -67,17 +72,19 @@ public final class KuvaConversionManager {
         return null;
     }
 
+    /** 全部转换，按配方 id 排序。 */
     public static Map<ResourceLocation, Conversion> all() {
-        Map<ResourceLocation, Conversion> result = new LinkedHashMap<>();
         RecipeManager manager = recipeManager();
         if (manager == null) {
-            return result;
+            return Map.of();
         }
-        for (RecipeHolder<KuvaConversionRecipe> holder : sorted(manager)) {
+        Map<ResourceLocation, Conversion> conversions = new LinkedHashMap<>();
+        for (net.minecraft.world.item.crafting.RecipeHolder<KuvaConversionRecipe> holder : sorted(manager)) {
             KuvaConversionRecipe recipe = holder.value();
-            result.put(holder.id(), new Conversion(holder.id(), recipe.ingredient(), recipe.kuva(), recipe.time()));
+            conversions.put(holder.id(),
+                    new Conversion(holder.id(), recipe.ingredient(), recipe.kuva(), recipe.time()));
         }
-        return result;
+        return conversions;
     }
 
     @Nullable
@@ -86,17 +93,20 @@ public final class KuvaConversionManager {
         if (server != null) {
             return server.getRecipeManager();
         }
-        Supplier<RecipeManager> source = clientSource;
-        return source == null ? null : source.get();
+        return clientSource.get();
     }
 
-    private static List<RecipeHolder<KuvaConversionRecipe>> sorted(RecipeManager manager) {
-        List<RecipeHolder<KuvaConversionRecipe>> recipes =
+    private static List<net.minecraft.world.item.crafting.RecipeHolder<KuvaConversionRecipe>> sorted(RecipeManager manager) {
+        List<net.minecraft.world.item.crafting.RecipeHolder<KuvaConversionRecipe>> recipes =
                 new ArrayList<>(manager.getAllRecipesFor(TccRecipeTypes.KUVA_CONVERSION.get()));
         recipes.sort(BY_ID);
         return recipes;
     }
 
+    /**
+     * 单格转换视图：配方 id、材料（已展开的物品 / 标签）、赤毒数量与周期 tick 数。
+     * 调用方（工作台方块实体、菜单）只依赖这四个值，换成配方对象后签名保持不变。
+     */
     public record Conversion(ResourceLocation id, Ingredient ingredient, int kuva, int time) {
 
         public boolean matches(ItemStack stack) {

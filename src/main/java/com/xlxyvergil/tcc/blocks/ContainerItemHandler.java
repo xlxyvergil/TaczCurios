@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -240,14 +239,14 @@ public class ContainerItemHandler implements IItemHandler {
         this.changeListener.run();
     }
 
-    public CompoundTag save(net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag save(net.minecraft.core.HolderLookup.Provider provider) {
         ListTag list = new ListTag();
         for (int i = 0; i < this.stacks.size(); i++) {
             ItemStack stack = this.stacks.get(i);
             if (!stack.isEmpty()) {
-                net.minecraft.nbt.Tag saved = stack.save(registries);
-                CompoundTag entry = saved instanceof CompoundTag compound ? compound : new CompoundTag();
+                CompoundTag entry = new CompoundTag();
                 entry.putByte("Slot", (byte) i);
+                stack.save(provider, entry);
                 list.add(entry);
             }
         }
@@ -256,7 +255,7 @@ public class ContainerItemHandler implements IItemHandler {
         return tag;
     }
 
-    public void load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    public void load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
         for (int i = 0; i < this.stacks.size(); i++) {
             this.stacks.set(i, ItemStack.EMPTY);
         }
@@ -268,9 +267,7 @@ public class ContainerItemHandler implements IItemHandler {
             if (i >= this.getSlots() || slot >= this.getSlots()) {
                 continue;
             }
-            CompoundTag itemTag = entry.copy();
-            itemTag.remove("Slot");
-            this.stacks.set(slot, ItemStack.parseOptional(registries, itemTag));
+            this.stacks.set(slot, ItemStack.parseOptional(provider, entry));
         }
     }
 

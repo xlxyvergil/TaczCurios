@@ -14,6 +14,9 @@ import net.minecraft.world.level.Level;
 
 /**
  * 融合容器合并配方：将多个容器合并为一个，内融核心数量为各容器之和。
+ *
+ * <p>1.21.1 迁移：构造器只收 {@code CraftingBookCategory}（id 由 {@code RecipeHolder} 提供），
+ * 输入改为 {@code CraftingInput}，{@code RegistryAccess} 改为 {@code HolderLookup.Provider}。</p>
  */
 public class FusionVesselCombineRecipe extends CustomRecipe {
 
@@ -27,7 +30,7 @@ public class FusionVesselCombineRecipe extends CustomRecipe {
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 vesselCount++;
             } else {
                 return false; // 有不认识的物品
@@ -37,20 +40,20 @@ public class FusionVesselCombineRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider provider) {
         int total = 0;
         int count = 0;
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 total += FusionVesselItem.getFusionCount(stack);
                 count++;
             }
         }
         if (count < 2) return ItemStack.EMPTY;
 
-        ItemStack result = new ItemStack(TccItems.FUSION_VESSEL, 1);
+        ItemStack result = new ItemStack(TccItems.FUSION_VESSEL.get(), 1);
         FusionVesselItem.setFusionCount(result, total);
         return result;
     }

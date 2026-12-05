@@ -1,0 +1,8 @@
+{
+  "series": "corrupt_magazine",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.corrupt_magazine",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/corrupt_magazine",
+  "modelPredicateValue": 1.0
+}

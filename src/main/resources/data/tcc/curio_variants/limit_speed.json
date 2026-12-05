@@ -1,0 +1,8 @@
+{
+  "series": "limit_speed",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.limit_speed",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/limit_speed",
+  "modelPredicateValue": 1.0
+}

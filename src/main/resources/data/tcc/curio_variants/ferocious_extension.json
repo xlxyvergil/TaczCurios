@@ -1,0 +1,8 @@
+{
+  "series": "ferocious_extension",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.ferocious_extension",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/ferocious_extension",
+  "modelPredicateValue": 1.0
+}

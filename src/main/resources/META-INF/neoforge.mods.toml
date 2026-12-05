@@ -1,76 +1,32 @@
+# 1.21.1（NeoForge 21.1.x）必须显式声明 modLoader / loaderVersion；license 必填。
+# 花括号占位符由 build.gradle 的 processResources 在构建时展开（值来自 gradle.properties）。
+# 注意：不要在本文件里写“美元号+花括号”形式的示例文字，它会被 Groovy 模板当表达式求值导致构建失败。
 modLoader="javafml"
-loaderVersion="${loader_version_range}"
+loaderVersion="[1,)"
 license="${mod_license}"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-description='''
-${mod_description}
-'''
 authors="${mod_authors}"
-
-# 可扩展枚举声明（用于追加自定义 Rarity 稀有度）
-enumExtensions = "META-INF/enumextensions.json"
-
-# Mixin 配置声明
-[[mixins]]
-config="${mod_id}.mixins.json"
+description="${mod_description}"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"
-type="required"
-versionRange="[${neo_version},)"
-ordering="NONE"
-side="BOTH"
+versionRange="${neo_version_range}"
+mandatory=true
 
 [[dependencies.${mod_id}]]
 modId="minecraft"
-type="required"
 versionRange="${minecraft_version_range}"
-ordering="NONE"
-side="BOTH"
+mandatory=true
 
+# tcclib（本模组与 xlvergilbaubles 共用的库）：不再是 jarJar 内嵌，改为独立必需模组。
+# 理由见 build.gradle 的依赖注释；fusedcrit-core 由 tcclib 内嵌提供，本模组不声明它。
 [[dependencies.${mod_id}]]
-modId="curios"
+modId="tcclib"
 type="required"
-versionRange="[9.0,)"
+versionRange="[0.1.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="taa"
-type="required"
-versionRange="[1.4.3,)"
-ordering="AFTER"
-side="BOTH"
-
-# TACZ（modId 仍为 tacz）：编译期与运行期均为硬依赖，事件与枪械类型判定都来自它的 API
-[[dependencies.${mod_id}]]
-modId="tacz"
-type="required"
-versionRange="[1.2.0,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="fusedcritical"
-type="required"
-versionRange="[1.0,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="irons_spellbooks"
-type="optional"
-versionRange="*"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="jei"
-type="optional"
-versionRange="*"
-ordering="AFTER"
-side="CLIENT"

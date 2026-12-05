@@ -1,0 +1,8 @@
+{
+  "series": "heavy_firepower",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.heavy_firepower",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/heavy_firepower",
+  "modelPredicateValue": 1.0
+}

@@ -1,14 +1,17 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -16,80 +19,115 @@ import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
-import net.minecraft.resources.ResourceLocation;
-import com.xlxyvergil.tcc.TaczCurios;
-public class Rifling extends TccCurioItem {
-    private static final ResourceLocation[] DAMAGE_IDS = {
-        ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "rifling_8da03d35_252f"),
-        ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "rifling_fcb27cd7_dd4a"),
-        ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "rifling_e20e4bfe_81f8"),
-        ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "rifling_a2257621_a1c6"),
-        ResourceLocation.fromNamespaceAndPath(TaczCurios.MODID, "rifling_35741afc_4832")
-    };
-    
-    
-    public Rifling(Properties properties) {
-        super(properties);
+/**
+ * 宿主物品 {@code rifling}：合并掉 2 个变体（rifling / merged_rifling）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <ul>
+ *   <li>{@code rifling} / minecraft:uncommon / FIVE —— 5 条伤害线 {@code ADDITION}</li>
+ *   <li>{@code merged_rifling} / minecraft:epic / FIVE —— 5 条伤害线 + 持枪移动速度 {@code ADDITION}</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：{@code BULLET_GUNDAMAGE_*} 五条线（步枪 / 狙击枪 / 冲锋枪 / 机枪 / 重型武器）
+ * 与 {@code MOVE_SPEED}。枪型守卫由父类负责，本类只做声明、移除与 tooltip。</p>
+ */
+public class Rifling extends TccVariantCurioItem {
+
+    public Rifling(Item.Properties properties) {
+        super(properties, "rifling", "merged_rifling");
     }
-    
+
+    private static boolean merged(String variantId) {
+        return "merged_rifling".equals(variantId);
+    }
+
+    /** 五条伤害线的属性，顺序固定：步枪 / 狙击枪 / 冲锋枪 / 机枪 / 重型武器。 */
+    private static List<net.minecraft.core.Holder<Attribute>> damageAttributes() {
+        return List.of(
+                AttributeHelper.BULLET_GUNDAMAGE_RIFLE,
+                AttributeHelper.BULLET_GUNDAMAGE_SNIPER,
+                AttributeHelper.BULLET_GUNDAMAGE_SMG,
+                AttributeHelper.BULLET_GUNDAMAGE_LMG,
+                AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER);
+    }
+
+    /** 五条伤害线对应的名字路径，与属性顺序一一对应。 */
+    private static List<String> damageNamePaths() {
+        return List.of("rifle_damage", "sniper_damage", "smg_damage", "lmg_damage", "launcher_damage");
+    }
+
+    /** 该变体的伤害加成基础值（0 级）。 */
+    private static double damageBoost(String variantId) {
+        return merged(variantId)
+                ? TccConfig.MERGED_RIFLING_DAMAGE_BOOST.get()
+                : TccConfig.RIFLING_DAMAGE_BOOST.get();
+    }
+
     @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        for (ResourceLocation uuid : DAMAGE_IDS) {
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                           VariantDefinition definition, TccVariantProfile profile) {
+        String variantId = profile.variantId();
+        double damage = FusionData.from(stack).getActualValue(damageBoost(variantId));
+
+        List<net.minecraft.core.Holder<Attribute>> attributes = damageAttributes();
+        List<String> namePaths = damageNamePaths();
+        for (int i = 0; i < attributes.size(); i++) {
+            net.minecraft.core.Holder<Attribute> attribute = attributes.get(i);
+            // 枪型不满足时由 gated(...) 恒声明中性值 0.0（收集模式无法撤销，「不声明」会保留旧值）
+            AttributeHelper.applyModifier(entity, attribute, gated(entity, profile, damage),
+                    uuidFor(variantId, attribute),
+                    "tcc." + variantId + "." + namePaths.get(i),
+                    AttributeModifier.Operation.ADD_VALUE);
         }
-        if (matchesRestriction(livingEntity)) {
-            double damageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.riflingDamageBoost.get());
-            
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, damageBoost, DAMAGE_IDS[0], AttributeModifier.Operation.ADD_VALUE);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, damageBoost, DAMAGE_IDS[1], AttributeModifier.Operation.ADD_VALUE);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SMG, damageBoost, DAMAGE_IDS[2], AttributeModifier.Operation.ADD_VALUE);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LMG, damageBoost, DAMAGE_IDS[3], AttributeModifier.Operation.ADD_VALUE);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, damageBoost, DAMAGE_IDS[4], AttributeModifier.Operation.ADD_VALUE);
+
+        if (merged(variantId)) {
+            double speed = FusionData.from(stack).getActualValue(TccConfig.MERGED_RIFLING_MOVEMENT_SPEED_BOOST.get());
+            AttributeHelper.applyModifier(entity, AttributeHelper.MOVE_SPEED,
+                    gated(entity, profile, speed),
+                    uuidFor(variantId, AttributeHelper.MOVE_SPEED),
+                    "tcc." + variantId + ".movement_speed",
+                    AttributeModifier.Operation.ADD_VALUE);
         }
     }
-    
+
     @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, DAMAGE_IDS[0]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, DAMAGE_IDS[1]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_SMG, DAMAGE_IDS[2]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LMG, DAMAGE_IDS[3]);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, DAMAGE_IDS[4]);
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (String variantId : this.variantIds()) {
+            for (net.minecraft.core.Holder<Attribute> attribute : damageAttributes()) {
+                AttributeHelper.removeModifier(entity, attribute, uuidFor(variantId, attribute));
+            }
+            AttributeHelper.removeModifier(entity, AttributeHelper.MOVE_SPEED,
+                    uuidFor(variantId, AttributeHelper.MOVE_SPEED));
+        }
     }
 
     @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("rifle", "sniper", "smg", "mg", "rpg");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        Level level = context.level();
-        super.appendHoverText(stack, context, tooltip, flag);
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        String variantId = definition.id().getPath();
+        boolean isMerged = merged(variantId);
+        FusionData data = FusionData.from(stack);
+        ChatFormatting color = isMerged ? ChatFormatting.WHITE : ChatFormatting.AQUA;
 
         tooltip.add(Component.literal(""));
 
-        double damageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.riflingDamageBoost.get() ) * 100;
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_RIFLE.value().getDescriptionId()))
-            .withStyle(ChatFormatting.AQUA));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SNIPER.value().getDescriptionId()))
-            .withStyle(ChatFormatting.AQUA));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SMG.value().getDescriptionId()))
-            .withStyle(ChatFormatting.AQUA));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LMG.value().getDescriptionId()))
-            .withStyle(ChatFormatting.AQUA));
-        tooltip.add(formatModifierTooltip(damageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.value().getDescriptionId()))
-            .withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("item.tcc.rifling.note").withStyle(ChatFormatting.GRAY));
+        double damage = data.getActualValue(damageBoost(variantId)) * 100;
+        for (net.minecraft.core.Holder<Attribute> attribute : damageAttributes()) {
+            tooltip.add(BaseCurioItem.formatModifierTooltip(damage, "%.0f%%",
+                            Component.translatable(attribute.value().getDescriptionId()))
+                    .withStyle(color));
+        }
+
+        if (isMerged) {
+            double speed = data.getActualValue(TccConfig.MERGED_RIFLING_MOVEMENT_SPEED_BOOST.get()) * 100;
+            tooltip.add(BaseCurioItem.formatModifierTooltip(speed, "%.0f%%",
+                            Component.translatable(AttributeHelper.MOVE_SPEED.value().getDescriptionId()))
+                    .withStyle(color));
+        }
+
+        tooltip.add(Component.translatable("item.tcc." + variantId + ".note").withStyle(ChatFormatting.GRAY));
 
         tooltip.add(Component.literal(""));
-
     }
-    
 }

@@ -1,0 +1,8 @@
+{
+  "series": "pistol_mastery",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.pistol_mastery_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/pistol_mastery_prime",
+  "modelPredicateValue": 2.0
+}

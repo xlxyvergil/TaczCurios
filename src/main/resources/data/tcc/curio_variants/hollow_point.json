@@ -1,0 +1,8 @@
+{
+  "series": "hollow_point",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.hollow_point",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/hollow_point",
+  "modelPredicateValue": 1.0
+}

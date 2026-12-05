@@ -1,0 +1,8 @@
+{
+  "series": "deadly_surge",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.deadly_surge",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/deadly_surge",
+  "modelPredicateValue": 1.0
+}

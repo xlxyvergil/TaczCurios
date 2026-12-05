@@ -4,8 +4,8 @@ import com.xlxyvergil.tcc.capabilities.KuvaStorage;
 import com.xlxyvergil.tcc.datapack.KuvaConversionManager;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.core.HolderLookup;
+
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -15,6 +15,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * 裂罅工作台方块实体：9 个共享的赤毒转换材料输入格（每格独立计时，逐格并行，与原赤毒汲取器一致），
@@ -44,10 +48,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
             (slot, stack) -> false,
             this::setChanged);
 
-    /**
-     * 赤毒内部存储：纯内部对象，不对外注册任何能力，任何变更经 {@link #onKuvaChanged()} 标脏并同步。
-     * 容量当前无上限（{@link Long#MAX_VALUE}），留给以后限额。
-     */
+    /** 赤毒内部存储：纯内部对象，不对外注册任何能力，任何变更经 {@link #onKuvaChanged()} 标脏并同步。 */
     private final KuvaStorage kuva = new KuvaStorage(Long.MAX_VALUE, this::onKuvaChanged);
 
     /** 每格的转换进度 / 总时长 / 当前配方 id。 */
@@ -125,6 +126,8 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         return index >= 0 && index < INPUT_COUNT ? this.total[index] : 0;
     }
 
+    // 1.21.1 的渲染包围盒改由渲染器（SpinningCoreRenderer#getRenderBoundingBox）提供。
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, RivenWorkbenchBlockEntity workbench) {
         workbench.tick();
     }
@@ -178,9 +181,9 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     // 存档
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.inputs.load(tag.getCompound(INPUTS_TAG), registries);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        this.inputs.load(tag.getCompound(INPUTS_TAG), provider);
         // 不做旧存档迁移：老存档没有 tcc_kuva 时按 0 处理，读不到输入格按空。
         this.kuva.setKuvaSilently(tag.getLong(KUVA_TAG));
         CompoundTag progressTag = tag.getCompound(PROGRESS_TAG);
@@ -201,9 +204,9 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(INPUTS_TAG, this.inputs.save(registries));
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put(INPUTS_TAG, this.inputs.save(provider));
         tag.putLong(KUVA_TAG, this.kuva.getKuva());
         CompoundTag progressTag = new CompoundTag();
         CompoundTag totalTag = new CompoundTag();
@@ -216,6 +219,18 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         tag.put(PROGRESS_TAG, progressTag);
         tag.put(TOTAL_TAG, totalTag);
         tag.put(ACTIVE_RECIPE_TAG, recipeTag);
+    }
+
+    // 能力（仅物品处理器）
+    //
+    // 1.21.1 的 NeoForge 取消了「方块实体自己覆写 getCapability」的写法：能力改为在
+    // RegisterCapabilitiesEvent 里集中声明（见 TccBlockEntities#registerCapabilities），
+    // 那里取的就是下面这个方法返回的实例。方块实体因此不再持有 LazyOptional，
+    // 也不再需要 reviveCaps / invalidateCaps 覆写。
+
+    /** 供 {@code RegisterCapabilitiesEvent} 取用的物品处理器（自动化输入，零输出）。 */
+    public IItemHandler getItemHandler() {
+        return this.inputs;
     }
 
     // 其它

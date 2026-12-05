@@ -1,7 +1,26 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/steel_slash",
-    "layer1": "tcc:item/border_common"
-  }
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/steel_slash_v"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2.0
+      },
+      "model": "tcc:item/sacrifice_steel_v"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 3.0
+      },
+      "model": "tcc:item/gilded_steel_slash_v"
+    }
+  ]
 }

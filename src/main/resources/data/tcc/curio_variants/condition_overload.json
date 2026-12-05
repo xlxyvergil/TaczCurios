@@ -1,0 +1,8 @@
+{
+  "series": "condition_overload",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.condition_overload",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/condition_overload",
+  "modelPredicateValue": 1.0
+}

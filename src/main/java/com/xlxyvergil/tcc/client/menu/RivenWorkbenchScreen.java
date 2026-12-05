@@ -19,11 +19,15 @@ import java.util.Locale;
 
 /**
  * 裂罅工作台界面（纯色绘制，不依赖贴图）。
- * 176×190 双栏布局：9 格转换材料（y=6）+ 9 条进度条（y=24..28），左侧词条面板（外框 7..103 / 30..78，
+ *
+ * <p>176×190 双栏布局：9 格转换材料（y=6）+ 9 条进度条（y=24..28），左侧词条面板（外框 7..103 / 30..78，
  * 行填充 11..99）与右侧状态面板（外框 107..168 / 30..78），裂罅输入格（64,84）+ 揭示/循环按钮
  * （85..112 / 83..100），两者同顶同底、整对水平居中，玩家物品栏首行 y=113。
  * 状态面板三组「标签在上、数值在下」，0.6 缩放、各自水平居中于 x=138：
- * 已循环（33/40）、赤毒（48/55）、消耗赤毒（63/70）。
+ * 已循环（33/40）、赤毒（48/55）、消耗赤毒（63/70）。</p>
+ *
+ * <p>本类只允许在物理客户端加载：由 {@code client.TccClientSetup} 在 {@code FMLClientSetupEvent}
+ * 里通过 {@code MenuScreens.register} 引用，服务端类不静态引用本类。</p>
  */
 public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbenchMenu> {
 
@@ -88,12 +92,13 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int ROW_CENTER_X = (ROW_FILL_LEFT + ROW_FILL_RIGHT) / 2;
     private static final int ROW_TEXT_OFFSET_Y = 2;
 
-    /** 单按钮：x 85..112（宽 28）、y 83..100（高 18），与左侧输入格的 18×18 框同顶同底；文字墨迹高 6.5（8px 字身 × 0.8），内框 84..100 共 16，垂直居中后墨迹顶 88.75，取 89。 */
+    /** 单按钮：x 85..112（宽 28）、y 83..100（高 18），与左侧输入格的 18×18 框同顶同底；文字顶端 y=86。 */
     private static final int BUTTON_X = 85;
     private static final int BUTTON_Y = 83;
     private static final int BUTTON_WIDTH = 28;
     private static final int BUTTON_HEIGHT = 18;
     private static final int BUTTON_CENTER_X = BUTTON_X + BUTTON_WIDTH / 2;
+    // 文字墨迹高 6.5（8px 字身 × 0.8），按钮内框 84..100 共 16，垂直居中后墨迹顶 88.75，取 89。
     private static final int BUTTON_TEXT_Y = BUTTON_Y + 6;
 
     /** 状态面板内区：x 108..167、y 31..77；外框各向外 1px（x 107..168、y 30..78）。 */
@@ -152,7 +157,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private void updateButton() {
         ItemStack input = this.menu.getSlot(RivenWorkbenchMenu.INPUT_SLOT).getItem();
         boolean free = this.isFreeCost();
-        if (input.is(TccItems.RIVEN)) {
+        if (input.is(TccItems.RIVEN.get())) {
             this.buttonReroll = true;
             this.buttonAvailable = this.menu.lockCount() <= RivenCostUtil.maxLocks()
                     && this.menu.lockCount() < this.menu.affixCount()
@@ -161,7 +166,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         }
         // 揭示不消耗赤毒，有未揭秘裂罅即可用。
         this.buttonReroll = false;
-        this.buttonAvailable = input.is(TccItems.RIVEN_UNIDENTIFIED);
+        this.buttonAvailable = input.is(TccItems.RIVEN_UNIDENTIFIED.get());
     }
 
     @Override
@@ -331,7 +336,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
         String costLabel = Component.translatable("gui.tcc.riven_workbench.cost.label").getString();
         ItemStack costInput = this.menu.getSlot(RivenWorkbenchMenu.INPUT_SLOT).getItem();
-        int shownCost = this.isFreeCost() || !costInput.is(TccItems.RIVEN)
+        int shownCost = this.isFreeCost() || !costInput.is(TccItems.RIVEN.get())
                 ? 0
                 : this.menu.rerollCost();
         int costColor = this.menu.kuvaLong() < shownCost ? COLOR_TEXT_WARN : COLOR_ACCENT_VALUE;
@@ -448,8 +453,7 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.updateButton();
         this.hoveredRow = this.rowAt(mouseX, mouseY);
-        // 1.21 起 renderBackground 由 AbstractContainerScreen#render 统一调用（带模糊/背景层参数），
-        // 这里不再显式调用，避免重复绘制。
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         // 按钮 tooltip 不绘制；这里只保留物品 tooltip。
         // 原版只在自己的 render 里调用 renderTooltip，这里必须显式补上，否则物品 tooltip 永远不显示。
