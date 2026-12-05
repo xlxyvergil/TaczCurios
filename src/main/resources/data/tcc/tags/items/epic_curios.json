@@ -1,11 +1,33 @@
 {
   "replace": false,
   "values": [
+    "tcc:argon_scope",
+    "tcc:blaze_storm",
+    "tcc:bullet_spread",
+    "tcc:burst_reload",
     "tcc:careful_heart",
-    "tcc:ripping_prime",
-    "tcc:sacrifice_oppression",
+    "tcc:chamber",
+    "tcc:close_range_shot",
+    "tcc:destruction",
+    "tcc:gilded_marksman",
     "tcc:gilded_rifle_aptitude",
     "tcc:gilded_shotgun_savvy",
-    "tcc:gilded_marksman"
+    "tcc:hydraulic_crosshair",
+    "tcc:infernal_chamber",
+    "tcc:magazine_boost",
+    "tcc:oppression_point",
+    "tcc:pistol_mastery",
+    "tcc:rifling",
+    "tcc:ripping_prime",
+    "tcc:sacrifice_oppression",
+    "tcc:shotgun_expansion",
+    "tcc:soldier_basic_tag",
+    "tcc:split_chamber",
+    "tcc:steel_slash",
+    "tcc:sword_wind",
+    "tcc:tactical_reload",
+    "tcc:tandem_magazine",
+    "tcc:thunder_barrel",
+    "tcc:weakness_mastery"
   ]
 }

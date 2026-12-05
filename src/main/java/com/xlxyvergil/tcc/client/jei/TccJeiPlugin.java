@@ -4,21 +4,26 @@ import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.recipe.FusionUpgradeRecipe;
 import com.xlxyvergil.tcc.recipe.FusionVesselCombineRecipe;
 import com.xlxyvergil.tcc.registries.TccBlocks;
+import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.registries.TccRecipeTypes;
+import com.xlxyvergil.tcclib.client.VariantSubtypeInterpreter;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +47,25 @@ public final class TccJeiPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return new ResourceLocation(Tcc.MODID, "jei");
+    }
+
+    /**
+     * 给 58 个宿主物品挂上共用库的变体解释器。
+     *
+     * <p><b>为什么必须注册：</b>JEI 的物品列表按 uid 去重，而 uid 默认只由「物品 + 子类型」组成
+     * （{@code StackHelper.getUidForStack}）；不注册解释器时子类型恒空，58 个宿主的 88 个变体栈
+     * 会被折叠成 58 条，且同一变体换了附魔又会被当成另一条。共用库的
+     * {@link VariantSubtypeInterpreter} 把子类型收敛成变体 id，无变体 NBT 的栈统一返回
+     * {@code NONE}（与基础变体共条）。</p>
+     *
+     * <p>裂罅比较特殊：{@code tcc:riven} 没有同名基础变体，8 份定义全是类型变体，
+     * 它的子类型键就是 {@code riven_pistol} 一类的变体 id，解释器照样适用。</p>
+     */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        for (RegistryObject<Item> host : TccItems.ordered()) {
+            VariantSubtypeInterpreter.register(registration, host.get());
+        }
     }
 
     /**
