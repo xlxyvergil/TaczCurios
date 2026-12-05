@@ -69,18 +69,14 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
     /**
      * 转换进行中时核心主体的偏红色调。
      *
-     * <p><b>为什么只有薄薄一层外壳</b>：试过放大 1.16/1.34 的两层厚壳，两种混合方式都不行 ——
-     * 加色混合（{@code RenderType.eyes}）在立方体的面转到重叠相位时把 RGB 一起顶满，会闪白；
-     * 换成 alpha 混合的 {@code entityTranslucentEmissive} 后外壳太厚，实机看着像「套了个大方框」。
-     * 现在只留一层、往外只扩约 3 像素（16 像素 = 1 格，3/16 ≈ 0.19 格 ⇒ 半边长
-     * 0.1875 放到 0.22 左右，比例约 1.17），并且用 alpha 混合避免叠色过曝。</p>
+     * <p><b>为什么不再套外壳</b>：加过两层 1.16/1.34 的外壳 —— 加色混合
+     * （{@code RenderType.eyes}）在立方体的面转到重叠相位时把 RGB 一起顶满，会闪白；
+     * 改成 1.17 的单层 alpha 外壳后，实机剪影又比泰辛台多出一圈，看着像「套了个大方框」。
+     * 既然亮度可以靠自发光（{@code entityTranslucentEmissive} + 满亮度）拿到，
+     * 就不再叠任何外壳，让两个工作台的核心轮廓完全一致。</p>
      */
     private static final int CONVERTING_GREEN = 120;
     private static final int CONVERTING_BLUE = 108;
-    /** 外壳缩放：核心半边长 0.1875 格，乘以该值后每侧外扩约 3 像素。 */
-    private static final float GLOW_SCALE = 1.17F;
-    /** 外壳透明度：够看出「在发光」，又不至于把本体糊成一片。 */
-    private static final int GLOW_ALPHA = 96;
 
 
     /** 立方体 8 个顶点坐标（旧 SpinningCoreRenderer.java:39-42）。 */
@@ -161,11 +157,9 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
         pose.mulPose(Axis.YP.rotationDegrees(45.0F));
 
         if (converting) {
-            // 工作态：本体自发光偏红，外面再套一层只外扩约 3 像素的薄壳。
+            // 工作态：只画一层本体，自发光偏红，不放任何外壳，剪影与泰辛台完全一致。
             renderCube(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(this.texture)),
                     1.0F, 255, CONVERTING_GREEN, CONVERTING_BLUE, 235, overlay);
-            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(this.texture)),
-                    GLOW_SCALE, 255, 86, 70, GLOW_ALPHA, overlay);
         } else {
             renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
                     1.0F, 255, 255, 255, ALPHA, overlay);
