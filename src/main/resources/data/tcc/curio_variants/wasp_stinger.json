@@ -1,0 +1,8 @@
+{
+  "series": "wasp_stinger",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.wasp_stinger",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/wasp_stinger",
+  "modelPredicateValue": 1.0
+}

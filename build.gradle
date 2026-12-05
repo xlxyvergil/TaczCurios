@@ -24,6 +24,34 @@ repositories {
         name = 'NeoForged'
         url = 'https://maven.neoforged.net/releases'
     }
+    // ---- 1.21.1 迁移补齐（与 tcclib / xlvergilbaubles 同构） ----
+    // CurseForge（Curios / TACZ / TACZ Attribute Add / Lootr 等，fileId 取自各工程 gradle.properties）
+    exclusiveContent {
+        forRepository {
+            maven { name = 'CurseForge'; url = 'https://cursemaven.com' }
+        }
+        filter { includeGroup 'curse.maven' }
+    }
+    // JEI 官方 maven（仅客户端展示用软依赖）
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+    // Curios 官方 maven（备用；主坐标走 CurseForge）
+    maven {
+        name = 'ChloePrime'
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4' }
+    }
+    // Fused Critical Core（mods.toml 里 fusedcritical 是硬依赖）
+    maven {
+        name = 'FusedCritCore'
+        url = 'https://xlxyvergil.github.io/fusedcrit-core/'
+        content { includeModule 'com.xlxyvergil', "fusedcrit-core-${minecraft_version}" }
+    }
+    // tcclib / xlvergilbaubles 由本机 publishToMavenLocal 提供
+    mavenLocal()
     mavenCentral()
 }
 
@@ -50,6 +78,28 @@ neoForge {
     }
 }
 
+// ---------------------------------------------------------------------------
+// 依赖（1.21.1 NeoForge 无 reobf：jarJar 直接内嵌普通产物，没有 1.20.1 的 -prod/SRG 区分）
+// ---------------------------------------------------------------------------
+dependencies {
+    // 库模组：编译用普通坐标；jarJar 内嵌同一 jar（1.21.1 不需要 -prod 版本）。
+    jarJar(implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}")) { transitive = false }
+
+    // Fused Critical Core（modId: fusedcritical），mods.toml 里是 mandatory。
+    implementation("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") { transitive = false }
+
+    // Curios：ICurioItem / SlotContext / ICuriosItemHandler
+    implementation "curse.maven:curios-309927:${curios_cf}"
+    // TACZ：IGun / 枪械事件与数据
+    implementation "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
+    // TACZ Attribute Add：EntityAttributeRegistry
+    implementation "curse.maven:taczattributeadd-1393583:${taa_cf}"
+
+    // JEI：API 走 compileOnly，dev 运行时用完整 jar
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+}
+
 // runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
@@ -71,7 +121,45 @@ jar {
                 "Implementation-Title"    : project.name,
                 "Implementation-Version"  : project.jar.archiveVersion,
                 "Implementation-Vendor"   : mod_authors,
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                // 与 1.20.1 蓝本一致：即使 tcc 目前没有 mixin（配置表为空）也照旧声明，
+                // 免得以后加 mixin 时忘了这一行导致它静默不加载。路径必须带 META-INF/ 前缀，
+                // 与 jar 内实际位置一致（写成裸文件名会 MixinInitialisationError，服直接起不来）。
+                "MixinConfigs"            : "META-INF/tcc.mixins.json"
         ])
+    }
+}
+
+// Java 源码含中文注释与中文字面量，必须显式 UTF-8：
+// 中文 Windows 下 javac 默认按 GBK 解码，会把中文读成乱码且**不报错**（只悄悄损坏 lang/tooltip 文本）。
+// 这条与 1.20.1 蓝本 build.gradle 的同名块一致（蓝本第 209-212 行）。
+// -Xmaxerrs 400：一次看到更多编译错误，少跑几轮收敛。
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '400'])
+}
+// ---------------------------------------------------------------------------
+// mavenLocal 发布：下游 tcc 通过 `com.xlxyvergil:tcc-1.21.1:<ver>` 依赖本模组。
+// 与 tcclib 的发布块同构（同样发「普通」与「-prod」两个坐标）：
+// 1.20.1 线发两个名字是因为 FG6 的 jarJar.ranged() 需要 SRG 名；1.21.1 运行期即 mojmap、没有 reobf，
+// 两个名字背后是同一个 jar，只为保持下游坐标写法一致。
+// ---------------------------------------------------------------------------
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'com.xlxyvergil'
+            artifactId = "tcc-${minecraft_version}"
+            version = mod_version
+            artifact tasks.named('jar')
+        }
+        mavenProd(MavenPublication) {
+            groupId = 'com.xlxyvergil'
+            artifactId = "tcc-${minecraft_version}-prod"
+            version = mod_version
+            artifact tasks.named('jar')
+        }
+    }
+    repositories {
+        mavenLocal()
     }
 }

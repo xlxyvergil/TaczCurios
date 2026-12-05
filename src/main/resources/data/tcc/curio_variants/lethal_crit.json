@@ -1,0 +1,8 @@
+{
+  "series": "lethal_crit",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.lethal_crit",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/lethal_crit",
+  "modelPredicateValue": 1.0
+}

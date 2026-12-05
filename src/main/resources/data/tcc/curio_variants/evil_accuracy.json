@@ -1,0 +1,8 @@
+{
+  "series": "evil_accuracy",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.evil_accuracy",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/evil_accuracy",
+  "modelPredicateValue": 1.0
+}

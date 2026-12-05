@@ -1,0 +1,8 @@
+{
+  "series": "thunder_barrel",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.thunder_barrel_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/thunder_barrel_prime",
+  "modelPredicateValue": 2.0
+}

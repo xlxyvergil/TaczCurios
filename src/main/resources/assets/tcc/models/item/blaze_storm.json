@@ -1,0 +1,20 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/blaze_storm_v"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2.0
+      },
+      "model": "tcc:item/blaze_storm_prime_v"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "series": "infernal_chamber",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.gilded_infernal_chamber",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_infernal_chamber",
+  "modelPredicateValue": 2.0
+}

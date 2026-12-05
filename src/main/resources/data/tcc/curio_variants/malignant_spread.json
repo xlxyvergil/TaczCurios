@@ -1,0 +1,8 @@
+{
+  "series": "malignant_spread",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.malignant_spread",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/malignant_spread",
+  "modelPredicateValue": 1.0
+}

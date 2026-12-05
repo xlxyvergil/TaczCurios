@@ -1,0 +1,8 @@
+{
+  "series": "sword_wind",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.sword_wind",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/sword_wind",
+  "modelPredicateValue": 1.0
+}

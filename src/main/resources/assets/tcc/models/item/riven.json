@@ -1,0 +1,56 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/riven_pistol"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2.0
+      },
+      "model": "tcc:item/riven_rifle"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 3.0
+      },
+      "model": "tcc:item/riven_shotgun"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 4.0
+      },
+      "model": "tcc:item/riven_sniper"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 5.0
+      },
+      "model": "tcc:item/riven_smg"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 6.0
+      },
+      "model": "tcc:item/riven_mg"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 7.0
+      },
+      "model": "tcc:item/riven_rpg"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 8.0
+      },
+      "model": "tcc:item/riven_general"
+    }
+  ]
+}
