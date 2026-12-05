@@ -131,10 +131,30 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         return index >= 0 && index < INPUT_COUNT ? this.total[index] : 0;
     }
 
+    /**
+     * 是否有任意一格正在转换（有配方在走进度）。
+     *
+     * <p>服务端每 tick 用它的结论维护方块状态 {@link RivenWorkbenchBlock#ACTIVE}，
+     * 客户端渲染读的是那个状态，不依赖方块实体数据包。</p>
+     */
+    public boolean isConverting() {
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            if (this.progress[i] > 0 || this.activeRecipe[i] != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 倒三角体悬在方块上方一格多，默认的方块包围盒会在部分视角被裁掉，这里放宽到两格高。 */
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(this.worldPosition).inflate(0.5D).expandTowards(0.0D, 1.6D, 0.0D);
+        // 转换时从基座中心往上有一道光柱（信标那种高度），包围盒不跟着拉长会被视锥整根裁掉。
+        double top = 1.6D;
+        if (this.level != null && this.getBlockState().getValue(RivenWorkbenchBlock.ACTIVE)) {
+            top = Math.max(top, this.level.getMaxBuildHeight() - this.worldPosition.getY());
+        }
+        return new AABB(this.worldPosition).inflate(0.5D).expandTowards(0.0D, top, 0.0D);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RivenWorkbenchBlockEntity workbench) {
@@ -184,6 +204,13 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
         }
         if (changed) {
             setChanged();
+        }
+        // 转换开始 / 结束各同步一次方块状态：渲染器读它决定自转提速、核心发红光、头顶开光柱，
+        // animateTick 读它决定粒子与音效。方块状态由原版同步，比每 tick 发方块实体包便宜得多。
+        boolean converting = isConverting();
+        BlockState state = this.getBlockState();
+        if (this.level != null && state.getValue(RivenWorkbenchBlock.ACTIVE) != converting) {
+            this.level.setBlock(this.worldPosition, state.setValue(RivenWorkbenchBlock.ACTIVE, converting), 3);
         }
     }
 
