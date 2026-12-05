@@ -25,8 +25,9 @@ import org.joml.Matrix4f;
  * 泰辛台用淡蓝贴图，裂罅台用淡红贴图。
  *
  * <p>裂罅工作台（赤毒转换台）正在把材料转成赤毒时，会切换到「工作态」：
- * 自转速度翻倍、核心改成自发光并偏红、从基座中心向上竖起一根会自转的红色光柱
- * （高度按信标那种算法一直顶到世界高度上限，横截面比核心细）。</p>
+ * 自转速度变为 4 倍（用户先要 1 倍、再要 2 倍，合计 4 倍），核心改用
+ * {@code entityTranslucentEmissive} 满亮度自发光并染成红色。只画一层——
+ * 叠外壳的两种做法都翻车了（加色混合会闪白、多层 alpha 会把遮挡搞没）。</p>
  *
  * <p>迁移自 TaczCurios 1.20.1 的同名类
  * （{@code com.xlxyvergil.tcc.client.renderer.SpinningCoreRenderer}）。
@@ -59,21 +60,28 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
     /** 不透明度 217/255，略微透出背景（旧 SpinningCoreRenderer.java:37）。 */
     private static final int ALPHA = 217;
 
-    /** 转换进行中时的自转倍率：用户要求「速度加快一倍」。 */
-    private static final float CONVERTING_SPIN_MULTIPLIER = 2.0F;
-    /** 转换进行中时核心的偏红色调（原来是不染色的纯白）。 */
-    private static final int CONVERTING_GREEN = 96;
-    private static final int CONVERTING_BLUE = 88;
+    /**
+     * 转换进行中时的自转倍率：用户先要求「速度加快一倍」，看过效果后又要求「再加快 2 倍」，
+     * 合计 4 倍 —— 一圈从约 3.75 秒缩到约 0.94 秒。
+     */
+    private static final float CONVERTING_SPIN_MULTIPLIER = 4.0F;
 
-    /** 光柱半边长 0.075 格（横截面 0.15），比核心的 0.375 细一半多。 */
-    private static final float BEAM_HALF = 0.075F;
-    /** 光柱从基座中心点（方块中心）起，向上穿过核心。 */
-    private static final float BEAM_START_Y = 0.5F;
-    /** 光柱每 tick 自转角度，比核心快一点，看起来更活。 */
-    private static final float BEAM_DEGREES_PER_TICK = 2.4F;
-    /** 光柱底部与顶部的透明度：下浓上淡，像信标光柱那样消失在天上。 */
-    private static final int BEAM_BOTTOM_ALPHA = 190;
-    private static final int BEAM_TOP_ALPHA = 6;
+    /**
+     * 转换进行中时核心主体的偏红色调。
+     *
+     * <p><b>为什么只有薄薄一层外壳</b>：试过放大 1.16/1.34 的两层厚壳，两种混合方式都不行 ——
+     * 加色混合（{@code RenderType.eyes}）在立方体的面转到重叠相位时把 RGB 一起顶满，会闪白；
+     * 换成 alpha 混合的 {@code entityTranslucentEmissive} 后外壳太厚，实机看着像「套了个大方框」。
+     * 现在只留一层、往外只扩约 3 像素（16 像素 = 1 格，3/16 ≈ 0.19 格 ⇒ 半边长
+     * 0.1875 放到 0.22 左右，比例约 1.17），并且用 alpha 混合避免叠色过曝。</p>
+     */
+    private static final int CONVERTING_GREEN = 120;
+    private static final int CONVERTING_BLUE = 108;
+    /** 外壳缩放：核心半边长 0.1875 格，乘以该值后每侧外扩约 3 像素。 */
+    private static final float GLOW_SCALE = 1.17F;
+    /** 外壳透明度：够看出「在发光」，又不至于把本体糊成一片。 */
+    private static final int GLOW_ALPHA = 96;
+
 
     /** 立方体 8 个顶点坐标（旧 SpinningCoreRenderer.java:39-42）。 */
     private static final float[][] CORNERS = {
@@ -93,16 +101,6 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
 
     /** 每面四个顶点的 UV（旧 SpinningCoreRenderer.java:53）。 */
     private static final float[][] UVS = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
-
-    /** 光柱四个侧面在 XZ 平面上的角点（顺时针），与 {@link #BEAM_NORMALS} 一一对应。 */
-    private static final float[][] BEAM_CORNERS = {
-            {-BEAM_HALF, -BEAM_HALF}, {BEAM_HALF, -BEAM_HALF}, {BEAM_HALF, BEAM_HALF}, {-BEAM_HALF, BEAM_HALF}
-    };
-
-    /** 光柱四个侧面的法线。 */
-    private static final float[][] BEAM_NORMALS = {
-            {0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}
-    };
 
     private final ResourceLocation texture;
     /**
@@ -135,17 +133,12 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
     /**
      * 1.21.1 的渲染包围盒由渲染器提供（{@link BlockEntity} 上已无该方法）。
      *
-     * <p>平时与原 {@code WorkbenchCoreBlockEntity#getRenderBoundingBox} 等价：核心略高于方块顶面，
-     * 放宽包裹盒避免部分视角被裁掉。转换时核心会往上竖一整根光柱，
-     * 盒子必须同步拉到世界高度上限，否则整根光柱会被视锥裁掉。</p>
+     * <p>与原 {@code WorkbenchCoreBlockEntity#getRenderBoundingBox} 等价：核心略高于方块顶面，
+     * 放宽包裹盒避免部分视角被裁掉。</p>
      */
     @Override
     public AABB getRenderBoundingBox(T blockEntity) {
         double extra = blockEntity instanceof com.xlxyvergil.tcc.blocks.WorkbenchCoreBlockEntity ? 1.7D : 1.6D;
-        Level level = blockEntity.getLevel();
-        if (level != null && isConverting(blockEntity)) {
-            extra = Math.max(extra, level.getMaxBuildHeight() - blockEntity.getBlockPos().getY() - BEAM_START_Y);
-        }
         return new AABB(blockEntity.getBlockPos()).inflate(0.5D).expandTowards(0.0D, extra, 0.0D);
     }
 
@@ -167,32 +160,41 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
         pose.mulPose(Axis.XP.rotationDegrees(DIAGONAL_TILT));
         pose.mulPose(Axis.YP.rotationDegrees(45.0F));
 
-        // 工作态切到自发光：不接受光照衰减，看起来就是自己在发红光。
-        VertexConsumer consumer = buffers.getBuffer(converting
-                ? RenderType.entityTranslucentEmissive(this.texture)
-                : RenderType.entityTranslucent(this.texture));
-        Matrix4f matrix = pose.last().pose();
-        int green = converting ? CONVERTING_GREEN : 255;
-        int blue = converting ? CONVERTING_BLUE : 255;
+        if (converting) {
+            // 工作态：本体自发光偏红，外面再套一层只外扩约 3 像素的薄壳。
+            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(this.texture)),
+                    1.0F, 255, CONVERTING_GREEN, CONVERTING_BLUE, 235, overlay);
+            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(this.texture)),
+                    GLOW_SCALE, 255, 86, 70, GLOW_ALPHA, overlay);
+        } else {
+            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
+                    1.0F, 255, 255, 255, ALPHA, overlay);
+        }
 
-        // 手写六个面而不是用模型：避免额外的 block model / 烘焙开销（旧 SpinningCoreRenderer.java:81-93）。
+        pose.popPose();
+    }
+
+    /**
+     * 把立方体六个面写进指定缓冲。
+     *
+     * <p>手写六个面而不是用烘焙模型：避免额外的 block model 与烘焙开销
+     * （旧 SpinningCoreRenderer.java:81-93）。{@code scale} 用来做外发光壳，
+     * 顶点坐标按比例放大，法线不变（外壳只需要朝向大致正确）。</p>
+     */
+    private static void renderCube(PoseStack pose, VertexConsumer consumer, float scale,
+                                   int red, int green, int blue, int alpha, int overlay) {
+        Matrix4f matrix = pose.last().pose();
         for (int face = 0; face < FACES.length; face++) {
             float[] normal = NORMALS[face];
             for (int corner = 0; corner < 4; corner++) {
                 float[] offset = CORNERS[FACES[face][corner]];
-                consumer.addVertex(matrix, offset[0], offset[1], offset[2])
-                        .setColor(255, green, blue, ALPHA)
+                consumer.addVertex(matrix, offset[0] * scale, offset[1] * scale, offset[2] * scale)
+                        .setColor(red, green, blue, alpha)
                         .setUv(UVS[corner][0], UVS[corner][1])
                         .setOverlay(overlay)
                         .setLight(FULL_LIGHT)
                         .setNormal(pose.last(), normal[0], normal[1], normal[2]);
             }
-        }
-
-        pose.popPose();
-
-        if (converting) {
-            renderBeam(blockEntity, level, pose, buffers, gameTime, partialTick, overlay);
         }
     }
 
@@ -213,56 +215,6 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
             state.tick = gameTime;
         }
         return state.angle + partialTick * speed * this.spinDirection;
-    }
-
-    /**
-     * 从基座中心向上的自转光柱。
-     *
-     * <p>高度按信标那套算法：从方块位置一直画到世界高度上限（{@code getMaxBuildHeight()}），
-     * 所以站在远处也能看到；横截面用 {@link #BEAM_HALF} 控制，比核心立方体细。
-     * 四个侧面围成一根方柱，底部浓、顶部淡，绕 Y 轴自转。</p>
-     */
-    private void renderBeam(BlockEntity blockEntity, Level level, PoseStack pose, MultiBufferSource buffers,
-                            long gameTime, float partialTick, int overlay) {
-        if (level == null) {
-            return;
-        }
-        double height = level.getMaxBuildHeight() - blockEntity.getBlockPos().getY() - BEAM_START_Y;
-        if (height <= 0.0D) {
-            return;
-        }
-        float top = (float) height;
-        float beamAngle = (gameTime + partialTick) * BEAM_DEGREES_PER_TICK;
-
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucentEmissive(this.texture));
-        pose.pushPose();
-        pose.translate(0.5D, BEAM_START_Y, 0.5D);
-        pose.mulPose(Axis.YP.rotationDegrees(beamAngle));
-        Matrix4f matrix = pose.last().pose();
-
-        for (int face = 0; face < BEAM_CORNERS.length; face++) {
-            float[] normal = BEAM_NORMALS[face];
-            float[] from = BEAM_CORNERS[face];
-            float[] to = BEAM_CORNERS[(face + 1) % BEAM_CORNERS.length];
-            beamVertex(consumer, matrix, pose, from[0], 0.0F, from[1], 0.0F, 1.0F, BEAM_BOTTOM_ALPHA, overlay, normal);
-            beamVertex(consumer, matrix, pose, to[0], 0.0F, to[1], 1.0F, 1.0F, BEAM_BOTTOM_ALPHA, overlay, normal);
-            beamVertex(consumer, matrix, pose, to[0], top, to[1], 1.0F, 0.0F, BEAM_TOP_ALPHA, overlay, normal);
-            beamVertex(consumer, matrix, pose, from[0], top, from[1], 0.0F, 0.0F, BEAM_TOP_ALPHA, overlay, normal);
-        }
-
-        pose.popPose();
-    }
-
-    /** 光柱的一个顶点：偏红、自发光、固定满亮度。 */
-    private static void beamVertex(VertexConsumer consumer, Matrix4f matrix, PoseStack pose,
-                                   float x, float y, float z, float u, float v, int alpha,
-                                   int overlay, float[] normal) {
-        consumer.addVertex(matrix, x, y, z)
-                .setColor(255, 70, 62, alpha)
-                .setUv(u, v)
-                .setOverlay(overlay)
-                .setLight(FULL_LIGHT)
-                .setNormal(pose.last(), normal[0], normal[1], normal[2]);
     }
 
     /**
