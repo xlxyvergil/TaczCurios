@@ -1,7 +1,14 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/lethal_crit",
-    "layer1": "tcc:item/border_common"
-  }
+    "layer0": "tcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1.0
+      },
+      "model": "tcc:item/lethal_crit_v"
+    }
+  ]
 }

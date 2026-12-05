@@ -1,6 +1,6 @@
 package com.xlxyvergil.tcc.items.materials;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
+import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
@@ -42,7 +42,7 @@ public class FusionVesselItem extends Item {
      * 获取融合容器容量上限（从 Config 读取）。
      */
     public static int getCapacity() {
-        return TaczCuriosConfig.COMMON.fusionVesselCapacity.get();
+        return TccConfig.FUSION_VESSEL_CAPACITY.get();
     }
 
     // NBT 读写
@@ -158,7 +158,7 @@ public class FusionVesselItem extends Item {
             if (freeCapacity <= 0) break;
 
             ItemStack invStack = inventory.get(i);
-            if (invStack.getItem() != TccItems.CORE_FUSION) continue;
+            if (invStack.getItem() != TccItems.CORE_FUSION.get()) continue;
 
             int takeCount = Math.min(invStack.getCount(), freeCapacity);
             if (takeCount <= 0) continue;
@@ -191,7 +191,7 @@ public class FusionVesselItem extends Item {
             if (fusionCount <= 0) return false;
 
             int takeCount = Math.min(MAX_TAKE, fusionCount);
-            ItemStack coreStack = new ItemStack(TccItems.CORE_FUSION, takeCount);
+            ItemStack coreStack = new ItemStack(TccItems.CORE_FUSION.get(), takeCount);
             slot.safeInsert(coreStack);
 
             // safeInsert 会就地扣减 coreStack，未放入的剩余数量留在 coreStack 中；
@@ -205,7 +205,7 @@ public class FusionVesselItem extends Item {
         }
 
         // 2. 内融核心格子 → 存入容器
-        if (slotItem.getItem() == TccItems.CORE_FUSION) {
+        if (slotItem.getItem() == TccItems.CORE_FUSION.get()) {
             int capacity = getCapacity();
             int freeCapacity = capacity - fusionCount;
             if (freeCapacity <= 0) return false;

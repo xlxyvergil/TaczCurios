@@ -1,0 +1,8 @@
+{
+  "series": "sharp_bullet",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.sharp_bullet",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/sharp_bullet",
+  "modelPredicateValue": 1.0
+}

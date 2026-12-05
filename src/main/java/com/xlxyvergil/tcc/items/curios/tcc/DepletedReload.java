@@ -1,72 +1,94 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
-public class DepletedReload extends TccCurioItem {
-    // 属性修饰符UUID - 用于唯一标识这些修饰符
-    private static final UUID MAGAZINE_UUID = UUID.fromString("17c2b815-8561-4354-a395-d03c4ac4e029");
-    private static final UUID RELOAD_UUID = UUID.fromString("68cef118-0938-46f4-881f-698e812abf70");
+/**
+ * 宿主物品 {@code depleted_reload}：合并掉 1 个旧 id（{@code depleted_reload}）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <ul>
+ *   <li>{@code depleted_reload} / minecraft:rare / SNIPER / {@code DepletedReload}</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：{@code MAGAZINE_CAPACITY}（容量惩罚，负值）与 {@code RELOAD_TIME}
+ * （装填时间加成，负值 = 更快）均为 <b>{@code ADDITION}</b>，随融合等级缩放。</p>
+ *
+ * <p><b>有意变更</b>：旧实现把两条声明整段包在 {@code matchesRestriction} 里，
+ * 不满足时直接 return 且不 remove；现在恒声明，条件不满足由 {@code gated(...)} 传中性值 0.0
+ * （收集模式下 {@code AttributeHelper.removeModifier} 是空操作）。
+ * 狙击枪枪型守卫由基类按 profile 判定，本类不重复写。旧类无 {@code @SubscribeEvent}。</p>
+ */
+public class DepletedReload extends TccVariantCurioItem {
 
-    // 修饰符名称
-    private static final String MAGAZINE_NAME = "tcc.depleted_reload.magazine_capacity";
-    private static final String RELOAD_NAME = "tcc.depleted_reload.reload_speed";
-
-    public DepletedReload(Properties properties) {
-        super(properties);
+    public DepletedReload(Item.Properties properties) {
+        super(properties, "depleted_reload");
     }
 
     @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        if (matchesRestriction(livingEntity)) {
-            double magazinePenalty = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.depletedReloadMagazineCapacityPenalty.get());
-            double reloadBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.depletedReloadReloadSpeedBoost.get());
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.MAGAZINE_CAPACITY, magazinePenalty, MAGAZINE_UUID, MAGAZINE_NAME, AttributeModifier.Operation.ADDITION);
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.RELOAD_TIME, reloadBoost, RELOAD_UUID, RELOAD_NAME, AttributeModifier.Operation.ADDITION);
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                            VariantDefinition definition, TccVariantProfile profile) {
+        String variantId = profile.variantId();
+        FusionData data = FusionData.from(stack);
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.MAGAZINE_CAPACITY,
+                gated(entity, profile, data.getActualValue(TccConfig.DEPLETED_RELOAD_MAGAZINE_CAPACITY_PENALTY.get())),
+                uuidFor(variantId, AttributeHelper.MAGAZINE_CAPACITY),
+                "tcc." + variantId + ".magazine_capacity",
+                AttributeModifier.Operation.ADDITION);
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.RELOAD_TIME,
+                gated(entity, profile, data.getActualValue(TccConfig.DEPLETED_RELOAD_RELOAD_SPEED_BOOST.get())),
+                uuidFor(variantId, AttributeHelper.RELOAD_TIME),
+                "tcc." + variantId + ".reload",
+                AttributeModifier.Operation.ADDITION);
+    }
+
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (String variantId : this.variantIds()) {
+            AttributeHelper.removeModifier(entity, AttributeHelper.MAGAZINE_CAPACITY,
+                    uuidFor(variantId, AttributeHelper.MAGAZINE_CAPACITY));
+            AttributeHelper.removeModifier(entity, AttributeHelper.RELOAD_TIME,
+                    uuidFor(variantId, AttributeHelper.RELOAD_TIME));
         }
     }
 
     @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.MAGAZINE_CAPACITY, MAGAZINE_UUID);
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.RELOAD_TIME, RELOAD_UUID);
-    }
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                         List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        FusionData data = FusionData.from(stack);
 
-    @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("sniper");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+        // 旧实现第一行取绝对值展示：容量惩罚本身是负数，绝对值才是玩家看到的「减少 X%」
+        double magazinePenalty =
+                Math.abs(data.getActualValue(TccConfig.DEPLETED_RELOAD_MAGAZINE_CAPACITY_PENALTY.get()) * 100);
 
         tooltip.add(Component.literal(""));
 
-        double magazinePenalty = Math.abs(FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.depletedReloadMagazineCapacityPenalty.get() ) * 100);
-        double reloadBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.depletedReloadReloadSpeedBoost.get() ) * 100;
-        tooltip.add(formatModifierTooltip(magazinePenalty, "%.0f%%",
-                Component.translatable(AttributeHelper.MAGAZINE_CAPACITY.getDescriptionId()))
-            .withStyle(ChatFormatting.GOLD));
-        tooltip.add(formatModifierTooltip(reloadBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.RELOAD_TIME.getDescriptionId()))
-            .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(magazinePenalty, "%.0f%%",
+                        Component.translatable(AttributeHelper.MAGAZINE_CAPACITY.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(
+                        data.getActualValue(TccConfig.DEPLETED_RELOAD_RELOAD_SPEED_BOOST.get()) * 100, "%.0f%%",
+                        Component.translatable(AttributeHelper.RELOAD_TIME.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
 
         tooltip.add(Component.literal(""));
-
     }
-
 }

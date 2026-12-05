@@ -1,9 +1,3 @@
-# This is an example mods.toml file. It contains the data relating to the loading mods.
-# There are several mandatory fields (#mandatory), and many more that are optional (#optional).
-# The overall format is standard TOML format, v0.5.0.
-# Note that there are a couple of TOML lists in this file.
-# Find more information on toml format here:  https://github.com/toml-lang/toml
-# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
@@ -12,53 +6,55 @@ license="${mod_license}"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="${mod_authors}"
-description='''${mod_description}'''
+description="${mod_description}"
 
-[[dependencies.tcc]]
+[[dependencies.${mod_id}]]
 modId="forge"
-mandatory=true
 versionRange="${forge_version_range}"
-ordering="NONE"
-side="BOTH"
+mandatory=true
 
-[[dependencies.tcc]]
+[[dependencies.${mod_id}]]
 modId="minecraft"
-mandatory=true
 versionRange="${minecraft_version_range}"
-ordering="NONE"
+mandatory=true
+
+# tcclib：变体饰品基类/属性声明/数据包变体来源，硬依赖
+[[dependencies.${mod_id}]]
+modId="tcclib"
+versionRange="[0.1.0,)"
+mandatory=true
+ordering="AFTER"
 side="BOTH"
 
-[[dependencies.tcc]]
+# Curios：公共签名里有槽位 / 修饰符类型，硬依赖
+[[dependencies.${mod_id}]]
 modId="curios"
-mandatory=true
 versionRange="[5.0,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.tcc]]
-modId="taa"
 mandatory=true
-versionRange="[1.4.2,)"
 ordering="AFTER"
 side="BOTH"
 
-# TACZ（modId 仍为 tacz）：编译期与运行期均为硬依赖，事件与枪械类型判定都来自它的 API
-[[dependencies.tcc]]
+# TACZ（modId 仍为 tacz）：枪械类型判定来自它的 API，硬依赖
+[[dependencies.${mod_id}]]
 modId="tacz"
-mandatory=true
 versionRange="[1.2.0,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.tcc]]
-modId="fusedcritical"
 mandatory=true
-versionRange="[1.0,)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.tcc]]
+# TAA（TaczAttributeAdd）：属性创建等实现细节依赖它，硬依赖
+[[dependencies.${mod_id}]]
+modId="taa"
+versionRange="[1.4.2,)"
+mandatory=true
+ordering="AFTER"
+side="BOTH"
+
+# Fused Critical Core（modId: fusedcritical）：由 tcclib 以 jarJar 内嵌提供，玩家无需单独安装，
+# 因此这里**不**声明它——声明 mandatory 会强制用户再去下一个文件，内嵌就白做了。
+
+# JEI：仅客户端展示用软依赖，缺它时模组照常运行，只是没有 JEI 页面
+[[dependencies.${mod_id}]]
 modId="jei"
 mandatory=false
 versionRange="*"

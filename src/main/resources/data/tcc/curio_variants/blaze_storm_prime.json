@@ -1,0 +1,8 @@
+{
+  "series": "blaze_storm",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.blaze_storm_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/blaze_storm_prime",
+  "modelPredicateValue": 2.0
+}

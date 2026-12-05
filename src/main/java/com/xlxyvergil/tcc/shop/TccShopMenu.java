@@ -13,10 +13,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 泰辛商店菜单。
+ *
  * <p>商店本身是纯客户端的列表/购物车界面，服务端不保存任何库存状态；
  * 玩家背包槽位只是挂在这里，让 {@link net.minecraft.server.level.ServerPlayer#tick()} 的
  * {@code broadcastChanges()} 能把购买后的背包变化同步给客户端（界面里要显示「持有 N」）。
- * 这些槽位放在画面外，并且点击被 {@code TeshinShopScreen#slotClicked} 拦截。
+ * 这些槽位放在画面外，点击被 {@code TeshinShopScreen#slotClicked} 拦截。</p>
  */
 public class TccShopMenu extends AbstractContainerMenu {
 
@@ -50,6 +51,6 @@ public class TccShopMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return player.distanceToSqr(Vec3.atCenterOf(this.pos)) <= MAX_DISTANCE_SQR
-                && player.level().getBlockState(this.pos).is(TccBlocks.TESHIN_WORKBENCH);
+                && player.level().getBlockState(this.pos).is(TccBlocks.TESHIN_WORKBENCH.get());
     }
 }

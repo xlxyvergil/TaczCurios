@@ -1,64 +1,98 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.util.LibEffectValues;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
-public class BulletSpread extends TccCurioItem {
-    // 属性修饰符UUID - 用于唯一标识修饰符
-    private static final UUID BULLET_COUNT_UUID = UUID.fromString("0e7e5d6a-c006-4b94-b5fa-ada36d9f71d2");
-    
-    // 修饰符名称
-    private static final String BULLET_COUNT_NAME = "tcc.bullet_spread.bullet_count";
-    
-    public BulletSpread(Properties properties) {
-        super(properties);
+/**
+ * 宿主物品 {@code bullet_spread}：合并掉 2 个变体（bullet_spread / gilded_bullet_spread）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <ul>
+ *   <li>{@code bullet_spread} / minecraft:rare / PISTOL —— {@code ADDITION}</li>
+ *   <li>{@code gilded_bullet_spread} / minecraft:epic / PISTOL —— {@code MULTIPLY_BASE}</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：弹丸数量（{@code BULLET_COUNT}）。两个变体的运算方式不同，因此各自一套 UUID/名字。</p>
+ */
+public class BulletSpread extends TccVariantCurioItem {
+
+    public BulletSpread(Item.Properties properties) {
+        super(properties, "bullet_spread", "gilded_bullet_spread");
     }
-    
+
+    private static boolean gilded(String variantId) {
+        return "gilded_bullet_spread".equals(variantId);
+    }
+
+    private static double bulletCount(String variantId) {
+        return gilded(variantId)
+                ? TccConfig.GILDED_BULLET_SPREAD_BULLET_COUNT_BASE.get()
+                : TccConfig.BULLET_SPREAD_BULLET_COUNT_BOOST.get();
+    }
+
     @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        if (matchesRestriction(livingEntity)) {
-            double bulletCountBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.bulletSpreadBulletCountBoost.get());
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.BULLET_COUNT, bulletCountBoost, BULLET_COUNT_UUID, BULLET_COUNT_NAME, AttributeModifier.Operation.ADDITION);
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                           VariantDefinition definition, TccVariantProfile profile) {
+        String variantId = profile.variantId();
+        boolean isGilded = gilded(variantId);
+        double value = FusionData.from(stack).getActualValue(bulletCount(variantId));
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.BULLET_COUNT, gated(entity, profile, value),
+                uuidFor(variantId, AttributeHelper.BULLET_COUNT),
+                "tcc." + variantId + (isGilded ? ".base_bullet_count" : ".bullet_count"),
+                isGilded ? AttributeModifier.Operation.MULTIPLY_BASE : AttributeModifier.Operation.ADDITION);
+    }
+
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (String variantId : this.variantIds()) {
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_COUNT,
+                    uuidFor(variantId, AttributeHelper.BULLET_COUNT));
         }
     }
 
     @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.BULLET_COUNT, BULLET_COUNT_UUID);
-    }
-
-    @Override
-    public java.util.List<String> getWeaponTypeRestriction() {
-        return java.util.List.of("pistol");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        String variantId = definition.id().getPath();
+        FusionData data = FusionData.from(stack);
 
         tooltip.add(Component.literal(""));
 
-        double bulletCountBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.bulletSpreadBulletCountBoost.get() ) * 100;
-        tooltip.add(formatModifierTooltip(bulletCountBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.BULLET_COUNT.getDescriptionId()))
-            .withStyle(ChatFormatting.GOLD));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(
+                        data.getActualValue(bulletCount(variantId)) * 100, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_COUNT.getDescriptionId()))
+                .withStyle(gilded(variantId) ? ChatFormatting.WHITE : ChatFormatting.GOLD));
+
+        if (gilded(variantId)) {
+            double buffBulletCount = LibEffectValues.value(LibEffectValues.KEY_GILDED_BULLET_SPREAD)
+                    * 100 * (data.level() + 1);
+            int duration = TccConfig.GILDED_BULLET_SPREAD_DURATION.get();
+            int maxStacks = TccConfig.GILDED_BULLET_SPREAD_MAX_STACKS.get()
+                    / Math.max(1, TccConfig.MAX_LEVEL_EPIC.get());
+            tooltip.add(Component.translatable("item.tcc.gilded_bullet_spread.effect_kill",
+                    String.format("%+.0f", buffBulletCount), maxStacks, duration)
+                    .withStyle(ChatFormatting.WHITE));
+        }
 
         tooltip.add(Component.literal(""));
-
     }
 
 }

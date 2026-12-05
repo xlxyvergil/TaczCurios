@@ -28,7 +28,7 @@ public class FusionVesselCombineRecipe extends CustomRecipe {
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 vesselCount++;
             } else {
                 return false; // 有不认识的物品
@@ -44,14 +44,14 @@ public class FusionVesselCombineRecipe extends CustomRecipe {
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == TccItems.FUSION_VESSEL) {
+            if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
                 total += FusionVesselItem.getFusionCount(stack);
                 count++;
             }
         }
         if (count < 2) return ItemStack.EMPTY;
 
-        ItemStack result = new ItemStack(TccItems.FUSION_VESSEL, 1);
+        ItemStack result = new ItemStack(TccItems.FUSION_VESSEL.get(), 1);
         FusionVesselItem.setFusionCount(result, total);
         return result;
     }

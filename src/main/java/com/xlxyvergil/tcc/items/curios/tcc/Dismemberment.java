@@ -1,64 +1,79 @@
 package com.xlxyvergil.tcc.items.curios.tcc;
 
-import com.xlxyvergil.tcc.config.TaczCuriosConfig;
-import com.xlxyvergil.tcc.util.AttributeHelper;
-import com.xlxyvergil.tcc.items.TccCurioItem;
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantProfile;
 import com.xlxyvergil.tcc.util.FusionData;
-
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
-public class Dismemberment extends TccCurioItem {
-    private static final UUID CRIT_DAMAGE_UUID = UUID.fromString("7a63d998-e734-417b-ad83-b58be5cd0a9f");
+/**
+ * 宿主物品 {@code dismemberment}：合并掉 1 个旧 id（{@code dismemberment}）。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <ul>
+ *   <li>{@code dismemberment} / minecraft:common / MELEE / {@code Dismemberment}</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：暴击伤害 {@code CRIT_DAMAGE}（{@code MULTIPLY_BASE}，随融合等级缩放）。
+ * 旧实现在 {@code matchesRestriction} 为假的分支里显式调用 {@code removeModifiers}；
+ * 现在宿主恒声明，枪型不满足时由 {@code gated(...)} 传中性值 0.0。</p>
+ *
+ * <p><b>有意变更</b>：UUID 由硬编码字面量改为 {@code uuidFor(变体id, 属性)} 派生；
+ * tooltip 走 {@link BaseCurioItem#formatModifierTooltip}
+ * （数值与配色同旧实现：BLUE，{@code %.0f%%}）。</p>
+ */
+public class Dismemberment extends TccVariantCurioItem {
 
-    private static final String CRIT_DAMAGE_NAME = "tcc.dismemberment.crit_damage";
-
-    public Dismemberment(Properties properties) {
-        super(properties);
+    public Dismemberment(Item.Properties properties) {
+        super(properties, "dismemberment");
     }
 
     @Override
-    protected void declareModifiers(LivingEntity livingEntity, ItemStack stack) {
-        if (matchesRestriction(livingEntity)) {
-            double critDamageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.dismembermentCritDamage.get());
-            AttributeHelper.applyModifier(livingEntity, AttributeHelper.CRIT_DAMAGE, critDamageBoost, CRIT_DAMAGE_UUID, CRIT_DAMAGE_NAME, AttributeModifier.Operation.MULTIPLY_BASE);
-        } else {
-            removeModifiers(livingEntity);
+    protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
+                                           VariantDefinition definition, TccVariantProfile profile) {
+        String variantId = profile.variantId();
+        double value = FusionData.from(stack).getActualValue(TccConfig.DISMEMBERMENT_CRIT_DAMAGE.get());
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE,
+                gated(entity, profile, value),
+                uuidFor(variantId, AttributeHelper.CRIT_DAMAGE),
+                "tcc." + variantId + ".crit_damage",
+                AttributeModifier.Operation.MULTIPLY_BASE);
+    }
+
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (String variantId : this.variantIds()) {
+            AttributeHelper.removeModifier(entity, AttributeHelper.CRIT_DAMAGE,
+                    uuidFor(variantId, AttributeHelper.CRIT_DAMAGE));
         }
     }
 
     @Override
-    protected void removeModifiers(LivingEntity livingEntity) {
-        AttributeHelper.removeModifier(livingEntity, AttributeHelper.CRIT_DAMAGE, CRIT_DAMAGE_UUID);
-    }
-
-    @Override
-    public List<String> getWeaponTypeRestriction() {
-        return List.of("melee");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {
+        double value = FusionData.from(stack).getActualValue(TccConfig.DISMEMBERMENT_CRIT_DAMAGE.get()) * 100;
 
         tooltip.add(Component.literal(""));
 
-        double critDamageBoost = FusionData.from(stack).getActualValue(TaczCuriosConfig.COMMON.dismembermentCritDamage.get() ) * 100;
-        tooltip.add(formatModifierTooltip(critDamageBoost, "%.0f%%",
-                Component.translatable(AttributeHelper.CRIT_DAMAGE.getDescriptionId()))
-            .withStyle(ChatFormatting.BLUE));
+        tooltip.add(BaseCurioItem.formatModifierTooltip(value, "%.0f%%",
+                        Component.translatable(AttributeHelper.CRIT_DAMAGE.getDescriptionId()))
+                .withStyle(ChatFormatting.BLUE));
 
         tooltip.add(Component.literal(""));
-        
     }
 
 }

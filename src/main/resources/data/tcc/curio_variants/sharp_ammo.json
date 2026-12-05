@@ -1,0 +1,8 @@
+{
+  "series": "sharp_ammo",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.sharp_ammo",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/sharp_ammo",
+  "modelPredicateValue": 1.0
+}

@@ -1,0 +1,8 @@
+{
+  "series": "chamber",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.chamber_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/chamber_prime",
+  "modelPredicateValue": 2.0
+}

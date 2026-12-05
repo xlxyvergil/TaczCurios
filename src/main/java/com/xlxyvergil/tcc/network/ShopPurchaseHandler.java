@@ -1,9 +1,9 @@
 package com.xlxyvergil.tcc.network;
 
+import com.xlxyvergil.tcc.shop.ShopCurrency;
 import com.xlxyvergil.tcc.shop.TccShopCatalog;
 import com.xlxyvergil.tcc.shop.TccShopEntry;
 import com.xlxyvergil.tcc.shop.TccShopMenu;
-import com.xlxyvergil.tcc.shop.ShopCurrency;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,9 +15,13 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 服务端购买事务：校验 → 算总价 → 数废料 → 模拟背包容量 → 扣料 → 发货。
- * <p>全程在同一 tick 内完成。扣料一定发生在发货之前，且扣料只会让背包更空，
- * 因此「模拟时放得下」在扣料之后依然成立；不会出现扣了料却发不出货的情况。
+ * 服务端购买事务：校验 → 算总价 → 数货币 → 模拟背包容量 → 扣货币 → 发货。
+ *
+ * <p>全程在同一 tick 内完成。扣货币一定发生在发货之前，且扣货币只会让背包更空，
+ * 因此「模拟时放得下」在扣货之后依然成立；不会出现扣了货币却发不出货的情况。</p>
+ *
+ * <p>商品栈由 {@link TccShopEntry#stack(int)} 出（饰品走 {@code VariantStacks.of(host, variantId)}），
+ * 数量按行叠加；饰品 {@code stacksTo(1)}，所以多件会各占一格，容量模拟已按此计算。</p>
  */
 public final class ShopPurchaseHandler {
 
@@ -62,7 +66,7 @@ public final class ShopPurchaseHandler {
         }
         int totalCost = (int) total;
 
-        if (countScrap(player) < totalCost) {
+        if (countCurrency(player) < totalCost) {
             fail(player, Component.translatable("tcc.shop.not_enough", ShopCurrency.name(), totalCost));
             return;
         }
@@ -70,7 +74,7 @@ public final class ShopPurchaseHandler {
         List<ItemStack> results = new ArrayList<>(merged.size());
         for (Map.Entry<Integer, Integer> entry : merged.entrySet()) {
             TccShopEntry shopEntry = TccShopCatalog.entries().get(entry.getKey());
-            results.add(new ItemStack(shopEntry.item(), entry.getValue()));
+            results.add(shopEntry.stack(entry.getValue()));
         }
 
         if (!canFit(player, results)) {
@@ -78,7 +82,7 @@ public final class ShopPurchaseHandler {
             return;
         }
 
-        removeScrap(player, totalCost);
+        removeCurrency(player, totalCost);
         Inventory inventory = player.getInventory();
         for (ItemStack stack : results) {
             inventory.add(stack);
@@ -95,7 +99,7 @@ public final class ShopPurchaseHandler {
         player.displayClientMessage(message, true);
     }
 
-    private static int countScrap(ServerPlayer player) {
+    private static int countCurrency(ServerPlayer player) {
         Inventory inventory = player.getInventory();
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -107,7 +111,7 @@ public final class ShopPurchaseHandler {
         return total;
     }
 
-    private static void removeScrap(ServerPlayer player, int amount) {
+    private static void removeCurrency(ServerPlayer player, int amount) {
         Inventory inventory = player.getInventory();
         int remaining = amount;
         for (int i = 0; i < inventory.getContainerSize() && remaining > 0; i++) {

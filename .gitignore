@@ -1,41 +1,31 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
 
-# idea
-out
+# IDE
+.idea/
+*.iml
 *.ipr
 *.iws
-*.iml
-.idea
+.vscode/
+.settings/
+.project
+.classpath
+bin/
 
-# gradle
-build
-.gradle
+# Forge dev runs
+run/
+run-*/
+logs/
+crash-reports/
 
-# other
-eclipse
-run
-run-client
-run-server
-ck
-libs
-local-maven
-落幕曲恶咒
+# OS
+.DS_Store
+Thumbs.db
 
-# Files from Forge MDK
-forge*changelog.txt
-docs/饰品制作指南.md
-docs/进化链与成就制作指南.md
-docs/新系列规划.md
-docs/新系列成就链规划.md
-docs/成就触发条件灵感.md
-docs/MoonsTeams属性提升灵感.md
-.dbg/undead-tag-kill.env
-/.mcdev
-/.dbg
-/.tmp
+# 本地构建产物
+*.hprof
+
+# mcdev 工具产物
+.mcdev/

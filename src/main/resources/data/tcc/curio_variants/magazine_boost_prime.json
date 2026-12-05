@@ -1,0 +1,8 @@
+{
+  "series": "magazine_boost",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.magazine_boost_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/magazine_boost_prime",
+  "modelPredicateValue": 2.0
+}

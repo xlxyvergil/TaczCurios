@@ -1,46 +1,31 @@
 package com.xlxyvergil.tcc.capabilities;
 
 /**
- * 赤毒（Kuva）存储能力。
+ * 赤毒存储接口：{@code long} 精度、可选容量上限、默认只能进不能出。
  *
- * <p>对外只进不出：{@link #canExtract()} 恒为 false，{@link #extract(long, boolean)} 对外永远返回 0。
- * 工作台内部的扣费（洗练 / 揭秘）不走这个接口，直接走方块实体的 {@code consumeKuva}，
- * 保证「谁能花赤毒」只有一处判定。
- *
- * <p>单位是「赤毒」，类型 {@code long}：容量当前恒为 {@link Long#MAX_VALUE}，
- * {@link #getCapacity()} 先留着，以后要限额时不用改接口。
+ * <p>裂罅工作台把它当作内部对象持有（不注册任何能力），因此这里的契约只服务于
+ * {@link KuvaStorage} 的实现与调用方，不需要序列化。</p>
  */
 public interface IKuvaStorage {
 
-    /** 当前存有量。 */
+    /** 当前存量。 */
     long getKuva();
 
-    /**
-     * 直接写入（内部用）：会被钳到 {@code [0, capacity]}，变更后触发 {@code onContentsChanged}。
-     * 不做 {@link #insert(long, boolean)} 的「只进不出」限制。
-     */
+    /** 直接设置存量（会夹到 [0, capacity] 并触发变更回调）。 */
     void setKuva(long amount);
 
-    /** 当前容量上限；目前恒为 {@link Long#MAX_VALUE}。 */
+    /** 容量上限。 */
     long getCapacity();
 
-    /**
-     * 插入赤毒。
-     *
-     * @return 实际被接受的量（受容量限制，{@code simulate} 时不改状态）
-     */
+    /** 插入，返回实际接收量；{@code simulate} 为真时只计算不写入。 */
     long insert(long amount, boolean simulate);
 
-    /**
-     * 抽出赤毒。赤毒对外只进不出，{@link #canExtract()} 为 false，因此永远返回 0。
-     *
-     * @return 实际被抽出的量（恒为 0）
-     */
+    /** 抽取，返回实际取出量；{@code simulate} 为真时只计算不写入。 */
     long extract(long amount, boolean simulate);
 
-    /** 是否允许抽取；恒为 false。 */
+    /** 是否允许抽取。 */
     boolean canExtract();
 
-    /** 是否允许插入；恒为 true。 */
+    /** 是否允许插入。 */
     boolean canInsert();
 }

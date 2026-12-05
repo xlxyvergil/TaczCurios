@@ -1,0 +1,8 @@
+{
+  "series": "split_chamber",
+  "slot": "tcc_slot",
+  "translationKey": "item.tcc.split_chamber",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/split_chamber",
+  "modelPredicateValue": 1.0
+}
