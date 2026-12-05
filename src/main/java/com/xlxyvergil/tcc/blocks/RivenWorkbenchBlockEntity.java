@@ -149,12 +149,7 @@ public class RivenWorkbenchBlockEntity extends BlockEntity {
     /** 倒三角体悬在方块上方一格多，默认的方块包围盒会在部分视角被裁掉，这里放宽到两格高。 */
     @Override
     public AABB getRenderBoundingBox() {
-        // 转换时从基座中心往上有一道光柱（信标那种高度），包围盒不跟着拉长会被视锥整根裁掉。
-        double top = 1.6D;
-        if (this.level != null && this.getBlockState().getValue(RivenWorkbenchBlock.ACTIVE)) {
-            top = Math.max(top, this.level.getMaxBuildHeight() - this.worldPosition.getY());
-        }
-        return new AABB(this.worldPosition).inflate(0.5D).expandTowards(0.0D, top, 0.0D);
+        return new AABB(this.worldPosition).inflate(0.5D).expandTowards(0.0D, 1.6D, 0.0D);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RivenWorkbenchBlockEntity workbench) {
