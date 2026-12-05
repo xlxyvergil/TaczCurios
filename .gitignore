@@ -11,3 +11,4 @@ out/
 logs/
 crash-reports/
 *.hprof
+/.vscode
