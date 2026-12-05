@@ -3,6 +3,7 @@ package com.xlxyvergil.tcc;
 import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.event.TccEvents;
 import com.xlxyvergil.tcc.items.curios.riven.RivenPoolManager;
+import com.xlxyvergil.tcc.loot.LootTableEventHandler;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import com.xlxyvergil.tcc.registries.TccBlocks;
 import com.xlxyvergil.tcc.registries.TccCurioSlots;
@@ -32,6 +33,11 @@ public class Tcc {
 
         // COMMON 配置（tcc-common.toml）
         TccConfig.register(context);
+
+        // 战利品注入：tcc:set_fusion_count 函数类型由 DeferredRegister 在 RegisterEvent
+        // （注册表解冻窗口）里注册；事件订阅由 LootTableEventHandler 上的
+        // @Mod.EventBusSubscriber(Bus.FORGE) 自动完成。此处只把注册器挂到 mod 事件总线。
+        LootTableEventHandler.LOOT_FUNCTIONS.register(bus);
 
         // 57 个合并后的宿主物品 + 材料 / 裂罅 / 两个工作台方块物品
         TccItems.ITEMS.register(bus);
