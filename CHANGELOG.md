@@ -6,7 +6,7 @@
 2. 去掉前导 `v` 的 tag，例如 `## 1.5.6-1.20.1`
 3. gradle.properties 里的 `mod_version`，例如 `## 1.5.6`
 
-小节内容只用于 Modrinth / CurseForge 的更新说明；GitHub Release 的说明始终由提交历史自动生成。
+同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 没有匹配的小节时，站点更新说明回退为按 git 提交生成的分组日志。
 
 发布产物文件名固定为 `tcc-<mod_version>.jar`（例如 `tcc-1.6.0.jar`）——1.6.0 起按游戏版本拆分支发布，MC 版本由分支决定，不再写进文件名。
