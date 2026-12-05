@@ -2,10 +2,12 @@ package com.xlxyvergil.tcc.client.jei;
 
 import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
+import com.xlxyvergil.tcc.items.variants.TccVariantCurioItem;
 import com.xlxyvergil.tcc.recipe.FusionUpgradeRecipe;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
+import com.xlxyvergil.tcclib.variant.VariantStacks;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -16,6 +18,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -125,13 +128,39 @@ public class FusionUpgradeRecipeCategory implements IRecipeCategory<FusionUpgrad
 
     /**
      * 取 tcc_slot 标签里第一个「确实可升级」的饰品作为示例；标签未绑定或全不可升级时返回空栈。
+     *
+     * <p>标签取出来的是<b>裸物品栈</b>（没有变体 NBT），直接摆进槽位会命中
+     * {@code tcc:item/invalid_variant} 显示成紫红斜纹，所以这里先补成该宿主的真实变体栈。</p>
      */
     private static ItemStack displayCurio() {
         for (ItemStack candidate : Ingredient.of(TCC_SLOT).getItems()) {
-            if (!candidate.isEmpty() && FusionData.from(candidate).isUpgradeable()) {
-                ItemStack curio = candidate.copy();
-                curio.setCount(1);
+            ItemStack curio = withVariant(candidate);
+            if (!curio.isEmpty() && FusionData.from(curio).isUpgradeable()) {
                 return curio;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * 给标签里的裸物品栈补上变体 NBT：优先用与物品 id 同名的基础变体（{@code tcc:chamber} → {@code chamber}），
+     * 没有基础变体时用该宿主的第一个变体。非变体物品原样返回。
+     */
+    private static ItemStack withVariant(ItemStack candidate) {
+        if (!(candidate.getItem() instanceof TccVariantCurioItem item)) {
+            return candidate;
+        }
+        String basePath = BuiltInRegistries.ITEM.getKey(item).getPath();
+        ItemStack stack = item.variantIds().contains(basePath)
+                ? VariantStacks.of(item, basePath)
+                : ItemStack.EMPTY;
+        if (!stack.isEmpty()) {
+            return stack;
+        }
+        for (String variantId : item.variantIds()) {
+            stack = VariantStacks.of(item, variantId);
+            if (!stack.isEmpty()) {
+                return stack;
             }
         }
         return ItemStack.EMPTY;
