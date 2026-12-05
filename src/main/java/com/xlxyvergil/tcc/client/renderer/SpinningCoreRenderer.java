@@ -25,9 +25,10 @@ import org.joml.Matrix4f;
  * 泰辛台用淡蓝贴图，裂罅台用淡红贴图。
  *
  * <p>裂罅工作台（赤毒转换台）正在把材料转成赤毒时，会切换到「工作态」：
- * 自转速度变为 4 倍（用户先要 1 倍、再要 2 倍，合计 4 倍），核心改用
- * {@code entityTranslucentEmissive} 满亮度自发光并染成红色。只画一层——
- * 叠外壳的两种做法都翻车了（加色混合会闪白、多层 alpha 会把遮挡搞没）。</p>
+ * 自转速度变为 4 倍（用户先要 1 倍、再要 2 倍，合计 4 倍），核心染成红色。
+ * RenderType 与静息态、与泰辛台完全一致（{@code entityTranslucent}，写深度，
+ * 所以核心会挡住后面的方块模型），只画一层 —— 叠外壳的几种做法都翻车了
+ * （加色混合会闪白、多层 alpha 会把遮挡搞没、薄壳剪影与泰辛台对不上）。</p>
  *
  * <p>迁移自 TaczCurios 1.20.1 的同名类
  * （{@code com.xlxyvergil.tcc.client.renderer.SpinningCoreRenderer}）。
@@ -72,8 +73,20 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
      * <p><b>为什么不再套外壳</b>：加过两层 1.16/1.34 的外壳 —— 加色混合
      * （{@code RenderType.eyes}）在立方体的面转到重叠相位时把 RGB 一起顶满，会闪白；
      * 改成 1.17 的单层 alpha 外壳后，实机剪影又比泰辛台多出一圈，看着像「套了个大方框」。
-     * 既然亮度可以靠自发光（{@code entityTranslucentEmissive} + 满亮度）拿到，
-     * 就不再叠任何外壳，让两个工作台的核心轮廓完全一致。</p>
+     * 所以现在只画一层本体，靠顶点色染红，剪影与泰辛台完全一致。</p>
+     *
+     * <p><b>为什么不用 {@code entityTranslucentEmissive}</b>（实机反馈后反编译 1.20.1
+     * {@code RenderType} 字节码确认，1.21.1 同构）：两者都不做背面剔除，但写掩码不一样 ——</p>
+     * <ul>
+     *     <li>{@code entityTranslucent} = ENTITY_TRANSLUCENT 着色器 + {@code TRANSLUCENT_TRANSPARENCY} +
+     *     {@code NO_CULL} + {@code LIGHTMAP} + {@code OVERLAY}，
+     *     <b>写掩码用默认的 {@code COLOR_DEPTH_WRITE}</b> ⇒ 写深度，核心会挡住后面的方块模型；</li>
+     *     <li>{@code entityTranslucentEmissive} = EMISSIVE 着色器 + {@code TRANSLUCENT_TRANSPARENCY} +
+     *     {@code NO_CULL} + <b>{@code COLOR_WRITE}（只写颜色、不写深度）</b> + {@code OVERLAY}，
+     *     没有 {@code LIGHTMAP} 状态 ⇒ 后面的模型会直接透出来，看着像一块玻璃。</li>
+     * </ul>
+     * <p>亮度不是问题：顶点里已经写了 {@link #FULL_LIGHT} 的 {@code uv2}，{@code LIGHTMAP} 状态
+     * 用满亮度采样，核心在哪都亮。</p>
      */
     private static final int CONVERTING_GREEN = 120;
     private static final int CONVERTING_BLUE = 108;
@@ -157,8 +170,8 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
         pose.mulPose(Axis.YP.rotationDegrees(45.0F));
 
         if (converting) {
-            // 工作态：只画一层本体，自发光偏红，不放任何外壳，剪影与泰辛台完全一致。
-            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(this.texture)),
+            // 工作态：本体染红，但**必须**和静息态、和泰辛台用同一个 RenderType。
+            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
                     1.0F, 255, CONVERTING_GREEN, CONVERTING_BLUE, 235, overlay);
         } else {
             renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
