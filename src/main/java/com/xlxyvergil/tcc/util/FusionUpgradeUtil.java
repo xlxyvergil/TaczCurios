@@ -44,12 +44,15 @@ public class FusionUpgradeUtil {
     // Config 读取
 
     /**
-     * 指定稀有度的封顶等级；RIFT（含 rift_legacy）读 {@code fusion_upgrade.maxLevelRift}，
+     * 指定稀有度的封顶等级；RIFT 读 {@code fusion_upgrade.maxLevelRift}，
      * 其余凡不是 COMMON/UNCOMMON/RARE/EPIC 的自定义稀有度返回 0（不参与升级）。
      *
-     * <p>旧实现比较 {@code TccItems.RIFT}，那个常量已随合并消失；现在 RIFT 由 tcclib 的
-     * {@link LibRarities#RIFT} 提供，并额外认 {@link LibRarities#RIFT_LEGACY}
-     * （变体 JSON 里 {@code tcc:kikaku_ichijin} 用的就是 {@code tcclib:rift_legacy}）。</p>
+     * <p>旧实现比较 {@code TccItems.RIFT}（旧工程自己的 {@code tcc_rift}），那个常量已随合并消失；
+     * 现在 RIFT 由 tcclib 的 {@link LibRarities#RIFT} 提供。</p>
+     *
+     * <p><b>不认 {@link LibRarities#RIFT_LEGACY}</b>：旧工程星辉档 {@code kikaku_ichijin} 用的是
+     * {@code tcc_rift_legacy}，而旧 {@code getMaxLevel} 只比较 {@code TccItems.RIFT} —— 也就是说
+     * 星辉档在旧版不可升级、EBC 与分解产出都是 0。这里照旧，不由「看起来都是裂罅色」来放宽。</p>
      */
     public static int getMaxLevel(@Nullable Rarity rarity) {
         if (rarity == null) return 0;
@@ -79,9 +82,9 @@ public class FusionUpgradeUtil {
         return 0;
     }
 
-    /** RIFT / RIFT_LEGACY 两个自定义稀有度都算裂罅（旧工程只有一个 RIFT 常量）。 */
+    /** 只有 {@link LibRarities#RIFT}（裂罅，含裂罅饰品）算裂罅档；RIFT_LEGACY 是星辉档，旧版不参与升级。 */
     private static boolean isRift(Rarity rarity) {
-        return rarity == LibRarities.RIFT || rarity == LibRarities.RIFT_LEGACY;
+        return rarity == LibRarities.RIFT;
     }
 
     // 公式计算
