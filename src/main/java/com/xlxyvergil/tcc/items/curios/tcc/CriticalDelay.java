@@ -32,7 +32,7 @@ import java.util.List;
  *
  * <p><b>有意变更</b>：旧实现把整段声明包在 {@code matchesRestriction} 里（不满足直接 return，
  * 依赖 {@code GunSwitchEventHandler} 的 remove 才撤销）。现在宿主恒声明，枪型不满足时由
- * {@code gated(...)} 传中性值 0.0——收集模式下 remove 是空操作，靠差集撤销不可靠。
+ * {@code gated(...)} 传中性值 0.0——收集模式下 remove 是空操作，早退会把上一轮的值留在实体上。
  * 枪型守卫本身由基类按 profile 的 {@code weaponRestriction} 判定，本类不再重复写。</p>
  */
 public class CriticalDelay extends TccVariantCurioItem {

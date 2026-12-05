@@ -33,7 +33,8 @@ import java.util.List;
  * <p><b>属性</b>：无装备常驻属性——伤害乘算发生在 {@code LivingHurtEvent} 里（目标每有一种
  * HARMFUL 效果就乘 {@code 1 + n * perHarmful}，见旧 {@code CurioCombatEventHandler#onLivingHurt}
  * 的 {@code LOW} 优先级处理器，与 {@code condition_overload} 同处）。本宿主只提供配置值与 tooltip，
- * 事件类/优先级/判据/动作已整理进本批报告，由事件切片统一接线。</p>
+ * 触发点已由 {@code event.CurioCombatBuffHandler#onLivingHurt}（{@code EventPriority.LOW}）接线，
+ * 经 {@code applyHarmfulMultiplier(..., TccItems.GILDED_SHOTGUN_SAVVY, ...)} 施加。</p>
  *
  * <p><b>有意变更</b>：tooltip 保留旧的 {@code item.tcc.gilded_shotgun_savvy.effect} 键
  * （没有可命名的常驻属性），参数为 0 级融合后的 {@code perHarmful * 100}，配色沿用旧的 WHITE。</p>

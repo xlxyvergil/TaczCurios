@@ -27,7 +27,8 @@ import java.util.List;
  * <p><b>属性</b>：无装备常驻属性——伤害乘算发生在 {@code LivingHurtEvent} 里
  * （目标每有一种 HARMFUL 效果就乘 {@code 1 + n * perHarmful}，见旧
  * {@code CurioCombatEventHandler#onLivingHurt}）。本宿主只提供配置值与 tooltip，
- * 触发点/优先级/判定条件已写进批次 4 报告，由事件切片统一实现。</p>
+ * 触发点已由 {@code event.CurioCombatBuffHandler#onLivingHurt}（{@code EventPriority.LOW}）接线，
+ * 经 {@code applyHarmfulMultiplier(..., TccItems.CONDITION_OVERLOAD, ...)} 施加。</p>
  *
  * <p><b>有意变更</b>：tooltip 从旧的单个 {@code .effect} 复合行改为
  * {@link com.xlxyvergil.tcclib.items.BaseCurioItem#formatModifierTooltip} 生成的

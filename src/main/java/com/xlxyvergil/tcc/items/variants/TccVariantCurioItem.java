@@ -52,7 +52,7 @@ public class TccVariantCurioItem extends CurioVariantItem {
 
     /**
      * 变体 id → 行为画像。默认实现：只有本物品名单内的变体才是有效变体，
-     * 枪型限制由 {@link TccVariantRestrictions} 提供。S2 起可以在这里换成带数值的画像。
+     * 枪型限制由 {@link TccVariantRestrictions} 提供；数值不放进画像，由各宿主从配置读取。
      *
      * @return {@code null} 表示该变体不属于本物品（或 id 未知），调用方必须当成无效变体处理
      */
@@ -195,7 +195,7 @@ public class TccVariantCurioItem extends CurioVariantItem {
      */
     protected void declareProfileModifiers(LivingEntity entity, ItemStack stack,
                                            VariantDefinition definition, TccVariantProfile profile) {
-        // 默认不声明常驻属性：无属性效果的变体（以及未搬运的宿主）由子类按需覆写。
+        // 默认不声明常驻属性：需要常驻属性的变体由子类覆写。
     }
 
     /**

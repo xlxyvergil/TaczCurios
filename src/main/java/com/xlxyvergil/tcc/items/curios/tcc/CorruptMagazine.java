@@ -34,7 +34,8 @@ import java.util.List;
  * 不满足时直接 return 且不 remove；现在恒声明，条件不满足由 {@code gated(...)} 传中性值 0.0
  * （收集模式下 {@code AttributeHelper.removeModifier} 是空操作，「不声明」等于保留旧值）。
  * 五类枪（rifle / sniper / smg / mg / rpg）的枪型守卫由基类按 profile 判定，本类不重复写。
- * 旧类无 {@code @SubscribeEvent}，本批 8 个宿主都不需要搬事件订阅。</p>
+ * 旧类无 {@code @SubscribeEvent}，本类因此不需要搬事件订阅；同批其它宿主的击杀/命中触发由
+ * {@code event.CurioCombatBuffHandler} 统一接线。</p>
  */
 public class CorruptMagazine extends TccVariantCurioItem {
 

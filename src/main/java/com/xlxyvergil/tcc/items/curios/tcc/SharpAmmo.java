@@ -26,15 +26,16 @@ import java.util.List;
  * </ul>
  *
  * <p><b>属性</b>：无装备常驻属性（旧实现 {@code declareModifiers} 本就是空体）——
- * 暴击伤害由枪械击杀后施加的 {@code tcc:sharp_ammo} 效果提供，每级 +8% 暴击伤害。
- * 该数值在 tcclib 里由 {@link LibEffectValues#KEY_SHARP_AMMO} 承载（旧工程写在
- * {@code effect.SharpAmmoEffect.VALUE_PER_LEVEL = 0.08D}；本工程效果类尚未搬入，
- * 因此 tooltip 取 tcclib 的同源常量，等效果切片落地后两边自动对齐）。</p>
+ * 暴击伤害由枪械击杀后施加的 {@code tcclib:sharp_ammo} 效果提供，每级 +8% 暴击伤害。
+ * 效果类与数值都在 tcclib：{@code effect/SharpAmmoEffect.java:18}；每级数值由
+ * {@link LibEffectValues#KEY_SHARP_AMMO} 承载（{@code util/LibEffectValues.java:65}，默认 0.08D）。
+ * tooltip 与效果读同一个 key，因此两边天然同源、改配置即同步。</p>
  *
- * <p><b>事件（不在本类实现）</b>：击杀触发点属于事件切片——旧实现在
- * {@code CurioCombatEventHandler#onGunKill}（{@code EntityKillByGunEvent}，默认优先级）
- * 里判 {@code hasCurioWithRestriction(player, SHARP_AMMO)} 后
- * {@code addEffect(sharp_ammo, sharpAmmoDuration * 20, amplifier 0)}（非叠层，不判爆头）。</p>
+ * <p><b>事件（不在本类实现）</b>：击杀触发已由 {@code event.CurioCombatBuffHandler#onGunKill}
+ * （{@code EntityKillByGunEvent}，默认优先级）接线：判到 {@code TccItems.SHARP_AMMO} 的
+ * {@code sharp_ammo} 变体后，经 {@code applyNonStackingIfWorn} 施加 {@code LibMobEffects.SHARP_AMMO}
+ * （非叠层，不判爆头）。旧实现对应 {@code CurioCombatEventHandler#onGunKill} 里的
+ * {@code addEffect(sharp_ammo, duration * 20, amplifier 0)}。</p>
  */
 public class SharpAmmo extends TccVariantCurioItem {
 

@@ -28,16 +28,22 @@ import java.util.List;
  * {@code CurioCombatEventHandler} 在玩家击杀时判定 {@code hasCurioWithRestriction(player, FRAGMENT_SHOT)}，
  * 命中则 {@code applyNonStackingBuff(player, FragmentShotEffect, duration)}，
  * 该 Buff 自身按层数给霰弹枪暴击伤害（{@code MULTIPLY_BASE}）。
- * 本宿主只提供配置值与 tooltip；事件类/优先级/判据/动作已整理进本批报告，由事件切片统一接线。</p>
+ * 本宿主只提供配置值与 tooltip；击杀触发已由 {@code event.CurioCombatBuffHandler#onGunKill}
+ * （{@code EntityKillByGunEvent}，默认优先级）接线：命中 {@code fragment_shot} 变体后经
+ * {@code applyNonStackingIfWorn} 施加 {@code LibMobEffects.FRAGMENT_SHOT}，
+ * 时长取 {@code TccConfig.FRAGMENT_SHOT_DURATION}。</p>
  *
- * <p><b>有意偏离</b>：旧 tooltip 的数值参数来自效果类常量
- * {@code FragmentShotEffect.VALUE_PER_LEVEL = 0.11}，而效果类尚未迁移到本工程，
- * 因此这里以 {@link #CRIT_DAMAGE_PER_STACK} 逐字保留该常量（数值未改动），
- * 待效果切片迁移后应改为引用效果类，避免两处定义漂移。</p>
+ * <p><b>数值来源</b>：效果由 {@code tcclib} 提供——{@code registry/LibMobEffects.java:64} 的
+ * {@code LibMobEffects.FRAGMENT_SHOT}（效果类 {@code effect/FragmentShotEffect.java}），
+ * 每级数值由 {@code util/LibEffectValues.java:41} 的 {@code KEY_FRAGMENT_SHOT} 承载（默认 0.11）。
+ * 本类的 {@link #CRIT_DAMAGE_PER_STACK} 是该默认值的镜像常量，只用于 tooltip 的融合前基础值；
+ * 改数值需同步库侧默认值（{@code config/LibConfig.java:101} 的
+ * {@code defineEffectValue(builder, "fragment_shot", 0.11D)} 与
+ * {@code util/LibEffectValues.java:102}），否则 tooltip 与实际施加的数值会漂移。</p>
  */
 public class FragmentShot extends TccVariantCurioItem {
 
-    /** 旧 {@code FragmentShotEffect.VALUE_PER_LEVEL}：每层霰弹枪暴击伤害加成（逐字保留）。 */
+    /** 镜像 {@code tcclib} 的 {@code KEY_FRAGMENT_SHOT} 默认值：每层霰弹枪暴击伤害加成（tooltip 基础值）。 */
     private static final double CRIT_DAMAGE_PER_STACK = 0.11D;
 
     public FragmentShot(Item.Properties properties) {

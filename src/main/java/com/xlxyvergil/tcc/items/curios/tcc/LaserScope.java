@@ -31,7 +31,8 @@ import java.util.List;
  *
  * <p>Buff 的施加时机不在本类：旧工程由 {@code event/CurioCombatEventHandler} 在爆头时施加
  * （{@code applyNonStackingBuff(player, TccMobEffects.LASER_SCOPE.get(), laserScopeDuration)}），
- * 该事件处理器尚未搬到新工程，因此本类只负责 tooltip 与配置。</p>
+ * 新工程由 {@code event.CurioCombatBuffHandler#applyScopeBuffs} 承担（爆头入口
+ * {@code onGunHeadshot} 与爆头击杀入口 {@code onGunKill} 共用同一段），因此本类只负责 tooltip 与配置。</p>
  *
  * <p>每级数值取 {@link LibEffectValues#value(String)}（tcclib 配置，缺省
  * {@link LaserScopeEffect#DEFAULT_VALUE_PER_LEVEL}），不再用旧工程写死的 {@code VALUE_PER_LEVEL}，

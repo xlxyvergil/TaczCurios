@@ -15,9 +15,9 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  * 变体 id 的段只在「同族两个变体数值不同」时才存在（如 {@code chamber.chamber_prime.*}）。
  * 完整落位规则见 {@code MERGE-PLAN.md} §5。</p>
  *
- * <p><b>本类初始只含 {@code curio_conflicts} 一个段</b>：各宿主自己的数值键由搬运该宿主的切片在
- * 文件末尾按 {@code // ---------------------------------------------------------- <宿主 id>}
- * 注释块集中追加，追加时只允许在 {@code SPEC = builder.build();} 之前插入，不要打散到别处。</p>
+ * <p><b>段落组织</b>：开头是 {@code curio_conflicts} 与 {@code fusion_upgrade} 两个全局段，其后的
+ * 各宿主数值键按 {@code // ---------------------------------------------------------- <宿主 id>}
+ * 注释块集中排列在文件末尾；新增键时只允许在 {@code SPEC = builder.build();} 之前插入，不要打散到别处。</p>
  *
  * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让迁移与键数校验失效。</p>
  */
@@ -690,7 +690,7 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- sharp_ammo
 
-        builder.comment("SharpAmmo 家族：击杀后手枪暴击伤害 Buff 的持续秒数（数值由 tcc:sharp_ammo 效果提供）。");
+        builder.comment("SharpAmmo 家族：击杀后手枪暴击伤害 Buff 的持续秒数（数值由 tcclib:sharp_ammo 效果提供）。");
         builder.push("sharp_ammo");
         SHARP_AMMO_DURATION = builder
                 .comment("Buff持续时间(秒) (默认: 9)")
@@ -699,7 +699,7 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- sharp_bullet
 
-        builder.comment("SharpBullet 家族：击杀后步枪暴击伤害 Buff 的持续秒数（数值由 tcc:sharp_bullet 效果提供）。");
+        builder.comment("SharpBullet 家族：击杀后步枪暴击伤害 Buff 的持续秒数（数值由 tcclib:sharp_bullet 效果提供）。");
         builder.push("sharp_bullet");
         SHARP_BULLET_DURATION = builder
                 .comment("Buff持续时间(秒) (默认: 9)")

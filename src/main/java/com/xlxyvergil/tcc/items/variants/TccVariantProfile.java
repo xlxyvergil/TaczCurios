@@ -13,7 +13,8 @@ import java.util.List;
  *       （仅 {@code kikaku_ichijin}）。</li>
  * </ol>
  *
- * <p>S2 起会在这里补属性声明所需的字段（属性 UUID、数值来源、tooltip 风格等）；
+ * <p>S2 落地后仍只保留这两个字段：修饰符 UUID 由 {@code TccVariantCurioItem#uuidFor} 派生，
+ * 数值与 tooltip 风格由各宿主从 {@code TccConfig} / tcclib 配置读取，画像不承载；
  * 若某个宿主需要截然不同的画像结构，可以在其自身覆写
  * {@link TccVariantCurioItem#profileFor(String)} 返回自有 record。</p>
  */
