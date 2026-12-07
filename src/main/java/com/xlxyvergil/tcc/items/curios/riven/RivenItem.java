@@ -93,7 +93,12 @@ public class RivenItem extends TccVariantCurioItem {
         return data == null ? super.getName(stack) : data.displayName();
     }
 
-    /** 词条 / rolls 行；blank 与「变体无效」提示由父类负责。 */
+    /**
+     * 词条 / rolls 行；blank 与「变体无效」提示由父类负责。
+     *
+     * <p>词条行由这里自己画：{@code BaseCurioItem#getAttributesTooltip} 把 Curios 官方属性段
+     * 整段关掉了（官方段位置不可控、会按「当前是否生效」整段消失），所以属性只在这条路径出现一次。</p>
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
                                         List<Component> tooltip, TooltipFlag flag, VariantDefinition definition) {

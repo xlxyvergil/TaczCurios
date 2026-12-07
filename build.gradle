@@ -15,6 +15,13 @@ version = mod_version
 group = "com.xlxyvergil.tcc"
 archivesBaseName = "tcc"
 
+// 产物名带 MC 版本：tcc-1.6.0-1.20.1.jar。
+// 只改 jar 的 archiveVersion，不动 project.version —— mods.toml 里 version="${version}"
+// 要的是纯语义版本 1.6.0，带上 MC 号会让模组版本显示成 "1.6.0-1.20.1"。
+tasks.named('jar', Jar) {
+    archiveVersion = "${mod_version}-${minecraft_version}"
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
@@ -103,10 +110,10 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib 自 0.1.3 起改从 CurseForge 取：作者自建 maven 只更新到 0.1.2。
-    // CF 上的 jar 是生产映射（玩家用的那份），必须 fg.deobf 才能当 compileClasspath；
-    // 旧的 com.xlxyvergil 坐标给的是 devJar（official 映射），那条路径不再更新，留作备查。
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    // tcclib：临时改用本机 mavenLocal 的 devJar（com.xlxyvergil:tcclib-<mc>:<ver>）。
+    // 该主构件是 official 映射的 dev jar，**不需要 fg.deobf**（库工程的 publishing 注释里明确要求）。
+    // CF 上的生产 jar（curse.maven:tcc-lib-1853695）那条路等库重新发布后再切回来。
+    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
     // 这里只需要编译期类型与 dev 运行期 classpath，因此不再 jarJar、也不再在 mods.toml 里声明。

@@ -105,7 +105,8 @@ public class FusionVesselItem extends Item {
         tooltip.add(Component.translatable("item.tcc.fusion_vessel.deposit").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.tcc.fusion_vessel.deposit_hint").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.tcc.fusion_vessel.remove").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.tcc.fusion_vessel.upgrade").withStyle(ChatFormatting.GRAY));
+        // 不再追加「把饰品放进强化页升级」那句：容器只负责存取内融核心，
+        // 升级与分解都在泰辛工作台按饰品进行，挂在容器的 tooltip 里主语会错位。
     }
 
     // 主手右键切换自动吸收模式

@@ -90,6 +90,9 @@ public final class CurioFusionTooltipHandler {
         }
 
         // ③ 限定行由库负责（LibClientTooltip.restrictionLines 已插在 index 1），这里不重复
+        //
+        // 槽位属性段标题（curios.modifiers.<槽位>）也由库统一摘除（tcclib 的 CurioTooltipHandler），
+        // 这里不再重复一份：那段标题由 Curios 自己画，和 tcc 的融合等级/稀有度无关。
         if (lines.isEmpty()) {
             return;
         }
