@@ -4,6 +4,7 @@ import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.shop.ShopCurrency;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
@@ -27,8 +28,11 @@ public final class NetworkHandler {
     /**
      * 协议版本：新增/改动包的字段后必须 +1（与 xlvergilbaubles 的 {@code XlvbNet.PROTOCOL} 同一套写法）。
      * 1 → 2：新增 {@link SyncShopCurrencyS2CPacket}。
+     * 2 → 3：新增 {@link ShopSellC2SPacket}。
+     * 3 → 4：新增 {@link ShopSaleListS2CPacket}，出售区改为动态列表（不再有定长容器与「已满」）。
+     * 4 → 5：新增 {@link ShopUpgradeC2SPacket}（强化页的升级 / 取出）。
      */
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "5";
 
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Tcc.MODID, "main"),
@@ -64,6 +68,22 @@ public final class NetworkHandler {
                 SyncShopCurrencyS2CPacket::decode,
                 SyncShopCurrencyS2CPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(packetId++, ShopSellC2SPacket.class,
+                ShopSellC2SPacket::encode,
+                ShopSellC2SPacket::decode,
+                ShopSellC2SPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(packetId++, ShopSaleListS2CPacket.class,
+                ShopSaleListS2CPacket::encode,
+                ShopSaleListS2CPacket::decode,
+                ShopSaleListS2CPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        // 追加在最后：包 id 按注册顺序分配，插入会让旧客户端按错表解包
+        CHANNEL.registerMessage(packetId++, ShopUpgradeC2SPacket.class,
+                ShopUpgradeC2SPacket::encode,
+                ShopUpgradeC2SPacket::decode,
+                ShopUpgradeC2SPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     /** 客户端下单：把购物车里的「目录下标 + 数量」发给服务端（只应在客户端调用）。 */
@@ -71,9 +91,29 @@ public final class NetworkHandler {
         CHANNEL.sendToServer(new ShopBuyC2SPacket(List.copyOf(lines)));
     }
 
-    /** 服务端确认购买成功，令客户端清空购物车。 */
+    /** 客户端确认购买成功，令客户端清空购物车。 */
     public static void sendShopResult(ServerPlayer player) {
         CHANNEL.sendTo(new ShopResultS2CPacket(true), player.connection.connection,
+                NetworkDirection.PLAY_TO_CLIENT);
+    }
+
+    /** 客户端在出售页的操作（只应在客户端调用）：action 见 {@link ShopSellC2SPacket}。 */
+    public static void sendShopSell(int action, int index) {
+        CHANNEL.sendToServer(new ShopSellC2SPacket(action, index));
+    }
+
+    /** 客户端在强化页的操作（只应在客户端调用）：action 见 {@link ShopUpgradeC2SPacket}。 */
+    public static void sendShopUpgrade(int action, int value) {
+        CHANNEL.sendToServer(new ShopUpgradeC2SPacket(action, value));
+    }
+
+    /**
+     * 服务端把当前出售区列表整份发给玩家（放入 / 退回 / 出售 / 客户端请求时各发一次）。
+     *
+     * <p>发送前 {@link List#copyOf}：避免网络线程在真正写出之前读到一份正在被事务改动的列表。</p>
+     */
+    public static void sendSaleList(ServerPlayer player, List<ItemStack> items) {
+        CHANNEL.sendTo(new ShopSaleListS2CPacket(List.copyOf(items)), player.connection.connection,
                 NetworkDirection.PLAY_TO_CLIENT);
     }
 

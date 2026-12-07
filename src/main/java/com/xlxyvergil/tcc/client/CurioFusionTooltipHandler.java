@@ -7,6 +7,7 @@ import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.variant.CurioVariantItem;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -73,9 +74,11 @@ public final class CurioFusionTooltipHandler {
 
         // ① 融合等级：仅 tcc_slot 槽位 + 可升级（RIFT / 原版四档），值夹到封顶等级
         FusionData data = FusionData.from(stack);
-        if (stack.is(TCC_SLOT) && data.isUpgradeable()) {
+        if (stack.is(TCC_SLOT) && data.isUpgradeable()
+                && Language.getInstance().has(LEVEL_KEY)) {
             int maxLevel = data.maxLevel();
             // 与旧实现一致：先取译文字符串再包 literal，不做额外着色（§ 全在语言值里）
+            // getString() 绕过一切保护，所以必须先确认键存在（P1 缺键保护）
             lines.add(Component.literal(Component.translatable(LEVEL_KEY,
                     Math.min(data.level(), maxLevel), maxLevel).getString()));
         }

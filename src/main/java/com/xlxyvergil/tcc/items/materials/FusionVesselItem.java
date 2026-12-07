@@ -2,14 +2,9 @@ package com.xlxyvergil.tcc.items.materials;
 
 import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.registries.TccItems;
-import com.xlxyvergil.tcc.util.FusionData;
-import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -32,9 +27,6 @@ public class FusionVesselItem extends Item {
     public FusionVesselItem(Properties properties) {
         super(properties);
     }
-
-    private static final TagKey<Item> TCC_SLOT = TagKey.create(Registries.ITEM,
-            new ResourceLocation("curios", "tcc_slot"));
 
     // 容量
 
@@ -217,31 +209,9 @@ public class FusionVesselItem extends Item {
             return true;
         }
 
-        // 3. 饰品格子 → 分解存入
-        if (isDecomposable(slotItem)) {
-            FusionData data = FusionData.from(slotItem);
-            int level = data.level();
-            int output = FusionUpgradeUtil.getDecompositionOutput(data.rarity(), level);
-            if (output <= 0) return false;
-
-            ItemStack taken = slot.safeTake(1, 1, player);
-            if (taken.isEmpty()) return false;
-
-            setFusionCount(vessel, fusionCount + output);
-            return true;
-        }
-
+        // 饰品分解已从容器移除：分解（出售）统一走泰辛工作台的「出售」页，
+        // 容器现在只负责存取内融核心（上面两个分支）。
         return false;
-    }
-
-    /**
-     * 判断物品是否可分解为 CoreFusion。
-     * 必须是 tcc_slot 饰品且稀有度在升级系统范围内。
-     */
-    private static boolean isDecomposable(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        if (!stack.is(TCC_SLOT)) return false;
-        return FusionData.from(stack).isUpgradeable();
     }
 
 }
