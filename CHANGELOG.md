@@ -21,7 +21,7 @@ GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使�
 
 #### 变更
 
-- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 XLVerGil Baubles，两者共用的基础代码抽成 TCC Lib（`tcclib`）。三个 jar 需要一起安装。
+- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles)，两者共用的基础代码抽成 [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)（`tcclib`）。三个 jar 需要一起安装。下载地址：[TaczCurios](https://www.curseforge.com/minecraft/mc-mods/taczcurios) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)。
 - 依赖结构调整：Fused Critical Core 改为内嵌在 TCC Lib 中，不再需要单独下载；本模组不再内嵌 TCC Lib，改为把 `tcclib` 声明为必需依赖。
 - **饰品改为数据包驱动的变体体系**：一个物品按变体定义出多个档位（88 个变体 / 58 个宿主物品），稀有度、栏位、贴图、属性全部由 `data/tcc/curio_variants/*.json` 决定，不再为每个档位单独注册物品。
 - 变体贴图改为双层：底层图标 + 稀有度边框（常见 / 罕见 / 稀有 / 史诗 / 裂罅五档），按变体定义的 `rarity` 自动上边框。
@@ -43,7 +43,7 @@ Supported version: Forge 1.20.1.
 
 #### Changes
 
-- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to XLVerGil Baubles, and the shared base code became TCC Lib (`tcclib`). All three jars must be installed together.
+- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles), and the shared base code became [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib) (`tcclib`). All three jars must be installed together. Downloads: [TaczCurios](https://www.curseforge.com/minecraft/mc-mods/taczcurios) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib).
 - Dependency layout changed: Fused Critical Core is now bundled inside TCC Lib and no longer needs a separate download; this mod no longer bundles TCC Lib and instead declares `tcclib` as a required dependency.
 - **Curios are now a datapack-driven variant system**: one item defines multiple tiers through variant definitions (88 variants over 58 host items). Rarity, slot, texture and stats all come from `data/tcc/curio_variants/*.json`, so each tier no longer needs its own registered item.
 - Variant textures are now two-layered: base icon plus a rarity border (common / uncommon / rare / epic / rift), applied automatically from the variant's `rarity`.

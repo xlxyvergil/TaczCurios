@@ -95,8 +95,6 @@ repositories {
         content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
     }
     // JEI（仅客户端展示用软依赖）：BlameJared / ModMaven 两个源，只认 mezz.jei 组。
-    // net.mezzdev.config：JEI 15.75 起把配置库换成 mezz_config，它的坐标也在 BlameJared 上；
-    // 不 includeGroup 的话 Gradle 只会去 JEI POM 里声明的 maven.minecraftforge.net 拉，那里没有。
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
@@ -132,13 +130,10 @@ dependencies {
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:${taa_file}")
 
     // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
-    // API 走 compileOnly，dev 运行时用完整 jar；写法与坐标与 xlvergilbaubles 完全一致。
+    // 只依赖 API：分页高度不再读 JEI 的非公开实现包（见 TeshinJeiRecipes 的 ASSUMED_JEI_HEIGHT），
+    // 所以不需要完整 jar 进 compileClasspath。dev 运行时仍用完整 jar。
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-    // 完整 jar 也进一份 compileOnly：读 maxRecipeGuiHeight 要用 mezz.jei.common.Internal，
-    // 它只在完整 jar 里。compileOnly 不进运行时 classpath（运行时仍由玩家装的 JEI 提供），
-    // 所以放开只是让编译期看得见内部类，软依赖性质不变。
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     // Mixin 注解处理器：生成 tcc.refmap.json（official 名 → SRG 名映射表）。

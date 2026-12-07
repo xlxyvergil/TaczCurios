@@ -65,6 +65,18 @@ public final class TeshinJeiRecipes {
      */
     private static final int HEIGHT_PADDING = 58;
 
+    /**
+     * JEI 面板自身占掉的纵向空间（逻辑像素）：顶部标题、左侧标签列、底部按钮与边距。
+     *
+     * <p>值按实测反推：GUI 缩放后屏幕高 256 时，JEI 实际只批给配方内容 202
+     * （{@code RecipeGuiSizing.calculateInitialSize(350, ..., 256)} 的结果），差值 54。
+     * 用它把「配置高度」夹到屏幕实际可用高度，避免配 350 时按 16 行算、面板却只露出 8 行。</p>
+     */
+    private static final int RESERVED_FOR_JEI_FRAME = 54;
+
+    /** 夹紧后的高度下限：至少留 2 行，否则类别退化成一个空框。 */
+    private static final int MIN_USABLE_HEIGHT = HEIGHT_PADDING + 2 * ROW_STEP;
+
     /** 购买页最多几行：37 条商品 5 行就够，撑到满高只会让空槽占满屏幕。 */
     private static final int PURCHASE_MAX_ROWS = 5;
 
@@ -77,16 +89,8 @@ public final class TeshinJeiRecipes {
      *
      * <p><b>数据量变化时这两个值要同步</b>：可出售 = 变体数 + 1（容器示例），可强化 = 变体数 − 1（星辉档）。</p>
      */
-    public static final int SELLABLE_MAX_ROWS = 12;
-    public static final int UPGRADEABLE_MAX_ROWS = 11;
-
-    /**
-     * JEI 允许的配方 GUI 高度兜底值，等于 {@code IClientConfig.defaultRecipeGuiHeight}。
-     *
-     * <p>JEI 的配置类在实现包 {@code mezz.jei.common} 里，build.gradle 把完整 jar 也放进了
-     * compileOnly 所以能直接 bind；读取失败（版本换了包名 / runtime 未就绪）时用这个默认值。</p>
-     */
-    private static final int DEFAULT_RECIPE_GUI_HEIGHT = 350;
+    public static final int SELLABLE_MAX_ROWS = 8;
+    public static final int UPGRADEABLE_MAX_ROWS = 8;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("tcc-jei");
 
@@ -97,19 +101,10 @@ public final class TeshinJeiRecipes {
     }
 
     /**
-     * 一页最多能放几行：按 JEI 允许的最大配方高度反算。
+     * 一页最多能放几行。
      *
-     * <p>为什么读 JEI 配置而不是写死：类别高度受客户端屏幕与 JEI 的
-     * {@code maxRecipeGuiHeight}（默认 350、最小 175）限制，写死一个值在低分辨率 / 小窗口下会被裁掉，
-     * 在高分辨率下又白白浪费半个屏幕。</p>
-     *
-     * <p><b>为什么走反射：</b>{@code mezz.jei.common.Internal} 与 {@code IClientConfig} 属于
-     * JEI 的实现模块（{@code jei-1.20.1-forge}），而本工程编译期只有
-     * {@code jei-1.20.1-common-api} / {@code jei-1.20.1-forge-api} 两个 API 工件；
-     * 直接 import 会「程序包 mezz.jei.common 不存在」（已实测）。反射调用同一个方法，
-     * 运行期 JEI 本体一定在，且失败时退回 {@value #DEFAULT_RECIPE_GUI_HEIGHT}，永不炸。</p>
-     *
-     * <p>只在客户端（{@code registerRecipes} 与类别的 {@code getHeight()}）调用；
+     * <p>高度预算来自 {@link #maxRecipeGuiHeight()}：按 JEI 允许的最小高度 175 与屏幕实际可用取小。
+     * 只在客户端（{@code registerRecipes} 与类别的 {@code getHeight()}）调用；
      * 服务端不加载 JEI，这些方法也不会被执行到。</p>
      */
     public static int rows() {
@@ -129,36 +124,47 @@ public final class TeshinJeiRecipes {
     }
 
     /**
-     * 读 JEI 的 {@code maxRecipeGuiHeight}。
+     * 按「JEI 允许的最小高度」与「屏幕实际可用」取小，得到配方面板可用的纵向像素。
      *
-     * <p>调用链：{@code Internal.getOptionalClientConfigs()}（Optional 版，runtime 未就绪时返回空）
-     * → {@code IClientConfigs#getClientConfig()} → {@code IClientConfig#getMaxRecipeGuiHeight()}。</p>
-     *
-     * <p><b>入口名随 JEI 版本变</b>：15.59 之前叫 {@code getOptionalJeiClientConfigs()} 且接口叫
-     * {@code IJeiClientConfigs}；15.75 起（配置库换成 mezz_config）改名为
-     * {@code getOptionalClientConfigs()} / {@code IClientConfigs}。这里按 15.75 写死，
-     * 老版本会走下面的兜底分支，不会崩。</p>
-     *
-     * <p>{@code getMaxRecipeGuiHeight()} 在 15.75 里仍是 default 方法（内部转调
-     * {@code maxRecipeGuiHeight().get()}），所以不需要直接摸 mezz_config 的 {@code IConfigValue}。</p>
-     *
-     * <p>这几个类在 JEI 的<b>实现包</b> {@code mezz.jei.common} 里，不是稳定的 {@code mezz.jei.api}。
-     * 能直接 bind 是因为 build.gradle 把完整 jar 也放进 compileOnly 了；<b>软依赖性质不变</b>：
-     * compileOnly 不进运行时 classpath，运行时仍由玩家装的 JEI 提供，本模组不打包它，
-     * {@code TccJeiPlugin} 也只在 JEI 存在时才会被扫描加载。</p>
-     *
-     * <p>拿不到就退回 {@value #DEFAULT_RECIPE_GUI_HEIGHT}：版本换了包名、运行期尚未初始化，
-     * 都只该让页面按默认行数排，而不是让 JEI 加载崩掉。</p>
+     * <p><b>不再读 JEI 配置</b>：{@code maxRecipeGuiHeight} 只存在于 {@code mezz.jei.common.Internal}
+     * 这类非公开实现包里，每个 JEI 版本都可能改名（15.59→15.75 的
+     * {@code getOptionalJeiClientConfigs} → {@code getOptionalClientConfigs}；19.21→19.76 的
+     * {@code getMaxRecipeGuiHeight()} → {@code maxRecipeGuiHeight().get()}）。与其跟着版本改，
+     * 不如直接按 JEI 允许的最小值 {@value #ASSUMED_JEI_HEIGHT} 排 —— 玩家把 JEI 调大时我们少放几行，
+     * 调小时由屏幕夹紧兜底，任何情况下都不会超出 JEI 给的区域。</p>
      */
     private static int maxRecipeGuiHeight() {
+        return Math.max(MIN_USABLE_HEIGHT,
+                Math.min(ASSUMED_JEI_HEIGHT, usableScreenHeight() - RESERVED_FOR_JEI_FRAME));
+    }
+
+    /**
+     * 假设 JEI 配方面板的可用高度（逻辑像素），取 JEI 配置允许的最小值 175。
+     *
+     * <p><b>为什么不再读 JEI 的配置</b>：读它要 bind {@code mezz.jei.common.Internal}
+     * 这类非公开实现包，每个 JEI 版本都可能改名（15.59→15.75 的
+     * {@code getOptionalJeiClientConfigs} → {@code getOptionalClientConfigs}、19.21→19.76 的
+     * {@code getMaxRecipeGuiHeight()} → {@code maxRecipeGuiHeight().get()}）。按最小值排就永远踩在
+     * JEI 给的空间之内：玩家把 JEI 调大时我们只用 175（少放几行，不超界）；调小时
+     * 由 {@link #usableScreenHeight()} 兜底夹紧。</p>
+     */
+    private static final int ASSUMED_JEI_HEIGHT = 175;
+
+    /**
+     * GUI 缩放后的屏幕高度（逻辑像素）。窗口越小/缩放越大，这个值越小 —— JEI 面板实际能用的高度跟着它走。
+     *
+     * <p>取不到窗口时（极端早期调用）返回 {@code Integer.MAX_VALUE}，相当于「不夹紧」，
+     * 退化成只按配置算，和旧行为一致。</p>
+     */
+    private static int usableScreenHeight() {
         try {
-            return mezz.jei.common.Internal.getOptionalClientConfigs()
-                    .map(configs -> configs.getClientConfig().getMaxRecipeGuiHeight())
-                    .orElse(DEFAULT_RECIPE_GUI_HEIGHT);
+            var window = net.minecraft.client.Minecraft.getInstance().getWindow();
+            if (window == null) {
+                return Integer.MAX_VALUE;
+            }
+            return window.getGuiScaledHeight();
         } catch (LinkageError | RuntimeException e) {
-            // 记 debug 就够：rows() 会缓存结果，失败不会每帧刷屏。
-            LOGGER.debug("无法读取 JEI 的 maxRecipeGuiHeight，按默认 {} 布局", DEFAULT_RECIPE_GUI_HEIGHT, e);
-            return DEFAULT_RECIPE_GUI_HEIGHT;
+            return Integer.MAX_VALUE;
         }
     }
 
@@ -299,6 +305,9 @@ public final class TeshinJeiRecipes {
         for (List<ItemStack> page : paginate(stacks, pageSize)) {
             recipes.add(new ShopPageRecipe(page));
         }
+        // 诊断：确认「物品数 / 行数 / 页大小 / 页数」四项是否与 JEI 配置一致。
+        LOGGER.info("[tcc/jei] 分页: items={}, maxRows={}, rows()={}, maxRecipeGuiHeight={}, pageSize={}, pages={}",
+                stacks.size(), maxRows, rows(), maxRecipeGuiHeight(), pageSize, recipes.size());
         return List.copyOf(recipes);
     }
 
