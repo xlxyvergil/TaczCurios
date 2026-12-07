@@ -130,9 +130,8 @@ neoForge {
 // ---------------------------------------------------------------------------
 dependencies {
     // tcclib：编译期依赖；运行期由玩家安装的 tcclib 提供（mods.toml required）。
-    // 临时改用本机 mavenLocal 的 devJar（com.xlxyvergil:tcclib-<mc>:<ver>），
-    // CF 上的生产 jar（curse.maven:tcc-lib-1853695）等库重新发布后再切回来。
-    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+    // 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_file（0.1.4 = 10119377）。
+    implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
     // 这里只需要编译期类型与 dev 运行期的 classpath。
