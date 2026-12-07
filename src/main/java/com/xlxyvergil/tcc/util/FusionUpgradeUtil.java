@@ -1,9 +1,15 @@
 package com.xlxyvergil.tcc.util;
 
 import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 
@@ -18,6 +24,10 @@ import javax.annotation.Nullable;
 public class FusionUpgradeUtil {
 
     private static final String NBT_KEY_LEVEL = "tcc_fusion_level";
+
+    /** 「tcc 饰品」权威清单的标签；构造方式与 {@code FusionVesselItem} 原来的写法一致。 */
+    private static final TagKey<Item> TCC_SLOT_TAG = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("curios", "tcc_slot"));
 
     // NBT 读写
 
@@ -86,6 +96,43 @@ public class FusionUpgradeUtil {
     /** 只有 {@link LibRarities#RIFT}（裂罅，含裂罅饰品）算裂罅档；RIFT_LEGACY 是星辉档，旧版不参与升级。 */
     private static boolean isRift(Rarity rarity) {
         return rarity == LibRarities.RIFT;
+    }
+
+    // 分解判定
+
+    /**
+     * 是否可作为内融核心分解对象：tcc_slot 标签 + {@link BaseCurioItem} + 稀有度在升级体系内。
+     *
+     * <p>分解规则只允许存在这一份：{@code FusionVesselItem} 的「饰品格子右键分解」与泰辛商店的
+     * 「出售」都走这里，避免两处判定各自演化后价格与可分解范围对不上。</p>
+     *
+     * <p>附加 {@code BaseCurioItem} 判断是为了把偶尔出现在 tcc_slot 标签里、但没有升级体系的
+     * 普通物品挡在外面；星辉档（{@code getMaxLevel} 返回 0）天然不满足 {@code isUpgradeable()}，
+     * 因此不可分解——与旧实现一致，不要为了「看着像裂罅」而放宽。</p>
+     */
+    public static boolean isDecomposable(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        if (!stack.is(TCC_SLOT_TAG)) return false;
+        if (!(stack.getItem() instanceof BaseCurioItem)) return false;
+        return FusionData.from(stack).isUpgradeable();
+    }
+
+    /**
+     * 单件分解产出（{@code <= 0} 视为不可出售）。
+     *
+     * <p>泰辛商店「出售」页按这个值计价，绝不由客户端传价格：客户端只发「第几格」，
+     * 服务端每次都用这里重算，改包也换不到更多内融核心。</p>
+     */
+    public static int sellValue(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        // 内融容器：本身就是个存钱罐，卖掉等于把里面的核心倒回工作台池；
+        // 空容器不值钱（返回 0，出售页会拒绝放入）。
+        if (stack.getItem() instanceof FusionVesselItem) {
+            return Math.max(0, FusionVesselItem.getFusionCount(stack));
+        }
+        if (!isDecomposable(stack)) return 0;
+        FusionData data = FusionData.from(stack);
+        return Math.max(0, getDecompositionOutput(data.rarity(), data.level()));
     }
 
     // 公式计算

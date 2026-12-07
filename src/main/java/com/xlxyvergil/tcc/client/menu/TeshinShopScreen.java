@@ -1,11 +1,18 @@
 package com.xlxyvergil.tcc.client.menu;
 
+import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
 import com.xlxyvergil.tcc.network.NetworkHandler;
 import com.xlxyvergil.tcc.network.ShopBuyC2SPacket;
+import com.xlxyvergil.tcc.network.ShopSellC2SPacket;
+import com.xlxyvergil.tcc.network.ShopUpgradeC2SPacket;
+import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.shop.ShopCurrency;
 import com.xlxyvergil.tcc.shop.TccShopCatalog;
 import com.xlxyvergil.tcc.shop.TccShopEntry;
 import com.xlxyvergil.tcc.shop.TccShopMenu;
+import com.xlxyvergil.tcc.util.FusionData;
+import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -29,8 +36,12 @@ import java.util.Optional;
  * 泰辛商店界面：340×240，全部用 fill / renderItem / drawString 画出来，不依赖任何贴图。
  * 列表 + 搜索 + 购物车 + 购买按钮，对应 docs/teshin-shop-plan.md §5。
  *
- * <p>本类只允许在物理客户端加载：由 {@code client.TccClientSetup} 在 {@code FMLClientSetupEvent}
- * 里通过 {@code MenuScreens.register} 引用，服务端类不静态引用本类。</p>
+ * <p>顶部多了 tab 条「购买 / 出售 / 强化」：购买页内容整体下移一条 tab 的高度；
+ * 出售页上半部是待售行列表、下半部是玩家背包的真实槽位（右键饰品放进待售区）；
+ * 强化页把一件饰品或一个内融容器放进唯一的真实槽位，用池里的内融核心升级 / 灌装。</p>
+ *
+ * <p>本类只允许在物理客户端加载：由 {@code client.TccClientSetup} 在
+ * {@code RegisterMenuScreensEvent} 里通过 {@code register} 引用，服务端类不静态引用本类。</p>
  */
 public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
@@ -39,7 +50,14 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int BASE_H = 240;
 
     private static final int PAD = 8;
-    private static final int HEADER_H = 22;
+    /** tab 条高度：两个等宽 tab 占面板最顶上这一条。 */
+    private static final int TAB_H = 18;
+    /**
+     * 面板顶部区块高度：原来的 22 + tab 条。
+     * 购买页所有区域的 Y 都从 {@link #listY}（= HEADER_H + 4）派生，改这一个常量即可整体下移，
+     * 不要逐处手改，否则滚动条 / 命中区 / 步进器会各自偏移。
+     */
+    private static final int HEADER_H = 22 + TAB_H;
     // 顶部只放搜索框与购买按钮，货币信息挪到面板左下角
     private static final int BASE_ROW_H = 24;
     private static final int MIN_ROW_H = 20;
@@ -87,6 +105,9 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int COLOR_BAD = 0xFFFF5555;
     private static final int COLOR_BUTTON = 0xFF3A3A3A;
     private static final int COLOR_QTY_BG = 0xFF202020;
+    /** 背包槽边框 / 底色：与裂罅工作台同一套（亮边框 + 略亮底色），否则深色面板上看不出格子。 */
+    private static final int COLOR_SLOT_BORDER = 0xFF4A4A4A;
+    private static final int COLOR_SLOT_PLAYER_BG = 0xFF2A2A2A;
     private static final int COLOR_SCROLL_TRACK = 0xFF2A2A2A;
     private static final int COLOR_SCROLL_THUMB = 0xFF6A6A6A;
 
@@ -94,8 +115,58 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int DRAG_NONE = 0;
     private static final int DRAG_LIST = 1;
     private static final int DRAG_CART = 2;
+    private static final int DRAG_SELL = 3;
     /** 滚动条的可点宽度：画出来 4px，实际给光标留 12px 的容错。 */
     private static final int SCROLL_HIT_W = 12;
+
+    // ── 出售页 ──
+    /** 标题行（「待售」+ 合计 + 出售按钮）的高度，按钮本身就是 16px。 */
+    private static final int SELL_TITLE_H = 16;
+    private static final int SELL_TITLE_GAP = 2;
+    private static final int SELL_BTN_W = 56;
+    private static final int SELL_BTN_H = 16;
+    /** 背包网格：9 列 × 18px，3 行主背包 + 4px 间隔 + 1 行快捷栏。 */
+    private static final int INV_COLS = 9;
+    private static final int INV_CELL = 18;
+    private static final int INV_GRID_W = INV_COLS * INV_CELL;
+    private static final int INV_BLOCK_H = 4 * INV_CELL + 4;
+
+    // ── tab 条与强化页 ──
+
+    /**
+     * tab 的标题语言键，顺序即 tab 下标（0 购买 / 1 出售 / 2 强化）。
+     *
+     * <p>放在数组里而不是在 {@code renderTabs} 里写三元表达式：加第三个页面时那次三元已经不够用，
+     * 而循环上限、标签与命中区都应该由同一份顺序决定。</p>
+     */
+    private static final String[] TAB_LANG_KEYS = {
+            "tcc.shop.tab.buy", "tcc.shop.tab.sell", "tcc.shop.tab.upgrade"
+    };
+    private static final int TAB_COUNT = TAB_LANG_KEYS.length;
+
+    /** 升级栏位边长：真实 Slot 的 16×16 内容区（外框由槽位那套 18×18 边框画）。 */
+    private static final int UPGRADE_CELL = 16;
+    /** 强化页控件行高度：12px 的 ± 与 14px 的输入框都放得下。 */
+    private static final int UPGRADE_ROW_H = 16;
+    /** 目标等级输入框宽度：两位数字 + 光标，不需要更宽。 */
+    private static final int UPGRADE_LEVEL_W = 28;
+    /**
+     * 容器模式输入框宽度：最长 8 位数字（99999999）+ 光标。
+     *
+     * <p>原来铺到按钮左侧（面板宽减两边留白，接近 400px），空框看着像一条输入栏，
+     * 与「只填一个数量」的语义不符；收到刚好放得下上限位数即可。</p>
+     */
+    private static final int UPGRADE_EXTRACT_W = 60;
+    /** 输入框高度：比控件行矮 2px，上下各留 1px，和 ± 按钮视觉上居中对齐。 */
+    private static final int UPGRADE_INPUT_H = 14;
+    /** 升级 / 取出按钮尺寸：与出售按钮同一套。 */
+    private static final int UPGRADE_BTN_W = 56;
+    private static final int UPGRADE_BTN_H = 16;
+
+    /** 强化页的三种栏位状态：空 / 可升级饰品 / 内融容器。 */
+    private static final int UPGRADE_MODE_NONE = 0;
+    private static final int UPGRADE_MODE_CURIO = 1;
+    private static final int UPGRADE_MODE_VESSEL = 2;
 
     private final Map<Integer, Integer> cart = new LinkedHashMap<>();
     /** 每行记住的数量（与是否勾选无关），只有重新打开界面时才回到 1。 */
@@ -103,10 +174,15 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private final List<Integer> filtered = new ArrayList<>();
     private int scroll;
     private int cartScroll;
-    /** 正在拖拽哪一根滚动条（0 没有 / 1 商品列表 / 2 购物车）。 */
+    /** 正在拖拽哪一根滚动条（0 没有 / 1 商品列表 / 2 购物车 / 3 待售区）。 */
     private int draggingScrollbar = DRAG_NONE;
     /** 按下时光标相对拇指顶部的偏移，拖动时保持这个偏移，拇指不会跳。 */
     private double dragGrabOffset;
+    /** 按下时记住的那根滚动条的几何：拖动中只按这些值换算，不再回头查当前页。 */
+    private int dragTrackY;
+    private int dragTrackH;
+    private int dragTotal;
+    private int dragVisible;
     private int hoveredRow = -1;
     private String queryText = "";
     private String loadedQuery = "";
@@ -115,6 +191,25 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private Button buyButton;
     /** 正在手动输入数量的行号（-1 表示没有在输入）。 */
     private int editingRow = -1;
+
+    /** 当前页：{@link TccShopMenu#TAB_BUY} 购买 / {@link TccShopMenu#TAB_SELL} 出售 / {@link TccShopMenu#TAB_UPGRADE} 强化。 */
+    private int tab = TccShopMenu.TAB_BUY;
+    /** 待售区滚动位置（以「第几行」计）。 */
+    private int sellScroll;
+    private int hoveredSellRow = -1;
+    /**
+     * 服务端出售区列表的本地只读副本；所有权在服务端，这里只用来画。
+     *
+     * <p>由 {@code ShopSaleListS2CPacket} 整份替换（{@link #onSaleList(List)}）。出售区没有
+     * 定长容器了，所以客户端再也读不到原版槽位，这份副本是唯一的渲染数据源。</p>
+     */
+    private final List<ItemStack> saleItems = new ArrayList<>();
+    /**
+     * 待售区的行下标（= {@link #saleItems} 的位置，按顺序）。
+     * 列表没有空洞，所以它只是 0..size-1；保留这一层是为了「行号 → 列表下标」的映射，
+     * {@code ACTION_REMOVE} 传的就是行对应的列表下标。
+     */
+    private final List<Integer> sellLines = new ArrayList<>();
 
     // 每帧/每次 init 计算出的布局（GUI 空间坐标）
     private int panelW = BASE_W;
@@ -132,12 +227,56 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private int cartVisible = 3;
     private int rowH = BASE_ROW_H;
     private int cartRowH = BASE_CART_ROW_H;
+    // 出售页（全部是面板相对坐标，与菜单 Slot.x/y 同一套）
+    private int tabW = 120;
+    private int sellVisible = 3;
+    private int sellRowH = MIN_CART_ROW_H;
+    /** 待售表头 + 行区实际占的高度。 */
+    private int sellH;
+    private int invGridX;
+    private int invGridY;
+    private int hotbarX;
+    private int hotbarY;
+
+    // ── 强化页 ──
+    /** 升级栏位的左上角（面板相对坐标，直接传给 {@code applyTabLayout}，与 Slot.x/y 同一套）。 */
+    private int upgradeX;
+    private int upgradeY;
+    /** 「升级 / 取出」按钮的顶部：在说明行下面，与栏位同一条竖直中轴。 */
+    private int upgradeBtnY;
+    /** 控件行（− / 数字 / ＋ 或 输入框 + 按钮）的顶部。 */
+    private int upgradeRowY;
+    /** 说明行的顶部（当前等级 / 上限 / 消耗 或 池 / 剩余容量）。 */
+    private int upgradeInfoY;
+    /** 目标等级（饰品模式）；栏位内容变化时重置为当前等级。 */
+    private int upgradeTarget;
+    /**
+     * 上一次在栏位里看到的物品快照，只用来判断「栏位内容变了」。
+     *
+     * <p>整份比对（含 NBT）而不是只比物品：升级成功后物品还是那件物品、只有等级 NBT 变了，
+     * 也必须识别成「内容变了」，否则目标等级会停在旧值上。</p>
+     */
+    private ItemStack upgradeSeen = ItemStack.EMPTY;
+    /**
+     * 强化页的两个输入框，互斥显示：饰品模式是目标等级，容器模式是取出数量。
+     *
+     * <p>不共用一个 EditBox 是因为两者的过滤器长度不同（等级最多两位、取出量可能四位数），
+     * 换模式时改过滤器会留下旧文本；两个盒子各自有值，切换时只要换可见性。</p>
+     */
+    private EditBox upgradeLevelEdit;
+    private EditBox upgradeExtractEdit;
 
     // 绘制层级：z 越大越靠前。界面内容统一抬到 600，原版控件再高一档，
     // 这样画在 z=0 的其它界面元素不会盖到商店界面上。
-    private static final double CONTENT_Z = 600.0D;
-    private static final double WIDGET_Z = 610.0D;
-    private static final double TOOLTIP_Z = 700.0D;
+    // 绘制层级：z 越大越靠前。
+    //
+    // 关键约束：**内容层必须低于 232**。原版把「鼠标携带物品」（左键拾起后跟着光标走的那一叠）
+    // 画在相对 z=232 的位置，内容层高过它就会把光标上的物品整块盖住——玩家左键点了背包里的东西，
+    // 却看不到手上拿着什么，移出面板范围才又出现。
+    // 于是：面板 100 < 重绘槽位/控件 200 < 原版携带物品 232 < 原版 tooltip 400 < 本类 tooltip 500。
+    private static final double CONTENT_Z = 100.0D;
+    private static final double WIDGET_Z = 200.0D;
+    private static final double TOOLTIP_Z = 500.0D;
 
     public TeshinShopScreen(TccShopMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -149,6 +288,8 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         super.init();
         this.createWidgets();
         this.refreshFilter();
+        // 出售区在服务端，客户端没有原版槽位可读：进界面（含窗口缩放后的重建）时主动要一份整列表
+        NetworkHandler.sendShopSell(ShopSellC2SPacket.ACTION_SYNC, 0);
     }
 
     private void createWidgets() {
@@ -157,7 +298,8 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         int buyW = Mth.clamp(this.panelW / 4, 60, 96);
         int buyX = this.leftPos + this.panelW - PAD - buyW;
         int searchW = Math.max(60, buyX - 6 - searchX);
-        int headerY = this.topPos + 4;
+        // 顶部一行的内容在 tab 条下面（不再是面板最顶上 4px 处）
+        int headerY = this.topPos + TAB_H + 4;
         this.search = new LayeredEditBox(this.font, searchX, headerY, searchW, 16,
                 Component.translatable("tcc.shop.search"), WIDGET_Z);
         this.search.setMaxLength(32);
@@ -179,6 +321,34 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         this.qtyEdit.setFilter(text -> text.matches("\\d{0," + maxDigits + "}"));
         this.qtyEdit.setVisible(false);
         this.addRenderableWidget(this.qtyEdit);
+
+        // 打开界面时可能已经不是购买页（重开的窗口、缩放后重建控件）：按当前 tab 定初始可见性
+        this.search.setVisible(this.tab == TccShopMenu.TAB_BUY);
+        this.buyButton.visible = this.tab == TccShopMenu.TAB_BUY;
+
+        // 强化页的两个输入框：坐标在 positionUpgradeWidgets 里按 layout() 算出的面板相对值定位。
+        // 上限 2 位够 0..99 级用；取出量最多 7 位，真正的夹紧在提交时与服务端各做一次。
+        this.upgradeLevelEdit = new LayeredEditBox(this.font, 0, 0, UPGRADE_LEVEL_W, UPGRADE_INPUT_H,
+                Component.empty(), WIDGET_Z);
+        this.upgradeLevelEdit.setMaxLength(2);
+        this.upgradeLevelEdit.setFilter(text -> text.matches("\\d{0,2}"));
+        this.upgradeLevelEdit.setVisible(false);
+        this.addRenderableWidget(this.upgradeLevelEdit);
+
+        this.upgradeExtractEdit = new LayeredEditBox(this.font, 0, 0, 64, UPGRADE_INPUT_H,
+                Component.empty(), WIDGET_Z);
+        this.upgradeExtractEdit.setMaxLength(8);
+        this.upgradeExtractEdit.setFilter(text -> text.matches("\\d{0,8}"));
+        this.upgradeExtractEdit.setVisible(false);
+        this.addRenderableWidget(this.upgradeExtractEdit);
+
+        this.positionUpgradeWidgets();
+        // 窗口缩放会重建控件，而 upgradeSeen 记的是「上一次的栏位内容」、不会跟着变：
+        // 只靠 syncUpgradeState 的「内容变了」分支的话，新输入框会一直是空的。
+        // 所以这里无条件按当前目标等级回填一次，再让 syncUpgradeState 处理「内容其实变了」的情况。
+        this.upgradeLevelEdit.setValue(Integer.toString(this.upgradeTarget));
+        // 打开界面时栏位里可能已经有东西（服务端在菜单构造后同步过来），先按内容摆一次
+        this.syncUpgradeState();
     }
 
     /**
@@ -188,7 +358,9 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
      * 这样一行里的名称和控件不会离得太远，行与行之间也不会松散。
      */
     private void layout() {
-        int panelH = Math.max(1, this.height * 3 / 4);
+        // 高度拉满窗口（只留 2px 让外框可见）：购买列表、购物车、待售列表、真实背包槽都需要竖直空间，
+        // 按 3/4 高度取会在窗口偏矮时把背包挤到面板外面。
+        int panelH = Math.max(1, this.height - 2);
         this.panelW = Math.max(1, Math.min(this.width * 3 / 4, panelH * 3 / 2));
 
         this.listX = PAD;
@@ -202,10 +374,11 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         int maxRows = Math.max(1, TccShopCatalog.size());
         // 购物车至少保证能看见两条明细，否则表头加一行字就没什么可看的了
         int cartMin = CART_TITLE_H + CART_HEADER_H + 2 * MIN_CART_ROW_H;
-        // 购物车最多占三分之一高度，剩下的全给列表；列表按最小行高尽量多放行
-        int cartBlockH = Mth.clamp(bodyH / 3, cartMin,
-                CART_TITLE_H + CART_HEADER_H + 6 * MIN_CART_ROW_H);
-        int listSpace = Math.max(MIN_ROW_H + LIST_HEADER_H, bodyH - cartBlockH);
+        // 列表与购物车<b>对半分</b>可用高度：原来购物车封顶 6 行、只占三分之一，
+        // 结果列表挤、购物车底部留一大块空白。现在两边各占一半，各自按最小行高尽量多放。
+        int listMin = LIST_HEADER_H + MIN_ROW_H;
+        int cartBlockH = Mth.clamp(bodyH / 2, cartMin, Math.max(cartMin, bodyH - listMin));
+        int listSpace = Math.max(listMin, bodyH - cartBlockH);
         // 表头先从列表区里切走一块，剩下的才是行区
         int rowsSpace = Math.max(MIN_ROW_H, listSpace - LIST_HEADER_H);
         int listRows = Mth.clamp(rowsSpace / MIN_ROW_H, 1, maxRows);
@@ -215,7 +388,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         this.listH = LIST_HEADER_H + listRows * this.rowH;
 
         int cartBlock = Math.max(cartMin, bodyH - this.listH);
-        this.cartVisible = Mth.clamp((cartBlock - CART_TITLE_H - CART_HEADER_H) / MIN_CART_ROW_H, 1, 8);
+        this.cartVisible = Mth.clamp((cartBlock - CART_TITLE_H - CART_HEADER_H) / MIN_CART_ROW_H, 1, 16);
         this.cartRowH = Math.max(MIN_CART_ROW_H,
                 (cartBlock - CART_TITLE_H - CART_HEADER_H) / this.cartVisible);
         this.cartH = cartBlock;
@@ -224,14 +397,104 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         this.cartW = this.rowW;
         this.cartY = this.listY + this.listH + GAP;
 
-        // 内容放不下时把面板收一点，正常情况下就是整屏；底部条始终留在面板最下面
-        this.panelH = Math.min(panelH, this.cartY + this.cartH + CART_FOOTER_H + PAD);
+        // 内容放不下时把面板收一点，正常情况下就是整屏；底部条始终留在面板最下面。
+        //
+        // 下限取出售页需要的高度：出售页的下半部分是固定尺寸的真实背包槽（3 行 + 间隔 + 快捷栏），
+        // 只按购买页内容收缩的话，缩放后面板会矮到装不下背包，快捷栏被顶到面板外面。
+        // 两个页签共用同一个 panelH，切换时面板不会跳动。
+        // 内容按可用高度铺开，不再按内容收缩：收缩会在底部留出大片空白，也浪费竖直空间
+        this.panelH = panelH;
         this.imageWidth = this.panelW;
         this.imageHeight = this.panelH;
 
         // 窗口缩放变化后可见行数可能变少，滚动位置要跟着收敛，否则会停在空白区
         this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, this.filtered.size() - this.visibleRows));
         this.cartScroll = Mth.clamp(this.cartScroll, 0, Math.max(0, this.cart.size() - this.cartVisible));
+
+        this.layoutTabBar();
+        // 背包栏坐标（三页共用，§7.2）：先按底部锚定算出一份，出售页与强化页再各自往上排
+        this.layoutInventoryBlock();
+        this.layoutSellPage();
+        this.layoutUpgradePage();
+        // 槽位坐标统一在最后下发：升级栏位依赖 layoutUpgradePage() 算出的 upgradeX/upgradeY
+        this.applyTabLayout();
+    }
+
+    /**
+     * tab 条：宽度按<b>文字自适应</b>，不再平分面板宽度。
+     *
+     * <p>平分时每个 tab 有一百多像素、文字只占十几像素，视觉上很空；而且后面还要加第三个页面，
+     * 平分会让每个都更窄、中文标题迟早放不下。这里取最宽标题的像素宽 + 左右留白，
+     * 三个 tab 并排也放得下（{@code tabX} 按 {@code tabW + 4} 递推，天然支持更多页）。</p>
+     */
+    private void layoutTabBar() {
+        // 三个 tab 一起取最大值：英文「Upgrade」比「Buy」「Sell」宽得多，只看前两个会把它挤扁
+        int textW = 0;
+        for (String key : TAB_LANG_KEYS) {
+            textW = Math.max(textW, this.font.width(Component.translatable(key)));
+        }
+        // 48 是下限：中文两个字 + 左右各 12px 留白，再窄文字会贴边
+        this.tabW = Math.max(48, textW + 24);
+    }
+
+    /**
+     * 背包栏坐标：三个页签<b>共用这一份</b>算法，任何一页都不许再写第二份。
+     *
+     * <p>背包区高度固定（3 行主背包 + 4px 间隔 + 1 行快捷栏），<b>从底部往上排</b>、锚定在
+     * footer 之上。反过来（从上往下推）在缩放时会把主背包推出面板：待售区高度会随面板高度变化，
+     * 而背包区是固定 76px，必须由底部兜住。</p>
+     */
+    private void layoutInventoryBlock() {
+        int footerTop = this.panelH - CART_FOOTER_H - PAD;
+        this.hotbarY = footerTop - INV_CELL;
+        this.invGridY = this.hotbarY - 4 - 3 * INV_CELL;
+        this.invGridX = (this.panelW - INV_GRID_W) / 2;
+        this.hotbarX = this.invGridX;
+    }
+
+    /** 把当前页的槽位坐标下发到菜单（三个页签只有这一处调用点）。 */
+    private void applyTabLayout() {
+        this.menu.applyTabLayout(this.tab, this.invGridX, this.invGridY, this.hotbarX, this.hotbarY,
+                this.upgradeX, this.upgradeY);
+    }
+
+    /**
+     * 出售页布局：上半部待售列表、下半部真实背包槽、底部池条。
+     * 背包区高度固定（3 行主背包 + 4px 间隔 + 1 行快捷栏），剩下的高度全给待售列表，
+     * 行高在 18..20 之间浮动、可见行数在 2..5 之间取，窗口再小也不会把两行挤成一团。
+     */
+    private void layoutSellPage() {
+        int rowsTop = this.sellRowsTop();
+
+        // 背包区坐标由 layoutInventoryBlock() 统一算好（从底部往上排，锚定在 footer 之上），
+        // 这里只负责把「背包顶到待售区底」这段剩余高度全给待售列表：行数按可用高度铺满
+        // （原来上限 5 行，面板拉高后面板中间会空出一大片），行高在 18..20 之间取
+        int sellBlockH = Math.max(CART_HEADER_H + MIN_CART_ROW_H, this.invGridY - GAP - rowsTop);
+        int rowsSpace = Math.max(MIN_CART_ROW_H, sellBlockH - CART_HEADER_H);
+        this.sellVisible = Math.max(1, Math.min(20, rowsSpace / INV_CELL));
+        this.sellRowH = Mth.clamp(rowsSpace / this.sellVisible, MIN_CART_ROW_H, 20);
+        this.sellH = CART_HEADER_H + this.sellVisible * this.sellRowH;
+
+        this.sellScroll = Mth.clamp(this.sellScroll, 0, Math.max(0, this.sellLines.size() - this.sellVisible));
+    }
+
+    /**
+     * 强化页布局（§7.2）：标题 → 16×16 升级栏位（水平居中）→ 控件行 → 说明行。
+     *
+     * <p>只算<b>面板相对</b>坐标，不碰 {@code leftPos/topPos}：本方法在 {@code init()} 里比
+     * {@code super.init()} 更早执行，那时面板还没有居中，只有相对坐标是可用的。
+     * 控件（输入框）的绝对坐标在 {@link #positionUpgradeWidgets()} 里另算一次。</p>
+     */
+    private void layoutUpgradePage() {
+        this.upgradeX = (this.panelW - UPGRADE_CELL) / 2;
+        // tab 条上方不需要再加一行「强化」标题：页签本身就是标题，重复一遍白占一行高度。
+        this.upgradeY = TAB_H + 4 + GAP;
+        // 从上到下流式排布：栏位 → 控件行 → 说明两行 → 按钮，全部居中在栏位的竖直中轴上。
+        // 之前控件靠左、按钮靠右、文字又靠左，三者三条竖线，看着很散。
+        this.upgradeRowY = this.upgradeY + UPGRADE_CELL + GAP;
+        this.upgradeInfoY = this.upgradeRowY + UPGRADE_ROW_H + 4;
+        // 说明是两行，第二行占 8px；按钮要退到第二行底边再加一个留白，否则会压在文字上
+        this.upgradeBtnY = this.upgradeInfoY + 11 + 8 + 4;
     }
 
     /**
@@ -252,6 +515,38 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     /** 商品列表行区（相对面板）的顶部 Y：列表区顶部 + 表头占的高度。 */
     private int listRowsTop() {
         return this.listY + LIST_HEADER_H;
+    }
+
+    // ── 出售页的几条水平线（面板相对坐标） ──
+
+    /** 标题行（「待售」/ 合计 / 出售按钮）的顶部。 */
+    private int sellTitleY() {
+        return TAB_H + 4;
+    }
+
+    /** 待售表头行（名称 | 价值）的顶部。 */
+    private int sellHeaderY() {
+        return this.sellTitleY() + SELL_TITLE_H + SELL_TITLE_GAP;
+    }
+
+    /** 待售行区的顶部。 */
+    private int sellRowsTop() {
+        return this.sellHeaderY() + CART_HEADER_H;
+    }
+
+    /** 出售按钮左边界：贴面板右缘内缩一个留白。 */
+    private int sellButtonX() {
+        return this.panelW - PAD - SELL_BTN_W;
+    }
+
+    /** 待售行区滚动条轨道高度：与购物车同一条算法（末行分隔线不算行本身）。 */
+    private int sellTrackH() {
+        return Math.max(1, this.sellRowsDrawn() * this.sellRowH - 1);
+    }
+
+    /** 待售区实际画出来的行数。 */
+    private int sellRowsDrawn() {
+        return Math.max(1, Math.min(this.sellVisible, Math.max(1, this.sellLines.size())));
     }
 
     /** 名称文字左边界（相对行）。 */
@@ -319,26 +614,108 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.refreshFilterIfNeeded();
-        this.hoveredRow = this.rowAt(mouseX, mouseY);
+        // 每页只有自己的行区参与命中，否则另一页的悬停高亮会画到当前页的坐标上
+        this.hoveredRow = this.tab == TccShopMenu.TAB_BUY ? this.rowAt(mouseX, mouseY) : -1;
+        if (this.tab == TccShopMenu.TAB_SELL) {
+            this.refreshSellLines();
+            this.hoveredSellRow = this.sellRowAt(mouseX, mouseY);
+        } else {
+            this.hoveredSellRow = -1;
+        }
         if (this.buyButton != null) {
             this.buyButton.active = !this.cart.isEmpty() && this.currencyCount() >= this.totalCost();
+        }
+        // 强化页：栏位内容可能被服务端改（升级成功只改 NBT），每帧比对一次快照再定控件
+        if (this.tab == TccShopMenu.TAB_UPGRADE) {
+            this.syncUpgradeState();
         }
 
         guiGraphics.flush();
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0D, 0.0D, CONTENT_Z);
         this.renderPanel(guiGraphics);
-        this.renderRows(guiGraphics);
-        this.renderScrollbar(guiGraphics);
-        this.renderCart(guiGraphics);
-        this.renderCartScrollbar(guiGraphics);
-        this.renderFooter(guiGraphics);
+        this.renderTabs(guiGraphics);
+        if (this.tab == TccShopMenu.TAB_BUY) {
+            this.renderRows(guiGraphics);
+            this.renderScrollbar(guiGraphics);
+            this.renderCart(guiGraphics);
+            this.renderCartScrollbar(guiGraphics);
+            this.renderFooter(guiGraphics);
+        } else if (this.tab == TccShopMenu.TAB_SELL) {
+            this.renderSellRows(guiGraphics);
+            this.renderSellScrollbar(guiGraphics);
+            this.renderSellFooter(guiGraphics);
+        } else {
+            this.renderUpgradePage(guiGraphics);
+            // 池条与出售页同一条（同一份池，位置也一致），玩家在两页看到的数字不会打架
+            this.renderSellFooter(guiGraphics);
+        }
         guiGraphics.flush();
         guiGraphics.pose().popPose();
 
+        // 注意：不要在这里把 hoveredSlot 置空——super.render() 内部每帧都会重算它，
+        // 置了也会被覆盖。强化页的 tooltip 由 renderUpgradeSlotTooltip 在
+        // 手绘槽位之后、TOOLTIP_Z 上再画一遍，保证不被手绘层压住。
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
+        // 出售页 / 强化页的槽位必须画在面板之上：面板在 CONTENT_Z=100，而原版 super.render()
+        // 里的槽位渲染固定在 z=0，不重画就会被那块 94% 不透明的面板整块盖掉（购买页没有
+        // 可见槽位，所以这个问题只在有槽位的页面暴露）。
+        //
+        // 1.21.1 的 AbstractContainerScreen 有 protected 的 renderSlot(GuiGraphics, Slot)
+        // 可以直接调，所以物品与数量装饰交给它；只有格子底色由本类补（本类 renderBg 是空的，
+        // 原版那层槽位贴图本来就不会出现）。注意原版调用 renderSlot 时外层已经有
+        // translate(leftPos, topPos)，这里必须自己补同一个平移，否则会画到面板左上角去。
+        //
+        // 循环走到 UPGRADE_SLOT（含第 41 号升级栏位）：屏外的槽 x/y 是 -10000，直接跳过即可，
+        // 这样强化页的栏位不需要再单独写一份「画格子」的代码。
+        if (this.tab != TccShopMenu.TAB_BUY) {
+            guiGraphics.flush();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate((float) this.leftPos, (float) this.topPos, (float) WIDGET_Z);
+            int relX = mouseX - this.leftPos;
+            int relY = mouseY - this.topPos;
+            for (int i = TccShopMenu.PLAYER_START; i <= TccShopMenu.UPGRADE_SLOT; i++) {
+                Slot slot = this.menu.getSlot(i);
+                // 护甲 / 副手与购买页的槽位仍在屏外，跳过即可
+                if (slot.x <= -1000 || slot.y <= -1000) {
+                    continue;
+                }
+                int sx = slot.x;
+                int sy = slot.y;
+                boolean hovered = relX >= sx - 1 && relX < sx + 17 && relY >= sy - 1 && relY < sy + 17;
+                // 与裂罅工作台同一套槽位画法：18×18 亮边框 + 16×16 底色。
+                // 单色 fill 在 0xF0181818 的面板上几乎看不出来，36 个格子会糊成一片。
+                guiGraphics.fill(sx - 1, sy - 1, sx + 17, sy + 17, COLOR_SLOT_BORDER);
+                guiGraphics.fill(sx, sy, sx + 16, sy + 16,
+                        hovered ? COLOR_ROW_HOVER : COLOR_SLOT_PLAYER_BG);
+                this.renderSlot(guiGraphics, slot);
+            }
+            guiGraphics.flush();
+            guiGraphics.pose().popPose();
+        }
+
         this.renderHoverTooltip(guiGraphics, mouseX, mouseY);
+    }
+
+    /** tab 条：选中项用选中底色 + 亮字，未选中换暗底暗字；文字水平垂直都居中。 */
+    private void renderTabs(GuiGraphics guiGraphics) {
+        for (int i = 0; i < TAB_COUNT; i++) {
+            int x = this.leftPos + this.tabX(i);
+            int y = this.topPos;
+            boolean selected = this.tab == i;
+            guiGraphics.fill(x, y, x + this.tabW, y + TAB_H - 1,
+                    selected ? COLOR_ROW_SELECTED : COLOR_ROW);
+            guiGraphics.fill(x, y + TAB_H - 1, x + this.tabW, y + TAB_H, COLOR_ROW_LINE);
+            this.drawCentered(guiGraphics, Component.translatable(TAB_LANG_KEYS[i]),
+                    x + this.tabW / 2, y + (TAB_H - 8) / 2,
+                    selected ? COLOR_TEXT : COLOR_TEXT_DIM, true);
+        }
+    }
+
+    /** 第 {@code index} 个 tab 的左边界（面板相对）。 */
+    private int tabX(int index) {
+        return PAD + index * (this.tabW + 4);
     }
 
     /** 面板在 render() 的分层里自己画，这里留空。 */
@@ -363,9 +740,34 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 
-    /** 菜单里的背包槽是屏幕外的同步槽，点不到也不该动。 */
+    /**
+     * 出售页：右键背包里的饰品 = 放进待售区；左键仍走原版拾取/放下，玩家可以正常整理背包。
+     * 购买页与出售槽本身一律忽略——购买页原本就靠空实现把背包槽的点击全部拦掉。
+     *
+     * <p>强化页的升级栏位是真实暂存槽，不是「选中」语义：拾取 / 放下都按原版处理，
+     * 服务端事务只在点「升级 / 取出」按钮时才发生。</p>
+     */
     @Override
     protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
+        // 强化页：背包槽与升级栏位都交给原版（左键拾取 / 右键分堆 / 快速移动都用不上，
+        // 但拾取与放下是玩家把饰品放进栏位的唯一途径）
+        if (this.tab == TccShopMenu.TAB_UPGRADE) {
+            super.slotClicked(slot, slotId, mouseButton, type);
+            return;
+        }
+        boolean playerSlot = slotId >= TccShopMenu.PLAYER_START && slotId < TccShopMenu.PLAYER_END;
+        if (this.tab == TccShopMenu.TAB_SELL && playerSlot) {
+            if (slot != null && slot.hasItem() && mouseButton == 1) {
+                // getContainerSlot() 就是 Inventory 索引（对背包槽等于 slotId - PLAYER_START，但直接取更稳）
+                NetworkHandler.sendShopSell(ShopSellC2SPacket.ACTION_ADD, slot.getContainerSlot());
+                return;
+            }
+            // 左键保持原版行为：拾取 / 放下 / 交换，玩家在出售页也能正常整理背包。
+            super.slotClicked(slot, slotId, mouseButton, type);
+            return;
+        }
+        // 购买页的背包槽：不响应。购买页原本就靠这个空实现把背包槽的点击全部拦掉。
+        // 出售区不再有菜单槽位，物品只能经服务端事务（ShopSellHandler）进出。
     }
 
     /**
@@ -386,6 +788,618 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         boolean enough = this.currencyCount() >= totalCost;
         guiGraphics.drawString(this.font, pay, this.leftPos + this.panelW - 8 - this.font.width(pay),
                 iconY + 4, enough ? COLOR_PRICE : COLOR_BAD, true);
+    }
+
+    // ── 出售页 ──
+
+    /**
+     * 待售区：标题行（「待售」+ 合计 + 出售按钮）、表头（名称 | 价值）、一行行的待售明细。
+     *
+     * <p>行内容读 {@link #saleItems}（服务端列表的本地副本）。客户端没有任何可以「记住」待售物的
+     * 状态：物品所有权只在服务端，副本每次都由 S2C 包整份替换，所以服务端清空 / 归还之后
+     * 画面自然就是对的。</p>
+     */
+    private void renderSellRows(GuiGraphics guiGraphics) {
+        int x0 = this.leftPos + this.listX;
+        int w = this.rowW;
+
+        // 标题行
+        int titleY = this.topPos + this.sellTitleY();
+        guiGraphics.drawString(this.font, Component.translatable("tcc.shop.sell.pending"), x0 + 4, titleY + 4,
+                COLOR_PRICE, true);
+        this.renderSellButton(guiGraphics, titleY);
+
+        // 表头：列轴沿用购买页（名称列 + 价值列居中）
+        int headerY = this.topPos + this.sellHeaderY() + 1;
+        guiGraphics.drawString(this.font, Component.translatable("tcc.shop.sell.col_name"), x0 + this.nameX(),
+                headerY, COLOR_TEXT_DIM, false);
+        this.drawCentered(guiGraphics, Component.translatable("tcc.shop.sell.col_value"),
+                x0 + this.totalCenterX(), headerY, COLOR_TEXT_DIM, false);
+
+        int rowsTop = this.topPos + this.sellRowsTop();
+        guiGraphics.fill(x0, rowsTop - 1, x0 + w, rowsTop, COLOR_ROW_LINE);
+
+        if (this.sellLines.isEmpty()) {
+            // 空待售区：把提示画在行区中央，比一整块空白更容易看懂下一步做什么
+            Component hint = Component.translatable("tcc.shop.sell.empty");
+            this.drawCentered(guiGraphics, hint, x0 + w / 2,
+                    rowsTop + (this.sellVisible * this.sellRowH - 8) / 2, COLOR_TEXT_DIM, false);
+            return;
+        }
+
+        for (int i = 0; i < this.sellVisible; i++) {
+            int row = this.sellScroll + i;
+            if (row >= this.sellLines.size()) {
+                break;
+            }
+            ItemStack stack = this.sellStack(this.sellLines.get(row));
+            if (stack.isEmpty()) {
+                continue;
+            }
+            int y = rowsTop + i * this.sellRowH;
+            guiGraphics.fill(x0, y, x0 + w, y + this.sellRowH - 1,
+                    row == this.hoveredSellRow ? COLOR_ROW_HOVER : COLOR_ROW);
+            guiGraphics.fill(x0, y + this.sellRowH - 1, x0 + w, y + this.sellRowH, COLOR_ROW_LINE);
+
+            int iconY = y + (this.sellRowH - 16) / 2;
+            int textY = y + (this.sellRowH - 8) / 2;
+            guiGraphics.renderItem(stack, x0 + this.contentLeft() + 2, iconY);
+            guiGraphics.drawString(this.font, this.trim(stack.getHoverName().getString(), this.tableNameW()),
+                    x0 + this.nameX(), textY, COLOR_TEXT, true);
+            this.drawCentered(guiGraphics, Component.literal("+" + FusionUpgradeUtil.sellValue(stack)),
+                    x0 + this.totalCenterX(), textY, COLOR_PRICE, true);
+        }
+    }
+
+    /** 标题行右侧的「合计：N」与自绘的出售按钮（16px 高，没有可卖物品时置灰且点不动）。 */
+    private void renderSellButton(GuiGraphics guiGraphics, int titleY) {
+        int btnX = this.leftPos + this.sellButtonX();
+        boolean enabled = this.hasSellItems();
+
+        Component total = Component.translatable("tcc.shop.sell.total", this.sellTotal());
+        guiGraphics.drawString(this.font, total,
+                btnX - 6 - this.font.width(total), titleY + 4, COLOR_TEXT_DIM, true);
+
+        guiGraphics.fill(btnX, titleY, btnX + SELL_BTN_W, titleY + SELL_BTN_H, COLOR_BUTTON);
+        this.drawCentered(guiGraphics, Component.translatable("tcc.shop.sell.button"),
+                btnX + SELL_BTN_W / 2, titleY + (SELL_BTN_H - 8) / 2,
+                enabled ? COLOR_TEXT : COLOR_TEXT_DIM, true);
+    }
+
+    /** 出售页底部条：内融核心图标 + 该工作台方块池里的数量。 */
+    private void renderSellFooter(GuiGraphics guiGraphics) {
+        int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
+        guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ROW_LINE);
+
+        int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
+        guiGraphics.renderItem(new ItemStack(TccItems.CORE_FUSION.get()), this.leftPos + 8, iconY);
+        Component pool = Component.translatable("tcc.shop.pool", this.menu.poolCount());
+        guiGraphics.drawString(this.font, pool, this.leftPos + 28, iconY + 4, COLOR_TEXT, true);
+    }
+
+    /** 出售区列表第 {@code index} 项的物品（读本地副本；越界返回空栈，不抛异常）。 */
+    private ItemStack sellStack(int index) {
+        return index >= 0 && index < this.saleItems.size() ? this.saleItems.get(index) : ItemStack.EMPTY;
+    }
+
+    /**
+     * 收到服务端下发的整份出售区列表：整份替换本地副本，并收敛滚动位置。
+     *
+     * <p>服务端每次增 / 删 / 出售后都会发一次，所以这里不做增量比对——整份替换天然不会留下
+     * 幽灵行（旧的定长容器方案里靠扫描槽位压紧，现在没有空洞可压了）。</p>
+     */
+    public void onSaleList(List<ItemStack> items) {
+        this.saleItems.clear();
+        this.saleItems.addAll(items);
+        this.refreshSellLines();
+    }
+
+    /** 按本地副本重建行下标列表（就是 0..size-1），并把滚动位置收敛进合法范围。 */
+    private void refreshSellLines() {
+        this.sellLines.clear();
+        for (int i = 0; i < this.saleItems.size(); i++) {
+            this.sellLines.add(i);
+        }
+        this.sellScroll = Mth.clamp(this.sellScroll, 0, Math.max(0, this.sellLines.size() - this.sellVisible));
+    }
+
+    private boolean hasSellItems() {
+        for (ItemStack stack : this.saleItems) {
+            if (!stack.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 合计：按本地副本现算，仅用于显示（真正的结算在服务端）。 */
+    private int sellTotal() {
+        int total = 0;
+        for (ItemStack stack : this.saleItems) {
+            if (!stack.isEmpty()) {
+                total += FusionUpgradeUtil.sellValue(stack) * stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    /** 出售页行区命中的行号（{@link #sellLines} 的位置）；没命中返回 -1。 */
+    private int sellRowAt(double mouseX, double mouseY) {
+        double rx = mouseX - (this.leftPos + this.listX);
+        double ry = mouseY - (this.topPos + this.sellRowsTop());
+        if (rx < 0.0D || rx >= this.listW || ry < 0.0D || ry >= this.sellVisible * this.sellRowH) {
+            return -1;
+        }
+        int row = this.sellScroll + (int) (ry / this.sellRowH);
+        return row < this.sellLines.size() ? row : -1;
+    }
+
+    /**
+     * 出售页命中：出售按钮与滚动条用左键（它们不搬运物品），待售行取回用右键
+     * —— 与"右键放入"同键，避免左键在背包区误触丢物品。
+     */
+    private boolean handleSellPageClick(double mouseX, double mouseY, int button) {
+        // 点击先于本帧渲染也必须是准的：自己先按本地副本重算一次行列表
+        this.refreshSellLines();
+        if (button == 0) {
+            if (this.inside(mouseX, mouseY, this.sellButtonX(), this.sellTitleY(), SELL_BTN_W, SELL_BTN_H)) {
+                if (this.hasSellItems()) {
+                    NetworkHandler.sendShopSell(ShopSellC2SPacket.ACTION_SELL, 0);
+                }
+                return true;
+            }
+            if (this.beginDrag(mouseX, mouseY, this.topPos + this.sellRowsTop(), this.sellTrackH(),
+                    this.sellLines.size(), this.sellVisible, this.sellScroll, DRAG_SELL)) {
+                return true;
+            }
+            return false;
+        }
+        if (button == 1) {
+            int row = this.sellRowAt(mouseX, mouseY);
+            if (row >= 0) {
+                NetworkHandler.sendShopSell(ShopSellC2SPacket.ACTION_REMOVE, this.sellLines.get(row));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 切换页签：重排背包槽，并把这一页各自的控件 / 滚动状态摆正。 */
+    private void setTab(int tab) {
+        if (this.tab == tab) {
+            return;
+        }
+        this.tab = tab;
+        this.draggingScrollbar = DRAG_NONE;
+        this.hoveredSellRow = -1;
+        this.applyTabLayout();
+        if (this.search != null) {
+            this.search.setVisible(tab == TccShopMenu.TAB_BUY);
+        }
+        if (this.buyButton != null) {
+            this.buyButton.visible = tab == TccShopMenu.TAB_BUY;
+        }
+        if (tab == TccShopMenu.TAB_SELL) {
+            // 切走时可能正开着数量输入框，先提交再藏，避免它在另一页浮着
+            this.commitQtyEdit();
+            this.refreshSellLines();
+            this.sellScroll = 0;
+        }
+        if (tab == TccShopMenu.TAB_UPGRADE) {
+            // 强化页只看栏位里的东西：进来先按当前内容摆一次控件与目标等级
+            this.commitQtyEdit();
+            this.syncUpgradeState();
+        }
+        // 不在强化页时两个输入框一律藏掉，否则它们会在别的页继续吃按键
+        this.applyUpgradeModeVisibility();
+    }
+
+    /** 命中 tab 条：点哪个切哪个。 */
+    private boolean handleTabClick(double mouseX, double mouseY) {
+        double ry = mouseY - this.topPos;
+        if (ry < 0.0D || ry >= TAB_H) {
+            return false;
+        }
+        for (int i = 0; i < TAB_COUNT; i++) {
+            if (this.inside(mouseX, mouseY, this.tabX(i), 0, this.tabW, TAB_H)) {
+                this.setTab(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ── 强化页 ──
+
+    /**
+     * 控件行的横向排布（面板相对）。
+     *
+     * <p>绘制与命中区都调这几个方法，所以改一次两边一起变——售出页那套坐标方法也是同样的用意。</p>
+     */
+    /** 栏位的竖直中轴：控件、说明文字、按钮全部居中在这条线上。 */
+    private int upgradeCenterX() {
+        return this.upgradeX + UPGRADE_CELL / 2;
+    }
+
+    /** 「− 等级 ＋」这一组整体居中在栏位中轴。 */
+    private int upgradeMinusX() {
+        int cluster = STEP_BTN_W + 2 + UPGRADE_LEVEL_W + 2 + STEP_BTN_W;
+        return this.upgradeCenterX() - cluster / 2;
+    }
+
+    private int upgradeLevelX() {
+        return this.upgradeMinusX() + STEP_BTN_W + 2;
+    }
+
+    private int upgradePlusX() {
+        return this.upgradeLevelX() + UPGRADE_LEVEL_W + 2;
+    }
+
+    /** 容器模式的输入框：定宽（8 位数字），居中在栏位中轴。 */
+    private int upgradeExtractX() {
+        return this.upgradeCenterX() - UPGRADE_EXTRACT_W / 2;
+    }
+
+    private int upgradeExtractW() {
+        return UPGRADE_EXTRACT_W;
+    }
+
+    /** 「升级 / 取出」按钮：居中在栏位中轴，落在说明行下面。 */
+    private int upgradeButtonX() {
+        return this.upgradeCenterX() - UPGRADE_BTN_W / 2;
+    }
+
+    /** ± 小按钮的顶部（在控件行里垂直居中）。 */
+    private int upgradeStepY() {
+        return this.upgradeRowY + (UPGRADE_ROW_H - STEP_BTN_W) / 2;
+    }
+
+    /** 输入框的顶部（同理，比控件行矮 2px 就上下各让 1px）。 */
+    private int upgradeInputY() {
+        return this.upgradeRowY + (UPGRADE_ROW_H - UPGRADE_INPUT_H) / 2;
+    }
+
+    /** 栏位里的物品：读菜单那份容器，客户端不需要再缓存一份（槽位同步会更新它）。 */
+    private ItemStack upgradeStack() {
+        return this.menu.upgradeStack();
+    }
+
+    /** 栏位状态：空 / 可升级饰品 / 内融容器。判定顺序与服务端事务一致。 */
+    private int upgradeMode() {
+        ItemStack stack = this.upgradeStack();
+        if (stack.isEmpty()) {
+            return UPGRADE_MODE_NONE;
+        }
+        if (FusionUpgradeUtil.isDecomposable(stack)) {
+            return UPGRADE_MODE_CURIO;
+        }
+        if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
+            return UPGRADE_MODE_VESSEL;
+        }
+        // 数据包 / 命令塞进来的非法物品：按空处理，不给它任何可点的控件
+        return UPGRADE_MODE_NONE;
+    }
+
+    /** 强化页一帧的内容：标题、控件行、说明行。升级栏位本身由通用槽位循环画（WIDGET_Z）。 */
+    private void renderUpgradePage(GuiGraphics guiGraphics) {
+        // 以下所有元素都居中在「栏位竖直中轴」上，自上而下依次是：
+        // 控件行 → 说明两行 → 按钮，读起来是一条竖线，不再左右各飘一块。
+        int centerX = this.leftPos + this.upgradeCenterX();
+        int rowY = this.topPos + this.upgradeRowY;
+        int btnX = this.leftPos + this.upgradeButtonX();
+        int btnY = this.topPos + this.upgradeBtnY;
+        int mode = this.upgradeMode();
+
+        if (mode == UPGRADE_MODE_CURIO) {
+            FusionData data = FusionData.from(this.upgradeStack());
+            int current = data.level();
+            int max = data.maxLevel();
+            int target = Mth.clamp(this.upgradeTarget, current, Math.max(current, max));
+
+            // ± 在同一行：低于当前等级 / 高于上限时灰掉，视觉上先告诉玩家边界在哪
+            int stepY = this.topPos + this.upgradeStepY();
+            this.renderStepButton(guiGraphics, this.leftPos + this.upgradeMinusX(), stepY, false,
+                    target > current);
+            this.renderStepButton(guiGraphics, this.leftPos + this.upgradePlusX(), stepY, true,
+                    target < max);
+
+            int cost = this.upgradeCost();
+            int infoY = this.topPos + this.upgradeInfoY;
+            this.drawCentered(guiGraphics,
+                    Component.translatable("tcc.shop.upgrade.level", current, max),
+                    centerX, infoY, COLOR_TEXT_DIM, true);
+            // 池不够时消耗数字标红（§4.1）：这是玩家唯一能看出「为什么点不动」的地方
+            boolean enough = this.menu.poolCount() >= cost;
+            this.drawCentered(guiGraphics,
+                    Component.translatable("tcc.shop.upgrade.cost", cost),
+                    centerX, infoY + 11, enough ? COLOR_TEXT : COLOR_BAD, true);
+
+            this.renderUpgradeButton(guiGraphics, btnX, btnY, this.canUpgrade(), false);
+            return;
+        }
+
+        if (mode == UPGRADE_MODE_VESSEL) {
+            ItemStack stack = this.upgradeStack();
+            int free = Math.max(0, FusionVesselItem.getCapacity() - FusionVesselItem.getFusionCount(stack));
+            int infoY = this.topPos + this.upgradeInfoY;
+            this.drawCentered(guiGraphics,
+                    Component.translatable("tcc.shop.upgrade.pool", this.menu.poolCount()),
+                    centerX, infoY, COLOR_TEXT_DIM, true);
+            this.drawCentered(guiGraphics,
+                    Component.translatable("tcc.shop.upgrade.free", free),
+                    centerX, infoY + 11, COLOR_TEXT_DIM, true);
+            this.renderUpgradeButton(guiGraphics, btnX, btnY, this.extractAmount() > 0, true);
+            return;
+        }
+
+        // 空栏位（或不可能放进来的物品）：控件行的位置换成一句提示，按钮仍然画在下面但置灰，
+        // 玩家能看出这一页正常状态下会有什么。
+        this.drawCentered(guiGraphics, Component.translatable("tcc.shop.upgrade.empty"),
+                centerX, rowY + (UPGRADE_ROW_H - 8) / 2, COLOR_TEXT_DIM, true);
+        this.renderUpgradeButton(guiGraphics, btnX, btnY, false, false);
+    }
+
+    /** 12×12 自绘小按钮：{@code plus} 决定画 ＋ 还是 −，配色沿用购买页步进器。 */
+    private void renderStepButton(GuiGraphics guiGraphics, int x, int y, boolean plus, boolean enabled) {
+        int foreground = enabled ? 0xFFDDDDDD : 0xFF666666;
+        guiGraphics.fill(x, y, x + STEP_BTN_W, y + 12, COLOR_BUTTON);
+        if (plus) {
+            guiGraphics.fill(x + 5, y + 2, x + 7, y + 10, foreground);
+            guiGraphics.fill(x + 2, y + 5, x + 10, y + 7, foreground);
+        } else {
+            guiGraphics.fill(x + 2, y + 5, x + 10, y + 7, foreground);
+        }
+    }
+
+    /** 「升级 / 取出」按钮：配色与出售按钮一致，置灰时文字也变暗。 */
+    private void renderUpgradeButton(GuiGraphics guiGraphics, int x, int y, boolean enabled, boolean extract) {
+        guiGraphics.fill(x, y, x + UPGRADE_BTN_W, y + UPGRADE_BTN_H, COLOR_BUTTON);
+        Component label = Component.translatable(
+                extract ? "tcc.shop.upgrade.extract" : "tcc.shop.upgrade.button");
+        this.drawCentered(guiGraphics, label, x + UPGRADE_BTN_W / 2, y + (UPGRADE_BTN_H - 8) / 2,
+                enabled ? COLOR_TEXT : COLOR_TEXT_DIM, true);
+    }
+
+    /**
+     * 每帧同步强化页状态：栏位物品换了就重置目标等级与输入框。
+     *
+     * <p>用 {@link ItemStack#matches} 比对<b>整份</b>快照（含 NBT）：升级成功后物品还是那件物品、
+     * 只有等级 NBT 变了，也必须算「内容变了」，否则目标等级会停在旧值上、看起来像没升成功。</p>
+     */
+    private void syncUpgradeState() {
+        ItemStack stack = this.upgradeStack();
+        if (!ItemStack.matches(stack, this.upgradeSeen)) {
+            this.upgradeSeen = stack.copy();
+            this.upgradeTarget = FusionData.from(stack).level();
+            if (this.upgradeLevelEdit != null) {
+                this.upgradeLevelEdit.setValue(Integer.toString(this.upgradeTarget));
+            }
+            if (this.upgradeExtractEdit != null) {
+                // 取出之后容器的数量 NBT 会变，同样算「内容变了」：这里保留玩家填过的数字，
+                // 只把它重新夹进新的上限（想接着取就不用重打一遍）；不是容器模式时上限是 0，
+                // 这一句顺手就把文本清空了，切换模式不会留下上一次的数量。
+                int kept = this.extractAmount();
+                this.upgradeExtractEdit.setValue(kept > 0 ? Integer.toString(kept) : "");
+            }
+        }
+        this.applyUpgradeModeVisibility();
+    }
+
+    /**
+     * 按栏位内容决定显示哪个输入框：饰品模式显示等级框，容器模式显示数量框，别的情况都藏起来。
+     *
+     * <p>§4.2 说容器模式是「+ / − 与等级数字整体替换为一个数字输入框」，所以两个盒子互斥显示，
+     * 而不是共用一个盒子换过滤器：换过滤器会留下旧文本（等级 5 直接变成「取出 5 个」）。</p>
+     */
+    private void applyUpgradeModeVisibility() {
+        int mode = this.upgradeMode();
+        boolean onPage = this.tab == TccShopMenu.TAB_UPGRADE;
+        if (this.upgradeLevelEdit != null) {
+            boolean show = onPage && mode == UPGRADE_MODE_CURIO;
+            this.upgradeLevelEdit.setVisible(show);
+            if (!show) {
+                this.upgradeLevelEdit.setFocused(false);
+            }
+        }
+        if (this.upgradeExtractEdit != null) {
+            boolean show = onPage && mode == UPGRADE_MODE_VESSEL;
+            this.upgradeExtractEdit.setVisible(show);
+            if (!show) {
+                this.upgradeExtractEdit.setFocused(false);
+            }
+        }
+    }
+
+    /**
+     * 把两个输入框摆到控件行上。
+     *
+     * <p>必须在 {@code super.init()} 之后调用（{@link #createWidgets()} 里）：布局只算面板相对坐标，
+     * 而 {@code leftPos/topPos} 要等原版按 {@code imageWidth/Height} 居中之后才有效。</p>
+     */
+    private void positionUpgradeWidgets() {
+        if (this.upgradeLevelEdit != null) {
+            this.upgradeLevelEdit.setX(this.leftPos + this.upgradeLevelX());
+            this.upgradeLevelEdit.setY(this.topPos + this.upgradeInputY());
+        }
+        if (this.upgradeExtractEdit != null) {
+            this.upgradeExtractEdit.setX(this.leftPos + this.upgradeExtractX());
+            this.upgradeExtractEdit.setY(this.topPos + this.upgradeInputY());
+            this.upgradeExtractEdit.setWidth(this.upgradeExtractW());
+        }
+    }
+
+    /** 目标等级的最小值 = 饰品当前等级（不能往下改，§4.1）。 */
+    private int upgradeCurrentLevel() {
+        return FusionData.from(this.upgradeStack()).level();
+    }
+
+    /** 目标等级的最大值 = 该饰品稀有度的封顶等级。 */
+    private int upgradeMaxLevel() {
+        return FusionData.from(this.upgradeStack()).maxLevel();
+    }
+
+    /**
+     * 本次消耗 = {@code 升到目标等级的总价 − 当前等级的总价}，只调 {@link FusionUpgradeUtil}。
+     *
+     * <p>客户端算这个数只为了显示与按钮可用性，服务端会按同一个公式再算一遍，改包换不到便宜。</p>
+     */
+    private int upgradeCost() {
+        ItemStack stack = this.upgradeStack();
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        FusionData data = FusionData.from(stack);
+        int target = Mth.clamp(this.upgradeTarget, data.level(), Math.max(data.level(), data.maxLevel()));
+        return Math.max(0, FusionUpgradeUtil.getUpgradeCost(target, data.rarity())
+                - FusionUpgradeUtil.getUpgradeCost(data.level(), data.rarity()));
+    }
+
+    /** 「升级」按钮可点：目标高于当前等级、且池里够本次消耗。 */
+    private boolean canUpgrade() {
+        int current = this.upgradeCurrentLevel();
+        return this.upgradeTarget > current
+                && this.upgradeTarget <= this.upgradeMaxLevel()
+                && this.menu.poolCount() >= this.upgradeCost();
+    }
+
+    /** 容器模式一次最多能取出多少：{@code min(池存量, 容器剩余容量)}（§4.2）。 */
+    private int extractMax() {
+        ItemStack stack = this.upgradeStack();
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        int free = Math.max(0, FusionVesselItem.getCapacity() - FusionVesselItem.getFusionCount(stack));
+        return Math.min(this.menu.poolCount(), free);
+    }
+
+    /** 容器模式输入框里的数量：解析失败 / 为空 / 越界都夹到 {@code [0, extractMax()]}。 */
+    private int extractAmount() {
+        return Mth.clamp(parseUpgradeText(this.upgradeExtractEdit, 0), 0, this.extractMax());
+    }
+
+    /** 改目标等级：夹在 {@code [当前等级, 上限]} 里，并把文本同步回去（± 与输入框共用一个值）。 */
+    private void setUpgradeTarget(int target) {
+        FusionData data = FusionData.from(this.upgradeStack());
+        int current = data.level();
+        int clamped = Mth.clamp(target, current, Math.max(current, data.maxLevel()));
+        this.upgradeTarget = clamped;
+        if (this.upgradeLevelEdit != null) {
+            String text = Integer.toString(clamped);
+            if (!text.equals(this.upgradeLevelEdit.getValue())) {
+                this.upgradeLevelEdit.setValue(text);
+            }
+        }
+    }
+
+    /** 读输入框里的数字；空文本按 0，解析失败按 {@code fallback}。 */
+    private static int parseUpgradeText(EditBox box, int fallback) {
+        if (box == null) {
+            return fallback;
+        }
+        String text = box.getValue();
+        if (text == null || text.isEmpty()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException ignored) {
+            // 过滤器只放数字，理论上到不了这里；真到了就当没输入，不抛异常
+            return fallback;
+        }
+    }
+
+    /** 失焦 / 回车时收下输入框里的数字，夹紧后回写文本（§7.4）。 */
+    private void commitUpgradeInput() {
+        if (this.upgradeMode() == UPGRADE_MODE_CURIO) {
+            this.setUpgradeTarget(parseUpgradeText(this.upgradeLevelEdit, this.upgradeTarget));
+        } else if (this.upgradeMode() == UPGRADE_MODE_VESSEL) {
+            if (this.upgradeExtractEdit == null) {
+                return;
+            }
+            String text = this.upgradeExtractEdit.getValue();
+            int typed = parseUpgradeText(this.upgradeExtractEdit, 0);
+            int amount = Mth.clamp(typed, 0, this.extractMax());
+            // 空文本保持空（不要凭空塞个 0），只有「超上限/负数」这种越界值才回写成夹紧后的数
+            if (!text.isEmpty() && amount != typed) {
+                this.upgradeExtractEdit.setValue(Integer.toString(amount));
+            }
+        }
+    }
+
+    /** 强化页输入框是否正被聚焦（用于把按键优先转发给它）。 */
+    private boolean upgradeInputFocused() {
+        return (this.upgradeLevelEdit != null && this.upgradeLevelEdit.isFocused())
+                || (this.upgradeExtractEdit != null && this.upgradeExtractEdit.isFocused());
+    }
+
+    /** 当前聚焦的那个强化页输入框。 */
+    private EditBox focusedUpgradeBox() {
+        if (this.upgradeLevelEdit != null && this.upgradeLevelEdit.isFocused()) {
+            return this.upgradeLevelEdit;
+        }
+        if (this.upgradeExtractEdit != null && this.upgradeExtractEdit.isFocused()) {
+            return this.upgradeExtractEdit;
+        }
+        return null;
+    }
+
+    /** 光标是否落在强化页某个输入框上（点击别处就先把输入收下）。 */
+    private boolean insideUpgradeInputs(double mouseX, double mouseY) {
+        return this.inside(mouseX, mouseY, this.upgradeLevelX(), this.upgradeInputY(),
+                UPGRADE_LEVEL_W, UPGRADE_INPUT_H)
+                || this.inside(mouseX, mouseY, this.upgradeExtractX(), this.upgradeInputY(),
+                this.upgradeExtractW(), UPGRADE_INPUT_H);
+    }
+
+    /**
+     * 强化页的左键命中：± 、升级 / 取出按钮。
+     *
+     * <p>输入框本身不在这里处理——它是真实的 {@code EditBox} 控件，交给 {@code super.mouseClicked}
+     * 去聚焦，否则光标和选区都不会工作。</p>
+     */
+    private boolean handleUpgradePageClick(double mouseX, double mouseY) {
+        // 点按钮 / ± 之前先把输入框里的数字收下：玩家可能刚打完就点，不按回车。
+        // 点在输入框自身上时不收——那一下要让原版去聚焦 / 定位光标，中途夹紧会打断输入。
+        if (!this.insideUpgradeInputs(mouseX, mouseY)) {
+            this.commitUpgradeInput();
+        }
+        int mode = this.upgradeMode();
+        if (mode == UPGRADE_MODE_CURIO) {
+            int stepY = this.upgradeStepY();
+            if (this.inside(mouseX, mouseY, this.upgradeMinusX(), stepY, STEP_BTN_W, STEP_BTN_W)) {
+                this.setUpgradeTarget(this.upgradeTarget - 1);
+                return true;
+            }
+            if (this.inside(mouseX, mouseY, this.upgradePlusX(), stepY, STEP_BTN_W, STEP_BTN_W)) {
+                this.setUpgradeTarget(this.upgradeTarget + 1);
+                return true;
+            }
+        }
+        if (this.inside(mouseX, mouseY, this.upgradeButtonX(), this.upgradeBtnY,
+                UPGRADE_BTN_W, UPGRADE_BTN_H)) {
+            this.sendUpgradeAction();
+            return true;
+        }
+        return false;
+    }
+
+    /** 发强化页事务：数量一律先夹紧，服务端还会再算一遍（客户端数字只是期望值）。 */
+    private void sendUpgradeAction() {
+        int mode = this.upgradeMode();
+        if (mode == UPGRADE_MODE_CURIO) {
+            if (!this.canUpgrade()) {
+                return;
+            }
+            NetworkHandler.sendShopUpgrade(ShopUpgradeC2SPacket.ACTION_UPGRADE, this.upgradeTarget);
+            return;
+        }
+        if (mode == UPGRADE_MODE_VESSEL) {
+            int amount = this.extractAmount();
+            if (amount <= 0) {
+                return;
+            }
+            NetworkHandler.sendShopUpgrade(ShopUpgradeC2SPacket.ACTION_EXTRACT, amount);
+        }
     }
 
     private void renderRows(GuiGraphics guiGraphics) {
@@ -461,15 +1475,40 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         guiGraphics.fill(plusX + 2, y + 5, plusX + 10, y + 7, foreground);
     }
 
+    // ── 滚动条：只有一套带参数的实现，商品列表 / 购物车 / 待售区共用 ──
+
+    /** 商品列表滚动条（购买页）。 */
     private void renderScrollbar(GuiGraphics guiGraphics) {
+        this.renderScrollbar(guiGraphics, this.topPos + this.listRowsTop(), this.listTrackH(),
+                this.filtered.size(), this.visibleRows, this.scroll);
+    }
+
+    /**
+     * 画一根竖向滚动条：轨道贴面板右缘内缩 6px 的同一条竖线，
+     * 行数不超过可见行数时什么也不画。
+     */
+    private void renderScrollbar(GuiGraphics guiGraphics, int trackY, int trackH, int total, int visible,
+                                 int scroll) {
+        if (total <= visible) {
+            return;
+        }
         int trackX = this.leftPos + this.panelW - 6;
-        int trackY = this.topPos + this.listRowsTop();
-        int trackH = this.listTrackH();
         guiGraphics.fill(trackX, trackY, trackX + 4, trackY + trackH, COLOR_SCROLL_TRACK);
-        int[] thumb = this.listThumb();
+        int[] thumb = this.scrollThumb(trackY, trackH, total, visible, scroll);
         if (thumb != null) {
             guiGraphics.fill(trackX, thumb[0], trackX + 4, thumb[0] + thumb[1], COLOR_SCROLL_THUMB);
         }
+    }
+
+    /** 滚动条拇指的 {顶部 Y, 高度}（屏幕坐标）；不需要滚动时返回 null。 */
+    private int[] scrollThumb(int trackY, int trackH, int total, int visible, int scroll) {
+        int maxScroll = Math.max(0, total - visible);
+        if (maxScroll <= 0) {
+            return null;
+        }
+        int height = Math.max(8, (int) ((long) trackH * visible / Math.max(visible, total)));
+        int y = trackY + (int) ((long) (trackH - height) * scroll / maxScroll);
+        return new int[]{y, height};
     }
 
     /** 商品列表里实际画出来的行数（数据不足时少于可见行数）。 */
@@ -502,48 +1541,16 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     }
 
     private void renderCartScrollbar(GuiGraphics guiGraphics) {
-        if (this.cart.size() <= this.cartVisible) {
-            return;
-        }
         // 轨道 X 与商品列表滚动条使用同一条竖线（面板右边缘内缩 6px），
         // 否则购物车轨道会因 cartX 的留白而整体左移，两根条看起来不在一条线上
-        int trackX = this.leftPos + this.panelW - 6;
-        int trackY = this.cartRowsTopY();
-        int trackH = this.cartTrackH();
-        guiGraphics.fill(trackX, trackY, trackX + 4, trackY + trackH, COLOR_SCROLL_TRACK);
-        int[] thumb = this.cartThumb();
-        if (thumb != null) {
-            guiGraphics.fill(trackX, thumb[0], trackX + 4, thumb[0] + thumb[1], COLOR_SCROLL_THUMB);
-        }
+        this.renderScrollbar(guiGraphics, this.cartRowsTopY(), this.cartTrackH(),
+                this.cart.size(), this.cartVisible, this.cartScroll);
     }
 
-    /** 商品列表滚动条拇指的 {顶部 Y, 高度}（屏幕坐标）；不需要滚动时返回 null。 */
-    private int[] listThumb() {
-        int total = this.filtered.size();
-        int maxScroll = Math.max(0, total - this.visibleRows);
-        if (maxScroll <= 0) {
-            return null;
-        }
-        int trackY = this.topPos + this.listRowsTop();
-        int trackH = this.listTrackH();
-        int height = Math.max(12,
-                (int) ((long) trackH * this.visibleRows / Math.max(this.visibleRows, total)));
-        int y = trackY + (int) ((long) (trackH - height) * this.scroll / maxScroll);
-        return new int[]{y, height};
-    }
-
-    /** 购物车滚动条拇指的 {顶部 Y, 高度}（屏幕坐标）；不需要滚动时返回 null。 */
-    private int[] cartThumb() {
-        int lines = this.cart.size();
-        int maxScroll = lines - this.cartVisible;
-        if (maxScroll <= 0) {
-            return null;
-        }
-        int trackY = this.cartRowsTopY();
-        int trackH = this.cartTrackH();
-        int height = Math.max(8, (int) ((long) trackH * this.cartVisible / lines));
-        int y = trackY + (int) ((long) (trackH - height) * this.cartScroll / maxScroll);
-        return new int[]{y, height};
+    /** 待售区滚动条（出售页）。 */
+    private void renderSellScrollbar(GuiGraphics guiGraphics) {
+        this.renderScrollbar(guiGraphics, this.topPos + this.sellRowsTop(), this.sellTrackH(),
+                this.sellLines.size(), this.sellVisible, this.sellScroll);
     }
 
     /**
@@ -552,64 +1559,74 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
      * @return 命中滚动条返回 true
      */
     private boolean beginScrollbarDrag(double mouseX, double mouseY) {
-        int listTrackX = this.leftPos + this.panelW - 4;
-        int[] listThumb = this.listThumb();
-        if (listThumb != null
-                && mouseX >= listTrackX - SCROLL_HIT_W / 2
-                && mouseX < listTrackX + 4 + SCROLL_HIT_W / 2
-                && mouseY >= this.topPos + this.listRowsTop()
-                && mouseY < this.topPos + this.listRowsTop() + this.listTrackH()) {
-            boolean onThumb = mouseY >= listThumb[0] && mouseY < listThumb[0] + listThumb[1];
-            this.dragGrabOffset = onThumb ? mouseY - listThumb[0] : listThumb[1] / 2.0D;
-            this.draggingScrollbar = DRAG_LIST;
-            this.dragScrollTo(mouseY);
+        if (this.beginDrag(mouseX, mouseY, this.topPos + this.listRowsTop(), this.listTrackH(),
+                this.filtered.size(), this.visibleRows, this.scroll, DRAG_LIST)) {
             return true;
         }
+        return this.beginDrag(mouseX, mouseY, this.cartRowsTopY(), this.cartTrackH(),
+                this.cart.size(), this.cartVisible, this.cartScroll, DRAG_CART);
+    }
 
-        // 与列表条同一条竖线，命中热区也照它算
-        int cartTrackX = this.leftPos + this.panelW - 4;
-        int[] cartThumb = this.cartThumb();
-        int cartTrackY = this.cartRowsTopY();
-        int cartTrackH = this.cartTrackH();
-        if (cartThumb != null
-                && mouseX >= cartTrackX - SCROLL_HIT_W / 2
-                && mouseX < cartTrackX + 4 + SCROLL_HIT_W / 2
-                && mouseY >= cartTrackY
-                && mouseY < cartTrackY + cartTrackH) {
-            boolean onThumb = mouseY >= cartThumb[0] && mouseY < cartThumb[0] + cartThumb[1];
-            this.dragGrabOffset = onThumb ? mouseY - cartThumb[0] : cartThumb[1] / 2.0D;
-            this.draggingScrollbar = DRAG_CART;
-            this.dragScrollTo(mouseY);
-            return true;
+    /**
+     * 滚动条的通用命中与拖拽入口。
+     *
+     * <p>按下时把这一根条的几何记进 {@code drag*} 字段，之后 {@link #dragScrollTo(double)} 只按记录换算，
+     * 三种列表共用同一份逻辑，不会各自长出第二份拇指算法。</p>
+     */
+    private boolean beginDrag(double mouseX, double mouseY, int trackY, int trackH, int total, int visible,
+                              int scroll, int kind) {
+        int trackX = this.leftPos + this.panelW - 4;
+        int[] thumb = this.scrollThumb(trackY, trackH, total, visible, scroll);
+        if (thumb == null
+                || mouseX < trackX - SCROLL_HIT_W / 2
+                || mouseX >= trackX + 4 + SCROLL_HIT_W / 2
+                || mouseY < trackY
+                || mouseY >= trackY + trackH) {
+            return false;
         }
-        return false;
+        boolean onThumb = mouseY >= thumb[0] && mouseY < thumb[0] + thumb[1];
+        this.dragGrabOffset = onThumb ? mouseY - thumb[0] : thumb[1] / 2.0D;
+        this.draggingScrollbar = kind;
+        this.dragTrackY = trackY;
+        this.dragTrackH = trackH;
+        this.dragTotal = total;
+        this.dragVisible = visible;
+        this.dragScrollTo(mouseY);
+        return true;
+    }
+
+    /** 某种滚动条对应的滚动量字段。 */
+    private int scrollOf(int kind) {
+        return switch (kind) {
+            case DRAG_CART -> this.cartScroll;
+            case DRAG_SELL -> this.sellScroll;
+            default -> this.scroll;
+        };
+    }
+
+    private void setScroll(int kind, int value) {
+        switch (kind) {
+            case DRAG_CART -> this.cartScroll = value;
+            case DRAG_SELL -> this.sellScroll = value;
+            default -> this.scroll = value;
+        }
     }
 
     /** 拖拽中：把光标位置换算成滚动位置。 */
     private void dragScrollTo(double mouseY) {
-        if (this.draggingScrollbar == DRAG_LIST) {
-            int[] thumb = this.listThumb();
-            if (thumb == null) {
-                return;
-            }
-            int trackY = this.topPos + this.listRowsTop();
-            int travel = this.listTrackH() - thumb[1];
-            double ratio = travel <= 0 ? 0.0D
-                    : (mouseY - this.dragGrabOffset - trackY) / travel;
-            int maxScroll = Math.max(0, this.filtered.size() - this.visibleRows);
-            this.scroll = Mth.clamp((int) Math.round(ratio * maxScroll), 0, maxScroll);
-        } else if (this.draggingScrollbar == DRAG_CART) {
-            int[] thumb = this.cartThumb();
-            if (thumb == null) {
-                return;
-            }
-            int trackY = this.cartRowsTopY();
-            int travel = this.cartTrackH() - thumb[1];
-            double ratio = travel <= 0 ? 0.0D
-                    : (mouseY - this.dragGrabOffset - trackY) / travel;
-            int maxScroll = Math.max(0, this.cart.size() - this.cartVisible);
-            this.cartScroll = Mth.clamp((int) Math.round(ratio * maxScroll), 0, maxScroll);
+        if (this.draggingScrollbar == DRAG_NONE) {
+            return;
         }
+        int[] thumb = this.scrollThumb(this.dragTrackY, this.dragTrackH, this.dragTotal, this.dragVisible,
+                this.scrollOf(this.draggingScrollbar));
+        if (thumb == null) {
+            return;
+        }
+        int travel = this.dragTrackH - thumb[1];
+        double ratio = travel <= 0 ? 0.0D
+                : (mouseY - this.dragGrabOffset - this.dragTrackY) / travel;
+        int maxScroll = Math.max(0, this.dragTotal - this.dragVisible);
+        this.setScroll(this.draggingScrollbar, Mth.clamp((int) Math.round(ratio * maxScroll), 0, maxScroll));
     }
 
     /** 购物车明细区的顶部（相对 cartY）：标题下面那条表头之后。 */
@@ -690,6 +1707,14 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     }
 
     private void renderHoverTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        if (this.tab == TccShopMenu.TAB_SELL) {
+            this.renderSellTooltip(guiGraphics, mouseX, mouseY);
+            return;
+        }
+        if (this.tab == TccShopMenu.TAB_UPGRADE) {
+            this.renderUpgradeSlotTooltip(guiGraphics, mouseX, mouseY);
+            return;
+        }
         if (this.hoveredRow < 0 || this.hoveredRow >= this.filtered.size()) {
             return;
         }
@@ -700,7 +1725,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             return;
         }
         TccShopEntry entry = TccShopCatalog.entries().get(this.filtered.get(this.hoveredRow));
-        // 用原版容器界面同一条取 tooltip 的路径（会触发 Forge 的物品 tooltip 事件，
+        // 用原版容器界面同一条取 tooltip 的路径（会触发 NeoForge 的物品 tooltip 事件，
         // 饰品栏位/等级/效果这些由前置模组补的行才会有）
         guiGraphics.flush();
         guiGraphics.pose().pushPose();
@@ -711,12 +1736,84 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         guiGraphics.pose().popPose();
     }
 
+    /**
+     * 出售页悬停待售行：走和购买页同一条 {@code getTooltipFromItem} 路径（会触发物品 tooltip 事件），
+     * 末尾追加一行「可换取 N 内融核心」，省得玩家自己按公式算。
+     */
+    private void renderSellTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        if (this.hoveredSellRow < 0 || this.hoveredSellRow >= this.sellLines.size()) {
+            return;
+        }
+        ItemStack stack = this.sellStack(this.sellLines.get(this.hoveredSellRow));
+        if (stack.isEmpty()) {
+            return;
+        }
+        List<Component> lines = new ArrayList<>(getTooltipFromItem(this.minecraft, stack));
+        lines.add(Component.translatable("tcc.shop.sell.value", FusionUpgradeUtil.sellValue(stack))
+                .withStyle(ChatFormatting.GRAY));
+        guiGraphics.flush();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0D, 0.0D, TOOLTIP_Z);
+        guiGraphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
+        guiGraphics.flush();
+        guiGraphics.pose().popPose();
+    }
+
+    /**
+     * 强化页：悬停升级栏位时的完整 tooltip。
+     *
+     * <p>和出售页一样走 {@code getTooltipFromItem}（会触发 Forge 的物品 tooltip 事件，
+     * 饰品的等级 / 栏位 / 效果这些由前置模组补的行才会出现）；内融容器再补一行当前核心数，
+     * 因为「这个容器里还剩多少」是决定它值多少钱的关键信息。</p>
+     */
+    private void renderUpgradeSlotTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        Slot hovered = this.hoveredSlot;
+        if (hovered == null || !hovered.hasItem()) {
+            return;
+        }
+        ItemStack stack = hovered.getItem();
+        List<Component> lines = new ArrayList<>(getTooltipFromItem(this.minecraft, stack));
+        if (stack.getItem() instanceof FusionVesselItem) {
+            lines.add(Component.translatable("item.tcc.fusion_vessel.count",
+                            FusionVesselItem.getFusionCount(stack), FusionVesselItem.getCapacity())
+                    .withStyle(ChatFormatting.GOLD));
+        }
+        guiGraphics.flush();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0D, 0.0D, TOOLTIP_Z);
+        guiGraphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
+        guiGraphics.flush();
+        guiGraphics.pose().popPose();
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // 注意：1.20.1 的 AbstractContainerScreen.mouseClicked 末尾无条件 return true，
-        // 所以必须先处理自己画的行控件，再交给 super（否则 super 会把点击全部吞掉）。
+        // 本类自绘的行控件必须先于 super 处理：AbstractContainerScreen 一旦接手，
+        // 落在面板上的点击会先被它当成槽位/控件点击消化掉，自绘的 tab、行、滚动条就轮不到了。
         if (this.editingRow >= 0 && !this.insideQtyBox(mouseX, mouseY)) {
             this.commitQtyEdit();
+        }
+        // tab 条在面板最顶上，优先于任何行区命中
+        if (button == 0 && this.handleTabClick(mouseX, mouseY)) {
+            return true;
+        }
+        // 强化页：点到别处就先把输入框里的数字收下（原版 EditBox 不会因为点别处自动失焦）
+        if (this.upgradeInputFocused() && !this.insideUpgradeInputs(mouseX, mouseY)) {
+            this.commitUpgradeInput();
+        }
+        if (this.tab == TccShopMenu.TAB_UPGRADE) {
+            if (button == 0 && this.handleUpgradePageClick(mouseX, mouseY)) {
+                return true;
+            }
+            // 其余点击（背包槽、升级栏位、输入框）都交给原版：升级栏位是真实暂存槽
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        if (this.tab == TccShopMenu.TAB_SELL) {
+            if (this.handleSellPageClick(mouseX, mouseY, button)) {
+                return true;
+            }
+            // 背包槽的点击交给 super：右键由 slotClicked 转成「放进待售区」，左键仍是原版拾取 / 放下
+            return super.mouseClicked(mouseX, mouseY, button);
         }
         if (button == 0 && this.beginScrollbarDrag(mouseX, mouseY)) {
             return true;
@@ -836,6 +1933,20 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         this.commitQtyEdit();
+        // 强化页没有可滚动的列表：滚轮不该去滚购买页那两张表（它们在这一页不可见）
+        if (this.tab == TccShopMenu.TAB_UPGRADE) {
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        if (this.tab == TccShopMenu.TAB_SELL) {
+            if (this.inside(mouseX, mouseY, this.listX, this.sellRowsTop(), this.rowW,
+                    this.sellVisible * this.sellRowH)) {
+                this.refreshSellLines();
+                this.sellScroll = Mth.clamp(this.sellScroll - (int) Math.signum(scrollY), 0,
+                        Math.max(0, this.sellLines.size() - this.sellVisible));
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
         if (this.inside(mouseX, mouseY, this.listX, this.listY, this.listW, this.listH)) {
             this.scroll = Mth.clamp(this.scroll - (int) Math.signum(scrollY), 0,
                     Math.max(0, this.filtered.size() - this.visibleRows));
@@ -851,6 +1962,21 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // 强化页输入框聚焦时优先转发（照购买页 search / qtyEdit 的写法）：回车收下数字，
+        // Esc 不吞，交给 super 走原版「关界面」——与搜索框保持一致，玩家不会觉得 Esc 失灵
+        if (this.upgradeInputFocused()) {
+            EditBox box = this.focusedUpgradeBox();
+            if (box != null) {
+                if (keyCode == 257 || keyCode == 335) {
+                    this.commitUpgradeInput();
+                    return true;
+                }
+                if (keyCode != 256) {
+                    box.keyPressed(keyCode, scanCode, modifiers);
+                    return true;
+                }
+            }
+        }
         // 数量输入中：回车确认、Esc 取消，其余按键交给输入框
         if (this.editingRow >= 0 && this.qtyEdit.isFocused()) {
             if (keyCode == 257 || keyCode == 335) {
@@ -873,6 +1999,10 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
+        if (this.upgradeInputFocused()) {
+            EditBox box = this.focusedUpgradeBox();
+            return box != null && box.charTyped(codePoint, modifiers);
+        }
         if (this.editingRow >= 0 && this.qtyEdit.isFocused()) {
             return this.qtyEdit.charTyped(codePoint, modifiers);
         }
@@ -883,8 +2013,12 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         return super.charTyped(codePoint, modifiers);
     }
 
-    /** 服务端确认购买成功后清空购物车。 */
+    /** 服务端确认购买成功 / 出售完成后：在出售页只把待售滚动位置归零（待售区已由服务端清空并同步）。 */
     public void onPurchaseSuccess() {
+        if (this.tab == TccShopMenu.TAB_SELL) {
+            this.sellScroll = 0;
+            return;
+        }
         this.cart.clear();
         this.cartScroll = 0;
     }

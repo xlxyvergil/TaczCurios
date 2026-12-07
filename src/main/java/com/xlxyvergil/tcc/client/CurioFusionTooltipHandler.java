@@ -74,9 +74,11 @@ public final class CurioFusionTooltipHandler {
 
         // ① 融合等级：仅 tcc_slot 槽位 + 可升级（RIFT / 原版四档），值夹到封顶等级
         FusionData data = FusionData.from(stack);
-        if (stack.is(TCC_SLOT) && data.isUpgradeable()) {
+        if (stack.is(TCC_SLOT) && data.isUpgradeable()
+                && net.minecraft.locale.Language.getInstance().has(LEVEL_KEY)) {
             int maxLevel = data.maxLevel();
             // 与旧实现一致：先取译文字符串再包 literal，不做额外着色（§ 全在语言值里）
+            // 缺键保护：语言文件里没有该键时整行不出现，避免 tooltip 里冒出 "tcc.tooltip.fusion_level"
             lines.add(Component.literal(Component.translatable(LEVEL_KEY,
                     Math.min(data.level(), maxLevel), maxLevel).getString()));
         }
