@@ -40,9 +40,6 @@ repositories {
         filter { includeGroup 'curse.maven' }
     }
     // JEI 官方 maven（仅客户端展示用软依赖）
-    // net.mezzdev.config：JEI 19.76 起把配置库换成 mezz_config，它的坐标也在 BlameJared 上；
-    // 不 includeGroup 的话 Gradle 只会去 JEI POM 里声明的 maven.neoforged.net 拉，
-    // 那条路在本机 TLS 握手会被掐。
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
@@ -144,16 +141,12 @@ dependencies {
     // TACZ Attribute Add：EntityAttributeRegistry
     implementation "curse.maven:taczattributeadd-1393583:${taa_cf}"
 
-    // JEI：API 走 compileOnly，dev 运行时用完整 jar
+    // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
+    // 只依赖 API：分页高度不再读 JEI 的非公开实现包（见 TeshinJeiRecipes 的 ASSUMED_JEI_HEIGHT），
+    // 所以不需要完整 jar 进 compileClasspath。dev 运行时仍用完整 jar。
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    // 完整 jar 也进一份 compileOnly：读 maxRecipeGuiHeight 要用 mezz.jei.common.Internal，
-    // 它只在完整 jar 里。compileOnly 不进运行时 classpath（运行时仍由玩家装的 JEI 提供），
-    // 所以放开只是让编译期看得见内部类，软依赖性质不变。
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-    // mezz_config（net.mezzdev.config）：JEI 19.76 的 maxRecipeGuiHeight() 返回它的 IConfigValue<Integer>，
-    // 编译期需要这个类型；传递依赖会从 BlameJared 解析，这里不用再单独声明。
 }
 
 // runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
