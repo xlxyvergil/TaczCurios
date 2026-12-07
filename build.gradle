@@ -95,10 +95,15 @@ repositories {
         content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
     }
     // JEI（仅客户端展示用软依赖）：BlameJared / ModMaven 两个源，只认 mezz.jei 组。
+    // net.mezzdev.config：JEI 15.75 起把配置库换成 mezz_config，它的坐标也在 BlameJared 上；
+    // 不 includeGroup 的话 Gradle 只会去 JEI POM 里声明的 maven.minecraftforge.net 拉，那里没有。
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
-        content { includeGroup 'mezz.jei' }
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
     }
     maven {
         name = 'ModMaven'
@@ -110,10 +115,10 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：临时改用本机 mavenLocal 的 devJar（com.xlxyvergil:tcclib-<mc>:<ver>）。
-    // 该主构件是 official 映射的 dev jar，**不需要 fg.deobf**（库工程的 publishing 注释里明确要求）。
-    // CF 上的生产 jar（curse.maven:tcc-lib-1853695）那条路等库重新发布后再切回来。
-    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+    // tcclib：走 CurseForge（curse.maven，projectId 1853695）。
+    // CF 上的 jar 是生产映射（玩家用的那份），必须 fg.deobf 才能当 compileClasspath。
+    // fileId 见 gradle.properties 的 tcclib_file（0.1.4 = 10119397）。
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
     // 这里只需要编译期类型与 dev 运行期 classpath，因此不再 jarJar、也不再在 mods.toml 里声明。

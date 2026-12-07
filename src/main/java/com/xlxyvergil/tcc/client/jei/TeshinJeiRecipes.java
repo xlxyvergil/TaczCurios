@@ -131,8 +131,16 @@ public final class TeshinJeiRecipes {
     /**
      * 读 JEI 的 {@code maxRecipeGuiHeight}。
      *
-     * <p>调用链：{@code Internal.getOptionalJeiClientConfigs()}（Optional 版，runtime 未就绪时返回空）
-     * → {@code IJeiClientConfigs#getClientConfig()} → {@code IClientConfig#getMaxRecipeGuiHeight()}。</p>
+     * <p>调用链：{@code Internal.getOptionalClientConfigs()}（Optional 版，runtime 未就绪时返回空）
+     * → {@code IClientConfigs#getClientConfig()} → {@code IClientConfig#getMaxRecipeGuiHeight()}。</p>
+     *
+     * <p><b>入口名随 JEI 版本变</b>：15.59 之前叫 {@code getOptionalJeiClientConfigs()} 且接口叫
+     * {@code IJeiClientConfigs}；15.75 起（配置库换成 mezz_config）改名为
+     * {@code getOptionalClientConfigs()} / {@code IClientConfigs}。这里按 15.75 写死，
+     * 老版本会走下面的兜底分支，不会崩。</p>
+     *
+     * <p>{@code getMaxRecipeGuiHeight()} 在 15.75 里仍是 default 方法（内部转调
+     * {@code maxRecipeGuiHeight().get()}），所以不需要直接摸 mezz_config 的 {@code IConfigValue}。</p>
      *
      * <p>这几个类在 JEI 的<b>实现包</b> {@code mezz.jei.common} 里，不是稳定的 {@code mezz.jei.api}。
      * 能直接 bind 是因为 build.gradle 把完整 jar 也放进 compileOnly 了；<b>软依赖性质不变</b>：
@@ -144,7 +152,7 @@ public final class TeshinJeiRecipes {
      */
     private static int maxRecipeGuiHeight() {
         try {
-            return mezz.jei.common.Internal.getOptionalJeiClientConfigs()
+            return mezz.jei.common.Internal.getOptionalClientConfigs()
                     .map(configs -> configs.getClientConfig().getMaxRecipeGuiHeight())
                     .orElse(DEFAULT_RECIPE_GUI_HEIGHT);
         } catch (LinkageError | RuntimeException e) {
