@@ -59,7 +59,14 @@ public final class TeshinJeiRecipes {
     private static final int ROW_STEP = 18;
 
     /** 行数以外的纵向预算：类别标题 + 上下边距。 */
-    private static final int HEIGHT_PADDING = 40;
+    /**
+     * 行数以外的纵向预算：类别标题 + 上下边距 + 一行余量。
+     *
+     * <p>比「标题 + 边距」的实际占用多留一行（+18）：实测按满高算时，最后一行的图标会贴着
+     * 面板底边，视觉上像被切掉一截；留一行余量后每页少一行、页面更矮也更好看。
+     * 175（config/jei/client/jei-client.ini 的最小值）→ 6 行；350（默认）→ 16 行。</p>
+     */
+    private static final int HEIGHT_PADDING = 58;
 
     /** 购买页最多几行：37 条商品 5 行就够，撑到满高只会让空槽占满屏幕。 */
     private static final int PURCHASE_MAX_ROWS = 5;
@@ -142,8 +149,10 @@ public final class TeshinJeiRecipes {
      */
     private static int maxRecipeGuiHeight() {
         try {
-            return mezz.jei.common.Internal.getOptionalJeiClientConfigs()
-                    .map(configs -> configs.getClientConfig().getMaxRecipeGuiHeight())
+            // JEI 19.76 的入口：Internal.getOptionalClientConfigs() → IClientConfigs
+            // → IClientConfig#maxRecipeGuiHeight()（返回 mezz_config 的 IConfigValue<Integer>）。
+            return mezz.jei.common.Internal.getOptionalClientConfigs()
+                    .map(configs -> configs.getClientConfig().maxRecipeGuiHeight().get())
                     .orElse(DEFAULT_RECIPE_GUI_HEIGHT);
         } catch (LinkageError | RuntimeException e) {
             // 记 debug 就够：rows() 会缓存结果，失败不会每帧刷屏。
