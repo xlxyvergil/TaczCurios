@@ -118,8 +118,7 @@ dependencies {
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，
-    // 从不 import fusedcrit-core 的类；而 cursemaven 镜像现在对匿名请求全量返回
-    // HTTP 403（本地 curl 也一样），再挂它会直接让 CI 的 compileJava 失败。
+    // 从不 import fusedcrit-core 的类，因此不需要它的编译期类型。
     // 玩家侧的前置要求仍写在 mods.toml 的 mandatory 声明里（由 tcclib 统一提供）。
     // CurioVariantItem 的父类实现了 ICurioItem，编译期需要 Curios 类型
     implementation fg.deobf("maven.modrinth:curios:${curios_version}")
