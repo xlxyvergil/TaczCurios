@@ -129,9 +129,11 @@ dependencies {
         implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
     }
 
-    // Fused Critical Core（modId: fusedcritical）：独立必需依赖，从 CurseForge 取
-    // （与 tcclib 同一来源；fileId 见 gradle.properties 的 fusedcrit_file）。
-    implementation("curse.maven:fused-critical-core-1859610:${fusedcrit_file}") { transitive = false }
+    // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
+    // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类；
+    // cursemaven 镜像现在对匿名请求全量返回 HTTP 403（本地 curl 亦然），
+    // 挂着会让 CI 的 compileJava 直接失败。玩家侧前置仍由 mods.toml 的 mandatory
+    // 声明 + tcclib 负责。
 
     // Curios：ICurioItem / SlotContext / ICuriosItemHandler
     implementation "curse.maven:curios-309927:${curios_cf}"
