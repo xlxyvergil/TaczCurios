@@ -54,12 +54,6 @@ repositories {
         url = 'https://maven.theillusivec4.top/'
         content { includeGroup 'top.theillusivec4' }
     }
-    // Fused Critical Core（mods.toml 里 fusedcritical 是硬依赖）
-    maven {
-        name = 'FusedCritCore'
-        url = 'https://xlxyvergil.github.io/fusedcrit-core/'
-        content { includeModule 'com.xlxyvergil', "fusedcrit-core-${minecraft_version}" }
-    }
     // tcclib 优先从本机 mavenLocal 取（本地迭代），缺失时由下面的公共 maven 兜底
     mavenLocal()
     mavenCentral()
@@ -127,12 +121,17 @@ neoForge {
 // ---------------------------------------------------------------------------
 dependencies {
     // tcclib：编译期依赖；运行期由玩家安装的 tcclib 提供（mods.toml required）。
-    // 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_file（0.1.4 = 10119377）。
-    implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    // 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_file。
+    // 本地联调（改了 tcclib 还没发版）：-PlocalTcclib，改走 mavenLocal 的 dev 构件。
+    if (project.hasProperty('localTcclib')) {
+        implementation "com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_local_version}"
+    } else {
+        implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    }
 
-    // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
-    // 这里只需要编译期类型与 dev 运行期的 classpath。
-    implementation("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") { transitive = false }
+    // Fused Critical Core（modId: fusedcritical）：独立必需依赖，从 CurseForge 取
+    // （与 tcclib 同一来源；fileId 见 gradle.properties 的 fusedcrit_file）。
+    implementation("curse.maven:fused-critical-core-1859610:${fusedcrit_file}") { transitive = false }
 
     // Curios：ICurioItem / SlotContext / ICuriosItemHandler
     implementation "curse.maven:curios-309927:${curios_cf}"

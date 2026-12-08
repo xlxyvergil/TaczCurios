@@ -400,15 +400,9 @@ public final class CurioCombatBuffHandler {
             return false;
         }
         VariantNbt variant = VariantNbt.read(stack);
-        if (variant == null || !variantId.equals(pathOf(variant.variantId()))) {
+        if (variant == null || !variantId.equals(variant.variantId().getPath())) {
             return false;
         }
         return stack.getItem() instanceof TccVariantCurioItem item && item.variantIds().contains(variantId);
-    }
-
-    /** 把可能带命名空间的变体 id 归一成路径段（与 {@code SteelSlash#pathOf} 同口径）。 */
-    private static String pathOf(String variantId) {
-        int colon = variantId.indexOf(':');
-        return colon >= 0 ? variantId.substring(colon + 1) : variantId;
     }
 }

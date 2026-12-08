@@ -67,12 +67,6 @@ public class SteelSlash extends TccVariantCurioItem {
         return "tcc." + variantId + "." + key;
     }
 
-    /** 把一个可能带命名空间的变体 id 归一成路径段。 */
-    private static String pathOf(String variantId) {
-        int colon = variantId.indexOf(':');
-        return colon >= 0 ? variantId.substring(colon + 1) : variantId;
-    }
-
     /**
      * 该栈是否为 {@code sacrifice_steel} 变体。
      *
@@ -84,7 +78,7 @@ public class SteelSlash extends TccVariantCurioItem {
             return false;
         }
         VariantNbt data = VariantNbt.read(stack);
-        return data != null && VARIANT_SACRIFICE_STEEL.equals(pathOf(data.variantId()));
+        return data != null && VARIANT_SACRIFICE_STEEL.equals(data.variantId().getPath());
     }
 
     /** 身上是否戴着 {@code sacrifice_oppression}（任一变体）。 */
