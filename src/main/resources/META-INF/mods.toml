@@ -50,8 +50,9 @@ mandatory=true
 ordering="AFTER"
 side="BOTH"
 
-# Fused Critical Core（modId: fusedcritical）：由 tcclib 以 jarJar 内嵌提供，玩家无需单独安装，
-# 因此这里**不**声明它——声明 mandatory 会强制用户再去下一个文件，内嵌就白做了。
+# Fused Critical Core（modId: fusedcritical）：自 tcclib 0.1.5 起不再 jarJar 内嵌，
+# 而是由 tcclib 在 mods.toml 里声明为 mandatory。加载器会顺着 tcclib 的依赖链检查它，
+# 因此本模组**不需要重复声明**（重复声明只会让玩家看到两条同样的提示）。
 
 # JEI：仅客户端展示用软依赖，缺它时模组照常运行，只是没有 JEI 页面
 [[dependencies.${mod_id}]]

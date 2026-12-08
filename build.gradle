@@ -86,14 +86,6 @@ repositories {
         url = 'https://www.cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
-    // Fused Critical Core 官方 maven（GitHub Pages 托管）；只认 fusedcrit-core 这一个模块。
-    // mods.toml 里 fusedcritical 是 mandatory 硬依赖（第 53-59 行），dev 服务端缺它会直接
-    // 报 Missing or unsupported mandatory dependencies: 'fusedcritical'。
-    maven {
-        name = "FusedCritCore"
-        url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
-        content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
-    }
     // JEI（仅客户端展示用软依赖）：BlameJared / ModMaven 两个源，只认 mezz.jei 组。
     maven {
         name = 'BlameJared'
@@ -113,14 +105,21 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：走 CurseForge（curse.maven，projectId 1853695）。
+    // tcclib：默认走 CurseForge（curse.maven，projectId 1853695）。
     // CF 上的 jar 是生产映射（玩家用的那份），必须 fg.deobf 才能当 compileClasspath。
     // fileId 见 gradle.properties 的 tcclib_file（0.1.4 = 10119397）。
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    // 本地联调（改了 tcclib 还没发版）：./gradlew build -PlocalTcclib，改走 mavenLocal 的
+    // dev 构件（official 映射，因此不需要 fg.deobf）；版本号见 gradle.properties 的 tcclib_local_version。
+    if (project.hasProperty('localTcclib')) {
+        implementation "com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_local_version}"
+    } else {
+        implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    }
 
-    // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
-    // 这里只需要编译期类型与 dev 运行期 classpath，因此不再 jarJar、也不再在 mods.toml 里声明。
-    implementation fg.deobf("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") {
+    // Fused Critical Core（modId: fusedcritical）：独立必需依赖，从 CurseForge 取
+    // （与 tcclib 同一来源；fileId 见 gradle.properties 的 fusedcrit_file）。
+    // dev 服务端需要它在场，否则启动直接报 Missing or unsupported mandatory dependencies。
+    implementation fg.deobf("curse.maven:fused-critical-core-1859610:${fusedcrit_file}") {
         transitive = false
     }
     // CurioVariantItem 的父类实现了 ICurioItem，编译期需要 Curios 类型
@@ -135,6 +134,11 @@ dependencies {
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+    // mezz_config 是 JEI POM 里 scope=runtime 的传递依赖。用 fg.deobf 包装 JEI 之后，
+    // ForgeGradle 不会把它带进 runtimeClasspath（缓存里只有 POM、没有 jar），
+    // dev 服务端启动即报 Missing or unsupported mandatory dependencies: 'mezz_config'。
+    // 这里显式补一条，让 FML 在 dev 类路径上能看到它。
+    runtimeOnly fg.deobf("net.mezzdev.config:mezz_config-1.20.1-forge:0.7.1")
 
     // Mixin 注解处理器：生成 tcc.refmap.json（official 名 → SRG 名映射表）。
     // dev 环境靠它把被混入方（Curios 等发布的）refmap 里的 SRG 名反查到 official 名。
@@ -150,10 +154,13 @@ dependencies {
 }
 
 // Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致（都是 tcc）。
-// mixin 按配置名原样去类路径找资源，写错只会静默不加载，不报错。
+// 本模组目前**没有任何 mixin 类**（tcc.mixins.json 的 mixins/client 均为空，且 package 指向
+// 不存在的 com.xlxyvergil.tcc.mixin）。此时若仍然注入 --mixin.config，ModLauncher 会在启动早期
+// 加载该配置并直接失败（dev 实测：MixinInitialisationError / "invalid or could not be read"）。
+// 将来要加 mixin 时，把下面注释掉的 config 行加回来，并同步建出 mixin 包。
 mixin {
     add sourceSets.main, 'tcc.refmap.json'
-    config 'META-INF/tcc.mixins.json'
+    // config 'META-INF/tcc.mixins.json'
 }
 
 // 源码/注释含中文，统一 UTF-8（Windows 默认 GBK 会让 javac 报 unmappable character）

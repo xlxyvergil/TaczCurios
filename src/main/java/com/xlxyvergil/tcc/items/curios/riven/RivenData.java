@@ -64,19 +64,15 @@ public final class RivenData {
     /**
      * 类型的唯一来源：变体 id。{@code tcc:riven_pistol} → {@link RivenType#PISTOL}。
      *
-     * @param variantId 变体 id（带命名空间或不带都行）
+     * @param variantId 变体 id（必须带命名空间，见 {@code VariantNbt}）
      * @return 无法解析成裂罅类型时返回 {@code null}（调用方按无效裂罅处理）
      */
     @Nullable
-    public static RivenType typeOfVariant(@Nullable String variantId) {
+    public static RivenType typeOfVariant(@Nullable ResourceLocation variantId) {
         if (variantId == null) {
             return null;
         }
-        ResourceLocation id = ResourceLocation.tryParse(variantId);
-        if (id == null) {
-            return null;
-        }
-        String path = id.getPath();
+        String path = variantId.getPath();
         if (!path.startsWith(VARIANT_PREFIX)) {
             return null;
         }
@@ -84,8 +80,8 @@ public final class RivenData {
     }
 
     /** 该类型对应的变体 id（写入 {@code tcc_variant} 用）。 */
-    public static String variantIdFor(RivenType type) {
-        return Tcc.MODID + ":" + VARIANT_PREFIX + type.id();
+    public static ResourceLocation variantIdFor(RivenType type) {
+        return new ResourceLocation(Tcc.MODID, VARIANT_PREFIX + type.id());
     }
 
     @Nullable

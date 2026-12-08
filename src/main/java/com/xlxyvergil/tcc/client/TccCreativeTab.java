@@ -67,7 +67,8 @@ public final class TccCreativeTab {
      * 不会像空栈那样被画成一个空框，让整个页签像是没注册。
      */
     private static ItemStack iconStack() {
-        ItemStack variant = VariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(), "soldier_basic_tag");
+        ItemStack variant = VariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(),
+                new ResourceLocation(Tcc.MODID, "soldier_basic_tag"));
         if (variant != null && !variant.isEmpty()) {
             return variant;
         }
@@ -263,7 +264,7 @@ public final class TccCreativeTab {
     }
 
     private static void put(CreativeModeTab.Output output, RegistryObject<Item> host, String variantId) {
-        ItemStack stack = VariantStacks.of(host.get(), variantId);
+        ItemStack stack = VariantStacks.of(host.get(), new ResourceLocation(Tcc.MODID, variantId));
         // 变体定义还没到达客户端时，VariantStacks.of 返回 ItemStack.EMPTY。
         // 1.20.1 Forge 的创造模式标签页只接受数量为 1 的栈（ForgeHooks 会抛
         // IllegalArgumentException: The stack count must be 1），而 EMPTY 是全局单例，

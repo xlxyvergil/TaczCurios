@@ -13,6 +13,44 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.20.1`），发布流程用它校验平台。
 
+## v1.6.1-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 变更
+
+- **适配 TCC Lib 0.1.5 的变体 id 改造**：变体 id 在库内已收口为 `ResourceLocation`——在 NBT 读取边界一次性 `tryParse`，解析失败即视为「无变体」，`VariantDatapackSource.get(String)` 与裸 path 支持（含跨命名空间按 path 兜底匹配）一并移除。
+  - `RivenData.typeOfVariant` / `variantIdFor` 改为收发 `ResourceLocation`。
+  - `TccShopEntry`、`TccCreativeTab`、`TeshinJeiRecipes` 的 `VariantStacks.of` 调用改用 `ResourceLocation`。
+  - `CurioCombatBuffHandler` 与 `SteelSlash` 里那两个「归一化变体 id、去掉命名空间」的 `pathOf` 辅助已删除，改用 `ResourceLocation#getPath`。
+- Fused Critical Core 改为独立必需依赖（随 TCC Lib 0.1.5 一起改走 CurseForge 坐标），不再由 TCC Lib 以 jarJar 内嵌。
+- 开发环境修复：本模组没有任何 mixin 类，但 `tcc.mixins.json` 声明了不存在的 `package` 且 `required: true`，会让 dev 服务端在 pre-load 阶段直接失败；已停止注入该配置（将来加 mixin 时按注释恢复）。JEI 的 `mezz_config`（POM 里是 `scope=runtime`）在 `fg.deobf` 包装后不会进 `runtimeClasspath`，已显式补依赖。
+
+#### 注意
+
+- **必须同时把 TCC Lib 升到 0.1.5**：0.1.4 及更早的库没有本次使用的类型，混装会在启动时抛 `NoSuchMethodError`。
+- **需要新建存档**：旧存档里以裸 path 保存的 `tcc_variant` 值不再被解析，对应饰体会变成无效变体。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Changed
+
+- **Adapted to the TCC Lib 0.1.5 variant-id rework**: variant ids are now narrowed to `ResourceLocation` — parsed once at the NBT read boundary, with a parse failure meaning "no variant". `VariantDatapackSource.get(String)` and bare-path support (including the cross-namespace path fallback) are gone.
+  - `RivenData.typeOfVariant` / `variantIdFor` now take and return `ResourceLocation`.
+  - `VariantStacks.of` call sites in `TccShopEntry`, `TccCreativeTab` and `TeshinJeiRecipes` now pass a `ResourceLocation`.
+  - The two `pathOf` helpers in `CurioCombatBuffHandler` and `SteelSlash` (which stripped the namespace off a variant id) were removed in favour of `ResourceLocation#getPath`.
+- Fused Critical Core is now a standalone required dependency (moved to CurseForge coordinates together with TCC Lib 0.1.5); it is no longer jarJar-embedded by the library.
+- Dev-environment fixes: this mod has no mixin classes at all, yet `tcc.mixins.json` declared a non-existent `package` with `required: true`, which made the dev server fail during pre-load; that config is no longer injected (see the comment for how to restore it when mixins are added). JEI's `mezz_config` (`scope=runtime` in its POM) does not reach `runtimeClasspath` once JEI is wrapped in `fg.deobf`, so it is now declared explicitly.
+
+#### Note
+
+- **TCC Lib must be upgraded to 0.1.5**: 0.1.4 and earlier lack the types used here; mixing versions throws `NoSuchMethodError` at startup.
+- **A fresh world is required**: `tcc_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
+
 ## v1.6.0-1.20.1
 
 ### 中文

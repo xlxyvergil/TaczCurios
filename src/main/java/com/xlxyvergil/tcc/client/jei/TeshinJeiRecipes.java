@@ -1,5 +1,6 @@
 package com.xlxyvergil.tcc.client.jei;
 
+import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.items.curios.riven.RivenType;
 import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
 import com.xlxyvergil.tcc.registries.TccItems;
@@ -280,7 +281,8 @@ public final class TeshinJeiRecipes {
     public static List<RivenRevealPageRecipe> rivenReveals() {
         List<ItemStack> outputs = new ArrayList<>();
         for (RivenType type : RivenType.values()) {
-            ItemStack output = VariantStacks.of(TccItems.RIVEN.get(), "riven_" + type.id());
+            ItemStack output = VariantStacks.of(TccItems.RIVEN.get(),
+                    new ResourceLocation(Tcc.MODID, "riven_" + type.id()));
             if (output.isEmpty()) {
                 continue;
             }
