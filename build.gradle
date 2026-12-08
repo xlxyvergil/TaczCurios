@@ -130,9 +130,8 @@ dependencies {
     }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
-    // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类；
-    // cursemaven 镜像现在对匿名请求全量返回 HTTP 403（本地 curl 亦然），
-    // 挂着会让 CI 的 compileJava 直接失败。玩家侧前置仍由 mods.toml 的 mandatory
+    // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类，
+    // 因此不需要它的编译期类型。玩家侧前置仍由 neoforge.mods.toml 的 required
     // 声明 + tcclib 负责。
 
     // Curios：ICurioItem / SlotContext / ICuriosItemHandler
