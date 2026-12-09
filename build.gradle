@@ -47,7 +47,6 @@ minecraft {
 }
 
 repositories {
-    mavenLocal()          // tcclib 本机构建产物（本地迭代时优先命中）
     mavenCentral()
     // tcclib 公共 maven：库工程的 maven 分支根目录就是 maven 布局，由 GitHub Pages 托管。
     // GitHub Actions 上没有 mavenLocal，CI 必须能从这里解析
@@ -108,13 +107,7 @@ dependencies {
     // tcclib：默认走 CurseForge（curse.maven，projectId 1853695）。
     // CF 上的 jar 是生产映射（玩家用的那份），必须 fg.deobf 才能当 compileClasspath。
     // fileId 见 gradle.properties 的 tcclib_file（0.1.4 = 10119397）。
-    // 本地联调（改了 tcclib 还没发版）：./gradlew build -PlocalTcclib，改走 mavenLocal 的
-    // dev 构件（official 映射，因此不需要 fg.deobf）；版本号见 gradle.properties 的 tcclib_local_version。
-    if (project.hasProperty('localTcclib')) {
-        implementation "com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_local_version}"
-    } else {
-        implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
-    }
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，
