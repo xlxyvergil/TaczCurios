@@ -54,8 +54,6 @@ repositories {
         url = 'https://maven.theillusivec4.top/'
         content { includeGroup 'top.theillusivec4' }
     }
-    // tcclib 优先从本机 mavenLocal 取（本地迭代），缺失时由下面的公共 maven 兜底
-    mavenLocal()
     mavenCentral()
     // tcclib 公共 maven：库工程的 maven 分支根目录就是 maven 布局，由 GitHub Pages 托管。
     // GitHub Actions 上没有 mavenLocal，CI 必须能从这里解析
@@ -122,12 +120,7 @@ neoForge {
 dependencies {
     // tcclib：编译期依赖；运行期由玩家安装的 tcclib 提供（mods.toml required）。
     // 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_file。
-    // 本地联调（改了 tcclib 还没发版）：-PlocalTcclib，改走 mavenLocal 的 dev 构件。
-    if (project.hasProperty('localTcclib')) {
-        implementation "com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_local_version}"
-    } else {
-        implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
-    }
+    implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类，
@@ -203,29 +196,4 @@ jar {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.addAll(['-Xmaxerrs', '400'])
-}
-// ---------------------------------------------------------------------------
-// mavenLocal 发布：下游 tcc 通过 `com.xlxyvergil:tcc-1.21.1:<ver>` 依赖本模组。
-// 与 tcclib 的发布块同构（同样发「普通」与「-prod」两个坐标）：
-// 1.20.1 线发两个名字是因为 FG6 的 jarJar.ranged() 需要 SRG 名；1.21.1 运行期即 mojmap、没有 reobf，
-// 两个名字背后是同一个 jar，只为保持下游坐标写法一致。
-// ---------------------------------------------------------------------------
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId = 'com.xlxyvergil'
-            artifactId = "tcc-${minecraft_version}"
-            version = mod_version
-            artifact tasks.named('jar')
-        }
-        mavenProd(MavenPublication) {
-            groupId = 'com.xlxyvergil'
-            artifactId = "tcc-${minecraft_version}-prod"
-            version = mod_version
-            artifact tasks.named('jar')
-        }
-    }
-    repositories {
-        mavenLocal()
-    }
 }
