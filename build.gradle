@@ -104,10 +104,16 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：默认走 CurseForge（curse.maven，projectId 1853695）。
-    // CF 上的 jar 是生产映射（玩家用的那份），必须 fg.deobf 才能当 compileClasspath。
-    // fileId 见 gradle.properties 的 tcclib_file（0.1.4 = 10119397）。
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    // tcclib：自 0.1.7 起走自有 maven（Pages/raw），POM 带 Photon/LDLib/curios/tacz compile 依赖。
+    // transitive=false：FG6 的 fg.deobf 不自动 deobf 传递的 mod 依赖（实测纯传递编译缺包），
+    // 故 Photon/LDLib 编译期显式声明（见下）；运行期在场经 tcclib mods.toml required 保证。
+    implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+
+    // Photon + LDLib：编译期显式 deobf（ Forge 1.20.1 SRG 必需）。版本与 tcclib 0.1.7 POM 对齐
+    // （photon 1.1.17 / ldlib 1.0.52）；坐标走 CurseForge（CF CDN 稳，FirstDark 8MB 级 jar 易断流）。
+    // 不 jarJar 内嵌（Photon CC BY-NC-SA 4.0 非商用）；运行期由 tcclib required photon/ldlib 带出。
+    implementation fg.deobf("curse.maven:photon-871522:${photon_cf}") { transitive = false }
+    implementation fg.deobf("curse.maven:ldlib-626676:${ldlib_cf}") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，

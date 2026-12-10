@@ -85,4 +85,26 @@ public class WorkbenchCoreBlockEntity extends BlockEntity {
     public AABB getRenderBoundingBox() {
         return new AABB(this.worldPosition).inflate(0.5D).expandTowards(0.0D, 1.7D, 0.0D);
     }
+
+    // Photon 特效生命周期：方块拆除 / 区块卸载时清场，避免孤儿粒子。
+    // client-only 类经 DistExecutor 间接引用，专用服务器不加载。
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        stopClientFx();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        stopClientFx();
+    }
+
+    private void stopClientFx() {
+        if (this.level != null && this.level.isClientSide) {
+            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.xlxyvergil.tcc.client.fx.TccFxTickers.stop(this.worldPosition));
+        }
+    }
 }

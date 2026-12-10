@@ -13,6 +13,28 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.20.1`），发布流程用它校验平台。
 
+## v1.6.3-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。**强依赖 tcclib 0.1.7**（客户端另需 Photon 1.1.17 + LDLib 1.0.52，经 tcclib 必需前置带出）。
+
+#### 变更
+
+- **工作台进阶特效（Photon）**：舍弃旧 dust 粒子与手绘光柱。泰辛/裂罅四立柱(管线)→核心改**光束**（宽度脉动+UV 流动，裂罅更粗更浓稠）；核心上移并保留自旋+bob+环绕卫星立方体；光刃环改**几何细线环**，卫星沿轨道线环行动；裂罅中心改**深色光柱**（仅工作态）+**间歇细拖尾盘旋入核心**；泰辛保留星火+细线环。全部参数外置 `.fx`（`/photon_editor` 调参 + `/tcc fx reload` 热重载）。
+- **GUI 主题重设计（LDLib 增强）**：泰辛商店改**奥罗金浅色圣所**（象牙白/珍珠底+暖金饰边+深青蓝字）并**缩小为合身紧凑面板**；裂罅改**氧化红铁**（maroon-oxblood 底+黄铜/余烬饰边）+ProgressTexture 进度+工作态边缘脉动。浅底文字**去投影**消除虚影；输入框文字加内边距+垂直居中。全部交易逻辑/命中区不变。
+- **依赖**：tcclib 改走自有 maven 0.1.7（强依赖）；Photon/LDLib 编译期显式声明、运行期不内嵌（CC BY-NC-SA）。
+
+### English
+
+Supported version: Forge 1.20.1. **Requires tcclib 0.1.7** (client also needs Photon 1.1.17 + LDLib 1.0.52, pulled in as tcclib required deps).
+
+#### Changed
+
+- **Advanced workbench VFX (Photon)**: removed legacy dust particles and hand-drawn pillars. Four pillars/pipes→core now use **beams** (pulsing width + UV flow; Kuva thicker/viscous); core raised, keeps spin+bob+orbiting satellite cubes; blade-ring replaced by **thin geometric line rings** with satellites riding the orbit line; Kuva center now a **deep-colored beam** (working state only) + **intermittent thin trails spiraling into the core**; Teshin keeps sparks + line ring. All params externalized to `.fx` (`/photon_editor` + `/tcc fx reload`).
+- **GUI theme redesign (LDLib-enhanced)**: Teshin shop restyled to an **Orokin light sanctum** (ivory/pearl base + warm-gold trim + deep-teal text) and **compacted to a fit-size panel**; Riven restyled to **oxblood iron** (maroon base + brass/ember trim) + ProgressTexture bars + working-state edge pulse. Light-base text **drop-shadow removed** (no ghosting); edit-box text padded + vertically centered. All transaction logic/hitboxes unchanged.
+- **Dependencies**: tcclib now via own maven 0.1.7 (required); Photon/LDLib compile-time explicit, not bundled at runtime (CC BY-NC-SA).
+
 ## v1.6.2-1.20.1
 
 ### 中文
