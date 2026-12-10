@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 两台工作台 Photon 特效的运行时绑定 —— 效果本体全部来自 .fx 资源
- * （{@link TccFxAssets} 生成默认值，{@code /photon_editor} 调参导出后 {@code /tcc fx reload}）。
+ * （{@link TccFxAssets} 生成默认值；调参改 .fx 后重启游戏生效，GEN_VERSION 控制重写）。
  *
  * <h3>分层与生命周期</h3>
  * <ul>
@@ -190,14 +190,6 @@ public final class WorkbenchPhotonEffects {
         if (fx.pillar != null) {
             fx.pillar.destroy(true);
         }
-    }
-
-    /** /tcc fx reload：清 FX 缓存 + 清全部活动效果（下一拍 clientTick 自动重建）。 */
-    public static int reload() {
-        for (BlockPos pos : ACTIVE.keySet().toArray(new BlockPos[0])) {
-            stopAll(pos);
-        }
-        return FXHelper.clearCache();
     }
 
     // ------------------------------------------------------------------

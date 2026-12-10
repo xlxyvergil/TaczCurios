@@ -39,7 +39,7 @@ import java.io.IOException;
  *   <li>{@code ldlib/assets/tcc/fx/<name>.fx}：压缩 NBT，{@code FXHelper.getFX(tcc:<name>)}
  *       经 {@link TccFxPack} 注册的内置资源包读取；</li>
  *   <li>{@code ldlib/projects/fxproj/<name>.fxproj}：未压缩 NBT 工程，
- *       {@code /photon_editor} 打开可视化调参，导出同名 .fx 后 {@code /tcc fx reload} 生效。</li>
+ *       {@code /photon_editor} 打开可视化调参，导出同名 .fx 后重启游戏生效（GEN_VERSION 控制重写）。</li>
  * </ul>
  *
  * <h3>版本戳</h3>
