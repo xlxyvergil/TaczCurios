@@ -13,6 +13,30 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.21.1`），发布流程用它校验平台。
 
+## v1.6.3-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。**强依赖 tcclib 0.1.7**（客户端另需 Photon 2.2.12 + LDLib2 2.2.49 + KilaGraph，经 tcclib 必需前置链带出）。与 1.20.1 v1.6.3 同步。
+
+#### 变更
+
+- **工作台进阶特效（Photon 2）**：舍弃旧 dust 粒子与手绘光柱。四立柱(管线)→核心改**光束**（宽度脉动+UV 流动，裂罅更粗更浓稠）；核心上移+自旋+bob+环绕卫星立方体；光刃环改**几何细线环**、卫星沿轨道线环行动；裂罅中心**深色光柱**（仅工作态）+**间歇细拖尾盘旋入核心**；泰辛星火+细线环。参数外置 `.fx`（Photon2 序列化，改后重启生效）。
+- **GUI 主题重设计（LDLib2 增强）**：泰辛**奥罗金浅色圣所**+合身紧凑面板；裂罅**氧化红铁**+渐变进度条+工作态边缘脉动；浅底去文字投影（`EditBox.setTextShadow(false)`）；输入框内边距+垂直居中。交易逻辑/命中区不变。
+- **依赖**：tcclib 自有 maven 0.1.7 强依赖；Photon/LDLib2 编译期 compileOnly、运行期经 tcclib required 链、不内嵌。
+- 移除 `/tcc fx reload` 热重载命令（调参改重启生效）。
+
+### English
+
+Supported version: NeoForge 1.21.1. **Requires tcclib 0.1.7** (client also needs Photon 2.2.12 + LDLib2 2.2.49 + KilaGraph via tcclib required chain). Synced with 1.20.1 v1.6.3.
+
+#### Changed
+
+- **Advanced workbench VFX (Photon 2)**: removed legacy dust and hand-drawn pillars. Four pillars/pipes→core now **beams** (pulsing width + UV flow; Kuva thicker/viscous); core raised + spin + bob + orbiting satellite cubes; blade-ring → **thin geometric line rings** with satellites riding the orbit; Kuva center **deep-colored beam** (working state only) + **intermittent thin trails spiraling into core**; Teshin sparks + line ring. Params externalized to `.fx` (Photon2 serialization; restart to apply).
+- **GUI theme redesign (LDLib2-enhanced)**: Teshin **Orokin light sanctum** + fit-size compact panel; Riven **oxblood iron** + gradient progress bars + working-state edge pulse; light-base text shadow removed (`EditBox.setTextShadow(false)`); edit-box padding + vertical centering. Transaction logic/hitboxes unchanged.
+- **Dependencies**: tcclib own-maven 0.1.7 required; Photon/LDLib2 compileOnly, runtime via tcclib required chain, not bundled.
+- Removed `/tcc fx reload` hot-reload command (tune via restart).
+
 ## v1.6.2-1.21.1
 
 ### 中文

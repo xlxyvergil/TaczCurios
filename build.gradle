@@ -118,9 +118,17 @@ neoForge {
 // neoforge.mods.toml 里已把 tcclib 声明为 required，缺了在加载器层面就报错，不会静默降级。
 // ---------------------------------------------------------------------------
 dependencies {
-    // tcclib：编译期依赖；运行期由玩家安装的 tcclib 提供（mods.toml required）。
-    // 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_file。
-    implementation("curse.maven:tcc-lib-1853695:${tcclib_file}") { transitive = false }
+    // tcclib：自 0.1.7 起走自有 maven（Pages/raw），强依赖 0.1.7。
+    // 1.21.1 mojmap 无需 deobf；transitive=false（Photon/LDLib2 编译期待特效同步时再显式声明）。
+    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+
+    // Photon 2.x（VFX 运行时）+ LDLib2（前置）：工作台 Photon 特效 / LDLib2 主题 GUI 的编译期类型。
+    // 1.21.1 mojmap 无需 deobf；transitive=false。运行期由玩家单独安装的 photon / ldlib2 模组提供
+    // （经 tcclib required 依赖链声明），不内嵌进本模组 jar。坐标与 tcclib 0.1.7 POM / xlvb 1.21.1 一致：
+    //   10077595 = photon-neoforge-1.21.1-2.2.12-all.jar
+    //   10063628 = ldlib2-neoforge-1.21.1-2.2.49-all.jar
+    compileOnly("curse.maven:photon-871522:10077595") { transitive = false }
+    compileOnly("curse.maven:ldlib-626676:10063628") { transitive = false }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类，

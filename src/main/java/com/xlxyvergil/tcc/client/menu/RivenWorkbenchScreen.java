@@ -14,6 +14,14 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import com.lowdragmc.lowdraglib2.gui.texture.ColorBorderTexture;
+import com.lowdragmc.lowdraglib2.gui.texture.ColorRectTexture;
+import com.lowdragmc.lowdraglib2.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib2.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib2.gui.util.DrawerHelper;
+import com.lowdragmc.lowdraglib2.math.interpolate.Eases;
+import net.minecraft.util.Mth;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -26,49 +34,62 @@ import java.util.Locale;
  * 状态面板三组「标签在上、数值在下」，0.6 缩放、各自水平居中于 x=138：
  * 已循环（33/40）、赤毒（48/55）、消耗赤毒（63/70）。</p>
  *
- * <p>本类只允许在物理客户端加载：由 {@code client.TccClientSetup} 在 {@code FMLClientSetupEvent}
- * 里通过 {@code MenuScreens.register} 引用，服务端类不静态引用本类。</p>
+ * <p>本类只允许在物理客户端加载：由 {@code client.TccClientSetup} 在 {@code RegisterMenuScreensEvent}
+ * 里注册引用，服务端类不静态引用本类。</p>
+ *
+ * <p><b>LDLib2 适配</b>：1.x 的 {@code ColorRectAndBorderTexture} 在 2.x 拆成
+ * {@link ColorRectTexture}（填充）+ {@link ColorBorderTexture}（描边），用 {@link GuiTextureGroup}
+ * 叠成等价纹理；{@code Eases} 移到 {@code math.interpolate} 且 {@code EaseQuadInOut.getInterpolation}
+ * 改为 {@code QUAD_IN_OUT.interpolate}；{@code IGuiTexture.draw} 末位多一个 partialTicks 参数。
+ * 1.x 的 {@code ProgressTexture} 在 2.x 已移除，进度条改用 {@link DrawerHelper} 纯色/渐变直接绘制
+ * （暗底槽 + 赤毒红渐变填充 + 亮色前沿，观感一致）。</p>
  */
 public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbenchMenu> {
 
     private static final int WIDTH = 176;
     private static final int HEIGHT = 190;
 
-    /** 面板与文本配色：赤毒（Kuva）深红主题，暖黑底 + 红色描边与强调。 */
-    private static final int COLOR_PANEL_TOP = 0xF0241619;
-    private static final int COLOR_PANEL_BOTTOM = 0xF0150C10;
-    private static final int COLOR_FRAME = 0xFF4A3238;
-    private static final int COLOR_ACCENT = 0xFFC8323C;
-    private static final int COLOR_ACCENT_BRIGHT = 0xFFE05560;
-    private static final int COLOR_LIST = 0xFF1A1014;
-    /** 词条行三态背景与每行底部 1px 分隔线。 */
-    private static final int COLOR_ROW = 0xFF2A1C20;
-    private static final int COLOR_ROW_HOVER = 0xFF3A262C;
-    private static final int COLOR_ROW_LOCKED = 0xFF5A2028;
-    private static final int COLOR_ROW_LINE = 0xFF1A1014;
-    /** 扁平槽位框：暗底 + 暖灰 1px 边框。 */
-    private static final int COLOR_SLOT_BORDER = 0xFF5A4248;
-    private static final int COLOR_SLOT_CONTAINER_BG = 0xFF241820;
-    private static final int COLOR_SLOT_PLAYER_BG = 0xFF2E2028;
-    /** 主文字 / 次要文字 / 强调数值 / 警告数值。 */
-    private static final int COLOR_TEXT = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_DIM = 0xFFA89098;
-    private static final int COLOR_ACCENT_VALUE = 0xFFFFC84A;
-    private static final int COLOR_TEXT_WARN = 0xFFFF5555;
-    /** 按钮：可用（常态/悬停）红色描边，禁用灰。 */
-    private static final int COLOR_BUTTON = 0xFF3A2028;
-    private static final int COLOR_BUTTON_HOVER = 0xFF4E2A32;
-    private static final int COLOR_BUTTON_BORDER = 0xFFC8323C;
-    private static final int COLOR_BUTTON_OFF = 0xFF20181C;
-    private static final int COLOR_BUTTON_BORDER_OFF = 0xFF55484C;
-    private static final int COLOR_BUTTON_TEXT_OFF = 0xFF8A7A80;
+    /**
+     * 面板与文本配色：赤毒 / Grineer「氧化红铁」——深赤红/氧化红（maroon-oxblood）面板底 +
+     * 黄铜/余烬饰边 + 暖浅色文字；非纯黑，红铁底色上所有文字/描边取偏亮暖色保证对比。
+     */
+    private static final int COLOR_PANEL_TOP = 0xF038131A;
+    private static final int COLOR_PANEL_BOTTOM = 0xF0230A10;
+    private static final int COLOR_FRAME = 0xFF8C6A3F;
+    private static final int COLOR_ACCENT = 0xFFE0483C;
+    private static final int COLOR_ACCENT_BRIGHT = 0xFFFF7A50;
+    /** 黄铜 / 余烬饰边：外框、饰角、槽位边框的暖金属色。 */
+    private static final int COLOR_BRASS = 0xFFB87A42;
+    private static final int COLOR_BRASS_BRIGHT = 0xFFD89A56;
+    private static final int COLOR_LIST = 0xFF2A0E13;
+    /** 词条行三态背景与每行底部 1px 分隔线（锁定行带余烬 tint）。 */
+    private static final int COLOR_ROW = 0xFF45191F;
+    private static final int COLOR_ROW_HOVER = 0xFF5A2229;
+    private static final int COLOR_ROW_LOCKED = 0xFF63241E;
+    private static final int COLOR_ROW_LINE = 0xFF1E080C;
+    /** 扁平槽位框：氧化红暗底 + 黄铜 1px 边框。 */
+    private static final int COLOR_SLOT_BORDER = 0xFF9A7448;
+    private static final int COLOR_SLOT_CONTAINER_BG = 0xFF33121A;
+    private static final int COLOR_SLOT_PLAYER_BG = 0xFF3D1820;
+    /** 主文字 / 次要文字（暖浅色）/ 强调数值（黄铜金）/ 警告数值（亮余烬）。 */
+    private static final int COLOR_TEXT = 0xFFF2E3D0;
+    private static final int COLOR_TEXT_DIM = 0xFFC4A493;
+    private static final int COLOR_ACCENT_VALUE = 0xFFE8B45A;
+    private static final int COLOR_TEXT_WARN = 0xFFFF8A66;
+    /** 按钮：氧化红底 + 铜描边（常态/悬停），禁用暗红灰。 */
+    private static final int COLOR_BUTTON = 0xFF4A1C22;
+    private static final int COLOR_BUTTON_HOVER = 0xFF5E262C;
+    private static final int COLOR_BUTTON_BORDER = 0xFFC07840;
+    private static final int COLOR_BUTTON_OFF = 0xFF30141A;
+    private static final int COLOR_BUTTON_BORDER_OFF = 0xFF6A5A50;
+    private static final int COLOR_BUTTON_TEXT_OFF = 0xFFA08878;
     /** 玩家背包区「物品栏」标签。 */
-    private static final int COLOR_LABEL = 0xFFA89098;
-    /** 转换进度条：暗红底槽 + 赤毒红渐变填充 + 亮色前沿。 */
-    private static final int COLOR_BAR_TRACK = 0xFF3A2228;
-    private static final int COLOR_BAR_FILL_TOP = 0xFFE05560;
-    private static final int COLOR_BAR_FILL_BOTTOM = 0xFFA02830;
-    private static final int COLOR_BAR_TIP = 0xFFFFB0A0;
+    private static final int COLOR_LABEL = 0xFFC4A493;
+    /** 转换进度条：暗红底槽 + 余烬红→深赤渐变填充 + 亮色前沿。 */
+    private static final int COLOR_BAR_TRACK = 0xFF4A2028;
+    private static final int COLOR_BAR_FILL_TOP = 0xFFE05038;
+    private static final int COLOR_BAR_FILL_BOTTOM = 0xFF901820;
+    private static final int COLOR_BAR_TIP = 0xFFFFB070;
 
     /** 界面内词条 / 按钮 / 标签文字统一 0.8 缩放；状态面板三组用 0.6。 */
     private static final float TEXT_SCALE = 0.8f;
@@ -142,6 +163,20 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     /** 本帧鼠标悬停的词条行（-1 表示没有命中），由 {@link #render} 每帧重算。 */
     private int hoveredRow = -1;
 
+    // ── LDLib2 视觉层：纹理 / 缓动特效 ──
+    // 只用 ColorRectTexture + ColorBorderTexture（纯 fill+border，尊重 pose z）与 DrawerHelper 渐变，
+    // 不走 shader 圆角盒，避免 vanilla GuiGraphics 下深度层冲突。
+    private final IGuiTexture insetTex = rectAndBorder(COLOR_LIST, COLOR_FRAME);
+    private final IGuiTexture slotContainerTex = rectAndBorder(COLOR_SLOT_CONTAINER_BG, COLOR_SLOT_BORDER);
+    private final IGuiTexture slotPlayerTex = rectAndBorder(COLOR_SLOT_PLAYER_BG, COLOR_SLOT_BORDER);
+    private final IGuiTexture slotInputTex = rectAndBorder(COLOR_SLOT_CONTAINER_BG, COLOR_ACCENT);
+    private final IGuiTexture slotHoverTex = rectAndBorder(COLOR_ROW_HOVER, COLOR_BRASS_BRIGHT);
+    private final IGuiTexture btnActiveTex = rectAndBorder(COLOR_BUTTON, COLOR_BUTTON_BORDER);
+    private final IGuiTexture btnOffTex = rectAndBorder(COLOR_BUTTON_OFF, COLOR_BUTTON_BORDER_OFF);
+    private float buttonHoverAnim;
+    private int frameMouseX;
+    private int frameMouseY;
+
     public RivenWorkbenchScreen(RivenWorkbenchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = WIDTH;
@@ -149,16 +184,57 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         this.inventoryLabelY = INVENTORY_LABEL_Y;
     }
 
-    /**
-     * 每帧按输入格（容器槽 0）的物品决定唯一按钮的语义与可用性：
-     * 空槽为揭示（禁用），未揭秘裂罅为揭示（赤毒足够才可用），
-     * 已揭示裂罅为循环（可锁定词条尚存且赤毒足够本次消耗），其它物品为揭示（禁用）。
-     */
+    /** 1.x ColorRectAndBorderTexture(fill, border, 1f) 的 LDLib2 等价：填充 + 1px 外描边叠组。 */
+    private static IGuiTexture rectAndBorder(int fill, int border) {
+        return new GuiTextureGroup(new ColorRectTexture(fill), new ColorBorderTexture(1, border));
+    }
+
+    // ── 视觉小工具（只服务绘制层，不碰逻辑 / 命中区） ──
+    private static int withAlpha(int color, int alpha) {
+        return (Mth.clamp(alpha, 0, 255) << 24) | (color & 0xFFFFFF);
+    }
+
+    private static float ease01(float t) {
+        return Eases.QUAD_IN_OUT.interpolate(Mth.clamp(t, 0f, 1f));
+    }
+
+    private static float approach(float cur, float target) {
+        float d = target - cur;
+        float step = 0.15f;
+        return Math.abs(d) <= step ? target : cur + Math.signum(d) * step;
+    }
+
+    /** 矩形外缘柔和辉光环，strength 由缓动值控制。 */
+    private void drawGlow(GuiGraphics g, int x, int y, int w, int h, int color, float strength) {
+        if (strength <= 0.02f) {
+            return;
+        }
+        int a = (int) (ease01(strength) * 80);
+        DrawerHelper.drawSolidRect(g, x - 2, y - 2, w + 4, h + 4, withAlpha(color, a / 2));
+        DrawerHelper.drawSolidRect(g, x - 1, y - 1, w + 2, h + 2, withAlpha(color, a));
+    }
+
+    /** 是否有任一转换正在进行（工作态）：用于面板边缘脉动。 */
+    private boolean isWorking() {
+        for (int i = 0; i < RivenWorkbenchBlockEntity.INPUT_COUNT; i++) {
+            int total = this.menu.total(i);
+            if (total > 0 && this.menu.progress(i) > 0 && this.menu.progress(i) < total) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 创造模式玩家循环免费。 */
     private boolean isFreeCost() {
         return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.isCreative();
     }
 
+    /**
+     * 每帧按输入格（容器槽 0）的物品决定唯一按钮的语义与可用性：
+     * 空槽为揭示（禁用），未揭秘裂罅为揭示（赤毒足够才可用），
+     * 已揭示裂罅为循环（可锁定词条尚存且赤毒足够本次消耗），其它物品为揭示（禁用）。
+     */
     private void updateButton() {
         ItemStack input = this.menu.getSlot(RivenWorkbenchMenu.INPUT_SLOT).getItem();
         boolean free = this.isFreeCost();
@@ -180,15 +256,19 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         int y0 = this.topPos;
         int x1 = x0 + WIDTH;
         int y1 = y0 + HEIGHT;
-        // 暖黑渐变底板 + 1px 外框
-        graphics.fillGradient(x0, y0, x1, y1, COLOR_PANEL_TOP, COLOR_PANEL_BOTTOM);
-        graphics.fill(x0, y0, x1, y0 + 1, COLOR_FRAME);
-        graphics.fill(x0, y1 - 1, x1, y1, COLOR_FRAME);
-        graphics.fill(x0, y0 + 1, x0 + 1, y1 - 1, COLOR_FRAME);
-        graphics.fill(x1 - 1, y0 + 1, x1, y1 - 1, COLOR_FRAME);
-        // 顶部一条赤毒强调线 + 四角 L 形饰角，点出 Kuva 主题
+        // 氧化红铁渐变底板 + 黄铜外框（LDLib2 DrawerHelper）
+        DrawerHelper.drawGradientRect(graphics, x0, y0, WIDTH, HEIGHT, COLOR_PANEL_TOP, COLOR_PANEL_BOTTOM);
+        DrawerHelper.drawBorder(graphics, x0, y0, WIDTH, HEIGHT, COLOR_FRAME, 1);
+        // 顶部一条赤毒强调线 + 四角 L 形铜饰角，点出 Kuva / Grineer 主题
         graphics.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, COLOR_ACCENT);
         drawCornerAccents(graphics, x0, y0, x1, y1);
+        // 工作态（任一转换进行中）：面板边缘赤毒红脉动辉光，Eases 缓动呼吸，克制不抢戏
+        if (this.isWorking()) {
+            float pulse = ease01((System.currentTimeMillis() % 1600L) / 1600f);
+            int a = (int) (40 + pulse * 70);
+            DrawerHelper.drawBorder(graphics, x0 - 1, y0 - 1, WIDTH + 2, HEIGHT + 2,
+                    withAlpha(COLOR_ACCENT_BRIGHT, a), 1);
+        }
         // 左侧词条面板（带边框）：外框 7..103 / 30..78，内区 8..102 / 31..77。
         drawInsetPanel(graphics, x0 + ROW_PANEL_LEFT, y0 + ROW_PANEL_TOP,
                 x0 + ROW_PANEL_RIGHT, y0 + ROW_PANEL_BOTTOM);
@@ -227,17 +307,16 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         drawProgressBars(graphics);
     }
 
-    /** 内嵌面板：1px 外框 + 暗底 + 顶部一条强调细线。 */
+    /** 内嵌面板：LDLib2 纹理（1px 黄铜外框 + 氧化红暗底）+ 顶部一条赤毒强调细线。 */
     private void drawInsetPanel(GuiGraphics graphics, int left, int top, int right, int bottom) {
-        graphics.fill(left - 1, top - 1, right + 1, bottom + 1, COLOR_FRAME);
-        graphics.fill(left, top, right, bottom, COLOR_LIST);
+        this.insetTex.draw(graphics, this.frameMouseX, this.frameMouseY, left, top, right - left, bottom - top, 0f);
         graphics.fill(left, top, right, top + 1, COLOR_ACCENT);
     }
 
-    /** 面板四角的 L 形红色饰角（各 5px 臂长、1px 粗）。 */
+    /** 面板四角的 L 形铜饰角（各 5px 臂长、1px 粗）。 */
     private void drawCornerAccents(GuiGraphics graphics, int x0, int y0, int x1, int y1) {
         int arm = 5;
-        int c = COLOR_ACCENT_BRIGHT;
+        int c = COLOR_BRASS_BRIGHT;
         graphics.fill(x0, y0, x0 + arm, y0 + 1, c);
         graphics.fill(x0, y0, x0 + 1, y0 + arm, c);
         graphics.fill(x1 - arm, y0, x1, y0 + 1, c);
@@ -264,36 +343,44 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     /** 扁平 18×18 槽位框：16×16 暗底 + 1px 暖灰边框；裂罅输入格用红色描边突出。 */
     private void drawSlotFrames(GuiGraphics graphics) {
+        int relX = this.frameMouseX - this.leftPos;
+        int relY = this.frameMouseY - this.topPos;
         for (Slot slot : this.menu.slots) {
             boolean container = slot.index < RivenWorkbenchMenu.CONTAINER_SLOTS;
-            int background = container ? COLOR_SLOT_CONTAINER_BG : COLOR_SLOT_PLAYER_BG;
-            int border = slot.index == RivenWorkbenchMenu.INPUT_SLOT ? COLOR_ACCENT : COLOR_SLOT_BORDER;
             int x = this.leftPos + slot.x;
             int y = this.topPos + slot.y;
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, border);
-            graphics.fill(x, y, x + 16, y + 16, background);
+            boolean hovered = relX >= slot.x - 1 && relX < slot.x + 17
+                    && relY >= slot.y - 1 && relY < slot.y + 17;
+            // 悬停：外缘一圈黄铜辉光 + 亮边纹理；裂罅输入格常态即用赤毒红描边突出
+            if (hovered) {
+                DrawerHelper.drawSolidRect(graphics, x - 2, y - 2, 20, 20,
+                        withAlpha(COLOR_BRASS_BRIGHT, 60));
+            }
+            IGuiTexture tex = hovered ? this.slotHoverTex
+                    : slot.index == RivenWorkbenchMenu.INPUT_SLOT ? this.slotInputTex
+                    : container ? this.slotContainerTex : this.slotPlayerTex;
+            tex.draw(graphics, this.frameMouseX, this.frameMouseY, x, y, 16, 16, 0f);
             // 底缘一条更暗的内线，制造轻微内凹感
-            graphics.fill(x, y + 15, x + 16, y + 16, 0xFF140C10);
+            graphics.fill(x, y + 15, x + 16, y + 16, 0xFF1C080C);
         }
     }
 
-    /** 9 条转换进度条：暗红底槽 + 赤毒红渐变填充 + 1px 亮色前沿。 */
+    /** 9 条转换进度条：暗红底槽 + 赤毒红渐变填充 + 1px 亮色前沿（LDLib2 纯色/渐变绘制）。 */
     private void drawProgressBars(GuiGraphics graphics) {
         for (int i = 0; i < RivenWorkbenchBlockEntity.INPUT_COUNT; i++) {
             int x = this.leftPos + PROGRESS_X + i * PROGRESS_SPACING;
             int y = this.topPos + PROGRESS_Y;
-            int bottom = y + PROGRESS_HEIGHT;
-            graphics.fill(x, y, x + PROGRESS_WIDTH, bottom, COLOR_BAR_TRACK);
             int total = this.menu.total(i);
-            if (total <= 0) {
-                continue;
-            }
-            int done = Math.max(0, Math.min(this.menu.progress(i), total));
-            int filled = (int) (PROGRESS_WIDTH * (double) done / total);
-            if (filled > 0) {
-                graphics.fillGradient(x, y, x + filled, bottom, COLOR_BAR_FILL_TOP, COLOR_BAR_FILL_BOTTOM);
+            double p = total > 0 ? Mth.clamp(this.menu.progress(i), 0, total) / (double) total : 0.0;
+            // 暗底槽
+            DrawerHelper.drawSolidRect(graphics, x, y, PROGRESS_WIDTH, PROGRESS_HEIGHT, COLOR_BAR_TRACK);
+            int filled = (int) (PROGRESS_WIDTH * p);
+            if (total > 0 && filled > 0) {
+                // 赤毒红→深赤竖直渐变填充
+                DrawerHelper.drawGradientRect(graphics, x, y, filled, PROGRESS_HEIGHT,
+                        COLOR_BAR_FILL_TOP, COLOR_BAR_FILL_BOTTOM);
                 // 进度前沿一条亮色，读起来像能量在往前推
-                graphics.fill(x + filled - 1, y, x + filled, bottom, COLOR_BAR_TIP);
+                graphics.fill(x + filled - 1, y, x + filled, y + PROGRESS_HEIGHT, COLOR_BAR_TIP);
             }
         }
     }
@@ -319,16 +406,23 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     /** 扁平按钮：1px 外框 + 内缩填充；可用态红描边，悬停提亮并在底缘加一条辉光线。 */
     private void drawButton(GuiGraphics graphics, int x, int y, boolean available, boolean hovered) {
-        int border = available ? COLOR_BUTTON_BORDER : COLOR_BUTTON_BORDER_OFF;
-        int fill = !available ? COLOR_BUTTON_OFF : (hovered ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
-        graphics.fill(x, y, x + BUTTON_WIDTH, y + BUTTON_HEIGHT, border);
-        graphics.fill(x + 1, y + 1, x + BUTTON_WIDTH - 1, y + BUTTON_HEIGHT - 1, fill);
+        this.buttonHoverAnim = approach(this.buttonHoverAnim, (available && hovered) ? 1f : 0f);
+        float e = ease01(this.buttonHoverAnim);
+        if (available) {
+            this.drawGlow(graphics, x, y, BUTTON_WIDTH, BUTTON_HEIGHT, COLOR_ACCENT, this.buttonHoverAnim);
+        }
+        IGuiTexture tex = available ? this.btnActiveTex : this.btnOffTex;
+        tex.draw(graphics, this.frameMouseX, this.frameMouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT, 0f);
+        if (available && e > 0.02f) {
+            DrawerHelper.drawSolidRect(graphics, x + 1, y + 1, BUTTON_WIDTH - 2, BUTTON_HEIGHT - 2,
+                    withAlpha(COLOR_BUTTON_HOVER, (int) (e * 255)));
+        }
         if (available) {
             // 顶缘高光 + 底缘辉光，悬停时更亮
             graphics.fill(x + 1, y + 1, x + BUTTON_WIDTH - 1, y + 2,
-                    hovered ? COLOR_ACCENT_BRIGHT : COLOR_ACCENT);
+                    e > 0.5f ? COLOR_ACCENT_BRIGHT : COLOR_ACCENT);
             graphics.fill(x + 1, y + BUTTON_HEIGHT - 2, x + BUTTON_WIDTH - 1, y + BUTTON_HEIGHT - 1,
-                    hovered ? COLOR_ACCENT_BRIGHT : 0xFF7A2028);
+                    e > 0.5f ? COLOR_ACCENT_BRIGHT : 0xFF8A2A20);
         }
     }
 
@@ -417,7 +511,8 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
                 RivenAffix affix = affixes.get(index);
                 int y = ROW_TOP + row * ROW_HEIGHT + ROW_TEXT_OFFSET_Y;
                 double shown = RivenModifiers.actualValue(affix, fusion);
-                int color = data.isBeneficial(index) ? 0x55FF55 : 0xFF5555;
+                // 氧化红底上提亮一档：有益绿 / 有害余烬红，保证可读出且不刺眼
+                int color = data.isBeneficial(index) ? 0xFF8FE88F : 0xFFFF7A6A;
                 // 整行复用 tooltip 的格式化：数值在前、属性名在后，与饰品 tooltip 同一套翻译键。
                 drawCenteredComponent(graphics, RivenModifiers.formatTooltipLine(affix, shown,
                         Component.translatable("riven.affix." + affix.id())), ROW_CENTER_X, y, TEXT_SCALE,
@@ -502,6 +597,8 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.frameMouseX = mouseX;
+        this.frameMouseY = mouseY;
         this.updateButton();
         this.hoveredRow = this.rowAt(mouseX, mouseY);
         this.renderBackground(graphics, mouseX, mouseY, partialTick);

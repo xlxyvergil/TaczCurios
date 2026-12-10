@@ -1,8 +1,8 @@
 package com.xlxyvergil.tcc.blocks;
 
+import com.xlxyvergil.tcc.client.fx.TccFxTickers;
+import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -12,23 +12,24 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 泰辛工作台：方块本体、粒子环、顶部自旋核心的渲染锚点，右键打开泰辛商店。
+ * 泰辛工作台：方块本体、顶部自旋核心的渲染锚点，右键打开泰辛商店。
  *
- * <p>商店链路：{@code TeshinWorkbenchBlock#use} → {@code TccShopMenuProvider} →
+ * <p>视觉特效全部交给 Photon（{@code client.fx.WorkbenchPhotonEffects}）：
+ * 旧的 RING/SPARK dust 粒子 animateTick 已删除，客户端 ticker 每 tick 驱动
+ * 四角光束 / 星火（主环与卫星路线环是 BER 几何细线环）。</p>
+ *
+ * <p>商店链路：{@code TeshinWorkbenchBlock#useItemOn} → {@code TccShopMenuProvider} →
  * {@code teshin_shop} 菜单（{@code TccMenus.TESHIN_SHOP}）→ 客户端 {@code TeshinShopScreen}；
  * 下单走 {@code network.ShopBuyC2SPacket}，服务端在 {@code ShopPurchaseHandler} 里扣货币发饰品。</p>
  */
 public class TeshinWorkbenchBlock extends Block implements EntityBlock {
-
-    /** 青蓝粒子环：沿基座螺旋上升收向核心，颜色与核心能量一致。 */
-    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.30F, 0.62F, 0.95F), 0.5F);
-    /** 偶发的金色火花：点缀奥罗金质感，比环更亮、更小。 */
-    private static final DustParticleOptions SPARK = new DustParticleOptions(new org.joml.Vector3f(0.95F, 0.78F, 0.36F), 0.35F);
 
     public TeshinWorkbenchBlock(Properties properties) {
         super(properties);
@@ -38,8 +39,8 @@ public class TeshinWorkbenchBlock extends Block implements EntityBlock {
     /**
      * 右键入口：打开泰辛商店。
      *
-     * <p>方块坐标随开界面包一起下发（{@code NetworkHooks.openScreen(player, provider, pos)} 的
-     * 第三参），菜单里只用它做 {@code stillValid} 校验；服务端不保存任何商店状态。
+     * <p>方块坐标随开界面包一起下发（{@code serverPlayer.openMenu(provider, pos)} 的
+     * 第二参），菜单里只用它做 {@code stillValid} 校验；服务端不保存任何商店状态。
      * 潜行右键保持 PASS，方便叠方块。</p>
      */
     @Override
@@ -58,35 +59,19 @@ public class TeshinWorkbenchBlock extends Block implements EntityBlock {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    /** 上升螺旋粒子环：每 2 秒一圈，从基座外缘螺旋收拢到核心；偶发金色火花。 */
+    /**
+     * 客户端 Photon ticker：常驻 ambient（四角光束 / 星火）。
+     * 服务端返回 null；client-only 类只在 isClientSide 分支触达，专用服务器不加载。
+     */
+    @Nullable
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        long time = level.getGameTime();
-        double centerX = pos.getX() + 0.5D;
-        double centerZ = pos.getZ() + 0.5D;
-        if (time % 4L == 0L) {
-            double phase = (time % 48L) / 48.0D;
-            // 半径从外缘收向核心，高度同步爬升，整圈带一个随相位推进的螺旋偏角
-            double radius = 0.92D - phase * 0.74D;
-            double y = pos.getY() + 0.22D + phase * 0.92D;
-            double twist = phase * Math.PI * 1.5D;
-            for (int i = 0; i < 36; i++) {
-                double angle = Math.PI * 2.0D * i / 36.0D + twist;
-                double cos = Math.cos(angle);
-                double sin = Math.sin(angle);
-                level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
-                        -cos * 0.008D, 0.012D, -sin * 0.008D);
-            }
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                 BlockEntityType<T> type) {
+        if (level.isClientSide && type == TccBlockEntities.TESHIN_WORKBENCH.get()) {
+            // 仅客户端分支触达 client-only 类（JVM 惰性解析：服务端不执行此行即不加载）
+            return TccFxTickers.teshin();
         }
-        // 金色火花：低频随机点缀，从核心附近向外上方飘散
-        if (random.nextInt(5) == 0) {
-            double angle = random.nextDouble() * Math.PI * 2.0D;
-            double radius = 0.18D + random.nextDouble() * 0.2D;
-            level.addParticle(SPARK,
-                    centerX + Math.cos(angle) * radius, pos.getY() + 1.05D + random.nextDouble() * 0.2D,
-                    centerZ + Math.sin(angle) * radius,
-                    Math.cos(angle) * 0.01D, 0.02D, Math.sin(angle) * 0.01D);
-        }
+        return null;
     }
 
     /** 只用于给顶部自旋核心提供渲染锚点。 */

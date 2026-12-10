@@ -84,4 +84,26 @@ public class WorkbenchCoreBlockEntity extends BlockEntity {
     }
 
     // 渲染包围盒不再由 BlockEntity 暴露（1.21.1 改由渲染器提供，见 SpinningCoreRenderer#getRenderBoundingBox）。
+
+    // Photon 特效生命周期：方块拆除 / 区块卸载时清场，避免孤儿粒子。
+    // client-only 类只在物理客户端分支触达（JVM 惰性解析），专用服务器不加载。
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        stopClientFx();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        stopClientFx();
+    }
+
+    private void stopClientFx() {
+        if (this.level != null && this.level.isClientSide
+                && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            com.xlxyvergil.tcc.client.fx.TccFxTickers.stop(this.worldPosition);
+        }
+    }
 }

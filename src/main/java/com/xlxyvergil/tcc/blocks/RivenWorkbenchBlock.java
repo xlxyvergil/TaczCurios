@@ -1,8 +1,8 @@
 package com.xlxyvergil.tcc.blocks;
 
+import com.xlxyvergil.tcc.client.fx.TccFxTickers;
 import com.xlxyvergil.tcc.registries.TccBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -60,23 +60,6 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
      */
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    /** 深红粒子环：沿基座螺旋上升收向核心，颜色比核心更深。 */
-    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.62F, 0.10F, 0.16F), 0.5F);
-
-    /** 转换进行中从基座涌向核心的红色水流粒子：偏亮、颗粒略大，才看得出「水滴」的体积。 */
-    private static final DustParticleOptions EMBER = new DustParticleOptions(new org.joml.Vector3f(1.0F, 0.22F, 0.18F), 0.9F);
-
-    /**
-     * 核心自转中心的高度（相对方块底面）。
-     *
-     * <p>必须与 {@code client.renderer.SpinningCoreRenderer} 的 {@code CENTER_Y} 对齐，
-     * 否则粒子流会在核心下方或上方断掉，看起来像喷了一半就灭了。</p>
-     */
-    private static final double CORE_CENTER_Y = 1.10D;
-
-    /** 每 tick 沿立柱铺多少颗水流粒子；调高会更「满」，但客户端粒子预算也跟着涨。 */
-    private static final int MOTES_PER_TICK = 8;
-
     public RivenWorkbenchBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
@@ -108,54 +91,19 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
 
 
 
-    /** 向外扩散的深红粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格；转换中转速翻倍并向核心涌红色水流。 */
+    /**
+     * 旧 RING/EMBER dust 粒子已全部删除（视觉改由 Photon 承担，见
+     * {@code client.fx.WorkbenchPhotonEffects}）。这里只保留转换中的低频嗡鸣。
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        long time = level.getGameTime();
-        boolean active = state.getValue(ACTIVE);
-        double centerX = pos.getX() + 0.5D;
-        double centerZ = pos.getZ() + 0.5D;
-
-        // 转换中把环的刷新间隔减半，观感上「转得更急」。环做螺旋上升收向核心。
-        if (time % (active ? 3L : 5L) == 0L) {
-            double phase = (time % 48L) / 48.0D;
-            double radius = 0.92D - phase * 0.74D;
-            double y = pos.getY() + 0.22D + phase * 0.92D;
-            double twist = phase * Math.PI * 1.5D;
-            for (int i = 0; i < 36; i++) {
-                double angle = Math.PI * 2.0D * i / 36.0D + twist;
-                double cos = Math.cos(angle);
-                double sin = Math.sin(angle);
-                level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
-                        -cos * 0.008D, 0.012D, -sin * 0.008D);
-            }
-        }
-
-        if (!active) {
+        if (!state.getValue(ACTIVE)) {
             return;
         }
-
-        // 从基座涌向核心的红色水流：每 tick 铺一列粒子，越往上半径越收拢，
-        // 于是看上去是「红色水滴从底下持续被吸进旋转体」，而不是飘在空中的火星。
-        for (int i = 0; i < MOTES_PER_TICK; i++) {
-            double t = random.nextDouble();
-            double angle = random.nextDouble() * Math.PI * 2.0D;
-            double y = pos.getY() + 0.28D + t * (CORE_CENTER_Y - 0.28D);
-            // 底部散开（半径 0.56）→ 顶部收进核心（半径 0.10），形成漏斗状的收束。
-            double radius = 0.46D * (1.0D - t) + 0.10D;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            // 越低越快，接近核心时减速，视觉上像被吸住而不是穿过去。
-            double rise = 0.07D + (1.0D - t) * 0.07D;
-            level.addParticle(EMBER,
-                    centerX + cos * radius, y, centerZ + sin * radius,
-                    -cos * 0.022D, rise, -sin * 0.022D);
-        }
-
         // 低频嗡鸣：每 3 秒一次，音量压得很低，只在工作站附近听得到。
-        if (time % 60L == 0L) {
-            level.playLocalSound(centerX, pos.getY() + 0.9D, centerZ, SoundEvents.BEACON_AMBIENT,
-                    SoundSource.BLOCKS, 0.45F, 1.35F, false);
+        if (level.getGameTime() % 60L == 0L) {
+            level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D,
+                    SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.45F, 1.35F, false);
         }
     }
 
@@ -169,8 +117,14 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                  BlockEntityType<T> type) {
-        if (level.isClientSide || type != TccBlockEntities.RIVEN_WORKBENCH.get()) {
+        if (type != TccBlockEntities.RIVEN_WORKBENCH.get()) {
             return null;
+        }
+        // 客户端：Photon 特效 ticker（ACTIVE 方块状态驱动 converting 叠加层）。
+        // client-only 类只在 isClientSide 分支触达，专用服务器不加载。
+        if (level.isClientSide) {
+            // 仅客户端分支触达 client-only 类（JVM 惰性解析：服务端不执行此行即不加载）
+            return TccFxTickers.riven();
         }
         return (tickLevel, pos, tickState, blockEntity) -> {
             if (blockEntity instanceof RivenWorkbenchBlockEntity workbench) {
