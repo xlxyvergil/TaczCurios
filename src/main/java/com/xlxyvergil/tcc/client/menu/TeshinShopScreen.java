@@ -13,6 +13,7 @@ import com.xlxyvergil.tcc.shop.TccShopMenu;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -48,12 +49,14 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int PAD = 8;
     /** tab 条高度：两个等宽 tab 占面板最顶上这一条。 */
     private static final int TAB_H = 18;
+    /** tab 条相对面板顶部的下移量：让面板的金色顶线/饰角落在 tab 上方，成为干净的 header。 */
+    private static final int TAB_TOP = 4;
     /**
      * 面板顶部区块高度：原来的 22 + tab 条。
      * 购买页所有区域的 Y 都从 {@link #listY}（= HEADER_H + 4）派生，改这一个常量即可整体下移，
      * 不要逐处手改，否则滚动条 / 命中区 / 步进器会各自偏移。
      */
-    private static final int HEADER_H = 22 + TAB_H;
+    private static final int HEADER_H = 22 + TAB_H + TAB_TOP;
     // 顶部只放搜索框与购买按钮，货币信息挪到面板左下角
     private static final int BASE_ROW_H = 24;
     private static final int MIN_ROW_H = 20;
@@ -89,23 +92,28 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int ROW_SIDE_PAD = 8;
     private static final int MIN_BODY_H = 96;
 
-    private static final int COLOR_FRAME = 0xFF3A3A3A;
-    private static final int COLOR_PANEL = 0xF0181818;
-    private static final int COLOR_ROW = 0xFF2A2A2A;
-    private static final int COLOR_ROW_HOVER = 0xFF343434;
-    private static final int COLOR_ROW_SELECTED = 0xFF2E4A78;
-    private static final int COLOR_ROW_LINE = 0xFF1A1A1A;
+    // 奥罗金（Orokin）主题：蓝黑底 + 金饰强调。
+    private static final int COLOR_FRAME = 0xFF3A4254;
+    private static final int COLOR_PANEL_TOP = 0xF01A1E28;
+    private static final int COLOR_PANEL_BOTTOM = 0xF012141C;
+    private static final int COLOR_ROW = 0xFF222630;
+    private static final int COLOR_ROW_HOVER = 0xFF2A3040;
+    private static final int COLOR_ROW_SELECTED = 0xFF24406E;
+    private static final int COLOR_ROW_LINE = 0xFF161A22;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_DIM = 0xFF9A9A9A;
+    private static final int COLOR_TEXT_DIM = 0xFF9AA2B4;
     private static final int COLOR_PRICE = 0xFFFFC84A;
     private static final int COLOR_BAD = 0xFFFF5555;
-    private static final int COLOR_BUTTON = 0xFF3A3A3A;
-    private static final int COLOR_QTY_BG = 0xFF202020;
-    /** 背包槽边框 / 底色：与裂罅工作台同一套（亮边框 + 略亮底色），否则深色面板上看不出格子。 */
-    private static final int COLOR_SLOT_BORDER = 0xFF4A4A4A;
-    private static final int COLOR_SLOT_PLAYER_BG = 0xFF2A2A2A;
-    private static final int COLOR_SCROLL_TRACK = 0xFF2A2A2A;
-    private static final int COLOR_SCROLL_THUMB = 0xFF6A6A6A;
+    private static final int COLOR_BUTTON = 0xFF2A3040;
+    private static final int COLOR_QTY_BG = 0xFF1A1E28;
+    /** 背包槽边框 / 底色：蓝灰亮边框 + 略亮底色。 */
+    private static final int COLOR_SLOT_BORDER = 0xFF4A5264;
+    private static final int COLOR_SLOT_PLAYER_BG = 0xFF262C38;
+    private static final int COLOR_SCROLL_TRACK = 0xFF222630;
+    private static final int COLOR_SCROLL_THUMB = 0xFF6A7284;
+    /** 金色强调：选中页签下划线、按钮描边、面板饰角、分隔线。 */
+    private static final int COLOR_ACCENT_GOLD = 0xFFD8B45A;
+    private static final int COLOR_ACCENT_GOLD_BRIGHT = 0xFFF0D080;
 
     /** 拖拽滚动条的三种状态。 */
     private static final int DRAG_NONE = 0;
@@ -293,7 +301,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         int buyX = this.leftPos + this.panelW - PAD - buyW;
         int searchW = Math.max(60, buyX - 6 - searchX);
         // 顶部一行的内容在 tab 条下面（不再是面板最顶上 4px 处）
-        int headerY = this.topPos + TAB_H + 4;
+        int headerY = this.topPos + TAB_TOP + TAB_H + 4;
         this.search = new LayeredEditBox(this.font, searchX, headerY, searchW, 16,
                 Component.translatable("tcc.shop.search"), WIDGET_Z);
         this.search.setMaxLength(32);
@@ -482,7 +490,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private void layoutUpgradePage() {
         this.upgradeX = (this.panelW - UPGRADE_CELL) / 2;
         // tab 条上方不需要再加一行「强化」标题：页签本身就是标题，重复一遍白占一行高度。
-        this.upgradeY = TAB_H + 4 + GAP;
+        this.upgradeY = TAB_TOP + TAB_H + 4 + GAP;
         // 从上到下流式排布：栏位 → 控件行 → 说明两行 → 按钮，全部居中在栏位的竖直中轴上。
         // 之前控件靠左、按钮靠右、文字又靠左，三者三条竖线，看着很散。
         this.upgradeRowY = this.upgradeY + UPGRADE_CELL + GAP;
@@ -515,7 +523,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
     /** 标题行（「待售」/ 合计 / 出售按钮）的顶部。 */
     private int sellTitleY() {
-        return TAB_H + 4;
+        return TAB_TOP + TAB_H + 4;
     }
 
     /** 待售表头行（名称 | 价值）的顶部。 */
@@ -697,15 +705,20 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         this.renderHoverTooltip(guiGraphics, mouseX, mouseY);
     }
 
-    /** tab 条：选中项用选中底色 + 亮字，未选中换暗底暗字；文字水平垂直都居中。 */
+    /** tab 条：选中项用选中底色 + 亮字 + 金色下划线，未选中暗底暗字；文字水平垂直居中。 */
     private void renderTabs(GuiGraphics guiGraphics) {
         for (int i = 0; i < TAB_COUNT; i++) {
             int x = this.leftPos + this.tabX(i);
-            int y = this.topPos;
+            int y = this.topPos + TAB_TOP;
             boolean selected = this.tab == i;
             guiGraphics.fill(x, y, x + this.tabW, y + TAB_H - 1,
                     selected ? COLOR_ROW_SELECTED : COLOR_ROW);
             guiGraphics.fill(x, y + TAB_H - 1, x + this.tabW, y + TAB_H, COLOR_ROW_LINE);
+            if (selected) {
+                // 选中页签底部一条金色下划线，替代单调的蓝底
+                guiGraphics.fill(x + 2, y + TAB_H - 2, x + this.tabW - 2, y + TAB_H - 1,
+                        COLOR_ACCENT_GOLD);
+            }
             this.drawCentered(guiGraphics, Component.translatable(TAB_LANG_KEYS[i]),
                     x + this.tabW / 2, y + (TAB_H - 8) / 2,
                     selected ? COLOR_TEXT : COLOR_TEXT_DIM, true);
@@ -726,7 +739,20 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.fill(x - 1, y - 1, x + this.panelW + 1, y + this.panelH + 1, COLOR_FRAME);
-        guiGraphics.fill(x, y, x + this.panelW, y + this.panelH, COLOR_PANEL);
+        guiGraphics.fillGradient(x, y, x + this.panelW, y + this.panelH,
+                COLOR_PANEL_TOP, COLOR_PANEL_BOTTOM);
+        // 顶部金色强调线 + 四角 L 形饰角，点出奥罗金质感
+        guiGraphics.fill(x, y, x + this.panelW, y + 1, COLOR_ACCENT_GOLD);
+        int arm = 6;
+        int c = COLOR_ACCENT_GOLD_BRIGHT;
+        guiGraphics.fill(x, y, x + arm, y + 1, c);
+        guiGraphics.fill(x, y, x + 1, y + arm, c);
+        guiGraphics.fill(x + this.panelW - arm, y, x + this.panelW, y + 1, c);
+        guiGraphics.fill(x + this.panelW - 1, y, x + this.panelW, y + arm, c);
+        guiGraphics.fill(x, y + this.panelH - 1, x + arm, y + this.panelH, c);
+        guiGraphics.fill(x, y + this.panelH - arm, x + 1, y + this.panelH, c);
+        guiGraphics.fill(x + this.panelW - arm, y + this.panelH - 1, x + this.panelW, y + this.panelH, c);
+        guiGraphics.fill(x + this.panelW - 1, y + this.panelH - arm, x + this.panelW, y + this.panelH, c);
     }
 
     /** 不画原版的「玩家背包」标签。 */
@@ -775,7 +801,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
      */
     private void renderFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
-        guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ROW_LINE);
+        guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ACCENT_GOLD);
 
         int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
         guiGraphics.renderItem(new ItemStack(ShopCurrency.item()), this.leftPos + 8, iconY);
@@ -859,7 +885,9 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         guiGraphics.drawString(this.font, total,
                 btnX - 6 - this.font.width(total), titleY + 4, COLOR_TEXT_DIM, true);
 
-        guiGraphics.fill(btnX, titleY, btnX + SELL_BTN_W, titleY + SELL_BTN_H, COLOR_BUTTON);
+        guiGraphics.fill(btnX, titleY, btnX + SELL_BTN_W, titleY + SELL_BTN_H,
+                enabled ? COLOR_ACCENT_GOLD : COLOR_FRAME);
+        guiGraphics.fill(btnX + 1, titleY + 1, btnX + SELL_BTN_W - 1, titleY + SELL_BTN_H - 1, COLOR_BUTTON);
         this.drawCentered(guiGraphics, Component.translatable("tcc.shop.sell.button"),
                 btnX + SELL_BTN_W / 2, titleY + (SELL_BTN_H - 8) / 2,
                 enabled ? COLOR_TEXT : COLOR_TEXT_DIM, true);
@@ -868,7 +896,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     /** 出售页底部条：内融核心图标 + 该工作台方块池里的数量。 */
     private void renderSellFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
-        guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ROW_LINE);
+        guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ACCENT_GOLD);
 
         int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
         guiGraphics.renderItem(new ItemStack(TccItems.CORE_FUSION.get()), this.leftPos + 8, iconY);
@@ -995,12 +1023,12 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
     /** 命中 tab 条：点哪个切哪个。 */
     private boolean handleTabClick(double mouseX, double mouseY) {
-        double ry = mouseY - this.topPos;
+        double ry = mouseY - this.topPos - TAB_TOP;
         if (ry < 0.0D || ry >= TAB_H) {
             return false;
         }
         for (int i = 0; i < TAB_COUNT; i++) {
-            if (this.inside(mouseX, mouseY, this.tabX(i), 0, this.tabW, TAB_H)) {
+            if (this.inside(mouseX, mouseY, this.tabX(i), TAB_TOP, this.tabW, TAB_H)) {
                 this.setTab(i);
                 return true;
             }
@@ -1150,9 +1178,11 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         }
     }
 
-    /** 「升级 / 取出」按钮：配色与出售按钮一致，置灰时文字也变暗。 */
+    /** 「升级 / 取出」按钮：可用态金色描边，置灰时边框与文字一并变暗。 */
     private void renderUpgradeButton(GuiGraphics guiGraphics, int x, int y, boolean enabled, boolean extract) {
-        guiGraphics.fill(x, y, x + UPGRADE_BTN_W, y + UPGRADE_BTN_H, COLOR_BUTTON);
+        guiGraphics.fill(x, y, x + UPGRADE_BTN_W, y + UPGRADE_BTN_H,
+                enabled ? COLOR_ACCENT_GOLD : COLOR_FRAME);
+        guiGraphics.fill(x + 1, y + 1, x + UPGRADE_BTN_W - 1, y + UPGRADE_BTN_H - 1, COLOR_BUTTON);
         Component label = Component.translatable(
                 extract ? "tcc.shop.upgrade.extract" : "tcc.shop.upgrade.button");
         this.drawCentered(guiGraphics, label, x + UPGRADE_BTN_W / 2, y + (UPGRADE_BTN_H - 8) / 2,
@@ -2165,6 +2195,16 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(0.0D, 0.0D, this.layerZ);
             super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            // 原版画的是灰/白边框，这里按主题重描一圈：聚焦金色、常态蓝灰
+            int x = this.getX();
+            int y = this.getY();
+            int w = this.getWidth();
+            int h = this.getHeight();
+            int border = this.isFocused() ? COLOR_ACCENT_GOLD : COLOR_FRAME;
+            guiGraphics.fill(x - 1, y - 1, x + w + 1, y, border);
+            guiGraphics.fill(x - 1, y + h, x + w + 1, y + h + 1, border);
+            guiGraphics.fill(x - 1, y, x, y + h, border);
+            guiGraphics.fill(x + w, y, x + w + 1, y + h, border);
             guiGraphics.pose().popPose();
         }
     }
@@ -2183,7 +2223,23 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(0.0D, 0.0D, this.layerZ);
-            super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            // 自绘扁平主题按钮：可用态金描边 + 顶缘高光，悬停提亮；禁用灰
+            int x = this.getX();
+            int y = this.getY();
+            int w = this.getWidth();
+            int h = this.getHeight();
+            boolean hover = this.isHoveredOrFocused();
+            int border = this.active ? COLOR_ACCENT_GOLD : COLOR_FRAME;
+            int fill = !this.active ? 0xFF1E222C : (hover ? 0xFF35405A : COLOR_BUTTON);
+            guiGraphics.fill(x, y, x + w, y + h, border);
+            guiGraphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
+            if (this.active) {
+                guiGraphics.fill(x + 1, y + 1, x + w - 1, y + 2,
+                        hover ? COLOR_ACCENT_GOLD_BRIGHT : COLOR_ACCENT_GOLD);
+            }
+            Font font = Minecraft.getInstance().font;
+            int color = this.active ? COLOR_TEXT : COLOR_TEXT_DIM;
+            guiGraphics.drawCenteredString(font, this.getMessage(), x + w / 2, y + (h - 8) / 2, color);
             guiGraphics.pose().popPose();
         }
     }

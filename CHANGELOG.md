@@ -13,6 +13,30 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.20.1`），发布流程用它校验平台。
 
+## v1.6.2-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 变更
+
+- **方块模型 / GUI 与特效更新**：泰辛工作台与裂罅（赤毒）工作台整体视觉重制。
+  - 模型与材质：泰辛台改为奥罗金风（象牙大理石 + 金饰 + 蓝晶立柱 + 悬浮金环），裂罅台改为赤毒风（炮铜铁 + 黄铜 + 红色散热格栅 + 发光管线 + 悬浮红环）；材质图集程序化重绘。
+  - 特效：核心贴图改为逐帧脉动的动画能量纹理；悬浮核心新增上下浮动、三颗环绕公转的能量卫星与基座能量光柱；粒子环改为螺旋上升收向核心，泰辛台点缀金色火花。
+  - GUI：裂罅工作台界面改赤毒深红主题（渐变面板、饰角、锁定标记、发光进度条），泰辛商店改奥罗金蓝金主题（渐变面板、金色页签下划线与按钮描边）；商店页签条下移，金色顶线成为独立 header。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Changed
+
+- **Block model / GUI and effects update**: full visual revamp of the Teshin and Riven (Kuva) workbenches.
+  - Models & textures: Teshin workbench now Orokin-themed (ivory marble + gold trim + blue-crystal pillars + floating gold ring); Riven workbench now Kuva-themed (gunmetal + brass + red heat vents + glowing pipes + floating red ring); texture atlases procedurally repainted.
+  - Effects: the core texture is now an animated pulsing energy texture; the floating core gains vertical bob, three orbiting energy satellites and a base energy pillar; particle rings now spiral upward toward the core, with golden sparks on the Teshin bench.
+  - GUI: the Riven workbench screen is restyled to a Kuva crimson theme (gradient panel, corner accents, lock glyphs, glowing progress bars); the Teshin shop is restyled to an Orokin blue-gold theme (gradient panel, gold tab underline and button borders); the shop tab bar is shifted down so the gold top line reads as a clean header.
+
 ## v1.6.1-1.20.1
 
 ### 中文

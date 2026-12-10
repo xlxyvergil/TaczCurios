@@ -24,8 +24,10 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TeshinWorkbenchBlock extends Block implements EntityBlock {
 
-    /** 深蓝粒子环：从方块中心向外扩散，颜色比核心更深。 */
-    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.06F, 0.20F, 0.55F), 0.5F);
+    /** 青蓝粒子环：沿基座螺旋上升收向核心，颜色与核心能量一致。 */
+    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.30F, 0.62F, 0.95F), 0.5F);
+    /** 偶发的金色火花：点缀奥罗金质感，比环更亮、更小。 */
+    private static final DustParticleOptions SPARK = new DustParticleOptions(new org.joml.Vector3f(0.95F, 0.78F, 0.36F), 0.35F);
 
     public TeshinWorkbenchBlock(Properties properties) {
         super(properties);
@@ -56,24 +58,34 @@ public class TeshinWorkbenchBlock extends Block implements EntityBlock {
         return InteractionResult.PASS;
     }
 
-    /** 向外扩散的深蓝粒子环：每 2 秒一圈，半径从 0.15 格扩到 1 格。 */
+    /** 上升螺旋粒子环：每 2 秒一圈，从基座外缘螺旋收拢到核心；偶发金色火花。 */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         long time = level.getGameTime();
-        if (time % 6L != 0L) {
-            return;
-        }
-        double phase = (time % 42L) / 42.0D;
-        double radius = 0.95D - phase * 0.75D;
         double centerX = pos.getX() + 0.5D;
         double centerZ = pos.getZ() + 0.5D;
-        double y = pos.getY() + 0.25D + phase * 0.85D;
-        for (int i = 0; i < 44; i++) {
-            double angle = Math.PI * 2.0D * i / 44.0D;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
-                    -cos * 0.010D, 0.0D, -sin * 0.010D);
+        if (time % 4L == 0L) {
+            double phase = (time % 48L) / 48.0D;
+            // 半径从外缘收向核心，高度同步爬升，整圈带一个随相位推进的螺旋偏角
+            double radius = 0.92D - phase * 0.74D;
+            double y = pos.getY() + 0.22D + phase * 0.92D;
+            double twist = phase * Math.PI * 1.5D;
+            for (int i = 0; i < 36; i++) {
+                double angle = Math.PI * 2.0D * i / 36.0D + twist;
+                double cos = Math.cos(angle);
+                double sin = Math.sin(angle);
+                level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
+                        -cos * 0.008D, 0.012D, -sin * 0.008D);
+            }
+        }
+        // 金色火花：低频随机点缀，从核心附近向外上方飘散
+        if (random.nextInt(5) == 0) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            double radius = 0.18D + random.nextDouble() * 0.2D;
+            level.addParticle(SPARK,
+                    centerX + Math.cos(angle) * radius, pos.getY() + 1.05D + random.nextDouble() * 0.2D,
+                    centerZ + Math.sin(angle) * radius,
+                    Math.cos(angle) * 0.01D, 0.02D, Math.sin(angle) * 0.01D);
         }
     }
 

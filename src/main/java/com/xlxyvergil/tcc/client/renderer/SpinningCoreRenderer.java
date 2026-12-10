@@ -20,124 +20,75 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.Matrix4f;
 
 /**
- * 方块上方悬浮自旋的核心立方体：两个对角顶点分别朝上、朝下，绕这条竖直对角轴自转。
- * 泰辛台用淡蓝贴图，裂罅台用淡红贴图。
+ * 方块上方悬浮自旋的核心立方体 + 环绕能量卫星 + 基座能量光柱。
  *
- * <p>裂罅工作台（赤毒转换台）正在把材料转成赤毒时，会切换到「工作态」：
- * 自转速度提到 4 倍，核心染成红色。RenderType 与静息态、与泰辛台完全一致
- * （{@code entityTranslucent}，写深度所以能挡住后面的模型），
- * 只画一层 —— 叠外壳的几种做法都翻车了（加色混合会闪白、多层 alpha 会把遮挡搞没、
- * 薄壳剪影和泰辛台对不上）。</p>
+ * <p>核心本体：两个对角顶点分别朝上、朝下，绕竖直对角轴自转，并随时间轻微上下浮动。
+ * 泰辛台用淡蓝动画贴图，裂罅台用淡红动画贴图（{@code .png.mcmeta} 逐帧脉动）。</p>
  *
- * <p>迁移自 TaczCurios 1.20.1 的同名类
- * （{@code com.xlxyvergil.tcc.client.renderer.SpinningCoreRenderer}）。
- * 1.20.1 官方映射（mojmap）下原实现使用的顶点写入 API
- * （{@link VertexConsumer#vertex} / {@link VertexConsumer#color} / {@link VertexConsumer#uv} /
- * {@link VertexConsumer#uv2} / {@link VertexConsumer#overlayCoords} /
- * {@link VertexConsumer#normal} / {@link VertexConsumer#endVertex}）
- * 没有变化，因此几何、姿态与透明度的计算逐行照搬，只把贴图命名空间从旧模组换成 {@link Tcc#MODID}。</p>
+ * <p>环绕卫星：三颗小立方体沿倾斜轨道绕核心公转，各自反向自转，颜色与主题一致，
+ * 让「能量场」不再只是一个孤零零的方块。光柱：两片交叉的半透明竖直四边形从基座托起核心，
+ * 透明度随时间呼吸。所有层都用同一个 {@code entityTranslucent}（写深度、背面不剔除），
+ * 避免加色混合闪白 / 多层 alpha 遮挡错乱的老问题。</p>
+ *
+ * <p>裂罅工作台转换中（{@code active}）：自转 4 倍、核心染红、卫星公转加速、光柱更亮。</p>
  *
  * @param <T> 该渲染器服务的方块实体类型
  */
 public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
 
-    /** 裂罅工作台核心贴图（旧 SpinningCoreRenderer.java:23-24）。 */
     public static final ResourceLocation RIVEN_CORE =
             new ResourceLocation(Tcc.MODID, "textures/block/riven_workbench_core.png");
-    /** 泰辛工作台核心贴图（旧 SpinningCoreRenderer.java:25-26）。 */
     public static final ResourceLocation TESHIN_CORE =
             new ResourceLocation(Tcc.MODID, "textures/block/teshin_workbench_core.png");
 
-    /** 半边长 0.1875 格，即 6/16 的立方体（旧 SpinningCoreRenderer.java:29）。 */
+    /** 核心半边长（格）。 */
     private static final float HALF = 0.1875F;
-    /** 核心中心高度，与模型里原来的 core_point 位置对齐（旧 SpinningCoreRenderer.java:31）。 */
+    /** 核心中心基准高度，与粒子流的 {@code CORE_CENTER_Y} 对齐。 */
     private static final float CENTER_Y = 1.10F;
-    /** 每 tick 旋转角度，一圈约 3.75 秒（旧 SpinningCoreRenderer.java:33）。 */
+    /** 上下浮动幅度（格），粒子流对准基准高度，±0.045 的浮动不会让光柱断掉。 */
+    private static final float BOB_AMP = 0.045F;
     private static final float DEGREES_PER_TICK = 1.6F;
-    /** 让立方体一条体对角线立起来的俯仰角，54.7356 度即 atan(根号 2)（旧 SpinningCoreRenderer.java:35）。 */
     private static final float DIAGONAL_TILT = -54.7356F;
-    /** 固定满亮度，核心不被方块光照压暗（旧 SpinningCoreRenderer.java:36）。 */
     private static final int FULL_LIGHT = 0xF000F0;
-    /** 不透明度 217/255，略微透出背景（旧 SpinningCoreRenderer.java:37）。 */
     private static final int ALPHA = 217;
 
-    /**
-     * 转换进行中时的自转倍率：用户先要求「速度加快一倍」，看过效果后又要求「再加快 2 倍」，
-     * 合计 4 倍 —— 一圈从约 3.75 秒缩到约 0.94 秒。
-     */
     private static final float CONVERTING_SPIN_MULTIPLIER = 4.0F;
-    /**
-     * 转换进行中时核心主体的偏红色调。
-     *
-     * <p><b>为什么不再套外壳</b>：加过两层 1.16/1.34 的外壳 —— 加色混合
-     * （{@code RenderType.eyes}）在立方体的面转到重叠相位时把 RGB 一起顶满，会闪白；
-     * 改成 1.17 的单层 alpha 外壳后，实机剪影又比泰辛台多出一圈，看着像「套了个大方框」。
-     * 所以现在只画一层本体，靠顶点色染红，剪影与泰辛台完全一致。</p>
-     *
-     * <p><b>为什么不用 {@code entityTranslucentEmissive}</b>（这条是实机反馈后反编译 1.20.1
-     * {@code RenderType} 字节码确认的）：两者都不是背面剔除，但写掩码不一样 ——</p>
-     * <ul>
-     *     <li>{@code entityTranslucent} = {@code RENDERTYPE_ENTITY_TRANSLUCENT_SHADER} +
-     *     {@code TRANSLUCENT_TRANSPARENCY} + {@code NO_CULL} + {@code LIGHTMAP} + {@code OVERLAY}，
-     *     <b>写掩码用默认的 {@code COLOR_DEPTH_WRITE}</b> ⇒ 写深度，核心会挡住后面的方块模型；</li>
-     *     <li>{@code entityTranslucentEmissive} = EMISSIVE 着色器 + {@code TRANSLUCENT_TRANSPARENCY} +
-     *     {@code NO_CULL} + <b>{@code COLOR_WRITE}（只写颜色、不写深度）</b> + {@code OVERLAY}，
-     *     没有 {@code LIGHTMAP} 状态 ⇒ 后面的模型会直接透出来，看着像一块玻璃。</li>
-     * </ul>
-     * <p>亮度不是问题：顶点里已经写了 {@link #FULL_LIGHT} 的 {@code uv2}，{@code LIGHTMAP} 状态
-     * 用满亮度采样，核心在哪都亮。</p>
-     */
     private static final int CONVERTING_RED = 255;
     private static final int CONVERTING_GREEN = 120;
     private static final int CONVERTING_BLUE = 108;
 
+    /** 卫星轨道半径与半边长。 */
+    private static final float ORBIT_RADIUS = 0.36F;
+    private static final float SATELLITE_HALF = 0.05F;
+    private static final float SATELLITE_SCALE = SATELLITE_HALF / HALF;
+    /** 光柱半宽与底端高度（基座顶面之上）。 */
+    private static final float PILLAR_HALF_W = 0.055F;
+    private static final float PILLAR_BOTTOM = 0.56F;
 
-    /** 立方体 8 个顶点坐标（旧 SpinningCoreRenderer.java:39-42）。 */
     private static final float[][] CORNERS = {
             {-HALF, -HALF, -HALF}, {HALF, -HALF, -HALF}, {HALF, HALF, -HALF}, {-HALF, HALF, -HALF},
             {-HALF, -HALF, HALF}, {HALF, -HALF, HALF}, {HALF, HALF, HALF}, {-HALF, HALF, HALF}
     };
-
-    /** 每个面的四个顶点（从面外看是逆时针），与 {@link #NORMALS} 一一对应（旧 SpinningCoreRenderer.java:45-47）。 */
     private static final int[][] FACES = {
             {4, 5, 6, 7}, {1, 0, 3, 2}, {5, 1, 2, 6}, {0, 4, 7, 3}, {7, 6, 2, 3}, {0, 1, 5, 4}
     };
-
-    /** 六个面的法线（旧 SpinningCoreRenderer.java:49-51）。 */
     private static final float[][] NORMALS = {
             {0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}
     };
-
-    /** 每面四个顶点的 UV（旧 SpinningCoreRenderer.java:53）。 */
     private static final float[][] UVS = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
 
     private final ResourceLocation texture;
-    /**
-     * 自转方向，1 为顺时针、-1 为反向（旧 SpinningCoreRenderer.java:56-57）。
-     *
-     * <p>旧注册处 {@code TccClientRenderers.java:21/23} 传入的 -1.0F / 1.0F 就是本参数，
-     * 不是 y 轴偏移；y 偏移固定为 {@link #CENTER_Y}。</p>
-     */
     private final float spinDirection;
+    /** 主题色（卫星 / 光柱）：裂罅红、泰辛蓝。 */
+    private final boolean riven;
 
-    /**
-     * 每个方块实体的自转累积角度。
-     *
-     * <p>不能直接用 {@code gameTime * 速度}：转换开始/结束时速度翻倍或恢复，
-     * 那样角度会瞬间跳变（核心会「甩」一下）。这里按真实流逝的 tick 累积，
-     * 速度变了只影响之后的增量，画面是连续的。弱引用表，方块卸载后自动回收。</p>
-     */
     private final Map<BlockEntity, SpinState> spinStates = new WeakHashMap<>();
 
-    /**
-     * @param context       渲染器上下文（1.20.1 的 {@code BlockEntityRendererProvider.Context}，旧实现同样接收但未使用）
-     * @param texture       核心贴图，见 {@link #RIVEN_CORE} / {@link #TESHIN_CORE}
-     * @param spinDirection 自转方向，1 为正、-1 为反
-     */
     public SpinningCoreRenderer(BlockEntityRendererProvider.Context context, ResourceLocation texture,
                                 float spinDirection) {
         this.texture = texture;
         this.spinDirection = spinDirection;
+        this.riven = RIVEN_CORE.equals(texture);
     }
 
     @Override
@@ -147,36 +98,80 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
         long gameTime = level == null ? 0L : level.getGameTime();
         boolean converting = isConverting(blockEntity);
         float speed = DEGREES_PER_TICK * (converting ? CONVERTING_SPIN_MULTIPLIER : 1.0F);
-
-        // 用世界游戏刻而不是实体自身的计时，所有核心同步转动（旧 SpinningCoreRenderer.java:68-69）。
         float angle = this.nextAngle(blockEntity, gameTime, partialTick, speed);
 
+        float t = gameTime + partialTick;
+        float bob = (float) Math.sin(t * 0.06D) * BOB_AMP;
+        float coreY = CENTER_Y + bob;
+
+        int themeR = riven ? 255 : 120;
+        int themeG = riven ? 110 : 200;
+        int themeB = riven ? 90 : 255;
+
+        // ── 能量光柱：两片交叉四边形，从基座托到核心底部，透明度呼吸 ──
+        float pillarTop = coreY - HALF * 0.85F;
+        int pillarAlpha = (int) (70 + 30 * Math.sin(t * 0.11D)) + (converting ? 45 : 0);
         pose.pushPose();
-        pose.translate(0.5D, CENTER_Y, 0.5D);
-        // 自转写在最外层，先转再摆姿态：立方体一条体对角线始终竖直（旧 SpinningCoreRenderer.java:73-76）。
+        pose.translate(0.5D, 0.0D, 0.5D);
+        VertexConsumer pillar = buffers.getBuffer(RenderType.entityTranslucent(this.texture));
+        drawPillarQuad(pose, pillar, true, pillarTop, themeR, themeG, themeB, pillarAlpha, overlay);
+        drawPillarQuad(pose, pillar, false, pillarTop, themeR, themeG, themeB, pillarAlpha, overlay);
+        pose.popPose();
+
+        // ── 核心本体 ──
+        pose.pushPose();
+        pose.translate(0.5D, coreY, 0.5D);
         pose.mulPose(Axis.YP.rotationDegrees(angle));
         pose.mulPose(Axis.XP.rotationDegrees(DIAGONAL_TILT));
         pose.mulPose(Axis.YP.rotationDegrees(45.0F));
-
         if (converting) {
-            // 工作态：本体染红，但**必须**和静息态、和泰辛台用同一个 RenderType。
             renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
                     1.0F, CONVERTING_RED, CONVERTING_GREEN, CONVERTING_BLUE, 235, overlay);
         } else {
             renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
                     1.0F, 255, 255, 255, ALPHA, overlay);
         }
-
         pose.popPose();
+
+        // ── 三颗环绕卫星：倾斜轨道公转 + 自身反向自转 ──
+        float orbitSpeed = converting ? 6.0F : 3.0F;
+        for (int i = 0; i < 3; i++) {
+            double orbit = Math.toRadians(t * orbitSpeed * this.spinDirection + i * 120.0D);
+            float sx = (float) Math.cos(orbit) * ORBIT_RADIUS;
+            float sz = (float) Math.sin(orbit) * ORBIT_RADIUS;
+            float sy = (float) Math.sin(t * 0.09D + i * 2.1D) * 0.10F;
+            pose.pushPose();
+            pose.translate(0.5D + sx, coreY + sy, 0.5D + sz);
+            pose.mulPose(Axis.YP.rotationDegrees(-angle * 2.0F + i * 60.0F));
+            pose.mulPose(Axis.XP.rotationDegrees(35.0F));
+            renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(this.texture)),
+                    SATELLITE_SCALE, themeR, themeG, themeB, 220, overlay);
+            pose.popPose();
+        }
     }
 
-    /**
-     * 把立方体六个面写进指定缓冲。
-     *
-     * <p>手写六个面而不是用烘焙模型：避免额外的 block model 与烘焙开销
-     * （旧 SpinningCoreRenderer.java:81-93）。{@code scale} 用来做外发光壳，
-     * 顶点坐标按比例放大，法线不变（外壳只需要朝向大致正确）。</p>
-     */
+    /** 光柱的一片四边形：{@code alongX} 决定它在 X 方向还是 Z 方向展开（两片交叉成十字）。 */
+    private static void drawPillarQuad(PoseStack pose, VertexConsumer consumer, boolean alongX,
+                                       float top, int r, int g, int b, int alpha, int overlay) {
+        Matrix4f matrix = pose.last().pose();
+        float w = PILLAR_HALF_W;
+        float y0 = PILLAR_BOTTOM;
+        // 四个顶点：底左、底右、顶右、顶左；UV 纵向拉伸整张贴图
+        float[][] verts = alongX
+                ? new float[][]{{-w, y0, 0}, {w, y0, 0}, {w, top, 0}, {-w, top, 0}}
+                : new float[][]{{0, y0, -w}, {0, y0, w}, {0, top, w}, {0, top, -w}};
+        float[] normal = alongX ? new float[]{0, 0, 1} : new float[]{1, 0, 0};
+        for (int i = 0; i < 4; i++) {
+            consumer.vertex(matrix, verts[i][0], verts[i][1], verts[i][2])
+                    .color(r, g, b, alpha)
+                    .uv(UVS[i][0], UVS[i][1])
+                    .overlayCoords(overlay)
+                    .uv2(FULL_LIGHT)
+                    .normal(pose.last().normal(), normal[0], normal[1], normal[2])
+                    .endVertex();
+        }
+    }
+
     private static void renderCube(PoseStack pose, VertexConsumer consumer, float scale,
                                    int red, int green, int blue, int alpha, int overlay) {
         Matrix4f matrix = pose.last().pose();
@@ -195,13 +190,6 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
         }
     }
 
-
-    /**
-     * 转换进行中的自转角度。
-     *
-     * <p>首次访问时用 {@code gameTime * 基础速度} 对齐旧实现的相位，之后只按「实际过了多少 tick」
-     * 累加，速度变化（1 倍 ↔ 2 倍）因此不会造成角度跳变。</p>
-     */
     private float nextAngle(BlockEntity blockEntity, long gameTime, float partialTick, float speed) {
         SpinState state = this.spinStates.get(blockEntity);
         if (state == null) {
@@ -215,17 +203,11 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
         return state.angle + partialTick * speed * this.spinDirection;
     }
 
-    /**
-     * 转换状态直接读方块状态的 {@code active}（由原版自动同步给客户端），
-     * 而不是读方块实体里的进度数组 —— 通用机械那类机器也是这么驱动的。
-     * 只有裂罅工作台（赤毒转换台）有该属性，泰辛台的核心保持原样。
-     */
     private static boolean isConverting(BlockEntity blockEntity) {
         return blockEntity instanceof RivenWorkbenchBlockEntity
                 && blockEntity.getBlockState().getValue(RivenWorkbenchBlock.ACTIVE);
     }
 
-    /** 单个方块实体的自转累积状态。 */
     private static final class SpinState {
         private long tick;
         private float angle;
@@ -235,5 +217,4 @@ public class SpinningCoreRenderer<T extends BlockEntity> implements BlockEntityR
             this.angle = angle;
         }
     }
-
 }
