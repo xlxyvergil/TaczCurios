@@ -60,8 +60,8 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
      */
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    /** 深红粒子环：从方块中心向外扩散，颜色比核心更深。 */
-    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.42F, 0.04F, 0.12F), 0.5F);
+    /** 深红粒子环：沿基座螺旋上升收向核心，颜色比核心更深。 */
+    private static final DustParticleOptions RING = new DustParticleOptions(new org.joml.Vector3f(0.62F, 0.10F, 0.16F), 0.5F);
 
     /** 转换进行中从基座涌向核心的红色水流粒子：偏亮、颗粒略大，才看得出「水滴」的体积。 */
     private static final DustParticleOptions EMBER = new DustParticleOptions(new org.joml.Vector3f(1.0F, 0.22F, 0.18F), 0.9F);
@@ -116,17 +116,18 @@ public class RivenWorkbenchBlock extends Block implements EntityBlock {
         double centerX = pos.getX() + 0.5D;
         double centerZ = pos.getZ() + 0.5D;
 
-        // 转换中把环的刷新间隔减半，观感上「转得更急」。
-        if (time % (active ? 3L : 6L) == 0L) {
-            double phase = (time % 42L) / 42.0D;
-            double radius = 0.95D - phase * 0.75D;
-            double y = pos.getY() + 0.25D + phase * 0.85D;
-            for (int i = 0; i < 44; i++) {
-                double angle = Math.PI * 2.0D * i / 44.0D;
+        // 转换中把环的刷新间隔减半，观感上「转得更急」。环做螺旋上升收向核心。
+        if (time % (active ? 3L : 5L) == 0L) {
+            double phase = (time % 48L) / 48.0D;
+            double radius = 0.92D - phase * 0.74D;
+            double y = pos.getY() + 0.22D + phase * 0.92D;
+            double twist = phase * Math.PI * 1.5D;
+            for (int i = 0; i < 36; i++) {
+                double angle = Math.PI * 2.0D * i / 36.0D + twist;
                 double cos = Math.cos(angle);
                 double sin = Math.sin(angle);
                 level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
-                        -cos * 0.010D, 0.0D, -sin * 0.010D);
+                        -cos * 0.008D, 0.012D, -sin * 0.008D);
             }
         }
 

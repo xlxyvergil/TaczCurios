@@ -34,36 +34,41 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
     private static final int WIDTH = 176;
     private static final int HEIGHT = 190;
 
-    /** 面板与文本配色，常量值与商店 TeshinShopScreen 保持一致。 */
-    private static final int COLOR_PANEL = 0xF0181818;
-    private static final int COLOR_FRAME = 0xFF3A3A3A;
-    private static final int COLOR_LIST = 0xFF1A1A1A;
-    /** 词条行三态背景与每行底部 1px 分隔线，取自商店列表。 */
-    private static final int COLOR_ROW = 0xFF2A2A2A;
-    private static final int COLOR_ROW_HOVER = 0xFF343434;
-    private static final int COLOR_ROW_LOCKED = 0xFF2E4A78;
-    private static final int COLOR_ROW_LINE = 0xFF1A1A1A;
-    /** 扁平槽位框：暗底 + 单一亮灰 1px 边框。 */
-    private static final int COLOR_SLOT_BORDER = 0xFF4A4A4A;
-    private static final int COLOR_SLOT_CONTAINER_BG = 0xFF1E1E1E;
-    private static final int COLOR_SLOT_PLAYER_BG = 0xFF2A2A2A;
+    /** 面板与文本配色：赤毒（Kuva）深红主题，暖黑底 + 红色描边与强调。 */
+    private static final int COLOR_PANEL_TOP = 0xF0241619;
+    private static final int COLOR_PANEL_BOTTOM = 0xF0150C10;
+    private static final int COLOR_FRAME = 0xFF4A3238;
+    private static final int COLOR_ACCENT = 0xFFC8323C;
+    private static final int COLOR_ACCENT_BRIGHT = 0xFFE05560;
+    private static final int COLOR_LIST = 0xFF1A1014;
+    /** 词条行三态背景与每行底部 1px 分隔线。 */
+    private static final int COLOR_ROW = 0xFF2A1C20;
+    private static final int COLOR_ROW_HOVER = 0xFF3A262C;
+    private static final int COLOR_ROW_LOCKED = 0xFF5A2028;
+    private static final int COLOR_ROW_LINE = 0xFF1A1014;
+    /** 扁平槽位框：暗底 + 暖灰 1px 边框。 */
+    private static final int COLOR_SLOT_BORDER = 0xFF5A4248;
+    private static final int COLOR_SLOT_CONTAINER_BG = 0xFF241820;
+    private static final int COLOR_SLOT_PLAYER_BG = 0xFF2E2028;
     /** 主文字 / 次要文字 / 强调数值 / 警告数值。 */
     private static final int COLOR_TEXT = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_DIM = 0xFF9A9A9A;
+    private static final int COLOR_TEXT_DIM = 0xFFA89098;
     private static final int COLOR_ACCENT_VALUE = 0xFFFFC84A;
     private static final int COLOR_TEXT_WARN = 0xFFFF5555;
-    /** 按钮：可用（常态/悬停）与禁用两套 1px 边框 + 内缩填充，取自商店的扁平按钮。 */
-    private static final int COLOR_BUTTON = 0xFF2E2E2E;
-    private static final int COLOR_BUTTON_HOVER = 0xFF3A3A3A;
-    private static final int COLOR_BUTTON_BORDER = 0xFF8B8B8B;
-    private static final int COLOR_BUTTON_OFF = 0xFF1B1B1B;
-    private static final int COLOR_BUTTON_BORDER_OFF = 0xFF555555;
-    private static final int COLOR_BUTTON_TEXT_OFF = 0xFF8A8A8A;
+    /** 按钮：可用（常态/悬停）红色描边，禁用灰。 */
+    private static final int COLOR_BUTTON = 0xFF3A2028;
+    private static final int COLOR_BUTTON_HOVER = 0xFF4E2A32;
+    private static final int COLOR_BUTTON_BORDER = 0xFFC8323C;
+    private static final int COLOR_BUTTON_OFF = 0xFF20181C;
+    private static final int COLOR_BUTTON_BORDER_OFF = 0xFF55484C;
+    private static final int COLOR_BUTTON_TEXT_OFF = 0xFF8A7A80;
     /** 玩家背包区「物品栏」标签。 */
-    private static final int COLOR_LABEL = 0xFF9A9A9A;
-    /** 转换进度条：底槽 / 绿色填充（取自原赤毒汲取器）；单层扁平矩形，无内缩边框。 */
-    private static final int COLOR_BAR_TRACK = 0xFF3A3A3A;
-    private static final int COLOR_BAR_FILL = 0xFF55C855;
+    private static final int COLOR_LABEL = 0xFFA89098;
+    /** 转换进度条：暗红底槽 + 赤毒红渐变填充 + 亮色前沿。 */
+    private static final int COLOR_BAR_TRACK = 0xFF3A2228;
+    private static final int COLOR_BAR_FILL_TOP = 0xFFE05560;
+    private static final int COLOR_BAR_FILL_BOTTOM = 0xFFA02830;
+    private static final int COLOR_BAR_TIP = 0xFFFFB0A0;
 
     /** 界面内词条 / 按钮 / 标签文字统一 0.8 缩放；状态面板三组用 0.6。 */
     private static final float TEXT_SCALE = 0.8f;
@@ -175,45 +180,79 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         int y0 = this.topPos;
         int x1 = x0 + WIDTH;
         int y1 = y0 + HEIGHT;
-        // 底板 + 1px 外框
-        graphics.fill(x0, y0, x1, y1, COLOR_PANEL);
+        // 暖黑渐变底板 + 1px 外框
+        graphics.fillGradient(x0, y0, x1, y1, COLOR_PANEL_TOP, COLOR_PANEL_BOTTOM);
         graphics.fill(x0, y0, x1, y0 + 1, COLOR_FRAME);
         graphics.fill(x0, y1 - 1, x1, y1, COLOR_FRAME);
         graphics.fill(x0, y0 + 1, x0 + 1, y1 - 1, COLOR_FRAME);
         graphics.fill(x1 - 1, y0 + 1, x1, y1 - 1, COLOR_FRAME);
-        // 无标题带：面板自身从 y=0 起始，首行内容直接是 y=6 的 9 格转换材料。
-        // 左侧词条面板（带边框）：外框 7..103 / 30..78，内区 8..102 / 31..77；
-        // 每行的三态背景 + 底部 1px 分隔线只画在 11..99，横向与纵向都留出边距。
-        graphics.fill(x0 + ROW_PANEL_LEFT - 1, y0 + ROW_PANEL_TOP - 1,
-                x0 + ROW_PANEL_RIGHT + 1, y0 + ROW_PANEL_BOTTOM + 1, COLOR_FRAME);
-        graphics.fill(x0 + ROW_PANEL_LEFT, y0 + ROW_PANEL_TOP,
-                x0 + ROW_PANEL_RIGHT, y0 + ROW_PANEL_BOTTOM, COLOR_LIST);
-        // 右侧状态面板：与词条面板同边框/填充色，外框 107..168 / 30..78，内区 108..167 / 31..77。
-        graphics.fill(x0 + STATUS_PANEL_LEFT - 1, y0 + STATUS_PANEL_TOP - 1,
-                x0 + STATUS_PANEL_RIGHT + 1, y0 + STATUS_PANEL_BOTTOM + 1, COLOR_FRAME);
-        graphics.fill(x0 + STATUS_PANEL_LEFT, y0 + STATUS_PANEL_TOP,
-                x0 + STATUS_PANEL_RIGHT, y0 + STATUS_PANEL_BOTTOM, COLOR_LIST);
+        // 顶部一条赤毒强调线 + 四角 L 形饰角，点出 Kuva 主题
+        graphics.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, COLOR_ACCENT);
+        drawCornerAccents(graphics, x0, y0, x1, y1);
+        // 左侧词条面板（带边框）：外框 7..103 / 30..78，内区 8..102 / 31..77。
+        drawInsetPanel(graphics, x0 + ROW_PANEL_LEFT, y0 + ROW_PANEL_TOP,
+                x0 + ROW_PANEL_RIGHT, y0 + ROW_PANEL_BOTTOM);
+        // 右侧状态面板：与词条面板同边框/填充色。
+        drawInsetPanel(graphics, x0 + STATUS_PANEL_LEFT, y0 + STATUS_PANEL_TOP,
+                x0 + STATUS_PANEL_RIGHT, y0 + STATUS_PANEL_BOTTOM);
+        // 三组状态之间的两条暗分隔线（已循环 / 赤毒 / 消耗）
+        graphics.fill(x0 + STATUS_PANEL_LEFT + 3, y0 + 45, x0 + STATUS_PANEL_RIGHT - 3, y0 + 46, COLOR_FRAME);
+        graphics.fill(x0 + STATUS_PANEL_LEFT + 3, y0 + 60, x0 + STATUS_PANEL_RIGHT - 3, y0 + 61, COLOR_FRAME);
         RivenData data = this.menu.rivenData();
         if (data != null) {
             int[] order = data.displayOrder();
             for (int row = 0; row < order.length && row < MAX_ROWS; row++) {
                 int rowTop = y0 + ROW_TOP + row * ROW_HEIGHT;
-                // 末行按面板内区底边裁掉 1px，保证 11px 行高不越过内框。
                 int rowBottom = Math.min(rowTop + ROW_HEIGHT, y0 + ROW_PANEL_BOTTOM);
-                // 已锁定 > 悬停 > 普通，与商店列表的三态优先级一致。
-                int background = data.isLocked(order[row])
-                        ? COLOR_ROW_LOCKED
+                boolean locked = data.isLocked(order[row]);
+                int background = locked ? COLOR_ROW_LOCKED
                         : (row == this.hoveredRow ? COLOR_ROW_HOVER : COLOR_ROW);
                 graphics.fill(x0 + ROW_FILL_LEFT, rowTop, x0 + ROW_FILL_RIGHT, rowBottom - 1, background);
                 graphics.fill(x0 + ROW_FILL_LEFT, rowBottom - 1, x0 + ROW_FILL_RIGHT, rowBottom,
                         COLOR_ROW_LINE);
+                // 锁定行左缘一条亮红竖条 + 简易锁形标记，未锁定悬停行左缘淡条
+                if (locked) {
+                    graphics.fill(x0 + ROW_FILL_LEFT, rowTop, x0 + ROW_FILL_LEFT + 2, rowBottom - 1,
+                            COLOR_ACCENT_BRIGHT);
+                    drawLockGlyph(graphics, x0 + ROW_FILL_LEFT + 3, rowTop + 3, COLOR_ACCENT_BRIGHT);
+                } else if (row == this.hoveredRow) {
+                    graphics.fill(x0 + ROW_FILL_LEFT, rowTop, x0 + ROW_FILL_LEFT + 1, rowBottom - 1,
+                            COLOR_ACCENT);
+                }
             }
         }
-        // 单按钮：可用/不可用两套底色，悬停只对可用态提亮。
         drawButton(graphics, x0 + BUTTON_X, y0 + BUTTON_Y, this.buttonAvailable,
                 isOverButton(mouseX, mouseY));
         drawSlotFrames(graphics);
         drawProgressBars(graphics);
+    }
+
+    /** 内嵌面板：1px 外框 + 暗底 + 顶部一条强调细线。 */
+    private void drawInsetPanel(GuiGraphics graphics, int left, int top, int right, int bottom) {
+        graphics.fill(left - 1, top - 1, right + 1, bottom + 1, COLOR_FRAME);
+        graphics.fill(left, top, right, bottom, COLOR_LIST);
+        graphics.fill(left, top, right, top + 1, COLOR_ACCENT);
+    }
+
+    /** 面板四角的 L 形红色饰角（各 5px 臂长、1px 粗）。 */
+    private void drawCornerAccents(GuiGraphics graphics, int x0, int y0, int x1, int y1) {
+        int arm = 5;
+        int c = COLOR_ACCENT_BRIGHT;
+        graphics.fill(x0, y0, x0 + arm, y0 + 1, c);
+        graphics.fill(x0, y0, x0 + 1, y0 + arm, c);
+        graphics.fill(x1 - arm, y0, x1, y0 + 1, c);
+        graphics.fill(x1 - 1, y0, x1, y0 + arm, c);
+        graphics.fill(x0, y1 - 1, x0 + arm, y1, c);
+        graphics.fill(x0, y1 - arm, x0 + 1, y1, c);
+        graphics.fill(x1 - arm, y1 - 1, x1, y1, c);
+        graphics.fill(x1 - 1, y1 - arm, x1, y1, c);
+    }
+
+    /** 3×4 像素的简易锁形标记：上方开口锁环 + 下方实心锁体。 */
+    private void drawLockGlyph(GuiGraphics graphics, int x, int y, int color) {
+        graphics.fill(x, y, x + 1, y + 1, color);
+        graphics.fill(x + 2, y, x + 3, y + 1, color);
+        graphics.fill(x, y + 1, x + 3, y + 4, color);
     }
 
     private boolean isOverButton(double mouseX, double mouseY) {
@@ -223,19 +262,22 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
                 && y >= BUTTON_Y && y < BUTTON_Y + BUTTON_HEIGHT;
     }
 
-    /** 扁平 18×18 槽位框：16×16 暗底 + 1px 亮灰边框。 */
+    /** 扁平 18×18 槽位框：16×16 暗底 + 1px 暖灰边框；裂罅输入格用红色描边突出。 */
     private void drawSlotFrames(GuiGraphics graphics) {
         for (Slot slot : this.menu.slots) {
             boolean container = slot.index < RivenWorkbenchMenu.CONTAINER_SLOTS;
             int background = container ? COLOR_SLOT_CONTAINER_BG : COLOR_SLOT_PLAYER_BG;
+            int border = slot.index == RivenWorkbenchMenu.INPUT_SLOT ? COLOR_ACCENT : COLOR_SLOT_BORDER;
             int x = this.leftPos + slot.x;
             int y = this.topPos + slot.y;
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, COLOR_SLOT_BORDER);
+            graphics.fill(x - 1, y - 1, x + 17, y + 17, border);
             graphics.fill(x, y, x + 16, y + 16, background);
+            // 底缘一条更暗的内线，制造轻微内凹感
+            graphics.fill(x, y + 15, x + 16, y + 16, 0xFF140C10);
         }
     }
 
-    /** 9 条转换进度条：每条 16×4 单层矩形，绿色填充按进度从左往右覆盖同一矩形。 */
+    /** 9 条转换进度条：暗红底槽 + 赤毒红渐变填充 + 1px 亮色前沿。 */
     private void drawProgressBars(GuiGraphics graphics) {
         for (int i = 0; i < RivenWorkbenchBlockEntity.INPUT_COUNT; i++) {
             int x = this.leftPos + PROGRESS_X + i * PROGRESS_SPACING;
@@ -249,7 +291,9 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
             int done = Math.max(0, Math.min(this.menu.progress(i), total));
             int filled = (int) (PROGRESS_WIDTH * (double) done / total);
             if (filled > 0) {
-                graphics.fill(x, y, x + filled, bottom, COLOR_BAR_FILL);
+                graphics.fillGradient(x, y, x + filled, bottom, COLOR_BAR_FILL_TOP, COLOR_BAR_FILL_BOTTOM);
+                // 进度前沿一条亮色，读起来像能量在往前推
+                graphics.fill(x + filled - 1, y, x + filled, bottom, COLOR_BAR_TIP);
             }
         }
     }
@@ -273,12 +317,19 @@ public class RivenWorkbenchScreen extends AbstractContainerScreen<RivenWorkbench
         return row < data.affixes().size() && row < MAX_ROWS ? row : -1;
     }
 
-    /** 扁平按钮：1px 外框 + 内缩 1px 的填充，无 3D 斜面；禁用态边框与文字一并变暗。 */
+    /** 扁平按钮：1px 外框 + 内缩填充；可用态红描边，悬停提亮并在底缘加一条辉光线。 */
     private void drawButton(GuiGraphics graphics, int x, int y, boolean available, boolean hovered) {
         int border = available ? COLOR_BUTTON_BORDER : COLOR_BUTTON_BORDER_OFF;
         int fill = !available ? COLOR_BUTTON_OFF : (hovered ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
         graphics.fill(x, y, x + BUTTON_WIDTH, y + BUTTON_HEIGHT, border);
         graphics.fill(x + 1, y + 1, x + BUTTON_WIDTH - 1, y + BUTTON_HEIGHT - 1, fill);
+        if (available) {
+            // 顶缘高光 + 底缘辉光，悬停时更亮
+            graphics.fill(x + 1, y + 1, x + BUTTON_WIDTH - 1, y + 2,
+                    hovered ? COLOR_ACCENT_BRIGHT : COLOR_ACCENT);
+            graphics.fill(x + 1, y + BUTTON_HEIGHT - 2, x + BUTTON_WIDTH - 1, y + BUTTON_HEIGHT - 1,
+                    hovered ? COLOR_ACCENT_BRIGHT : 0xFF7A2028);
+        }
     }
 
     /** 按给定缩放绘制一段文字，(x, y) 是缩放后的屏幕左上角。 */
