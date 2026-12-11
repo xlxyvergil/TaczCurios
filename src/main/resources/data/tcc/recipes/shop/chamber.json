@@ -3,6 +3,5 @@
   "item": "tcc:chamber",
   "variant": "chamber",
   "currency": "minecraft:netherite_scrap",
-  "price": 48,
-  "order": 30
+  "price": 48
 }

@@ -23,6 +23,9 @@ import javax.annotation.Nullable;
  * 所以服务端结算与客户端界面读的是同一份数据，不存在「显示能买、点下去被拒」。
  * 商品与价格都不再硬编码在 Java 里，数据包作者可以自由增删。</p>
  *
+ * <p>目录顺序由 {@code ShopCatalogManager} 统一决定：<b>价格升序，同价按配方 id 字典序</b>，
+ * 所以数据包里不需要也不存在手写的排序号。</p>
+ *
  * <p>出货栈在 {@link #stack()} 里<b>现造</b>而不是加载时造好：变体定义（
  * {@code data/<ns>/curio_variants/*.json}）由 tcclib 的数据包重载器加载，
  * 与配方重载的先后顺序不保证；加载期提前造栈可能拿到空栈（紫黑格）。</p>
@@ -35,16 +38,14 @@ public class ShopEntryRecipe implements Recipe<Container> {
     private final String variantId;
     private final Item currency;
     private final int price;
-    private final int order;
 
     public ShopEntryRecipe(ResourceLocation id, Item item, @Nullable String variantId,
-                           Item currency, int price, int order) {
+                           Item currency, int price) {
         this.id = id;
         this.item = item;
         this.variantId = variantId;
         this.currency = currency;
         this.price = price;
-        this.order = order;
     }
 
     public Item item() {
@@ -62,11 +63,6 @@ public class ShopEntryRecipe implements Recipe<Container> {
 
     public int price() {
         return this.price;
-    }
-
-    /** 排序用：数值小的排前面，同值按配方 id 字典序（见 {@code ShopCatalogManager}）。 */
-    public int order() {
-        return this.order;
     }
 
     /**

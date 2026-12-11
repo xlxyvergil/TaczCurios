@@ -3,6 +3,5 @@
   "item": "tcc:sustained_fire",
   "variant": "sustained_fire",
   "currency": "minecraft:netherite_scrap",
-  "price": 2,
-  "order": 2
+  "price": 2
 }

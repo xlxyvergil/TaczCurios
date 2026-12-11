@@ -3,6 +3,5 @@
   "item": "tcc:lethal_crit",
   "variant": "lethal_crit",
   "currency": "minecraft:netherite_scrap",
-  "price": 6,
-  "order": 8
+  "price": 6
 }

@@ -3,6 +3,5 @@
   "item": "tcc:tactical_reload",
   "variant": "tactical_reload",
   "currency": "minecraft:netherite_scrap",
-  "price": 12,
-  "order": 23
+  "price": 12
 }

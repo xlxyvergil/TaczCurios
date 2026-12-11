@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nullable;
@@ -22,14 +23,36 @@ import java.util.function.Supplier;
  * {@code data/tcc/recipes/shop/*.json} 读取，并随原版配方同步到客户端，
  * 所以界面、服务端结算、JEI 三处读的是同一份数据。</p>
  *
- * <p>排序：{@code order} 升序，同号按配方 id 字典序。两端都按同一规则排，
- * 客户端列表下标与服务端查表保持一致；购买包本身仍按 <b>商品 id</b> 发送，
- * 不依赖下标，即使将来某个数据包只改了排序也不会买错货。</p>
+ * <p>排序：<b>价格升序，同价按道具 id（注册名的 path，即 modid 之后那段）字典序</b>，
+ * 再完全相同按配方 id 兜底。数据包里不需要也不存在手写的排序号。</p>
+ *
+ * <p>用 path 而不是完整注册名，是因为同 modid 的物品前缀一样，只比 path 才符合直觉；
+ * 跨 modid 混排时也只按道具名比较。</p>
+ *
+ * <p>购买包本身按 <b>商品 id</b> 发送，不依赖下标，所以即使两端排序有差异也不会买错货。</p>
  */
 public final class ShopCatalogManager {
 
-    private static final Comparator<ShopEntryRecipe> ORDER =
-            Comparator.comparingInt(ShopEntryRecipe::order).thenComparing(ShopEntryRecipe::getId);
+    /**
+     * 同价时按道具 id 的 path 排序；path 相同（理论上不会）再用配方 id 兜底，保证稳定。
+     */
+    private static final Comparator<ShopEntryRecipe> ORDER = (a, b) -> {
+        int byPrice = Integer.compare(a.price(), b.price());
+        if (byPrice != 0) {
+            return byPrice;
+        }
+        int byItemId = itemPath(a).compareTo(itemPath(b));
+        if (byItemId != 0) {
+            return byItemId;
+        }
+        return a.getId().compareTo(b.getId());
+    };
+
+    /** 道具 id 去掉 modid 后的部分（注册名的 path）。 */
+    private static String itemPath(ShopEntryRecipe recipe) {
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(recipe.item());
+        return key == null ? "" : key.getPath();
+    }
 
     /** 客户端配方表来源；服务端永远是 {@code null}。 */
     private static volatile Supplier<RecipeManager> clientSource = () -> null;
@@ -74,7 +97,7 @@ public final class ShopCatalogManager {
     }
 
     private static Entry toEntry(ShopEntryRecipe recipe) {
-        return new Entry(recipe.getId(), recipe.stack(), recipe.currency(), recipe.price(), recipe.order());
+        return new Entry(recipe.getId(), recipe.stack(), recipe.currency(), recipe.price());
     }
 
     @Nullable
@@ -94,9 +117,9 @@ public final class ShopCatalogManager {
     }
 
     /**
-     * 一条商品的只读视图：配方 id、出货栈、货币物品、单价与排序号。
+     * 一条商品的只读视图：配方 id、出货栈、货币物品与单价。
      * 调用方（购买页、JEI、服务端结算）只依赖这几个值。
      */
-    public record Entry(ResourceLocation id, ItemStack stack, Item currency, int price, int order) {
+    public record Entry(ResourceLocation id, ItemStack stack, Item currency, int price) {
     }
 }

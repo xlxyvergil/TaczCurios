@@ -3,6 +3,5 @@
   "item": "tcc:oppression_point",
   "variant": "oppression_point",
   "currency": "minecraft:netherite_scrap",
-  "price": 2,
-  "order": 3
+  "price": 2
 }

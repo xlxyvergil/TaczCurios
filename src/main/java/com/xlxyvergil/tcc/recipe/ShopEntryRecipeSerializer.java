@@ -19,10 +19,11 @@ import net.minecraftforge.registries.ForgeRegistries;
  *   "item": "tcc:prophecy_pact",          // 商品物品 id（必填）
  *   "variant": "prophecy_pact",           // 可选：变体 id（不带命名空间，按 tcc: 解析）
  *   "currency": "minecraft:netherite_scrap", // 货币物品 id（必填）
- *   "price": 2,                           // 单价（必填，正整数）
- *   "order": 0                            // 可选：目录排序号（默认 0，同号按配方 id 字典序）
+ *   "price": 2                            // 单价（必填，正整数）
  * }
  * }</pre>
+ *
+ * <p>没有排序号字段：目录顺序由价格与配方 id 决定（见 {@code ShopCatalogManager}）。</p>
  */
 public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryRecipe> {
 
@@ -35,8 +36,7 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         if (price <= 0) {
             throw new IllegalArgumentException("Shop entry " + id + " needs a positive price, was " + price);
         }
-        int order = GsonHelper.getAsInt(json, "order", 0);
-        return new ShopEntryRecipe(id, item, variant, currency, price, order);
+        return new ShopEntryRecipe(id, item, variant, currency, price);
     }
 
     @Override
@@ -45,11 +45,10 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         String variant = buf.readBoolean() ? buf.readUtf() : null;
         Item currency = ForgeRegistries.ITEMS.getValue(buf.readResourceLocation());
         int price = buf.readVarInt();
-        int order = buf.readVarInt();
         if (item == null || item == Items.AIR || currency == null || currency == Items.AIR) {
             throw new IllegalArgumentException("Shop entry " + id + " references an unregistered item");
         }
-        return new ShopEntryRecipe(id, item, variant, currency, price, order);
+        return new ShopEntryRecipe(id, item, variant, currency, price);
     }
 
     @Override
@@ -62,7 +61,6 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         }
         buf.writeResourceLocation(ForgeRegistries.ITEMS.getKey(recipe.currency()));
         buf.writeVarInt(recipe.price());
-        buf.writeVarInt(recipe.order());
     }
 
     /** 读一个物品 id；缺失或未注册时抛异常（数据包写错就应该在加载日志里显眼）。 */
