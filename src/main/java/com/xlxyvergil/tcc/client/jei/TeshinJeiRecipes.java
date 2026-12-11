@@ -1,12 +1,10 @@
 package com.xlxyvergil.tcc.client.jei;
 
 import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.datapack.ShopCatalogManager;
 import com.xlxyvergil.tcc.items.curios.riven.RivenType;
 import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
 import com.xlxyvergil.tcc.registries.TccItems;
-import com.xlxyvergil.tcc.shop.ShopCurrency;
-import com.xlxyvergil.tcc.shop.TccShopCatalog;
-import com.xlxyvergil.tcc.shop.TccShopEntry;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
 import com.xlxyvergil.tcclib.items.BaseCurioItem;
@@ -25,10 +23,9 @@ import java.util.List;
 /**
  * 泰辛工作台三个页签与裂罅揭示的 JEI 条目生成器（纯工具类；除每页行数缓存外无状态）。
  *
- * <p>这些列表都是**本地推导**出来的，不从 {@code RecipeManager} 取：
- * 商店购买读静态目录 {@link TccShopCatalog}，可出售 / 可强化按变体栈现算判定，
- * 裂罅揭示按 {@link RivenType#values()} 与变体定义拼出。
- * 因此它们不依赖数据包里的配方，任何一行服务端逻辑都不需要改。</p>
+ * <p>这些列表里，购买页读数据包商品表（{@link ShopCatalogManager}，客户端自己那份来自配方同步），
+ * 可出售 / 可强化按变体栈现算判定，裂罅揭示按 {@link RivenType#values()} 与变体定义拼出。
+ * 购买页随数据包变化，其余三页仍与服务端口径一致。</p>
  *
  * <p><b>为什么判定不走 {@link FusionUpgradeUtil#isDecomposable}：</b>
  * 那个方法的第一关是 {@code stack.is(curios:tcc_slot)}，而 JEI 是在**客户端**跑的：
@@ -179,33 +176,35 @@ public final class TeshinJeiRecipes {
     }
 
     /**
-     * 商店购买：37 条，顺序与 {@link TccShopCatalog#entries()} 完全一致（已按价格稳定排序）。
+     * 商店购买：数据包里的全部商品，顺序与购买页一致（{@link ShopCatalogManager#entries()}）。
      * 默认 JEI 配置下一页装得下，即 1 条配方；数据变多时自动切页。
      *
-     * <p>商品栈一律取 {@link TccShopEntry#stack()}（带变体 {@code tcc_variant}），绝不能 {@code new ItemStack(host)}：
+     * <p>商品栈一律取 {@link ShopCatalogManager.Entry#stack()}（带变体数据），绝不能 {@code new ItemStack(host)}：
      * 合并后的装饰品是「宿主 + 变体数据」，裸栈在 JEI 里是紫黑格，也搜不到。</p>
+     *
+     * <p>货币不再是全店统一的一个物品，所以逐条收集该商品的货币栈，只用于 tooltip 显示货币名。</p>
      */
     public static List<ShopPurchasePageRecipe> purchases() {
-        List<TccShopEntry> entries = TccShopCatalog.entries();
-        // 商品与单价平行收集，切页时按下标对齐，避免两列错位。
+        List<ShopCatalogManager.Entry> entries = ShopCatalogManager.entries();
+        // 商品、单价、货币平行收集，切页时按下标对齐，避免三列错位。
         List<ItemStack> results = new ArrayList<>(entries.size());
         List<Integer> costs = new ArrayList<>(entries.size());
-        // 货币物品可能来自配置/服务端同步，每次现取；数量 = 站点价格（多少个货币物品）。
-        Item currencyItem = ShopCurrency.item();
-        // 去重键：商品栈 + 单价。目录里 37 条互不重复，保留去重是为了目录将来增删时不出重复条目。
+        List<ItemStack> currencies = new ArrayList<>(entries.size());
+        // 去重键：商品栈 + 单价。目录互不重复，保留去重是为了数据包增删时不出重复条目。
         List<ItemStack> seenResults = new ArrayList<>();
         List<Integer> seenCounts = new ArrayList<>();
-        for (TccShopEntry entry : entries) {
+        for (ShopCatalogManager.Entry entry : entries) {
             ItemStack result = entry.stack();
             if (result.isEmpty()) {
                 // 变体定义缺失时 stack() 会退化成宿主本体，理论上不会为空；真为空就跳过这条。
                 continue;
             }
-            if (alreadySeen(seenResults, seenCounts, result, entry.cost())) {
+            if (alreadySeen(seenResults, seenCounts, result, entry.price())) {
                 continue;
             }
             results.add(result);
-            costs.add(entry.cost());
+            costs.add(entry.price());
+            currencies.add(new ItemStack(entry.currency()));
         }
         int pageSize = purchasePageSize();
         List<List<ItemStack>> pages = paginate(results, pageSize);
@@ -215,7 +214,7 @@ public final class TeshinJeiRecipes {
             // 最后一页可能不满，to 直接由该页实际长度算，避免越界。
             int to = from + pages.get(page).size();
             recipes.add(new ShopPurchasePageRecipe(pages.get(page), costs.subList(from, to),
-                    new ItemStack(currencyItem)));
+                    currencies.subList(from, to)));
         }
         return List.copyOf(recipes);
     }

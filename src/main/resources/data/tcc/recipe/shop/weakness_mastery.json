@@ -1,0 +1,8 @@
+{
+  "type": "tcc:shop_entry",
+  "item": "tcc:weakness_mastery",
+  "variant": "weakness_mastery",
+  "currency": "minecraft:netherite_scrap",
+  "price": 24,
+  "order": 24
+}

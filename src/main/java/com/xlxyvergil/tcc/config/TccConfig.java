@@ -241,8 +241,6 @@ public final class TccConfig {
     public static final ModConfigSpec.IntValue RIVEN_COST_CAP;
     public static final ModConfigSpec.IntValue RIVEN_MAX_LOCKS;
 
-    public static final ModConfigSpec.ConfigValue<String> TESHI_SHOP_CURRENCY_ITEM;
-
     public static final ModConfigSpec.DoubleValue SACRIFICE_STEEL_CRIT_CHANCE;
 
     public static final ModConfigSpec.DoubleValue GILDED_STEEL_SLASH_CRIT_CHANCE_BASE;
@@ -1183,16 +1181,7 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- teshin_shop
 
-        builder.comment("TeshiShop：泰辛工作台商店的货币物品。");
-        builder.push("teshin_shop");
-
-        TESHI_SHOP_CURRENCY_ITEM = builder
-                .comment("商店货币物品的注册名（默认: minecraft:netherite_scrap = 下界合金碎片）。",
-                        "改成别的物品后，商品价格数字不变，只是扣取的物品换成它；显示名同样取该物品自身的译名。",
-                        "写不存在或未注册的物品名时按默认的下界合金碎片处理。")
-                .define("currencyItem", "minecraft:netherite_scrap");
-
-        builder.pop();
+        builder.comment("TeshiShop 配置段已删除：货币与价格改由数据包 data/tcc/recipe/shop/*.json 决定。");
 
         // ---------------------------------------------------------- sacrifice_steel
 

@@ -25,7 +25,7 @@ import java.util.List;
  * <p><b>为什么单价不进槽位数字：</b>槽位上的数量属于商品本身（例如「3 个裂罅碎银」），
  * 拿它表示价格会直接和商品数量混淆；而且同一页里价格各不相同，画在别处也无法对应。</p>
  *
- * <p>商品走 {@link ShopPurchasePageRecipe#results()}，来自 {@code TccShopEntry#stack()}，
+ * <p>商品走 {@link ShopPurchasePageRecipe#results()}，来自数据包商品表的 {@code Entry#stack()}，
  * 带变体 {@code tcc_variant}；用 {@code new ItemStack(host)} 的话是紫黑格，玩家也搜不到。</p>
  */
 public class ShopPurchaseRecipeCategory implements IRecipeCategory<ShopPurchasePageRecipe> {
@@ -90,8 +90,8 @@ public class ShopPurchaseRecipeCategory implements IRecipeCategory<ShopPurchaseP
     public void setRecipe(IRecipeLayoutBuilder builder, ShopPurchasePageRecipe recipe, IFocusGroup focuses) {
         List<ItemStack> results = recipe.results();
         List<Integer> costs = recipe.costs();
-        // 货币栈只用来取货币名（不再单独占槽），整页共用一个，避免每个槽都造一份栈。
-        ItemStack currency = recipe.currency();
+        // 货币逐条给（数据包允许每条商品用不同货币），只用来取货币名，不单独占槽。
+        List<ItemStack> currencies = recipe.currencies();
         // 上限双保险：分页已按 purchasePageSize 切好，这里再夹一次。
         int limit = Math.min(results.size(), TeshinJeiRecipes.purchasePageSize());
         for (int i = 0; i < limit; i++) {
@@ -101,6 +101,7 @@ public class ShopPurchaseRecipeCategory implements IRecipeCategory<ShopPurchaseP
                 continue;
             }
             int cost = costs.get(i);
+            ItemStack currency = i < currencies.size() ? currencies.get(i) : ItemStack.EMPTY;
             // 商品必须是**输出槽**：JEI 的「用途 / 怎么获得」(R) 只认输出槽，
             // 放成输入槽的话玩家在商品上按 R 什么都不会出现（实测就是这个问题）。
             builder.addOutputSlot(slotX(i), slotY(i))
@@ -110,7 +111,7 @@ public class ShopPurchaseRecipeCategory implements IRecipeCategory<ShopPurchaseP
                     .addRichTooltipCallback((slotView, tooltip) -> {
                         MutableComponent line = Component.translatable(KEY_PRICE, cost);
                         if (!currency.isEmpty()) {
-                            // 货币名由物品自身语言键提供（配置可能换成别的物品），不写死译文。
+                            // 货币名由物品自身语言键提供（数据包可能换成别的物品），不写死译文。
                             line.append(" ").append(currency.getHoverName());
                         }
                         tooltip.add(line);

@@ -1,7 +1,6 @@
 package com.xlxyvergil.tcc.network;
 
 import com.xlxyvergil.tcc.Tcc;
-import com.xlxyvergil.tcc.shop.TccShopCatalog;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -15,8 +14,11 @@ import java.util.List;
 /**
  * 客户端 → 服务端：购买购物车里的商品。
  *
- * <p>只传「目录下标 + 数量」，价格与物品一律由服务端按 {@link TccShopCatalog} 重新查表，
- * 客户端改数字也买不到便宜货。</p>
+ * <p>只传「商品配方 id + 数量」：价格、货币、出货物品一律由服务端按
+ * {@code ShopCatalogManager}（数据包）重新查表，客户端改数字也买不到便宜货。</p>
+ *
+ * <p>不再传目录下标：数据包的排序规则可能随版本调整，按下标发等于把
+ * 客户端与服务端的两份列表强行绑定；按 id 发则天然对齐。</p>
  */
 public record ShopBuyC2SPacket(List<Line> lines) implements CustomPacketPayload {
 
@@ -36,26 +38,29 @@ public record ShopBuyC2SPacket(List<Line> lines) implements CustomPacketPayload 
                 }
             };
 
-    /**
-     * 单行数量上限：纯粹是玩法层面的夹紧（正常交易到不了这个数），
-     * 和包体积无关 —— 每行只有 index + count 两个 varint，37 行一共一百多字节。
-     */
+    /** 单行数量上限：玩法层面的夹紧（正常交易到不了这个数）。 */
     public static final int MAX_COUNT_PER_LINE = 9999;
+
+    /**
+     * 单包最多行数：只是结构校验。商品总数由数据包决定、两端可能不同步，
+     * 所以不能像以前那样拿目录长度当上限。
+     */
+    public static final int MAX_LINES = 64;
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 
-    public record Line(int index, int count) {
+    public record Line(ResourceLocation entryId, int count) {
 
         public void encode(RegistryFriendlyByteBuf buf) {
-            buf.writeVarInt(index);
-            buf.writeVarInt(count);
+            buf.writeResourceLocation(this.entryId);
+            buf.writeVarInt(this.count);
         }
 
         public static Line decode(RegistryFriendlyByteBuf buf) {
-            return new Line(buf.readVarInt(), buf.readVarInt());
+            return new Line(buf.readResourceLocation(), buf.readVarInt());
         }
     }
 
@@ -68,10 +73,8 @@ public record ShopBuyC2SPacket(List<Line> lines) implements CustomPacketPayload 
 
     public static ShopBuyC2SPacket decode(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
-        // 目录里一共只有 size() 件商品，行数不可能更多：按目录长度做结构校验，不设人为上限
-        if (size < 0 || size > TccShopCatalog.size()) {
-            throw new IllegalArgumentException(
-                    "shop buy packet has " + size + " lines, catalog has " + TccShopCatalog.size());
+        if (size < 0 || size > MAX_LINES) {
+            throw new IllegalArgumentException("shop buy packet has " + size + " lines, max is " + MAX_LINES);
         }
         List<Line> decoded = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {

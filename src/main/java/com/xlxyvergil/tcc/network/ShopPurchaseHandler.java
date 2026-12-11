@@ -1,27 +1,27 @@
 package com.xlxyvergil.tcc.network;
 
-import com.xlxyvergil.tcc.shop.ShopCurrency;
-import com.xlxyvergil.tcc.shop.TccShopCatalog;
-import com.xlxyvergil.tcc.shop.TccShopEntry;
+import com.xlxyvergil.tcc.datapack.ShopCatalogManager;
 import com.xlxyvergil.tcc.shop.TccShopMenu;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 /**
- * 服务端购买事务：校验 → 算总价 → 数货币 → 模拟背包容量 → 扣货币 → 发货。
+ * 服务端购买事务：校验 → 按货币分组算总价 → 数货币 → 模拟背包容量 → 扣货币 → 发货。
  *
  * <p>全程在同一 tick 内完成。扣货币一定发生在发货之前，且扣货币只会让背包更空，
  * 因此「模拟时放得下」在扣货之后依然成立；不会出现扣了货币却发不出货的情况。</p>
  *
- * <p>商品栈由 {@link TccShopEntry#stack(int)} 出（饰品走 {@code VariantStacks.of(host, variantId)}），
- * 数量按行叠加；饰品 {@code stacksTo(1)}，所以多件会各占一格，容量模拟已按此计算。</p>
+ * <p>价格与货币来自数据包（{@link ShopCatalogManager}），客户端只发「商品 id + 数量」。
+ * 同一个购物车里可以混用多种货币：先按货币分别校验余额，全部够才逐种扣款。</p>
  */
 public final class ShopPurchaseHandler {
 
@@ -32,49 +32,53 @@ public final class ShopPurchaseHandler {
         if (!(player.containerMenu instanceof TccShopMenu menu) || !menu.stillValid(player)) {
             return;
         }
-        if (lines == null || lines.isEmpty() || lines.size() > TccShopCatalog.size()) {
+        if (lines == null || lines.isEmpty() || lines.size() > ShopBuyC2SPacket.MAX_LINES) {
             return;
         }
 
-        // 同一下标合并；数量只要求为正且不超过单行上限
-        Map<Integer, Integer> merged = new TreeMap<>();
+        // 同一商品合并；数量只要求为正且不超过单行上限
+        Map<ResourceLocation, Integer> merged = new LinkedHashMap<>();
         for (ShopBuyC2SPacket.Line line : lines) {
-            int index = line.index();
             int count = line.count();
             if (count <= 0 || count > ShopBuyC2SPacket.MAX_COUNT_PER_LINE) {
                 return;
             }
-            if (index < 0 || index >= TccShopCatalog.size()) {
+            if (ShopCatalogManager.byId(line.entryId()) == null) {
                 return;
             }
-            long sum = (long) merged.getOrDefault(index, 0) + count;
+            long sum = (long) merged.getOrDefault(line.entryId(), 0) + count;
             if (sum > ShopBuyC2SPacket.MAX_COUNT_PER_LINE) {
                 return;
             }
-            merged.put(index, (int) sum);
+            merged.put(line.entryId(), (int) sum);
         }
         if (merged.isEmpty()) {
             return;
         }
 
-        long total = 0L;
-        for (Map.Entry<Integer, Integer> entry : merged.entrySet()) {
-            total += (long) TccShopCatalog.entries().get(entry.getKey()).cost() * entry.getValue();
-        }
-        if (total <= 0L || total > Integer.MAX_VALUE) {
-            return;
-        }
-        int totalCost = (int) total;
-
-        if (countCurrency(player) < totalCost) {
-            fail(player, Component.translatable("tcc.shop.not_enough", ShopCurrency.name(), totalCost));
-            return;
-        }
-
+        // 按货币分组算总价，同时造好出货栈
+        Map<Item, Long> totals = new LinkedHashMap<>();
         List<ItemStack> results = new ArrayList<>(merged.size());
-        for (Map.Entry<Integer, Integer> entry : merged.entrySet()) {
-            TccShopEntry shopEntry = TccShopCatalog.entries().get(entry.getKey());
-            results.add(shopEntry.stack(entry.getValue()));
+        for (Map.Entry<ResourceLocation, Integer> line : merged.entrySet()) {
+            ShopCatalogManager.Entry entry = ShopCatalogManager.byId(line.getKey());
+            if (entry == null) {
+                return;
+            }
+            totals.merge(entry.currency(), (long) entry.price() * line.getValue(), Long::sum);
+            results.add(entry.stack().copyWithCount(line.getValue()));
+        }
+
+        // 每种货币都要够：不够就整单拒绝，不扣任何东西
+        for (Map.Entry<Item, Long> total : totals.entrySet()) {
+            long amount = total.getValue();
+            if (amount <= 0L || amount > Integer.MAX_VALUE) {
+                return;
+            }
+            if (countCurrency(player, total.getKey()) < amount) {
+                fail(player, Component.translatable("tcc.shop.not_enough",
+                        new ItemStack(total.getKey()).getHoverName(), amount));
+                return;
+            }
         }
 
         if (!canFit(player, results)) {
@@ -82,7 +86,9 @@ public final class ShopPurchaseHandler {
             return;
         }
 
-        removeCurrency(player, totalCost);
+        for (Map.Entry<Item, Long> total : totals.entrySet()) {
+            removeCurrency(player, total.getKey(), (int) (long) total.getValue());
+        }
         Inventory inventory = player.getInventory();
         for (ItemStack stack : results) {
             inventory.add(stack);
@@ -90,33 +96,48 @@ public final class ShopPurchaseHandler {
         player.containerMenu.broadcastChanges();
         inventory.setChanged();
 
-        player.displayClientMessage(Component.translatable("tcc.shop.bought", totalCost, ShopCurrency.name()),
-                true);
+        player.displayClientMessage(Component.translatable("tcc.shop.bought",
+                describeTotals(totals)), true);
         NetworkHandler.sendShopResult(player);
+    }
+
+    /** 把「货币 → 总价」拼成一行可读文本：单货币时保持原来的「N 货币名」格式。 */
+    private static String describeTotals(Map<Item, Long> totals) {
+        StringBuilder builder = new StringBuilder();
+        for (Map.Entry<Item, Long> total : totals.entrySet()) {
+            if (builder.length() > 0) {
+                builder.append(" + ");
+            }
+            builder.append(total.getValue()).append(" ")
+                    .append(new ItemStack(total.getKey()).getHoverName().getString());
+        }
+        return builder.toString();
     }
 
     private static void fail(ServerPlayer player, Component message) {
         player.displayClientMessage(message, true);
     }
 
-    private static int countCurrency(ServerPlayer player) {
+    /** 玩家背包里某种货币的数量。 */
+    private static int countCurrency(ServerPlayer player, Item currency) {
         Inventory inventory = player.getInventory();
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (ShopCurrency.isCurrency(stack)) {
+            if (!stack.isEmpty() && stack.is(currency)) {
                 total += stack.getCount();
             }
         }
         return total;
     }
 
-    private static void removeCurrency(ServerPlayer player, int amount) {
+    /** 从背包里扣掉指定数量的某种货币（调用方已确认够）。 */
+    private static void removeCurrency(ServerPlayer player, Item currency, int amount) {
         Inventory inventory = player.getInventory();
         int remaining = amount;
         for (int i = 0; i < inventory.getContainerSize() && remaining > 0; i++) {
             ItemStack stack = inventory.getItem(i);
-            if (ShopCurrency.isCurrency(stack)) {
+            if (!stack.isEmpty() && stack.is(currency)) {
                 int take = Math.min(stack.getCount(), remaining);
                 stack.shrink(take);
                 remaining -= take;

@@ -2,6 +2,7 @@ package com.xlxyvergil.tcc.client;
 
 import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.datapack.KuvaConversionManager;
+import com.xlxyvergil.tcc.datapack.ShopCatalogManager;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +29,10 @@ public final class TccClientRecipeSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         // 只是登记一个 Supplier，配方表在真正查询时才去取，此时尚未进入世界也没关系。
-        event.enqueueWork(() -> KuvaConversionManager.registerClientSource(ClientRecipeSource::recipes));
+        event.enqueueWork(() -> {
+            KuvaConversionManager.registerClientSource(ClientRecipeSource::recipes);
+            // 商店商品表同样来自 RecipeManager，客户端自己读自己的那份（随原版配方同步）。
+            ShopCatalogManager.registerClientSource(ClientRecipeSource::recipes);
+        });
     }
 }

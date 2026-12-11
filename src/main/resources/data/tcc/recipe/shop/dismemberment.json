@@ -1,0 +1,8 @@
+{
+  "type": "tcc:shop_entry",
+  "item": "tcc:dismemberment",
+  "variant": "dismemberment",
+  "currency": "minecraft:netherite_scrap",
+  "price": 6,
+  "order": 12
+}
