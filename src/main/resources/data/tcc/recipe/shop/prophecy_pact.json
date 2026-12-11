@@ -3,6 +3,5 @@
   "item": "tcc:prophecy_pact",
   "variant": "prophecy_pact",
   "currency": "minecraft:netherite_scrap",
-  "price": 2,
-  "order": 0
+  "price": 2
 }

@@ -24,10 +24,11 @@ import java.util.Optional;
  *   "item": "tcc:prophecy_pact",          // 商品物品 id（必填）
  *   "variant": "prophecy_pact",           // 可选：变体 id（不带命名空间，按 tcc: 解析）
  *   "currency": "minecraft:netherite_scrap", // 货币物品 id（必填）
- *   "price": 2,                           // 单价（必填，正整数）
- *   "order": 0                            // 可选：目录排序号（默认 0，同号按配方 id 字典序）
+ *   "price": 2                            // 单价（必填，正整数）
  * }
  * }</pre>
+ *
+ * <p>没有排序号字段：目录顺序由价格与道具 id 决定（见 {@code ShopCatalogManager}）。</p>
  */
 public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryRecipe> {
 
@@ -35,8 +36,7 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(ShopEntryRecipe::item),
             Codec.STRING.optionalFieldOf("variant").forGetter(recipe -> Optional.ofNullable(recipe.variantId())),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("currency").forGetter(ShopEntryRecipe::currency),
-            Codec.INT.fieldOf("price").forGetter(ShopEntryRecipe::price),
-            Codec.INT.optionalFieldOf("order", 0).forGetter(ShopEntryRecipe::order)
+            Codec.INT.fieldOf("price").forGetter(ShopEntryRecipe::price)
     ).apply(instance, ShopEntryRecipeSerializer::create));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ShopEntryRecipe> STREAM_CODEC =
@@ -45,14 +45,13 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
                     ByteBufCodecs.STRING_UTF8, recipe -> recipe.variantId() == null ? "" : recipe.variantId(),
                     ByteBufCodecs.registry(Registries.ITEM), ShopEntryRecipe::currency,
                     ByteBufCodecs.VAR_INT, ShopEntryRecipe::price,
-                    ByteBufCodecs.VAR_INT, ShopEntryRecipe::order,
                     ShopEntryRecipeSerializer::createFromStream);
 
     /**
      * 数据包读完后统一校验：物品与货币不能是空气、单价必须为正。
      * 写错的数据包应该在加载日志里显眼，而不是静默出一个买不到的商品。
      */
-    private static ShopEntryRecipe create(Item item, Optional<String> variant, Item currency, int price, int order) {
+    private static ShopEntryRecipe create(Item item, Optional<String> variant, Item currency, int price) {
         if (item == Items.AIR) {
             throw new IllegalArgumentException("Shop entry needs a non-air item");
         }
@@ -62,12 +61,12 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         if (price <= 0) {
             throw new IllegalArgumentException("Shop entry needs a positive price, was " + price);
         }
-        return new ShopEntryRecipe(item, variant.orElse(null), currency, price, order);
+        return new ShopEntryRecipe(item, variant.orElse(null), currency, price);
     }
 
     /** 网络端的空字符串表示「无变体」。 */
-    private static ShopEntryRecipe createFromStream(Item item, String variant, Item currency, int price, int order) {
-        return create(item, variant.isEmpty() ? Optional.empty() : Optional.of(variant), currency, price, order);
+    private static ShopEntryRecipe createFromStream(Item item, String variant, Item currency, int price) {
+        return create(item, variant.isEmpty() ? Optional.empty() : Optional.of(variant), currency, price);
     }
 
     @Override

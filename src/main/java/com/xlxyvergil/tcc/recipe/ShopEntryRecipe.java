@@ -27,6 +27,13 @@ import javax.annotation.Nullable;
  * {@code data/<ns>/curio_variants/*.json}）由 tcclib 的数据包重载器加载，
  * 与配方重载的先后顺序不保证；加载期提前造栈可能拿到空栈（紫黑格）。</p>
  *
+ * <p>目录顺序由 {@code ShopCatalogManager} 统一决定：<b>价格升序，同价按道具 id
+ * （注册名的 path，即 modid 之后那段）字典序</b>，所以数据包里不需要也不存在手写的排序号。</p>
+ *
+ * <p>出货栈在 {@link #stack()} 里<b>现造</b>而不是加载时造好：变体定义（
+ * {@code data/<ns>/curio_variants/*.json}）由 tcclib 的数据包重载器加载，
+ * 与配方重载的先后顺序不保证；加载期提前造栈可能拿到空栈（紫黑格）。</p>
+ *
  * <p>1.21.1 的配方不再自带 id（由 {@code RecipeHolder} 提供），商品 id 从 holder 取。</p>
  */
 public class ShopEntryRecipe implements Recipe<SingleRecipeInput> {
@@ -36,14 +43,12 @@ public class ShopEntryRecipe implements Recipe<SingleRecipeInput> {
     private final String variantId;
     private final Item currency;
     private final int price;
-    private final int order;
 
-    public ShopEntryRecipe(Item item, @Nullable String variantId, Item currency, int price, int order) {
+    public ShopEntryRecipe(Item item, @Nullable String variantId, Item currency, int price) {
         this.item = item;
         this.variantId = variantId;
         this.currency = currency;
         this.price = price;
-        this.order = order;
     }
 
     public Item item() {
@@ -61,11 +66,6 @@ public class ShopEntryRecipe implements Recipe<SingleRecipeInput> {
 
     public int price() {
         return this.price;
-    }
-
-    /** 排序用：数值小的排前面，同值按配方 id 字典序（见 {@code ShopCatalogManager}）。 */
-    public int order() {
-        return this.order;
     }
 
     /**

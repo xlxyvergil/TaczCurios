@@ -3,6 +3,5 @@
   "item": "tcc:limit_speed",
   "variant": "limit_speed",
   "currency": "minecraft:netherite_scrap",
-  "price": 12,
-  "order": 21
+  "price": 12
 }
