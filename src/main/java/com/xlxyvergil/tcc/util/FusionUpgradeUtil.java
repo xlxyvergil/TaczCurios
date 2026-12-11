@@ -184,7 +184,7 @@ public class FusionUpgradeUtil {
     }
 
     /**
-     * 分解产出 CoreFusion 数量：COMMON 为 (10/3)×等级+5，UNCOMMON 为 7.5×等级+10，RARE 为 12.5×等级+15，EPIC 为 (1+等级)×20。
+     * 分解产出内融核心数量：COMMON 为 (10/3)×等级+5，UNCOMMON 为 7.5×等级+10，RARE 为 12.5×等级+15，EPIC 为 (1+等级)×20。
      */
     public static int getDecompositionOutput(@Nullable Rarity rarity, int level) {
         if (rarity == null) return 0;

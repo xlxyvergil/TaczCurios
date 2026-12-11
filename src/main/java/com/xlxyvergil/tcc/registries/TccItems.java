@@ -4,7 +4,6 @@ import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.items.curios.riven.RivenItem;
 import com.xlxyvergil.tcc.items.curios.tcc.*;
-import com.xlxyvergil.tcc.items.materials.CoreFusion;
 import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
 import com.xlxyvergil.tcc.items.materials.RiftSilver;
 import com.xlxyvergil.tcc.items.materials.UnidentifiedRivenItem;
@@ -112,9 +111,7 @@ public final class TccItems {
 
     // ---------------------------------------------------------- D-11：材料 / 裂罅（不进 ORDERED）
 
-    /** 内融核心（融合容器的燃料）。 */
-    public static final RegistryObject<Item> CORE_FUSION = registerRaw("core_fusion", () -> new CoreFusion(new Item.Properties()));
-    /** 融合容器。 */
+    /** 融合容器（只存内融核心数值，不再是物品交互道具）。 */
     public static final RegistryObject<Item> FUSION_VESSEL = registerRaw("fusion_vessel",
             () -> new FusionVesselItem(new Item.Properties().stacksTo(64)));
     /** 裂罅碎银（右键从战利品表里抽一件饰品）。 */

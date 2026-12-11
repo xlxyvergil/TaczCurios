@@ -9,13 +9,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 泰辛商店的商品总表：37 条，价格与条目顺序完全照旧工程 {@code TccShopCatalog}
+ * 泰辛商店的商品总表：36 条，价格与条目顺序完全照旧工程 {@code TccShopCatalog}
  * （原村民交易表 2 / 6 / 12 / 24 / 48 / 64），不允许改价。
  *
- * <p>与旧工程的唯一差别在「物品怎么表示」：旧工程每件商品是一个独立的 {@link Item}，
+ * <p>与旧工程的差别在「物品怎么表示」：旧工程每件商品是一个独立的 {@link Item}，
  * 合并成 57 宿主后改成「宿主 + 变体 id」—— 变体 id 就是旧物品 id 的小写形式，
  * 对应 {@code data/tcc/curio_variants/<变体 id>.json}（该 json 的 {@code series} 即宿主 id）。
- * 内融核心与裂罅碎银是材料，没有变体，用 {@link TccShopEntry#material}。</p>
+ * 裂罅碎银是材料，没有变体，用 {@link TccShopEntry#material}。</p>
+ *
+ * <p>内融核心不再是物品（只是工作台池里的一个数值），所以商品表里没有它。</p>
  */
 public final class TccShopCatalog {
 
@@ -25,9 +27,8 @@ public final class TccShopCatalog {
     }
 
     private static List<TccShopEntry> buildEntries() {
-        List<TccShopEntry> entries = new ArrayList<>(37);
+        List<TccShopEntry> entries = new ArrayList<>(36);
         // 与原交易表 tier1 完全同序
-        entries.add(TccShopEntry.material(TccItems.CORE_FUSION.get(), 2));
         entries.add(TccShopEntry.curio(TccItems.PROPHECY_PACT.get(), "prophecy_pact", 2));
         entries.add(TccShopEntry.curio(TccItems.BURST_RELOAD.get(), "burst_reload", 2));
         entries.add(TccShopEntry.curio(TccItems.SUSTAINED_FIRE.get(), "sustained_fire", 2));
