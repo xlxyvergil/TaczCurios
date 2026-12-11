@@ -13,6 +13,32 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.21.1`），发布流程用它校验平台。
 
+## v1.6.4-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。与 1.20.1 v1.6.4 同步。
+
+#### 变更
+
+- **内融核心改为纯数值**：删除物品 `tcc:core_fusion`，内融核心只作为数值存在（工作台池、融合容器内已存数量）。出售饰品获得的核心数、升级消耗、容器容量都照旧；旧存档背包中的核心物品会消失（原版对缺失物品的处理），数值本身不受影响。
+- **融合容器改为纯数值存取**：不再接受右击存入/取出核心，也没有自动吸收模式。存入改走「强化」页从工作台池灌入，取出改走「出售」页卖容器回池。容器合成配方移除，容器只通过战利品获得（下界要塞 / 堡垒遗迹、末地城）。
+- **商店购买页改为数据包驱动**：商品、货币、价格全部由 `data/<ns>/recipe/shop/*.json`（`type: tcc:shop_entry`）决定，默认仍是原来的 36 件商品。每条商品可各自指定 `currency` 与 `price`（不再有全局配置项 `teshin_shop.currencyItem`）；排序为「价格升序 → 同价按道具 id（modid 之后那段）」；购买请求按商品配方 id 发送，客户端与服务端读同一份数据。
+- **界面调整**：购买页与购买预览的单价列前增加货币图标，直接看出这一行付什么；移除底部「需要支付」文本。
+- 出售（饰品换内融核心）与强化页逻辑保持不变。
+
+### English
+
+Supported version: NeoForge 1.21.1. Synced with 1.20.1 v1.6.4.
+
+#### Changed
+
+- **Core Fusion is now a plain number**: item `tcc:core_fusion` removed; Core Fusion exists only as a value (workbench pool, stored amount in the Fusion Vessel). Sell values, upgrade costs and vessel capacity stay the same. Core item stacks in old saves disappear (vanilla handling of removed items); the numeric value is unaffected.
+- **Fusion Vessel now only stores/withdraws a number**: no more right-click deposit/extract and no auto-absorb mode. Deposit via the "Upgrade" tab (fill from the workbench pool); withdraw by selling the vessel on the "Sell" tab. The vessel crafting recipe is removed; vessels are loot-only (nether fortress / bastion, end city).
+- **Shop "Buy" page is datapack-driven**: items, currencies and prices all come from `data/<ns>/recipe/shop/*.json` (`type: tcc:shop_entry`), defaulting to the original 36 entries. Each entry carries its own `currency` and `price` (global `teshin_shop.currencyItem` config removed); ordering is price ascending, ties by item id (the part after the modid); purchases are sent by recipe id and the client reads the same data as the server.
+- **UI**: the unit-price column on both the shop list and the purchase preview now shows the currency icon; the bottom "Need to pay" text is removed.
+- Selling (curios to Core Fusion) and the upgrade logic are unchanged.
+
 ## v1.6.3-1.21.1
 
 ### 中文
