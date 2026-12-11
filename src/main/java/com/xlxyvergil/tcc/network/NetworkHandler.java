@@ -1,14 +1,12 @@
 package com.xlxyvergil.tcc.network;
 
 import com.xlxyvergil.tcc.Tcc;
-import com.xlxyvergil.tcc.shop.ShopCurrency;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,12 +25,14 @@ public final class NetworkHandler {
 
     /**
      * 协议版本：新增/改动包的字段后必须 +1（与 xlvergilbaubles 的 {@code XlvbNet.PROTOCOL} 同一套写法）。
-     * 1 → 2：新增 {@link SyncShopCurrencyS2CPacket}。
+     * 1 → 2：新增商店货币同步包（6 版已删除）。
      * 2 → 3：新增 {@link ShopSellC2SPacket}。
      * 3 → 4：新增 {@link ShopSaleListS2CPacket}，出售区改为动态列表（不再有定长容器与「已满」）。
      * 4 → 5：新增 {@link ShopUpgradeC2SPacket}（强化页的升级 / 取出）。
+     * 5 → 6：删除商店货币同步包（货币改由数据包的每条商品决定）；
+     *        购买包改为按商品配方 id 发送。
      */
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
 
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Tcc.MODID, "main"),
@@ -63,11 +63,6 @@ public final class NetworkHandler {
                 ShopResultS2CPacket::decode,
                 ShopResultS2CPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(packetId++, SyncShopCurrencyS2CPacket.class,
-                SyncShopCurrencyS2CPacket::encode,
-                SyncShopCurrencyS2CPacket::decode,
-                SyncShopCurrencyS2CPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(packetId++, ShopSellC2SPacket.class,
                 ShopSellC2SPacket::encode,
                 ShopSellC2SPacket::decode,
@@ -86,7 +81,7 @@ public final class NetworkHandler {
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
-    /** 客户端下单：把购物车里的「目录下标 + 数量」发给服务端（只应在客户端调用）。 */
+    /** 客户端下单：把购物车里的「商品配方 id + 数量」发给服务端（只应在客户端调用）。 */
     public static void sendShopBuy(List<ShopBuyC2SPacket.Line> lines) {
         CHANNEL.sendToServer(new ShopBuyC2SPacket(List.copyOf(lines)));
     }
@@ -114,18 +109,6 @@ public final class NetworkHandler {
      */
     public static void sendSaleList(ServerPlayer player, List<ItemStack> items) {
         CHANNEL.sendTo(new ShopSaleListS2CPacket(List.copyOf(items)), player.connection.connection,
-                NetworkDirection.PLAY_TO_CLIENT);
-    }
-
-    /**
-     * 服务端把当前生效的商店货币物品发给玩家（打开泰辛商店菜单时调用一次）。
-     *
-     * <p>取的是本端配置解析后的结果（{@link ShopCurrency#item()} 自带兜底，永远不会是 null）；
-     * 若连注册名都取不到，就发 null，客户端据此清除覆盖、回落到自己的本地配置。</p>
-     */
-    public static void sendShopCurrency(ServerPlayer player) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(ShopCurrency.item());
-        CHANNEL.sendTo(new SyncShopCurrencyS2CPacket(id), player.connection.connection,
                 NetworkDirection.PLAY_TO_CLIENT);
     }
 }

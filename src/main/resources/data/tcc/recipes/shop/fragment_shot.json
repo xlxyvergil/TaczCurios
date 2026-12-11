@@ -1,0 +1,8 @@
+{
+  "type": "tcc:shop_entry",
+  "item": "tcc:fragment_shot",
+  "variant": "fragment_shot",
+  "currency": "minecraft:netherite_scrap",
+  "price": 6,
+  "order": 13
+}

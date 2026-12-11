@@ -241,8 +241,6 @@ public final class TccConfig {
     public static final ForgeConfigSpec.IntValue RIVEN_COST_CAP;
     public static final ForgeConfigSpec.IntValue RIVEN_MAX_LOCKS;
 
-    public static final ForgeConfigSpec.ConfigValue<String> TESHI_SHOP_CURRENCY_ITEM;
-
     public static final ForgeConfigSpec.DoubleValue SACRIFICE_STEEL_CRIT_CHANCE;
 
     public static final ForgeConfigSpec.DoubleValue GILDED_STEEL_SLASH_CRIT_CHANCE_BASE;
@@ -1178,19 +1176,6 @@ public final class TccConfig {
         RIVEN_MAX_LOCKS = builder
                 .comment("最多可同时锁定的词条数，读取时钳制到 1~3（默认: 3）")
                 .defineInRange("rivenMaxLocks", 3, 1, 99);
-
-        builder.pop();
-
-        // ---------------------------------------------------------- teshin_shop
-
-        builder.comment("TeshiShop：泰辛工作台商店的货币物品。");
-        builder.push("teshin_shop");
-
-        TESHI_SHOP_CURRENCY_ITEM = builder
-                .comment("商店货币物品的注册名（默认: minecraft:netherite_scrap = 下界合金碎片）。",
-                        "改成别的物品后，商品价格数字不变，只是扣取的物品换成它；显示名同样取该物品自身的译名。",
-                        "写不存在或未注册的物品名时按默认的下界合金碎片处理。")
-                .define("currencyItem", "minecraft:netherite_scrap");
 
         builder.pop();
 

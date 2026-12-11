@@ -4,6 +4,8 @@ import com.xlxyvergil.tcc.recipe.FusionVesselCombineRecipe;
 import com.xlxyvergil.tcc.recipe.FusionVesselCombineRecipeSerializer;
 import com.xlxyvergil.tcc.recipe.KuvaConversionRecipe;
 import com.xlxyvergil.tcc.recipe.KuvaConversionRecipeSerializer;
+import com.xlxyvergil.tcc.recipe.ShopEntryRecipe;
+import com.xlxyvergil.tcc.recipe.ShopEntryRecipeSerializer;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -28,6 +30,10 @@ public final class TccRecipeSerializers {
 
     public static final RegistryObject<RecipeSerializer<KuvaConversionRecipe>> KUVA_CONVERSION =
             register("kuva_conversion", KuvaConversionRecipeSerializer::new);
+
+    /** 泰辛商店商品条目：{@code data/tcc/recipes/shop/*.json}。 */
+    public static final RegistryObject<RecipeSerializer<ShopEntryRecipe>> SHOP_ENTRY =
+            register("shop_entry", ShopEntryRecipeSerializer::new);
 
     private static <T extends Recipe<?>> RegistryObject<RecipeSerializer<T>> register(
             String id, java.util.function.Supplier<RecipeSerializer<T>> supplier) {

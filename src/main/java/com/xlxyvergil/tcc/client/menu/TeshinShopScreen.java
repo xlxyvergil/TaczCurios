@@ -1,14 +1,12 @@
 package com.xlxyvergil.tcc.client.menu;
 
+import com.xlxyvergil.tcc.datapack.ShopCatalogManager;
 import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
 import com.xlxyvergil.tcc.network.NetworkHandler;
 import com.xlxyvergil.tcc.network.ShopBuyC2SPacket;
 import com.xlxyvergil.tcc.network.ShopSellC2SPacket;
 import com.xlxyvergil.tcc.network.ShopUpgradeC2SPacket;
 import com.xlxyvergil.tcc.registries.TccItems;
-import com.xlxyvergil.tcc.shop.ShopCurrency;
-import com.xlxyvergil.tcc.shop.TccShopCatalog;
-import com.xlxyvergil.tcc.shop.TccShopEntry;
 import com.xlxyvergil.tcc.shop.TccShopMenu;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
@@ -29,6 +27,7 @@ import org.joml.Matrix4f;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import com.lowdragmc.lowdraglib.gui.texture.ColorRectAndBorderTexture;
@@ -200,7 +199,12 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int UPGRADE_MODE_VESSEL = 2;
 
     private final Map<Integer, Integer> cart = new LinkedHashMap<>();
-    /** 每行记住的数量（与是否勾选无关），只有重新打开界面时才回到 1。 */
+
+    /**
+     * 本帧的商品表快照：来自数据包（{@link ShopCatalogManager}），在 {@code refreshFilter()} 时重建一次。
+     * 购物车存的是这张表的下标，购买时再按下标换成商品配方 id 发给服务端。
+     */
+    private List<ShopCatalogManager.Entry> catalog = List.of();    /** 每行记住的数量（与是否勾选无关），只有重新打开界面时才回到 1。 */
     private final Map<Integer, Integer> quantities = new LinkedHashMap<>();
     private final List<Integer> filtered = new ArrayList<>();
     private int scroll;
@@ -399,6 +403,8 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
     @Override
     protected void init() {
+        // 数据包商品表先建好，layout() 要按它的条数算行数上限
+        this.catalog = ShopCatalogManager.entries();
         this.layout();
         super.init();
         this.createWidgets();
@@ -494,7 +500,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         // 列表 + 购物车一共能用的高度（底部还要给货币 / 需要支付那条留位置）
         int bodyH = Math.max(MIN_BODY_H, panelH - this.listY - GAP - CART_FOOTER_H - PAD);
 
-        int maxRows = Math.max(1, TccShopCatalog.size());
+        int maxRows = Math.max(1, this.catalog.size());
         // 购物车至少保证能看见两条明细，否则表头加一行字就没什么可看的了
         int cartMin = CART_TITLE_H + CART_HEADER_H + 2 * MIN_CART_ROW_H;
         // 列表与购物车<b>对半分</b>可用高度：原来购物车封顶 6 行、只占三分之一，
@@ -750,7 +756,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             this.hoveredSellRow = -1;
         }
         if (this.buyButton != null) {
-            this.buyButton.active = !this.cart.isEmpty() && this.currencyCount() >= this.totalCost();
+            this.buyButton.active = !this.cart.isEmpty() && this.canAfford(this.cartCosts());
         }
         // 强化页：栏位内容可能被服务端改（升级成功只改 NBT），每帧比对一次快照再定控件
         if (this.tab == TccShopMenu.TAB_UPGRADE) {
@@ -933,23 +939,30 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     }
 
     /**
-     * 面板底部条：左下角是货币图标与持有量，右下角是这单需要支付的总价。
-     * 没有独立底色，直接露出面板本身的颜色。
+     * 面板底部条：右侧是这单需要支付的总价，按货币分组显示。
+     *
+     * <p>不再显示玩家「已有多少货币」：商店的币种与价格完全由数据包决定，每种商品可以各用
+     * 一种货币，统一显示余额反而误导。余额判断仍在客户端做（{@link #canAfford}），
+     * 只用来置灰按钮，不把数字摆出来。</p>
      */
     private void renderFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
         guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ACCENT_GOLD);
 
-        int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
-        guiGraphics.renderItem(new ItemStack(ShopCurrency.item()), this.leftPos + 8, iconY);
-        guiGraphics.drawString(this.font, Integer.toString(this.currencyCount()), this.leftPos + 28,
-                iconY + 4, COLOR_TEXT, false);
-
-        int totalCost = this.totalCost();
-        Component pay = Component.translatable("tcc.shop.pay", totalCost, ShopCurrency.name());
-        boolean enough = this.currencyCount() >= totalCost;
+        int textY = bandTop + (CART_FOOTER_H - 8) / 2;
+        Map<Item, Long> costs = this.cartCosts();
+        Component pay;
+        int color;
+        if (costs.isEmpty()) {
+            pay = Component.translatable("tcc.shop.pay.none");
+            color = COLOR_TEXT_DIM;
+        } else {
+            boolean enough = this.canAfford(costs);
+            pay = this.paymentComponent(costs);
+            color = enough ? COLOR_PRICE : COLOR_BAD;
+        }
         guiGraphics.drawString(this.font, pay, this.leftPos + this.panelW - 8 - this.font.width(pay),
-                iconY + 4, enough ? COLOR_PRICE : COLOR_BAD, false);
+                textY, color, false);
     }
 
     // ── 出售页 ──
@@ -1607,7 +1620,10 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
                 break;
             }
             int index = this.filtered.get(row);
-            TccShopEntry entry = TccShopCatalog.entries().get(index);
+            ShopCatalogManager.Entry entry = this.entryAt(index);
+            if (entry == null) {
+                continue;
+            }
             int rowY = y0 + i * this.rowH;
             boolean selected = this.cart.containsKey(index);
             int background = selected ? COLOR_ROW_SELECTED
@@ -1626,12 +1642,12 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             this.renderStepper(guiGraphics, x0, rowY, count, selected);
 
             // 单价列：这个商品本身的单价，与数量无关
-            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.cost())),
+            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.price())),
                     x0 + this.unitCenterX(), rowY + (this.rowH - 8) / 2,
                     selected ? COLOR_PRICE : COLOR_TEXT_DIM, true);
 
             // 总计列：当前数量 × 单价（数量是记住的，勾选与否都不变）
-            String subtotal = Integer.toString(count * entry.cost());
+            String subtotal = Integer.toString(count * entry.price());
             this.drawCentered(guiGraphics, Component.literal(subtotal), x0 + this.totalCenterX(),
                     rowY + (this.rowH - 8) / 2, selected ? COLOR_PRICE : COLOR_TEXT_DIM, true);
         }
@@ -1859,21 +1875,24 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
 
         for (int i = 0; i < this.cartVisible && this.cartScroll + i < lines.size(); i++) {
             Map.Entry<Integer, Integer> line = lines.get(this.cartScroll + i);
-            TccShopEntry entry = TccShopCatalog.entries().get(line.getKey());
+            ShopCatalogManager.Entry entry = this.entryAt(line.getKey());
+            if (entry == null) {
+                continue;
+            }
             int y = rowsTop + i * this.cartRowH;
             // 每条明细自己一块行底色，行与行之间留 1px 露出面板底色；
             // 行宽与商品列表的行完全一致（同一个 x0、同一个 rowW）
             guiGraphics.fill(x0, y, x0 + this.cartW, y + this.cartRowH - 1, COLOR_ROW);
             guiGraphics.fill(x0, y + this.cartRowH - 1, x0 + this.cartW, y + this.cartRowH, COLOR_ROW_LINE);
 
-            int subtotal = entry.cost() * line.getValue();
+            int subtotal = entry.price() * line.getValue();
             int iconY = y + (this.cartRowH - 16) / 2;
             int textY = y + (this.cartRowH - 8) / 2;
             guiGraphics.renderItem(entry.stack(), x0 + nameLeft - 20, iconY);
             guiGraphics.drawString(this.font,
                     this.trim(entry.stack().getHoverName().getString(), nameW), x0 + nameLeft, textY,
                     COLOR_TEXT, false);
-            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.cost())),
+            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.price())),
                     x0 + unitCenter, textY, COLOR_TEXT, true);
             this.drawCentered(guiGraphics, Component.literal(Integer.toString(line.getValue())),
                     x0 + qtyCenter, textY, COLOR_TEXT, true);
@@ -1967,7 +1986,10 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         if (rx < 0.0D || rx >= this.nameX() + this.nameColW()) {
             return;
         }
-        TccShopEntry entry = TccShopCatalog.entries().get(this.filtered.get(this.hoveredRow));
+        ShopCatalogManager.Entry entry = this.entryAt(this.filtered.get(this.hoveredRow));
+        if (entry == null) {
+            return;
+        }
         // 用原版容器界面同一条取 tooltip 的路径（会触发 Forge 的物品 tooltip 事件，
         // 饰品栏位/等级/效果这些由前置模组补的行才会有）
         guiGraphics.flush();
@@ -2272,8 +2294,15 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             return;
         }
         List<ShopBuyC2SPacket.Line> lines = new ArrayList<>(this.cart.size());
-        for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
-            lines.add(new ShopBuyC2SPacket.Line(entry.getKey(), entry.getValue()));
+        for (Map.Entry<Integer, Integer> line : this.cart.entrySet()) {
+            ShopCatalogManager.Entry entry = this.entryAt(line.getKey());
+            if (entry == null) {
+                continue;
+            }
+            lines.add(new ShopBuyC2SPacket.Line(entry.id(), line.getValue()));
+        }
+        if (lines.isEmpty()) {
+            return;
         }
         NetworkHandler.sendShopBuy(lines);
     }
@@ -2343,33 +2372,69 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         this.loadedQuery = this.queryText;
         String query = this.queryText.trim().toLowerCase(Locale.ROOT);
         this.filtered.clear();
-        List<TccShopEntry> entries = TccShopCatalog.entries();
-        for (int i = 0; i < entries.size(); i++) {
+        // 商品表来自数据包；每次重建过滤时顺手刷新一次，数据包在进服时已由配方同步下发。
+        this.catalog = ShopCatalogManager.entries();
+        for (int i = 0; i < this.catalog.size(); i++) {
             if (query.isEmpty()
-                    || entries.get(i).stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)) {
+                    || this.catalog.get(i).stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)) {
                 this.filtered.add(i);
             }
         }
         this.scroll = 0;
     }
 
-    private int totalCost() {
-        int total = 0;
-        for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
-            total += TccShopCatalog.entries().get(entry.getKey()).cost() * entry.getValue();
-        }
-        return total;
+    /** 按目录下标取一条商品；越界 / 数据未加载时返回 {@code null}。 */
+    private ShopCatalogManager.Entry entryAt(int index) {
+        return index >= 0 && index < this.catalog.size() ? this.catalog.get(index) : null;
     }
 
-    private int currencyCount() {
+    /**
+     * 购物车按货币分组的总价：{@code 货币物品 → 需要支付的数量}。
+     *
+     * <p>数据包允许每条商品用不同的货币，所以不能像以前那样把总价压成一个 int。</p>
+     */
+    private Map<Item, Long> cartCosts() {
+        Map<Item, Long> totals = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Integer> line : this.cart.entrySet()) {
+            ShopCatalogManager.Entry entry = this.entryAt(line.getKey());
+            if (entry == null) {
+                continue;
+            }
+            totals.merge(entry.currency(), (long) entry.price() * line.getValue(), Long::sum);
+        }
+        return totals;
+    }
+
+    /** 背包里的钱够不够付这单（各货币分别比较）。 */
+    private boolean canAfford(Map<Item, Long> costs) {
+        for (Map.Entry<Item, Long> cost : costs.entrySet()) {
+            if (this.currencyCount(cost.getKey()) < cost.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 底部「需要支付」文案：单货币沿用旧格式，多货币只报种数。 */
+    private Component paymentComponent(Map<Item, Long> costs) {
+        if (costs.size() == 1) {
+            Map.Entry<Item, Long> only = costs.entrySet().iterator().next();
+            return Component.translatable("tcc.shop.pay", only.getValue(),
+                    new ItemStack(only.getKey()).getHoverName());
+        }
+        return Component.translatable("tcc.shop.pay.multiple", costs.size());
+    }
+
+    /** 玩家背包里某种货币的数量（只用于按钮置灰，不显示出来）。 */
+    private long currencyCount(Item currency) {
         if (this.minecraft == null || this.minecraft.player == null) {
-            return 0;
+            return 0L;
         }
         Inventory inventory = this.minecraft.player.getInventory();
-        int total = 0;
+        long total = 0L;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (ShopCurrency.isCurrency(stack)) {
+            if (!stack.isEmpty() && stack.is(currency)) {
                 total += stack.getCount();
             }
         }

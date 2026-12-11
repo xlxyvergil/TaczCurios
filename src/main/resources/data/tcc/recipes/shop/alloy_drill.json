@@ -1,0 +1,8 @@
+{
+  "type": "tcc:shop_entry",
+  "item": "tcc:alloy_drill",
+  "variant": "alloy_drill",
+  "currency": "minecraft:netherite_scrap",
+  "price": 48,
+  "order": 28
+}

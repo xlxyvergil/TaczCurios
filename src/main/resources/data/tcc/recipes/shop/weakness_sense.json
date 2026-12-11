@@ -1,0 +1,8 @@
+{
+  "type": "tcc:shop_entry",
+  "item": "tcc:weakness_sense",
+  "variant": "weakness_sense",
+  "currency": "minecraft:netherite_scrap",
+  "price": 48,
+  "order": 33
+}
