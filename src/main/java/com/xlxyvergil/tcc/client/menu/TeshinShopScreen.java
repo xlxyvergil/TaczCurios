@@ -946,30 +946,37 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     }
 
     /**
-     * 面板底部条：右侧是这单需要支付的总价，按货币分组显示。
+     * 单价列：货币图标 + 价格数字，整体居中在列中心。
      *
-     * <p>不再显示玩家「已有多少货币」：商店的币种与价格完全由数据包决定，每种商品可以各用
-     * 一种货币，统一显示余额反而误导。余额判断仍在客户端做（{@link #canAfford}），
-     * 只用来置灰按钮，不把数字摆出来。</p>
+     * <p>数据包允许每条商品用不同货币，所以图标按该行商品自己的货币画，
+     * 玩家一眼能看出这一行要付什么。</p>
+     *
+     * @param centerX   单价列中心的屏幕 X
+     * @param rowY      行顶边的屏幕 Y
+     * @param rowHeight 行高
+     */
+    private void drawPrice(GuiGraphics guiGraphics, int centerX, int rowY, int rowHeight,
+                           Item currency, int price, int color) {
+        String label = Integer.toString(price);
+        int iconSize = 16;
+        int gap = 2;
+        int textWidth = this.font.width(label);
+        int totalWidth = iconSize + gap + textWidth;
+        int startX = centerX - totalWidth / 2;
+        int iconY = rowY + Math.max(0, (rowHeight - iconSize) / 2);
+        guiGraphics.renderItem(new ItemStack(currency), startX, iconY);
+        guiGraphics.drawString(this.font, label, startX + iconSize + gap,
+                rowY + (rowHeight - 8) / 2, color, true);
+    }
+
+    /**
+     * 面板底部条：只保留一条分隔金线。
+     *
+     * <p>不再显示「需要支付」：金额在列表与预览里逐行带货币图标给出，底部再报一次没有意义。</p>
      */
     private void renderFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
         guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ACCENT_GOLD);
-
-        int textY = bandTop + (CART_FOOTER_H - 8) / 2;
-        Map<Item, Long> costs = this.cartCosts();
-        Component pay;
-        int color;
-        if (costs.isEmpty()) {
-            pay = Component.translatable("tcc.shop.pay.none");
-            color = COLOR_TEXT_DIM;
-        } else {
-            boolean enough = this.canAfford(costs);
-            pay = this.paymentComponent(costs);
-            color = enough ? COLOR_PRICE : COLOR_BAD;
-        }
-        guiGraphics.drawString(this.font, pay, this.leftPos + this.panelW - 8 - this.font.width(pay),
-                textY, color, false);
     }
 
     // ── 出售页 ──
@@ -1643,10 +1650,9 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             int count = this.quantityOf(index);
             this.renderStepper(guiGraphics, x0, rowY, count, selected);
 
-            // 单价列：这个商品本身的单价，与数量无关
-            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.price())),
-                    x0 + this.unitCenterX(), rowY + (this.rowH - 8) / 2,
-                    selected ? COLOR_PRICE : COLOR_TEXT_DIM, true);
+            // 单价列：货币图标 + 价格，整体居中（数据包允许每条商品各用一种货币）
+            this.drawPrice(guiGraphics, x0 + this.unitCenterX(), rowY, this.rowH,
+                    entry.currency(), entry.price(), selected ? COLOR_PRICE : COLOR_TEXT_DIM);
 
             // 总计列：当前数量 × 单价（数量是记住的，勾选与否都不变）
             String subtotal = Integer.toString(count * entry.price());
@@ -1894,8 +1900,9 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             guiGraphics.drawString(this.font,
                     this.trim(entry.stack().getHoverName().getString(), nameW), x0 + nameLeft, textY,
                     COLOR_TEXT, false);
-            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.price())),
-                    x0 + unitCenter, textY, COLOR_TEXT, true);
+            // 单价列同样带货币图标
+            this.drawPrice(guiGraphics, x0 + unitCenter, y, this.cartRowH,
+                    entry.currency(), entry.price(), COLOR_TEXT);
             this.drawCentered(guiGraphics, Component.literal(Integer.toString(line.getValue())),
                     x0 + qtyCenter, textY, COLOR_TEXT, true);
             this.drawCentered(guiGraphics, Component.literal(Integer.toString(subtotal)),
@@ -2359,15 +2366,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         return true;
     }
 
-    /** 底部「需要支付」文案：单货币沿用旧格式，多货币只报种数。 */
-    private Component paymentComponent(Map<Item, Long> costs) {
-        if (costs.size() == 1) {
-            Map.Entry<Item, Long> only = costs.entrySet().iterator().next();
-            return Component.translatable("tcc.shop.pay", only.getValue(),
-                    new ItemStack(only.getKey()).getHoverName());
-        }
-        return Component.translatable("tcc.shop.pay.multiple", costs.size());
-    }
+    /** 底部「需要支付」文案已删除（金额改为逐行带货币图标显示）。 */
 
     /** 玩家背包里某种货币的数量（只用于按钮置灰，不显示出来）。 */
     private long currencyCount(Item currency) {
