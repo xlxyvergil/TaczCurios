@@ -958,8 +958,9 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         int startX = centerX - totalWidth / 2;
         int iconY = rowY + Math.max(0, (rowHeight - iconSize) / 2);
         guiGraphics.renderItem(new ItemStack(currency), startX, iconY);
+        // 浅象牙底上投影字会读作虚影：与原 drawCentered 一样强制无投影
         guiGraphics.drawString(this.font, label, startX + iconSize + gap,
-                rowY + (rowHeight - 8) / 2, color, true);
+                rowY + (rowHeight - 8) / 2, color, false);
     }
 
     /**
