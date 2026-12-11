@@ -104,8 +104,7 @@ public final class TccCreativeTab {
                     output.accept(TccBlocks.TESHIN_WORKBENCH_ITEM.get());
                     output.accept(TccBlocks.RIVEN_WORKBENCH_ITEM.get());
 
-                    // ---- 材料 (3)；崩坏结晶归 xlvb，这里不收
-                    output.accept(TccItems.CORE_FUSION.get());
+                    // ---- 材料 (2)；崩坏结晶归 xlvb，这里不收
                     output.accept(TccItems.FUSION_VESSEL.get());
                     output.accept(TccItems.RIFT_SILVER.get());
 

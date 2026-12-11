@@ -1035,15 +1035,32 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
                 this.sellBtnHoverAnim, Component.translatable("tcc.shop.sell.button"));
     }
 
-    /** 出售页底部条：内融核心图标 + 该工作台方块池里的数量。 */
+    /** 出售页底部条：自绘的内融核心图标 + 该工作台方块池里的数量。 */
     private void renderSellFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
         guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ACCENT_GOLD);
 
         int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
-        guiGraphics.renderItem(new ItemStack(TccItems.CORE_FUSION.get()), this.leftPos + 8, iconY);
+        // 内融核心已是纯数值、没有物品图标：这里自绘一枚金色菱形代替
+        this.drawCoreIcon(guiGraphics, this.leftPos + 8, iconY);
         Component pool = Component.translatable("tcc.shop.pool", this.menu.poolCount());
         guiGraphics.drawString(this.font, pool, this.leftPos + 28, iconY + 4, COLOR_TEXT, false);
+    }
+
+    /**
+     * 自绘 16×16 的「内融核心」图标：金色菱形 + 暗金内芯。
+     *
+     * <p>内融核心物品已经删除，池的数值没有物品图标可用，所以这里用两个菱形描出核心的轮廓。</p>
+     */
+    private void drawCoreIcon(GuiGraphics guiGraphics, int x, int y) {
+        for (int dy = -7; dy <= 7; dy++) {
+            int half = 7 - Math.abs(dy);
+            guiGraphics.fill(x + 8 - half, y + 8 + dy, x + 8 + half + 1, y + 8 + dy + 1, COLOR_ACCENT_GOLD);
+        }
+        for (int dy = -3; dy <= 3; dy++) {
+            int half = 3 - Math.abs(dy);
+            guiGraphics.fill(x + 8 - half, y + 8 + dy, x + 8 + half + 1, y + 8 + dy + 1, 0xFF7A4A0E);
+        }
     }
 
     /** 出售区列表第 {@code index} 项的物品（读本地副本；越界返回空栈，不抛异常）。 */

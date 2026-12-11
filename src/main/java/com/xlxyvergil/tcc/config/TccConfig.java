@@ -255,7 +255,7 @@ public final class TccConfig {
 
     // ---------------------------------------------------------- fusion_vessel
 
-    /** 融合容器（内融核心）容量上限，见 {@code items.materials.FusionVesselItem}。 */
+    /** 融合容器（存内融核心数值）容量上限，见 {@code items.materials.FusionVesselItem}。 */
     public static final ModConfigSpec.IntValue FUSION_VESSEL_CAPACITY;
 
     static {
@@ -1248,7 +1248,7 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- fusion_vessel
 
-        builder.comment("FusionVessel：融合容器（存内融核心、兼作融合升级燃料）的容量上限。");
+        builder.comment("FusionVessel：融合容器（只存内融核心数值，不再参与物品交互）的容量上限。");
         builder.push("fusion_vessel");
 
         FUSION_VESSEL_CAPACITY = builder
