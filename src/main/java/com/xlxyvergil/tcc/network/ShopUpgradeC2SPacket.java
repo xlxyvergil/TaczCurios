@@ -9,13 +9,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * 客户端 → 服务端：强化页的两种事务（升到某一级 / 取出若干内融核心）。
+ * 客户端 → 服务端：强化页唯一的事务（把饰品升到某一级）。
  *
- * <p>只传「动作 + 期望数量」：价格与可取出量一律由服务端按 {@code FusionUpgradeUtil} 与池的当前值
- * 重新计算并夹紧，客户端改数字既换不到更多核心，也超不过池的存量。</p>
+ * <p>只传「动作 + 期望等级」：价格一律由服务端按 {@code FusionUpgradeUtil} 与池的当前值
+ * 重新计算并夹紧，客户端改数字换不到便宜。</p>
  *
- * <p>两种操作合成一个载荷，理由与 {@link ShopSellC2SPacket} 相同：它们属于同一张界面的同一段事务，
- * 拆开只会让协议版本号更频繁地跳。</p>
+ * <p>容器取出已经移除，动作枚举只剩 {@link #ACTION_UPGRADE}；保留 {@code action} 字段是为了
+ * 与 {@link ShopSellC2SPacket} 的载荷形状一致，将来加动作不必再动协议。</p>
  *
  * <p>1.21.1 的 NeoForge 没有 1.20.1 那种「单通道 + 编号注册」的网络模型：本载荷自带
  * {@link CustomPacketPayload.Type} 与 {@link StreamCodec}，由 {@code NetworkHandler#register}
@@ -41,8 +41,6 @@ public record ShopUpgradeC2SPacket(int action, int value) implements CustomPacke
 
     /** 把升级栏位里的饰品升到 {@code value} 级。 */
     public static final int ACTION_UPGRADE = 0;
-    /** 从池里取出 {@code value} 个内融核心灌进升级栏位里的内融容器。 */
-    public static final int ACTION_EXTRACT = 1;
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -58,7 +56,7 @@ public record ShopUpgradeC2SPacket(int action, int value) implements CustomPacke
         int action = buf.readVarInt();
         int value = buf.readVarInt();
         // 与其它包同一套结构校验：动作不在枚举内就直接拒包
-        if (action < ACTION_UPGRADE || action > ACTION_EXTRACT) {
+        if (action != ACTION_UPGRADE) {
             throw new IllegalArgumentException("shop upgrade packet has unknown action " + action);
         }
         return new ShopUpgradeC2SPacket(action, value);

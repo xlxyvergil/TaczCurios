@@ -9,13 +9,16 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
+import java.util.List;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -79,5 +82,48 @@ public class TeshinWorkbenchBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new WorkbenchCoreBlockEntity(pos, state);
+    }
+
+    /**
+     * 原版掉落链一律不给东西：方块内容由 {@link #playerDestroy} 装进方块物品弹出，
+     * 两边都掉就会复制。{@code BlockBehaviour.BlockStateBase#getDrops} 会转发到这里。
+     *
+     * <p>与裂罅工作台（{@code RivenWorkbenchBlock}）保持同一套分区原则：只有一个出口。</p>
+     */
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of();
+    }
+
+    /**
+     * 玩家用正确工具挖掘时才掉方块物品；创造模式不产生掉落物。
+     *
+     * <p>池只活在这个方块实体的 NBT 里（{@code tcc_fusion_pool}），没有第二份存储：
+     * 不在这里把它写进方块物品，拆掉就等于销毁玩家攒下的内融核心。
+     * 写进物品后，原版 {@code BlockItem} 放置时会带着 {@code BlockEntityTag} 调
+     * {@code BlockEntity#load}，池随之回到新方块。</p>
+     */
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+                              @Nullable BlockEntity blockEntity, ItemStack tool) {
+        super.playerDestroy(level, player, pos, state, blockEntity, tool);
+        if (player.isCreative()) {
+            return;
+        }
+        if (blockEntity instanceof WorkbenchCoreBlockEntity core) {
+            ItemStack drop = new ItemStack(this.asItem());
+            core.saveToItem(drop, level.registryAccess());
+            popResource(level, pos, drop);
+        }
+    }
+
+    /** 创造模式中键：同样带上池。 */
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        ItemStack stack = super.getCloneItemStack(level, pos, state);
+        if (level.getBlockEntity(pos) instanceof WorkbenchCoreBlockEntity core) {
+            core.saveToItem(stack, level.registryAccess());
+        }
+        return stack;
     }
 }

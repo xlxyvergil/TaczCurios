@@ -45,15 +45,23 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_LOCK_BASE = 2;
 
     /**
-     * 同步数据：0 = 赤毒低 16 位，1..9 = 各格进度，10..18 = 各格总时长，19 = 赤毒高 16 位。
-     * 赤毒是 {@code long}，而数据槽（{@code ClientboundContainerSetDataPacket}）以 short 传输，
-     * 单个通道最多 65535；这里拆成低/高两个 16 位通道，高位通道追加在末尾，已有通道下标一律不动。
+     * 同步数据：0 = 赤毒 bit 0..15，1..9 = 各格进度，10..18 = 各格总时长，
+     * 19..21 = 赤毒 bit 16..63（后三段追加在末尾，已有通道下标一律不动）。
+     *
+     * <p>赤毒是 {@code long}，而数据槽（{@code ClientboundContainerSetDataPacket}）以 16 位 short 传输，
+     * 一个通道只装 16 位；{@code long} 必须 4 段才拼得回完整 64 位。旧实现只拆了两段（32 位），
+     * 赤毒超过 {@code 2^32-1} 后客户端会回绕：4,294,967,296 显示成 0、4,294,967,396 显示成 100，
+     * 洗练按钮的余额判断随之误判（服务端扣得动、客户端却认为没钱）。</p>
      */
     private static final int DATA_KUVA_LOW = 0;
     private static final int DATA_PROGRESS = 1;
     private static final int DATA_TOTAL = DATA_PROGRESS + RivenWorkbenchBlockEntity.INPUT_COUNT;
     private static final int DATA_KUVA_HIGH = DATA_TOTAL + RivenWorkbenchBlockEntity.INPUT_COUNT;
-    private static final int DATA_COUNT = DATA_KUVA_HIGH + 1;
+    /** 赤毒 bit 32..47。 */
+    private static final int DATA_KUVA_HIGHER = DATA_KUVA_HIGH + 1;
+    /** 赤毒 bit 48..63。 */
+    private static final int DATA_KUVA_TOP = DATA_KUVA_HIGHER + 1;
+    private static final int DATA_COUNT = DATA_KUVA_TOP + 1;
 
     private final BlockPos pos;
     private final ContainerLevelAccess access;
@@ -81,6 +89,12 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
             }
             if (index == DATA_KUVA_HIGH) {
                 return (int) (workbench.kuvaLong() >>> 16 & 0xFFFFL);
+            }
+            if (index == DATA_KUVA_HIGHER) {
+                return (int) (workbench.kuvaLong() >>> 32 & 0xFFFFL);
+            }
+            if (index == DATA_KUVA_TOP) {
+                return (int) (workbench.kuvaLong() >>> 48 & 0xFFFFL);
             }
             if (index >= DATA_PROGRESS && index < DATA_PROGRESS + RivenWorkbenchBlockEntity.INPUT_COUNT) {
                 return workbench.progress(index - DATA_PROGRESS);
@@ -166,11 +180,19 @@ public class RivenWorkbenchMenu extends AbstractContainerMenu {
         return RivenData.from(this.inputContainer.getItem(INPUT_SLOT));
     }
 
-    /** 赤毒（long）：客户端把两个 16 位通道拼回来。 */
+    /**
+     * 赤毒（long）：客户端把四段 16 位通道拼回完整 64 位。
+     *
+     * <p>每段都要 {@code & 0xFFFFL}：数据槽以有符号 short 落地，0x8000..0xFFFF 会以负数到达。
+     * 赤毒恒非负（{@code KuvaStorage} 夹在 {@code 0..Long.MAX_VALUE}），最高段最多 0x7FFF，
+     * 左移 48 位不会污染符号位。</p>
+     */
     public long kuvaLong() {
         long low = this.data.get(DATA_KUVA_LOW) & 0xFFFFL;
         long high = this.data.get(DATA_KUVA_HIGH) & 0xFFFFL;
-        return (high << 16) | low;
+        long higher = this.data.get(DATA_KUVA_HIGHER) & 0xFFFFL;
+        long top = this.data.get(DATA_KUVA_TOP) & 0xFFFFL;
+        return (top << 48) | (higher << 32) | (high << 16) | low;
     }
 
     /** 赤毒（int）：GUI 与旧调用点用，超过 {@link Integer#MAX_VALUE} 时钳到上限。 */
