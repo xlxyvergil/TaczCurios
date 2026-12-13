@@ -13,6 +13,40 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.20.1`），发布流程用它校验平台。
 
+## v1.6.5-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 修复
+
+- **拆除泰辛工作台会丢失池里的内融核心**：池只存在方块实体的 NBT（`tcc_fusion_pool`）里，拆掉时掉落的是不含 NBT 的默认方块物品，池随之销毁。现在与裂罅工作台同一套处理：掉落时把池写进方块物品，重新放置后数字原样回来。
+- **泰辛工作台的内融核心池在界面上最多只显示 65535**：池在服务端是 `int`（本身没有实际上的上限），但同步给客户端的数据槽只有 16 位，超过 65535 的部分客户端永远收不到。于是池里攒了几十万核心时界面仍停在 65535，而且「本次消耗」大于 65535 的升级（例如 EPIC 满级 163800）按钮一直是灰的、点了没反应。现在池按完整 32 位同步，读数与可升级判定都跟服务端真实余额一致。
+- **裂罅工作台的赤毒超过 42.9 亿后显示回绕**：赤毒在服务端是 `long`（无上限），但同步只用了 2 个 16 位通道（32 位）。赤毒到达 4,294,967,296 时客户端显示归零，洗练按钮随之误判余额不足。现在按完整 64 位同步。
+
+#### 调整
+
+- **内融核心池改为 `long`**：工作台池从 `int`（21 亿上限）改为 `long`，界面读数与「池够不够本次升级」的判定也按完整 64 位同步，不再是 32 位或 16 位。
+- **移除融合容器的「取出」功能**：强化页不再接受融合容器，也不能把池里的内融核心灌进容器。核心的流向收拢成两条——卖饰品 / 卖容器入池，升饰品消耗池。容器改为纯战利品：捡到后直接卖掉换成池里的内融核心。
+- 融合升级的封顶等级配置上限收紧为 16（取值 0-16；默认值不变：COMMON / UNCOMMON 为 10，RARE / EPIC / RIFT 为 12）。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Fixed
+
+- **Breaking a Teshin Workbench destroyed the Core Fusion stored in its pool**: the pool lives only in the block entity's NBT (`tcc_fusion_pool`), and the default block drop carried none of it. It now follows the same rule as the Riven Workbench: the pool is written into the dropped block item and restored when the block is placed again.
+- **The Teshin workbench Core Fusion pool read 65535 at most in the UI**: the pool is an `int` on the server (no practical cap), but only one 16-bit slot was synced to the client, so anything above 65535 never arrived. The readout stayed at 65535 and any upgrade costing more than that (e.g. EPIC max level, 163800) stayed greyed out and unclickable. The pool now syncs as a full 32-bit value, so both the readout and the affordability check match the server.
+- **Riven workbench Kuva wrapped around past 4,294,967,295**: Kuva is a `long` on the server (no cap), but only 2 of the 4 needed 16-bit slots were synced. At 4,294,967,296 the client showed 0 and the reroll button wrongly reported insufficient funds. It now syncs as a full 64-bit value.
+
+#### Changed
+
+- **The Core Fusion pool is now a `long`**: the workbench pool moved from `int` (2.1B cap) to `long`, and both the readout and the "is the pool enough" check sync the full 64 bits — no 32-bit or 16-bit ceiling anymore.
+- **Removed the "extract" feature for Fusion Vessels**: the Upgrade tab no longer accepts a vessel, and Core Fusion can no longer be poured from the pool into one. The only two flows left are selling curios or vessels into the pool, and spending the pool on curio upgrades. Vessels are now pure loot: sell them for their stored Core Fusion.
+- The max fusion level config is now capped at 16 (range 0-16; defaults unchanged: COMMON / UNCOMMON 10, RARE / EPIC / RIFT 12).
+
 ## v1.6.4-1.20.1
 
 ### 中文
