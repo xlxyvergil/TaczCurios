@@ -85,7 +85,6 @@ public class FusionVesselItem extends Item {
         tooltip.add(Component.literal(""));
         // 容器不再接受物品：存取都在泰辛工作台的界面上完成
         tooltip.add(Component.translatable("item.tcc.fusion_vessel.deposit").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.tcc.fusion_vessel.deposit_hint").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.tcc.fusion_vessel.remove").withStyle(ChatFormatting.GRAY));
     }
 

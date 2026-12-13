@@ -2,7 +2,6 @@ package com.xlxyvergil.tcc.shop;
 
 import com.xlxyvergil.tcc.blocks.WorkbenchCoreBlockEntity;
 import com.xlxyvergil.tcc.registries.TccBlocks;
-import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.registries.TccMenus;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
 import net.minecraft.core.BlockPos;
@@ -34,7 +33,7 @@ import java.util.List;
  * <p>出售区故意<b>不</b>做成定长容器：定长容器必然有格数，那就是玩家感知到的容量上限。
  * 这里用动态列表 + 自定义 S2C 包整份同步，客户端只持有只读副本用于渲染。</p>
  *
- * <p>「强化」页多一个真实容器槽（菜单第 {@link #UPGRADE_SLOT} 号）：一件可升级饰品或一个内融容器
+ * <p>「强化」页多一个真实容器槽（菜单第 {@link #UPGRADE_SLOT} 号）：一件可升级饰品
  * 临时放在那里，服务端事务（{@code ShopUpgradeHandler}）读它、改它的 NBT，关界面时与出售区一起归还。
  * 它和出售区相反——是普通槽位，玩家可以用原版左键自由拾取 / 放下。</p>
  *
@@ -69,16 +68,22 @@ public class TccShopMenu extends AbstractContainerMenu {
     /** stillValid 的距离平方：4 格的平方。1.20.1 的 Player 没有 canInteractWithBlock。 */
     private static final double MAX_DISTANCE_SQR = 16.0D;
 
-    /** 数据槽 0：工作台方块内部的内融核心池。 */
-    private static final int DATA_POOL = 0;
-    private static final int DATA_COUNT = 1;
-
     /**
-     * 数据槽按 short 传输（见 {@code RivenWorkbenchMenu} 里 DATA_KUVA_* 的注释），
-     * 客户端最多收到 65535。池本身是 int，同步时夹到 16 位无符号上限：
-     * 超过上限只会「停在 65535」，而不是在 65536 处回绕、或在 32767 之后变成负数。
+     * 数据槽 0..3 = 池的 4 段 16 位（bit 0..63）。
+     *
+     * <p>数据槽（{@code ClientboundContainerSetDataPacket}）以 16 位 short 传输，一个通道只装 16 位；
+     * 池是 {@code long}，必须 4 段才拼得回完整 64 位。旧实现只开一个通道，超过 65535 的部分
+     * 客户端永远看不到：显示停在 65535，{@code TeshinShopScreen#canUpgrade} 还会按这个残缺值
+     * 判断「池够不够本次消耗」，消耗一旦超过它就永远点不动。</p>
+     *
+     * <p>每段都可能以负数到达（16 位有符号），{@link #poolCount()} 用 {@code & 0xFFFFL} 还原；
+     * 池恒在 {@code 0..Long.MAX_VALUE}，最高段最多 0x7FFF，左移 48 位不会污染符号位。</p>
      */
-    private static final int POOL_SYNC_MAX = 0xFFFF;
+    private static final int DATA_POOL_LOW = 0;
+    private static final int DATA_POOL_HIGH = 1;
+    private static final int DATA_POOL_HIGHER = 2;
+    private static final int DATA_POOL_TOP = 3;
+    private static final int DATA_COUNT = 4;
 
     private final BlockPos pos;
 
@@ -120,10 +125,24 @@ public class TccShopMenu extends AbstractContainerMenu {
                         : 0;
             }
             WorkbenchCoreBlockEntity core = TccShopMenu.this.blockEntity;
-            if (core == null || index != DATA_POOL) {
+            if (core == null) {
                 return 0;
             }
-            return Math.min(POOL_SYNC_MAX, Math.max(0, core.getPool()));
+            // 池恒非负（addPool 只接受正数、consumePool 不让它变负），四段各取 16 位。
+            long pool = Math.max(0L, core.getPool());
+            if (index == DATA_POOL_LOW) {
+                return (int) (pool & 0xFFFFL);
+            }
+            if (index == DATA_POOL_HIGH) {
+                return (int) (pool >>> 16 & 0xFFFFL);
+            }
+            if (index == DATA_POOL_HIGHER) {
+                return (int) (pool >>> 32 & 0xFFFFL);
+            }
+            if (index == DATA_POOL_TOP) {
+                return (int) (pool >>> 48 & 0xFFFFL);
+            }
+            return 0;
         }
 
         @Override
@@ -159,8 +178,8 @@ public class TccShopMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, i, -10000, -10000));
         }
         // 升级栏位：菜单第 41 号槽，默认也在屏外，切到强化页时由 applyTabLayout 摆出来。
-        // mayPlace 只放「可升级饰品」或「内融容器」：前者是升级对象，后者是取出的目标容器；
-        // 两者都不可堆叠（stackTo 1），所以这里不需要再额外限制堆叠数。
+        // mayPlace 只放「可升级饰品」：容器取出功能已移除，容器不再进这个栏位，只能出售回池。
+        // 饰品不可堆叠（stackTo 1），所以这里不需要再额外限制堆叠数。
         this.addSlot(this.createUpgradeSlot(-10000, -10000));
         this.addDataSlots(this.data);
     }
@@ -175,8 +194,8 @@ public class TccShopMenu extends AbstractContainerMenu {
         Slot slot = new Slot(this.upgradeContainer, 0, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return FusionUpgradeUtil.isDecomposable(stack)
-                        || stack.getItem() == TccItems.FUSION_VESSEL.get();
+                // 只收可升级饰品：容器取出功能已移除，容器不再进强化栏位（只能出售回池）。
+                return FusionUpgradeUtil.isDecomposable(stack);
             }
         };
         slot.index = UPGRADE_SLOT;
@@ -212,9 +231,18 @@ public class TccShopMenu extends AbstractContainerMenu {
         return this.upgradeContainer.getItem(0);
     }
 
-    /** 池内内融核心数量（客户端读同步缓存）。 */
-    public int poolCount() {
-        return this.data.get(DATA_POOL);
+    /**
+     * 池内内融核心数量（客户端读同步缓存，服务端读方块实体）。
+     *
+     * <p>四段各 16 位拼回 64 位。每段都要 {@code & 0xFFFFL}：数据槽以有符号 short 落地，
+     * 0x8000..0xFFFF 会以负数到达；最高段最多 0x7FFF，左移 48 位不会污染符号位。</p>
+     */
+    public long poolCount() {
+        long low = this.data.get(DATA_POOL_LOW) & 0xFFFFL;
+        long high = this.data.get(DATA_POOL_HIGH) & 0xFFFFL;
+        long higher = this.data.get(DATA_POOL_HIGHER) & 0xFFFFL;
+        long top = this.data.get(DATA_POOL_TOP) & 0xFFFFL;
+        return (top << 48) | (higher << 32) | (high << 16) | low;
     }
 
     /**

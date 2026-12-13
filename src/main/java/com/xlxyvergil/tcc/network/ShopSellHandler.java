@@ -109,25 +109,21 @@ public final class ShopSellHandler {
             player.displayClientMessage(Component.translatable("tcc.shop.sell.none"), true);
             return;
         }
-        if (total > Integer.MAX_VALUE) {
-            return;
-        }
-        // 池只进不出且饱和到 Integer.MAX_VALUE。池顶到上限时整单拒绝：
-        // 卖掉却进不了池等于吞物品，宁可什么都不做（正常玩法到不了 21 亿）
-        long capacity = (long) Integer.MAX_VALUE - menu.blockEntity().getPool();
-        if (capacity < total) {
+        // 池只进不出且饱和到 Long.MAX_VALUE。池顶到上限时整单拒绝：
+        // 卖掉却进不了池等于吞物品，宁可什么都不做
+        if (total > Long.MAX_VALUE - menu.blockEntity().getPool()) {
             return;
         }
 
         // 原子：移除所有计入的项，再加池。中间没有可能失败的步骤，不会出现「东西没了钱没到」
         sale.removeIf(stack -> FusionUpgradeUtil.sellValue(stack) > 0);
-        menu.blockEntity().addPool((int) total);
+        menu.blockEntity().addPool(total);
         player.getInventory().setChanged();
         menu.broadcastChanges();
         NetworkHandler.sendSaleList(player, sale);
 
         player.displayClientMessage(
-                Component.translatable("tcc.shop.sell.done", count, (int) total), true);
+                Component.translatable("tcc.shop.sell.done", count, total), true);
         // 复用购买的结果包：客户端据此清本地缓存 / 刷新（出售页只需把滚动位置归零）
         NetworkHandler.sendShopResult(player);
     }

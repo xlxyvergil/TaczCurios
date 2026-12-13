@@ -6,7 +6,6 @@ import com.xlxyvergil.tcc.network.NetworkHandler;
 import com.xlxyvergil.tcc.network.ShopBuyC2SPacket;
 import com.xlxyvergil.tcc.network.ShopSellC2SPacket;
 import com.xlxyvergil.tcc.network.ShopUpgradeC2SPacket;
-import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcc.shop.TccShopMenu;
 import com.xlxyvergil.tcc.util.FusionData;
 import com.xlxyvergil.tcc.util.FusionUpgradeUtil;
@@ -180,23 +179,15 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private static final int UPGRADE_ROW_H = 16;
     /** 目标等级输入框宽度：两位数字 + 光标，不需要更宽。 */
     private static final int UPGRADE_LEVEL_W = 28;
-    /**
-     * 容器模式输入框宽度：最长 8 位数字（99999999）+ 光标。
-     *
-     * <p>原来铺到按钮左侧（面板宽减两边留白，接近 400px），空框看着像一条输入栏，
-     * 与「只填一个数量」的语义不符；收到刚好放得下上限位数即可。</p>
-     */
-    private static final int UPGRADE_EXTRACT_W = 60;
     /** 输入框高度：比控件行矮 2px，上下各留 1px，和 ± 按钮视觉上居中对齐。 */
     private static final int UPGRADE_INPUT_H = 14;
     /** 升级 / 取出按钮尺寸：与出售按钮同一套。 */
     private static final int UPGRADE_BTN_W = 56;
     private static final int UPGRADE_BTN_H = 16;
 
-    /** 强化页的三种栏位状态：空 / 可升级饰品 / 内融容器。 */
+    /** 强化页的两种栏位状态：空 / 可升级饰品。 */
     private static final int UPGRADE_MODE_NONE = 0;
     private static final int UPGRADE_MODE_CURIO = 1;
-    private static final int UPGRADE_MODE_VESSEL = 2;
 
     private final Map<Integer, Integer> cart = new LinkedHashMap<>();
 
@@ -292,14 +283,8 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
      * 也必须识别成「内容变了」，否则目标等级会停在旧值上。</p>
      */
     private ItemStack upgradeSeen = ItemStack.EMPTY;
-    /**
-     * 强化页的两个输入框，互斥显示：饰品模式是目标等级，容器模式是取出数量。
-     *
-     * <p>不共用一个 EditBox 是因为两者的过滤器长度不同（等级最多两位、取出量可能四位数），
-     * 换模式时改过滤器会留下旧文本；两个盒子各自有值，切换时只要换可见性。</p>
-     */
+    /** 强化页的目标等级输入框：只收两位数字。 */
     private EditBox upgradeLevelEdit;
-    private EditBox upgradeExtractEdit;
 
     // 绘制层级：z 越大越靠前。
     //
@@ -447,21 +432,14 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         this.search.setVisible(this.tab == TccShopMenu.TAB_BUY);
         this.buyButton.visible = this.tab == TccShopMenu.TAB_BUY;
 
-        // 强化页的两个输入框：坐标在 positionUpgradeWidgets 里按 layout() 算出的面板相对值定位。
-        // 上限 2 位够 0..99 级用；取出量最多 7 位，真正的夹紧在提交时与服务端各做一次。
+        // 强化页的目标等级输入框：坐标在 positionUpgradeWidgets 里按 layout() 算出的面板相对值定位。
+        // 上限 2 位够 0..99 级用，真正的夹紧在提交时与服务端各做一次。
         this.upgradeLevelEdit = new LayeredEditBox(this.font, 0, 0, UPGRADE_LEVEL_W, UPGRADE_INPUT_H,
                 Component.empty(), WIDGET_Z);
         this.upgradeLevelEdit.setMaxLength(2);
         this.upgradeLevelEdit.setFilter(text -> text.matches("\\d{0,2}"));
         this.upgradeLevelEdit.setVisible(false);
         this.addRenderableWidget(this.upgradeLevelEdit);
-
-        this.upgradeExtractEdit = new LayeredEditBox(this.font, 0, 0, 64, UPGRADE_INPUT_H,
-                Component.empty(), WIDGET_Z);
-        this.upgradeExtractEdit.setMaxLength(8);
-        this.upgradeExtractEdit.setFilter(text -> text.matches("\\d{0,8}"));
-        this.upgradeExtractEdit.setVisible(false);
-        this.addRenderableWidget(this.upgradeExtractEdit);
 
         this.positionUpgradeWidgets();
         // 窗口缩放会重建控件，而 upgradeSeen 记的是「上一次的栏位内容」、不会跟着变：
@@ -1236,15 +1214,6 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         return this.upgradeLevelX() + UPGRADE_LEVEL_W + 2;
     }
 
-    /** 容器模式的输入框：定宽（8 位数字），居中在栏位中轴。 */
-    private int upgradeExtractX() {
-        return this.upgradeCenterX() - UPGRADE_EXTRACT_W / 2;
-    }
-
-    private int upgradeExtractW() {
-        return UPGRADE_EXTRACT_W;
-    }
-
     /** 「升级 / 取出」按钮：居中在栏位中轴，落在说明行下面。 */
     private int upgradeButtonX() {
         return this.upgradeCenterX() - UPGRADE_BTN_W / 2;
@@ -1265,7 +1234,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         return this.menu.upgradeStack();
     }
 
-    /** 栏位状态：空 / 可升级饰品 / 内融容器。判定顺序与服务端事务一致。 */
+    /** 栏位状态：空 / 可升级饰品。判定顺序与服务端事务一致。 */
     private int upgradeMode() {
         ItemStack stack = this.upgradeStack();
         if (stack.isEmpty()) {
@@ -1273,9 +1242,6 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         }
         if (FusionUpgradeUtil.isDecomposable(stack)) {
             return UPGRADE_MODE_CURIO;
-        }
-        if (stack.getItem() == TccItems.FUSION_VESSEL.get()) {
-            return UPGRADE_MODE_VESSEL;
         }
         // 数据包 / 命令塞进来的非法物品：按空处理，不给它任何可点的控件
         return UPGRADE_MODE_NONE;
@@ -1315,21 +1281,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
                     Component.translatable("tcc.shop.upgrade.cost", cost),
                     centerX, infoY + 11, enough ? COLOR_TEXT : COLOR_BAD, true);
 
-            this.renderUpgradeButton(guiGraphics, btnX, btnY, this.canUpgrade(), false);
-            return;
-        }
-
-        if (mode == UPGRADE_MODE_VESSEL) {
-            ItemStack stack = this.upgradeStack();
-            int free = Math.max(0, FusionVesselItem.getCapacity() - FusionVesselItem.getFusionCount(stack));
-            int infoY = this.topPos + this.upgradeInfoY;
-            this.drawCentered(guiGraphics,
-                    Component.translatable("tcc.shop.upgrade.pool", this.menu.poolCount()),
-                    centerX, infoY, COLOR_TEXT_DIM, true);
-            this.drawCentered(guiGraphics,
-                    Component.translatable("tcc.shop.upgrade.free", free),
-                    centerX, infoY + 11, COLOR_TEXT_DIM, true);
-            this.renderUpgradeButton(guiGraphics, btnX, btnY, this.extractAmount() > 0, true);
+            this.renderUpgradeButton(guiGraphics, btnX, btnY, this.canUpgrade());
             return;
         }
 
@@ -1337,7 +1289,7 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         // 玩家能看出这一页正常状态下会有什么。
         this.drawCentered(guiGraphics, Component.translatable("tcc.shop.upgrade.empty"),
                 centerX, rowY + (UPGRADE_ROW_H - 8) / 2, COLOR_TEXT_DIM, true);
-        this.renderUpgradeButton(guiGraphics, btnX, btnY, false, false);
+        this.renderUpgradeButton(guiGraphics, btnX, btnY, false);
     }
 
     /** 12×12 自绘小按钮：{@code plus} 决定画 ＋ 还是 −，配色沿用购买页步进器。 */
@@ -1352,15 +1304,13 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         }
     }
 
-    /** 「升级 / 取出」按钮：可用态金色描边，置灰时边框与文字一并变暗。 */
-    private void renderUpgradeButton(GuiGraphics guiGraphics, int x, int y, boolean enabled, boolean extract) {
+    /** 「升级」按钮：可用态金色描边，置灰时边框与文字一并变暗。 */
+    private void renderUpgradeButton(GuiGraphics guiGraphics, int x, int y, boolean enabled) {
         boolean hovered = enabled && this.inside(this.frameMouseX, this.frameMouseY,
                 this.upgradeButtonX(), this.upgradeBtnY, UPGRADE_BTN_W, UPGRADE_BTN_H);
         this.upgradeBtnHoverAnim = approach(this.upgradeBtnHoverAnim, hovered ? 1f : 0f);
-        Component label = Component.translatable(
-                extract ? "tcc.shop.upgrade.extract" : "tcc.shop.upgrade.button");
         this.drawActionButton(guiGraphics, x, y, UPGRADE_BTN_W, UPGRADE_BTN_H, enabled,
-                this.upgradeBtnHoverAnim, label);
+                this.upgradeBtnHoverAnim, Component.translatable("tcc.shop.upgrade.button"));
     }
 
     /**
@@ -1377,23 +1327,11 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
             if (this.upgradeLevelEdit != null) {
                 this.upgradeLevelEdit.setValue(Integer.toString(this.upgradeTarget));
             }
-            if (this.upgradeExtractEdit != null) {
-                // 取出之后容器的数量 NBT 会变，同样算「内容变了」：这里保留玩家填过的数字，
-                // 只把它重新夹进新的上限（想接着取就不用重打一遍）；不是容器模式时上限是 0，
-                // 这一句顺手就把文本清空了，切换模式不会留下上一次的数量。
-                int kept = this.extractAmount();
-                this.upgradeExtractEdit.setValue(kept > 0 ? Integer.toString(kept) : "");
-            }
         }
         this.applyUpgradeModeVisibility();
     }
 
-    /**
-     * 按栏位内容决定显示哪个输入框：饰品模式显示等级框，容器模式显示数量框，别的情况都藏起来。
-     *
-     * <p>§4.2 说容器模式是「+ / − 与等级数字整体替换为一个数字输入框」，所以两个盒子互斥显示，
-     * 而不是共用一个盒子换过滤器：换过滤器会留下旧文本（等级 5 直接变成「取出 5 个」）。</p>
-     */
+    /** 按栏位内容决定是否显示等级输入框：只有可升级饰品模式才摆出来。 */
     private void applyUpgradeModeVisibility() {
         int mode = this.upgradeMode();
         boolean onPage = this.tab == TccShopMenu.TAB_UPGRADE;
@@ -1404,17 +1342,10 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
                 this.upgradeLevelEdit.setFocused(false);
             }
         }
-        if (this.upgradeExtractEdit != null) {
-            boolean show = onPage && mode == UPGRADE_MODE_VESSEL;
-            this.upgradeExtractEdit.setVisible(show);
-            if (!show) {
-                this.upgradeExtractEdit.setFocused(false);
-            }
-        }
     }
 
     /**
-     * 把两个输入框摆到控件行上。
+     * 把目标等级输入框摆到控件行上。
      *
      * <p>必须在 {@code super.init()} 之后调用（{@link #createWidgets()} 里）：布局只算面板相对坐标，
      * 而 {@code leftPos/topPos} 要等原版按 {@code imageWidth/Height} 居中之后才有效。</p>
@@ -1423,11 +1354,6 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         if (this.upgradeLevelEdit != null) {
             this.upgradeLevelEdit.setX(this.leftPos + this.upgradeLevelX());
             this.upgradeLevelEdit.setY(this.topPos + this.upgradeInputY());
-        }
-        if (this.upgradeExtractEdit != null) {
-            this.upgradeExtractEdit.setX(this.leftPos + this.upgradeExtractX());
-            this.upgradeExtractEdit.setY(this.topPos + this.upgradeInputY());
-            this.upgradeExtractEdit.setWidth(this.upgradeExtractW());
         }
     }
 
@@ -1465,21 +1391,6 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
                 && this.menu.poolCount() >= this.upgradeCost();
     }
 
-    /** 容器模式一次最多能取出多少：{@code min(池存量, 容器剩余容量)}（§4.2）。 */
-    private int extractMax() {
-        ItemStack stack = this.upgradeStack();
-        if (stack.isEmpty()) {
-            return 0;
-        }
-        int free = Math.max(0, FusionVesselItem.getCapacity() - FusionVesselItem.getFusionCount(stack));
-        return Math.min(this.menu.poolCount(), free);
-    }
-
-    /** 容器模式输入框里的数量：解析失败 / 为空 / 越界都夹到 {@code [0, extractMax()]}。 */
-    private int extractAmount() {
-        return Mth.clamp(parseUpgradeText(this.upgradeExtractEdit, 0), 0, this.extractMax());
-    }
-
     /** 改目标等级：夹在 {@code [当前等级, 上限]} 里，并把文本同步回去（± 与输入框共用一个值）。 */
     private void setUpgradeTarget(int target) {
         FusionData data = FusionData.from(this.upgradeStack());
@@ -1515,24 +1426,12 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
     private void commitUpgradeInput() {
         if (this.upgradeMode() == UPGRADE_MODE_CURIO) {
             this.setUpgradeTarget(parseUpgradeText(this.upgradeLevelEdit, this.upgradeTarget));
-        } else if (this.upgradeMode() == UPGRADE_MODE_VESSEL) {
-            if (this.upgradeExtractEdit == null) {
-                return;
-            }
-            String text = this.upgradeExtractEdit.getValue();
-            int typed = parseUpgradeText(this.upgradeExtractEdit, 0);
-            int amount = Mth.clamp(typed, 0, this.extractMax());
-            // 空文本保持空（不要凭空塞个 0），只有「超上限/负数」这种越界值才回写成夹紧后的数
-            if (!text.isEmpty() && amount != typed) {
-                this.upgradeExtractEdit.setValue(Integer.toString(amount));
-            }
         }
     }
 
     /** 强化页输入框是否正被聚焦（用于把按键优先转发给它）。 */
     private boolean upgradeInputFocused() {
-        return (this.upgradeLevelEdit != null && this.upgradeLevelEdit.isFocused())
-                || (this.upgradeExtractEdit != null && this.upgradeExtractEdit.isFocused());
+        return this.upgradeLevelEdit != null && this.upgradeLevelEdit.isFocused();
     }
 
     /** 当前聚焦的那个强化页输入框。 */
@@ -1540,18 +1439,13 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         if (this.upgradeLevelEdit != null && this.upgradeLevelEdit.isFocused()) {
             return this.upgradeLevelEdit;
         }
-        if (this.upgradeExtractEdit != null && this.upgradeExtractEdit.isFocused()) {
-            return this.upgradeExtractEdit;
-        }
         return null;
     }
 
     /** 光标是否落在强化页某个输入框上（点击别处就先把输入收下）。 */
     private boolean insideUpgradeInputs(double mouseX, double mouseY) {
         return this.inside(mouseX, mouseY, this.upgradeLevelX(), this.upgradeInputY(),
-                UPGRADE_LEVEL_W, UPGRADE_INPUT_H)
-                || this.inside(mouseX, mouseY, this.upgradeExtractX(), this.upgradeInputY(),
-                this.upgradeExtractW(), UPGRADE_INPUT_H);
+                UPGRADE_LEVEL_W, UPGRADE_INPUT_H);
     }
 
     /**
@@ -1586,23 +1480,12 @@ public class TeshinShopScreen extends AbstractContainerScreen<TccShopMenu> {
         return false;
     }
 
-    /** 发强化页事务：数量一律先夹紧，服务端还会再算一遍（客户端数字只是期望值）。 */
+    /** 发强化页事务：目标等级先夹紧，服务端还会再算一遍（客户端数字只是期望值）。 */
     private void sendUpgradeAction() {
-        int mode = this.upgradeMode();
-        if (mode == UPGRADE_MODE_CURIO) {
-            if (!this.canUpgrade()) {
-                return;
-            }
-            NetworkHandler.sendShopUpgrade(ShopUpgradeC2SPacket.ACTION_UPGRADE, this.upgradeTarget);
+        if (this.upgradeMode() != UPGRADE_MODE_CURIO || !this.canUpgrade()) {
             return;
         }
-        if (mode == UPGRADE_MODE_VESSEL) {
-            int amount = this.extractAmount();
-            if (amount <= 0) {
-                return;
-            }
-            NetworkHandler.sendShopUpgrade(ShopUpgradeC2SPacket.ACTION_EXTRACT, amount);
-        }
+        NetworkHandler.sendShopUpgrade(ShopUpgradeC2SPacket.ACTION_UPGRADE, this.upgradeTarget);
     }
 
     private void renderRows(GuiGraphics guiGraphics) {
