@@ -1,0 +1,7 @@
+{
+  "series": "careful_heart",
+  "translationKey": "item.tcc.careful_heart",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/careful_heart",
+  "modelPredicateValue": 1
+}

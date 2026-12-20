@@ -1,0 +1,7 @@
+{
+  "series": "steel_slash",
+  "translationKey": "item.tcc.sacrifice_steel",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/sacrifice_steel",
+  "modelPredicateValue": 2
+}

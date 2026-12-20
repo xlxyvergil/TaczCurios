@@ -1,0 +1,7 @@
+{
+  "series": "bullet_spread",
+  "translationKey": "item.tcc.bullet_spread",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/bullet_spread",
+  "modelPredicateValue": 1
+}

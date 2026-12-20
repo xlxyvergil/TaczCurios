@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:sharp_bullet",
-  "variant": "sharp_bullet",
+  "variant": "tcc:sharp_bullet",
   "currency": "minecraft:netherite_scrap",
   "price": 24
 }

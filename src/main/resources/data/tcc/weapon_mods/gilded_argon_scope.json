@@ -1,0 +1,7 @@
+{
+  "series": "argon_scope",
+  "translationKey": "item.tcc.gilded_argon_scope",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_argon_scope",
+  "modelPredicateValue": 2
+}

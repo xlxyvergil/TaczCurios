@@ -1,12 +1,12 @@
 package com.xlxyvergil.tcc.client;
 
 import com.xlxyvergil.tcc.Tcc;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
-import com.xlxyvergil.tcc.items.curios.riven.RivenAffix;
-import com.xlxyvergil.tcc.items.curios.riven.RivenAffixDef;
-import com.xlxyvergil.tcc.items.curios.riven.RivenData;
-import com.xlxyvergil.tcc.items.curios.riven.RivenLayout;
-import com.xlxyvergil.tcc.items.curios.riven.RivenType;
+import com.xlxyvergil.tcclib.weapon.WeaponModNbt;
+import com.xlxyvergil.tcclib.riven.RivenAffix;
+import com.xlxyvergil.tcclib.riven.RivenAffixDef;
+import com.xlxyvergil.tcclib.riven.RivenData;
+import com.xlxyvergil.tcclib.riven.RivenLayout;
+import com.xlxyvergil.tcclib.riven.RivenType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -74,11 +74,11 @@ final class RivenCreativeSamples {
      * @return 同一个栈；类型无法识别时原样返回
      */
     static ItemStack fill(ItemStack stack) {
-        VariantNbt variant = VariantNbt.read(stack);
-        if (variant == null) {
+        ResourceLocation variantId = WeaponModNbt.readVariantId(stack);
+        if (variantId == null) {
             return stack;
         }
-        RivenType type = RivenData.typeOfVariant(variant.variantId());
+        RivenType type = RivenData.typeOfVariant(variantId);
         if (type == null) {
             return stack;
         }

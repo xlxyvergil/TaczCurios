@@ -6,7 +6,7 @@
   "overrides": [
     {
       "predicate": {
-        "tcclib:variant": 1.0
+        "tcc:weapon_mod_variant": 1
       },
       "model": "tcc:item/malignant_spread_v"
     }

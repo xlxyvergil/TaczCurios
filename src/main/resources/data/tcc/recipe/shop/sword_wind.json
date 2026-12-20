@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:sword_wind",
-  "variant": "sword_wind",
+  "variant": "tcc:sword_wind",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

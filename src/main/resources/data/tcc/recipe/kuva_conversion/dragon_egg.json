@@ -1,5 +1,5 @@
 {
-  "type": "tcc:kuva_conversion",
+  "type": "tcclib:kuva_conversion",
   "ingredient": {
     "item": "minecraft:dragon_egg"
   },

@@ -23,6 +23,13 @@ tasks.named('jar', Jar) {
 // 必须声明在官方仓库之前，否则 NeoForm / NeoForge 的 artifact 仍会先撞被污染的域名。
 // 官方行保留作兜底（镜像缺件时回落）。moddev 插件本身在镜像上 404，走 gradlePluginPortal。
 repositories {
+    // 本地联调：TAA 1.4.9-1.21.1 本地构建（含 Fused Critical 暴击面板支持）放在工程内 local-maven。
+    maven {
+        name = 'LocalMaven'
+        url = uri('local-maven')
+    }
+    // 本地联调：tcclib 0.2.0 先 publishToMavenLocal，再从这里解析；CI/无本地仓库时回落到远程 TcclibMaven。
+    mavenLocal()
     maven {
         name = 'BMCLAPI-NeoForged'
         url = 'https://bmclapi2.bangbang93.com/maven/'
@@ -135,12 +142,11 @@ dependencies {
     // 因此不需要它的编译期类型。玩家侧前置仍由 neoforge.mods.toml 的 required
     // 声明 + tcclib 负责。
 
-    // Curios：ICurioItem / SlotContext / ICuriosItemHandler
-    implementation "curse.maven:curios-309927:${curios_cf}"
+    // 2.1.0 起彻底无 Curios：TCC 与 TCCLib 0.3.0 均不声明、不装配、不引用任何 Curios 依赖。
     // TACZ：IGun / 枪械事件与数据
     implementation "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
-    // TACZ Attribute Add：EntityAttributeRegistry
-    implementation "curse.maven:taczattributeadd-1393583:${taa_cf}"
+    // TAA 本地最新构建（1.4.9-1.21.1，暴击面板支持 Fused Critical）；本地 dev 联调用。
+    implementation "com.xlxyvergil:taa:${taa_version}"
 
     // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
     // 只依赖 API：分页高度不再读 JEI 的非公开实现包（见 TeshinJeiRecipes 的 ASSUMED_JEI_HEIGHT），

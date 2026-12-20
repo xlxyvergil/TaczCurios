@@ -1,0 +1,7 @@
+{
+  "series": "sword_wind",
+  "translationKey": "item.tcc.sword_wind_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/sword_wind_prime",
+  "modelPredicateValue": 2
+}

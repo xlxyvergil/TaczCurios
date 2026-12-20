@@ -1,0 +1,7 @@
+{
+  "series": "kikaku_ichijin",
+  "translationKey": "item.tcc.kikaku_ichijin",
+  "rarity": "tcclib:rift_legacy",
+  "icon": "tcc:item/kikaku_ichijin",
+  "modelPredicateValue": 1
+}

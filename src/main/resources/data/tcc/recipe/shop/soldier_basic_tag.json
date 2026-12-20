@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:soldier_basic_tag",
-  "variant": "soldier_basic_tag",
+  "variant": "tcc:soldier_basic_tag",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

@@ -1,0 +1,7 @@
+{
+  "series": "ural_wolf_tag",
+  "translationKey": "item.tcc.ural_wolf_tag",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/ural_wolf_tag",
+  "modelPredicateValue": 1
+}

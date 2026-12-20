@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:hydraulic_crosshair",
-  "variant": "hydraulic_crosshair",
+  "variant": "tcc:hydraulic_crosshair",
   "currency": "minecraft:netherite_scrap",
   "price": 6
 }

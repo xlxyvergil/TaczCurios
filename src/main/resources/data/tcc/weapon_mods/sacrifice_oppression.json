@@ -1,0 +1,7 @@
+{
+  "series": "sacrifice_oppression",
+  "translationKey": "item.tcc.sacrifice_oppression",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/sacrifice_oppression",
+  "modelPredicateValue": 1
+}

@@ -1,0 +1,7 @@
+{
+  "series": "burst_reload",
+  "translationKey": "item.tcc.burst_reload_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/burst_reload_prime",
+  "modelPredicateValue": 2
+}

@@ -6,19 +6,19 @@
   "overrides": [
     {
       "predicate": {
-        "tcclib:variant": 1.0
+        "tcc:weapon_mod_variant": 1
       },
       "model": "tcc:item/steel_slash_v"
     },
     {
       "predicate": {
-        "tcclib:variant": 2.0
+        "tcc:weapon_mod_variant": 2
       },
       "model": "tcc:item/sacrifice_steel_v"
     },
     {
       "predicate": {
-        "tcclib:variant": 3.0
+        "tcc:weapon_mod_variant": 3
       },
       "model": "tcc:item/gilded_steel_slash_v"
     }

@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:burst_reload",
-  "variant": "burst_reload",
+  "variant": "tcc:burst_reload",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

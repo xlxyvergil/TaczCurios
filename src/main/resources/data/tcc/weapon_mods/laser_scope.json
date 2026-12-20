@@ -1,0 +1,7 @@
+{
+  "series": "laser_scope",
+  "translationKey": "item.tcc.laser_scope",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/laser_scope",
+  "modelPredicateValue": 1
+}

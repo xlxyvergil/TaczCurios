@@ -1,0 +1,7 @@
+{
+  "series": "split_chamber",
+  "translationKey": "item.tcc.gilded_split_chamber",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_split_chamber",
+  "modelPredicateValue": 2
+}

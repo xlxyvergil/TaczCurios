@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:close_range_shot",
-  "variant": "close_range_shot",
+  "variant": "tcc:close_range_shot",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

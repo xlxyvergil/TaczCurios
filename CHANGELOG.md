@@ -13,6 +13,22 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.21.1`），发布流程用它校验平台。
 
+## v2.0.0-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1（21.1.248）。把 1.20.1 上已验证的 TCC v2.0.0「武器改装件」系统完整移植到 1.21.1。
+
+#### 变更
+
+- **从饰品/Curios 全面改为普通物品武器改装件**：新增公开 API `api.weapon.*`（`WeaponModItem`/`WeaponModProfile`/`WeaponRestriction`/`InstalledWeaponMod(s)`/`ModifierContext`/`ModifierSink`/`WeaponModSlotKind` 及各 `*Context`、`WeaponModTooltips`），`items.mods.*` 为 57 个内置宿主与裂罅；删除全部旧 Curios 物品、槽位注册、`curio_variants` 数据、旧标签/模型/语言/配方。
+- **10 槽位**：0..7 普通、8 特殊、9 赋能；`WeaponMods.VERSION=1` 兼容旧 0..7 数据，`SLOT_COUNT=10`；读写在结构校验时清洗槽类不匹配、重复槽、同本体互斥条目。凶恶延伸 `ferocious_extension`、极限速度 `limit_speed` 仅允许特殊槽（武器限制仍为全枪械），赋能槽暂空。
+- **属性宿主**：主手 `ItemAttributeModifierEvent`（NeoForge 1.21.1，`EquipmentSlotGroup.MAINHAND`）把安装项展开为原生物品属性修饰符（`ADD_VALUE`/`ADD_MULTIPLIED_BASE`/`ADD_MULTIPLIED_TOTAL`）；特效由 `WeaponModEffectHandler` 按事件分派，`EquipmentRefreshHandler` 刷新 TACZ 缓存。
+- **泰辛工作台改装页**：`TccShopMenu` 扩为 53 槽（玩家 0..40、升级 41、武器 42、普通 43..50、特殊 51、赋能 52）；新增 `TeshinModSession` 统一 10 格状态机；`TeshinShopScreen` 新增左侧「武器属性加成」（`WeaponModStats`）与 10 槽 UI（暖金普通 / 紫水晶特殊 / 能量蓝赋能）。
+- **删除「红-有-三」`tcc:red_movement_tag`**：类、注册、创造页、配置段、语言、数据包定义、商店配方、模型、贴图与标签条目全部清除；最终变体 87 条 / 57 系列。
+- **牺牲套装**：`SteelSlash`（`sacrifice_steel`）与 `SacrificeOppression` 同时安装时倍率直接取 `TccConfig.SACRIFICE_SET_BONUS`（默认 1.25），所有融合等级统一生效。
+- **工具链**：依赖 TCCLib 0.2.0（通用普通物品变体层 + jarJar 内嵌 fusedcritical 1.0.4）、TAA 1.4.9-1.21.1（本地构建，暴击面板支持 Fused Critical）、TACZ 1.2.0；TCC 本体不再直接依赖 Curios（仅 dev 运行期）。
+
 ## v1.6.5-1.21.1
 
 ### 中文

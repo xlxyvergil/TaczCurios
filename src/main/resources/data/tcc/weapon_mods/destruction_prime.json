@@ -1,0 +1,7 @@
+{
+  "series": "destruction",
+  "translationKey": "item.tcc.destruction_prime",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/destruction_prime",
+  "modelPredicateValue": 2
+}

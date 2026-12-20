@@ -22,12 +22,60 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib（本模组与 xlvergilbaubles 共用的库）：不再是 jarJar 内嵌，改为独立必需模组。
-# 理由见 build.gradle 的依赖注释；fusedcrit-core 自 tcclib 0.1.5 起也不再内嵌，
-# 由 tcclib 自己声明为 required，本模组不重复声明。
+# tcclib（本模组与 xlvergilbaubles 共用的库）：独立必需模组，0.3.0 起提供武器改装核心、动态槽组、
+# 内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店与通用物品变体层。fusedcritical 由 tcclib jarJar 内嵌。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
-versionRange="[0.1.7,1.0.0)"
+versionRange="[0.3.0,)"
 ordering="AFTER"
 side="BOTH"
+
+# TACZ：枪械类型判定 / 武器可改装判定 / 事件（开火、命中、击杀）
+[[dependencies.${mod_id}]]
+modId="tacz"
+type="required"
+versionRange="[1.2.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# TAA（TaczAttributeAdd）：1.4.9 起暴击面板支持 Fused Critical；TCC 写入的暴击率 / 暴击伤害由 TAA 面板显示
+[[dependencies.${mod_id}]]
+modId="taa"
+type="required"
+versionRange="[1.4.9,)"
+ordering="AFTER"
+side="BOTH"
+
+# Fused Critical Core（modId: fusedcritical）：由 tcclib 0.3.0 jarJar 内嵌提供，这里声明版本范围
+[[dependencies.${mod_id}]]
+modId="fusedcritical"
+type="required"
+versionRange="[1.0.3,2.0.0)"
+ordering="AFTER"
+side="BOTH"
+
+# Photon + LDLib2：VFX 运行时（工作台特效），运行期由玩家/前置链提供
+[[dependencies.${mod_id}]]
+modId="photon"
+type="required"
+versionRange="[2.2.12,)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="ldlib2"
+type="required"
+versionRange="[2.2.49,)"
+ordering="AFTER"
+side="CLIENT"
+
+# 2.1.0 起 TCC 与 TCCLib 0.3.0 均彻底无 Curios：不声明 curios 依赖。
+
+# JEI：可选，仅客户端
+[[dependencies.${mod_id}]]
+modId="jei"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="CLIENT"

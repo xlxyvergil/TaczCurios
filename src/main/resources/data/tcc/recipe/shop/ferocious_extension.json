@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:ferocious_extension",
-  "variant": "ferocious_extension",
+  "variant": "tcc:ferocious_extension",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

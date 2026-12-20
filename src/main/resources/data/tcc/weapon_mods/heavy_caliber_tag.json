@@ -1,0 +1,7 @@
+{
+  "series": "heavy_caliber_tag",
+  "translationKey": "item.tcc.heavy_caliber_tag",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/heavy_caliber_tag",
+  "modelPredicateValue": 1
+}
