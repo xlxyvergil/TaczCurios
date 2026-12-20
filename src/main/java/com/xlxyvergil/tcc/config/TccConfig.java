@@ -9,9 +9,8 @@ import net.neoforged.fml.ModContainer;
 /**
  * 本 mod 的 COMMON 配置（文件名 {@code tcc-common.toml}）。
  *
- * <p><b>段结构</b>：旧工程 COMMON 配置的 96 个段、159 个键归 tcc（枪械配件、商店、方块、融合、
- * Riven 等），xlvb 拿走另外 76 段 214 键。合并后改装件从 80 件收成 57 件，因此配置也按
- * 「57 个宿主顶层段 + 23 个变体子段」重排：宿主 id 的段名与物品 id 完全一致，
+ * <p><b>段结构</b>：配置覆盖枪械配件、商店、方块、融合、Riven 与改装件。改装件按
+ * 「57 个宿主顶层段 + 23 个变体子段」组织：宿主 id 的段名与物品 id 完全一致，
  * 变体 id 的段只在「同族两个变体数值不同」时才存在（如 {@code chamber.chamber_prime.*}）。
  * 完整落位规则见 {@code MERGE-PLAN.md} §5。</p>
  *
@@ -57,7 +56,7 @@ public final class TccConfig {
     /** 不参与等级缩放的属性注册名（开关/阈值类属性）。 */
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LEVEL_SCALE_BLACKLIST;
 
-    // ---------------------------------------------------------- 改装件数值键（由搬运切片追加）
+        // ---------------------------------------------------------- 改装件数值键
 
     public static final ModConfigSpec.DoubleValue CHAMBER_SNIPER_DAMAGE_BOOST;
     public static final ModConfigSpec.DoubleValue CHAMBER_PRIME_SNIPER_DAMAGE_BOOST;
@@ -1205,11 +1204,11 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- sacrifice_set
 
-        builder.comment("SacrificeSet：牺牲套装（压迫点 + 斩铁）同时安装的加成倍率（Warframe 规则：各等级统一生效）。");
+        builder.comment("SacrificeSet：牺牲套装（压迫点 + 斩铁）同时安装的加成倍率（各等级统一生效）。");
         builder.push("sacrifice_set");
 
         SACRIFICE_SET_BONUS = builder
-                .comment("套装加成倍率 (默认: 1.25，所有融合等级统一生效；对应 Warframe 牺牲套装「提升 25% 组合 MOD 数值」)")
+                .comment("套装加成倍率 (默认: 1.25，所有融合等级统一生效；同时安装时提升 25% 套装内改装件的数值)")
                 .defineInRange("setBonus", 1.25D, -1.0D, 100.0D);
 
         builder.pop();

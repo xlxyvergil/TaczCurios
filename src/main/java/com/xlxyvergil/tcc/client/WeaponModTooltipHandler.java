@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * 武器改装件 tooltip 层（取代旧版改装件融合 tooltip 处理器与库的改装件 tooltip 事件入口）。
  *
- * <p>只对 {@link WeaponModItem}（含内置宿主与裂罅）生效，复刻旧版改装件的全部显示行为：</p>
+ * <p>只对 {@link WeaponModItem}（含内置宿主与裂罅）生效，集中处理改装件的显示行为：</p>
  * <ol>
  *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、可升级（封顶等级 &gt; 0）且语言键存在时显示；</li>
  *   <li>稀有度整行：取 {@link LibRarities#lines}（数据包定义的 rarity，退回物品当前稀有度反查）；</li>

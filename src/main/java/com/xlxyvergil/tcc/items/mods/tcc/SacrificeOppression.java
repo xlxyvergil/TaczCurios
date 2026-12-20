@@ -34,7 +34,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  *
  * <p><b>套装</b>：与 {@code steel_slash} 的 {@code sacrifice_steel} 变体配对，同时佩戴时按
- * {@code sacrifice_set.setBonus} 放大近战伤害（Warframe 套装规则：所有等级统一 ×1.25，不随融合等级插值）。旧实现另加一个
+ * {@code sacrifice_set.setBonus} 放大近战伤害（套装规则：所有等级统一按配置倍率生效，不随融合等级插值）。旧实现另加一个
  * {@code set_bonus} 修饰符，这里折进同一个值：两者都是同一属性上的 {@code MULTIPLY_BASE}，
  * 系数线性相加，{@code base * setBonus} 与旧实现数值等价，且不额外造 UUID。</p>
  */
@@ -57,9 +57,8 @@ public class SacrificeOppression extends TccWeaponModItem {
     /**
      * 套装倍率：直接返回 {@code sacrifice_set.setBonus}（默认 1.25）。
      *
-     * <p>Warframe Wiki（Sacrificial Steel / Sacrificial Pressure）：牺牲套装组合效果为
-     * 「提升 25% 组合 MOD 数值」，各等级均按 ×1.25 生效（0 级同样生效）。因此这里不再按融合等级
-     * 从 1.0 线性插值——否则 0 级套装加成会变成 +0%，与本体规则不符。</p>
+     * <p>牺牲套装组合效果为「提升 25% 组合 MOD 数值」，各等级均按 ×1.25 生效（0 级同样生效）。
+     * 因此这里不按融合等级从 1.0 线性插值——否则 0 级套装加成会变成 +0%，与实际规则不符。</p>
      */
     private static double setBonusMultiplier() {
         return TccConfig.SACRIFICE_SET_BONUS.get();
