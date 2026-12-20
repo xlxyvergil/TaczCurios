@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * 内置变体 id → 武器类型准入限制的静态表（由旧 {@code WeaponModRestrictions} 迁移而来）。
  *
- * <p>普通变体 80 条（含不设限的 {@code kikaku_ichijin}）+ 裂罅 8 条（其中 {@code riven_general} 不设限），
+ * <p>普通变体 80 条（含全通用的 {@code kikaku_ichijin}）+ 裂罅 8 条（其中 {@code riven_general} 归近战限定），
  * 共 88 条登记；重复登记在静态初始化时抛 {@link IllegalStateException}。
  * {@link #of(String)} 对 {@code null} 或未登记 id 回退 {@link WeaponRestriction#any()}。</p>
  */
@@ -36,12 +36,12 @@ public final class WeaponModRestrictions {
     private static final WeaponRestriction SNIPER_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(SNIPER));
     private static final WeaponRestriction RPG_MG_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(RPG_MG));
 
-    /** 普通变体登记条数（含不设限的 kikaku_ichijin）。 */
+    /** 普通变体登记条数（含全通用的 kikaku_ichijin）。 */
     private static final int NORMAL_COUNT;
 
     static {
         int beforeRiven;
-        // 不设限（普通变体 1）
+        // 全通用（普通变体 1）：任何武器类型（枪械/弓弩/近战）都可安装
         put(WeaponRestriction.any(), "kikaku_ichijin");
 
         // ALL7（11）
@@ -129,7 +129,7 @@ public final class WeaponModRestrictions {
         put(WeaponRestriction.gunTypes("smg"), "riven_smg");
         put(WeaponRestriction.gunTypes("mg"), "riven_mg");
         put(WeaponRestriction.gunTypes("rpg"), "riven_rpg");
-        put(WeaponRestriction.any(), "riven_general");
+        put(MELEE_RULE, "riven_general");
 
         NORMAL_COUNT = beforeRiven;
     }
@@ -154,7 +154,7 @@ public final class WeaponModRestrictions {
      */
     public static WeaponRestriction of(@Nullable String variantId) {
         if (variantId == null) {
-            return WeaponRestriction.any();
+        return WeaponRestriction.any();
         }
         WeaponRestriction restriction = RESTRICTIONS.get(variantId);
         return restriction == null ? WeaponRestriction.any() : restriction;
@@ -166,7 +166,7 @@ public final class WeaponModRestrictions {
         return variantId == null ? null : RESTRICTIONS.get(variantId);
     }
 
-    /** 普通变体登记条数（80，含不设限的 {@code kikaku_ichijin}；另有 8 条裂罅登记）。 */
+    /** 普通变体登记条数（80，含全通用的 {@code kikaku_ichijin}；另有 8 条裂罅登记，其中 riven_general 为近战限定）。 */
     public static int size() {
         return NORMAL_COUNT;
     }

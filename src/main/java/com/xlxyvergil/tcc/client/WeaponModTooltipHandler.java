@@ -175,6 +175,11 @@ public final class WeaponModTooltipHandler {
             addLineIfTranslated(lines, "tooltip.tcclib.restricted_melee.line2");
             return lines;
         }
+        if (restriction.isBowOnly()) {
+            addLineIfTranslated(lines, "tooltip.tcclib.restricted_bow.line1");
+            addLineIfTranslated(lines, "tooltip.tcclib.restricted_bow.line2");
+            return lines;
+        }
         List<String> gunTypes = restriction.gunTypes();
         if (gunTypes == null || gunTypes.isEmpty()) {
             return List.of();
