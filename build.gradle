@@ -47,6 +47,13 @@ minecraft {
 }
 
 repositories {
+    // 本地联调：TAA 最新构建（含 Fused Critical 暴击面板）放在工程内 local-maven，仅本地 dev 使用。
+    maven {
+        name = 'LocalMaven'
+        url = uri('local-maven')
+    }
+    // 本地联调：tcclib 0.2.0 先 publishToMavenLocal，再从这里解析；CI/无本地仓库时自动回落到远程 TcclibMaven。
+    mavenLocal()
     mavenCentral()
     // tcclib 公共 maven：库工程的 maven 分支根目录就是 maven 布局，由 GitHub Pages 托管。
     // GitHub Actions 上没有 mavenLocal，CI 必须能从这里解析
@@ -104,7 +111,8 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：自 0.1.7 起走自有 maven（Pages/raw），POM 带 Photon/LDLib/curios/tacz compile 依赖。
+    // tcclib：0.2.0 起本地联调走 mavenLocal（见 repositories 首位），远程自有 maven 为回落。
+    // POM 带 Photon/LDLib/tacz compile 依赖（0.3.0 起已无 Curios）。
     // transitive=false：FG6 的 fg.deobf 不自动 deobf 传递的 mod 依赖（实测纯传递编译缺包），
     // 故 Photon/LDLib 编译期显式声明（见下）；运行期在场经 tcclib mods.toml required 保证。
     implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
@@ -119,11 +127,11 @@ dependencies {
     // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，
     // 从不 import fusedcrit-core 的类，因此不需要它的编译期类型。
     // 玩家侧的前置要求仍写在 mods.toml 的 mandatory 声明里（由 tcclib 统一提供）。
-    // CurioVariantItem 的父类实现了 ICurioItem，编译期需要 Curios 类型
-    implementation fg.deobf("maven.modrinth:curios:${curios_version}")
+    // 2.1.0 起不再声明、不再 runtimeOnly 装配 Curios；TCCLib 0.3.0 已彻底移除 Curios。
     // 枪型判定与属性来源
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
-    implementation fg.deobf("curse.maven:taczattributeadd-1393583:${taa_file}")
+    // TAA 本地最新构建（1.4.9，暴击面板支持 Fused Critical）；本地 dev 联调用，不再用 CurseMaven 旧 1.4.2。
+    implementation fg.deobf("com.xlxyvergil:taa:${taa_version}")
 
     // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
     // 只依赖 API：分页高度不再读 JEI 的非公开实现包（见 TeshinJeiRecipes 的 ASSUMED_JEI_HEIGHT），
@@ -179,6 +187,9 @@ processResources {
     // 源文件是 UTF-8（含中文注释）；Gradle 过滤默认用平台字符集（中文 Windows = GBK），
     // 不显式指定会把 UTF-8 字节按 GBK 解码再写出，jar 里的中文注释变成乱码。
     filteringCharset = 'UTF-8'
+    // 把 mods.toml 展开用到的属性声明为任务输入：mod_name / mod_version 等变化才会触发重新过滤，
+    // 否则 Gradle 可能误判 UP-TO-DATE，jar 里仍保留旧 displayName。
+    inputs.properties(replaceProperties)
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand replaceProperties }
 }
 

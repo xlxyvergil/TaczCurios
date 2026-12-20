@@ -2,11 +2,9 @@ package com.xlxyvergil.tcc.registries;
 
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcc.Tcc;
-import com.xlxyvergil.tcc.items.curios.riven.RivenItem;
-import com.xlxyvergil.tcc.items.curios.tcc.*;
-import com.xlxyvergil.tcc.items.materials.FusionVesselItem;
+import com.xlxyvergil.tcc.items.mods.riven.TccRivenItem;
+import com.xlxyvergil.tcc.items.mods.tcc.*;
 import com.xlxyvergil.tcc.items.materials.RiftSilver;
-import com.xlxyvergil.tcc.items.materials.UnidentifiedRivenItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -45,7 +43,7 @@ public final class TccItems {
 
     /**
      * 注册但不进入 {@link #ORDERED}：材料 / 方块物品不是「变体宿主」，
-     * 不能拿到创造页与 {@code tcclib:variant} 模型谓词上（它们没有 {@code tcc_variant}）。
+     * 不能拿到创造页与 {@code tcc:weapon_mod_variant} 模型谓词上（它们没有 {@code tcc_variant}）。
      */
     private static RegistryObject<Item> registerRaw(String id, Supplier<Item> supplier) {
         return ITEMS.register(id, supplier);
@@ -89,7 +87,6 @@ public final class TccItems {
     public static final RegistryObject<Item> OVERLOADED_MAGAZINE = register("overloaded_magazine", () -> new OverloadedMagazine(props()));
     public static final RegistryObject<Item> PISTOL_MASTERY = register("pistol_mastery", () -> new PistolMastery(props()));
     public static final RegistryObject<Item> PROPHECY_PACT = register("prophecy_pact", () -> new ProphecyPact(props()));
-    public static final RegistryObject<Item> RED_MOVEMENT_TAG = register("red_movement_tag", () -> new RedMovementTag(props()));
     public static final RegistryObject<Item> RIFLING = register("rifling", () -> new Rifling(props()));
     public static final RegistryObject<Item> RIPPING_PRIME = register("ripping_prime", () -> new RippingPrime(props()));
     public static final RegistryObject<Item> SACRIFICE_OPPRESSION = register("sacrifice_oppression", () -> new SacrificeOppression(props()));
@@ -111,17 +108,11 @@ public final class TccItems {
 
     // ---------------------------------------------------------- D-11：材料 / 裂罅（不进 ORDERED）
 
-    /** 融合容器（只存内融核心数值，不再是物品交互道具）。 */
-    public static final RegistryObject<Item> FUSION_VESSEL = registerRaw("fusion_vessel",
-            () -> new FusionVesselItem(new Item.Properties().stacksTo(64)));
-    /** 裂罅碎银（右键从战利品表里抽一件饰品）。 */
+    /** 裂罅碎银（右键从战利品表里抽一件改装件）。融合容器/基础父卡/未揭秘裂罅归 TCCLib；TCC 只注册自己的 8 类型定制裂罅卡宿主。 */
     public static final RegistryObject<Item> RIFT_SILVER = registerRaw("rift_silver", () -> new RiftSilver(new Item.Properties()));
-    /** 已揭示的裂罅（变体宿主：8 个变体 riven_pistol…riven_general，词条存在 NBT 里）。 */
+    /** 已揭示的裂罅宿主（tcc:riven，继承 TCCLib 通用 RivenItem；8 个变体 riven_pistol…riven_general）。 */
     public static final RegistryObject<Item> RIVEN = register("riven",
-            () -> new RivenItem(new Item.Properties().stacksTo(1).rarity(LibRarities.RIFT)));
-    /** 未识别的裂罅（工作台揭示用）。 */
-    public static final RegistryObject<Item> RIVEN_UNIDENTIFIED = registerRaw("riven_unidentified",
-            () -> new UnidentifiedRivenItem(new Item.Properties().stacksTo(64)));
+            () -> new TccRivenItem(new Item.Properties().stacksTo(1).rarity(LibRarities.RIFT)));
 
 
     /** 全部宿主物品，按注册顺序。 */

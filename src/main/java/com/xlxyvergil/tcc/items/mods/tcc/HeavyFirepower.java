@@ -1,0 +1,74 @@
+package com.xlxyvergil.tcc.items.mods.tcc;
+
+import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.tcclib.fusion.FusionData;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+
+/**
+ * 宿主物品 {@code heavy_firepower}：合并掉 1 个变体。
+ *
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
+ * <ul>
+ *   <li>{@code heavy_firepower} / minecraft:rare / PISTOL</li>
+ * </ul>
+ *
+ * <p><b>属性</b>：手枪子弹伤害（{@code BULLET_GUNDAMAGE_PISTOL}）与 {@code INACCURACY}，均 {@code ADDITION}。
+ * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
+ */
+public class HeavyFirepower extends TccWeaponModItem {
+
+    public HeavyFirepower(Item.Properties properties) {
+        super(properties, "heavy_firepower");
+    }
+
+    @Override
+    protected void collectModifiers(ItemStack stack, ItemVariantDefinition definition, WeaponModProfile profile,
+                                    ModifierContext ctx, ModifierSink sink) {
+        String variantId = profile.variantId();
+        double damageBoost = FusionData.from(stack)
+                .getActualValue(TccConfig.HEAVY_FIREPOWER_DAMAGE_BOOST.get());
+        double inaccuracyBoost = FusionData.from(stack)
+                .getActualValue(TccConfig.HEAVY_FIREPOWER_ACCURACY_REDUCTION.get());
+
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE_PISTOL, AttributeModifier.Operation.ADDITION, damageBoost, "damage");
+
+        sink.add(AttributeHelper.INACCURACY, AttributeModifier.Operation.ADDITION, inaccuracyBoost, "inaccuracy");
+    }
+
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
+        FusionData fusion = FusionData.from(stack);
+        double damageBoost = fusion.getActualValue(TccConfig.HEAVY_FIREPOWER_DAMAGE_BOOST.get()) * 100;
+        double inaccuracyBoost = fusion.getActualValue(TccConfig.HEAVY_FIREPOWER_ACCURACY_REDUCTION.get()) * 100;
+
+        tooltip.add(Component.literal(""));
+
+        tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_PISTOL.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(WeaponModTooltips.formatModifierTooltip(inaccuracyBoost, "%.0f%%",
+                        Component.translatable(AttributeHelper.INACCURACY.getDescriptionId()))
+                .withStyle(ChatFormatting.GOLD));
+
+        tooltip.add(Component.literal(""));
+    }
+
+}

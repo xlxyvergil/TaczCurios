@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:chamber",
-  "variant": "chamber",
+  "variant": "tcc:chamber",
   "currency": "minecraft:netherite_scrap",
   "price": 48
 }

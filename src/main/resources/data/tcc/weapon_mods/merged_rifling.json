@@ -1,0 +1,7 @@
+{
+  "series": "rifling",
+  "translationKey": "item.tcc.merged_rifling",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/merged_rifling",
+  "modelPredicateValue": 2
+}

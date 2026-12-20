@@ -1,0 +1,7 @@
+{
+  "series": "gilded_shotgun_savvy",
+  "translationKey": "item.tcc.gilded_shotgun_savvy",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_shotgun_savvy",
+  "modelPredicateValue": 1
+}

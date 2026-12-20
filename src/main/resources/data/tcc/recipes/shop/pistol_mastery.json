@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:pistol_mastery",
-  "variant": "pistol_mastery",
+  "variant": "tcc:pistol_mastery",
   "currency": "minecraft:netherite_scrap",
   "price": 6
 }

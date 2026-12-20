@@ -1,0 +1,7 @@
+{
+  "series": "rifling",
+  "translationKey": "item.tcc.rifling",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/rifling",
+  "modelPredicateValue": 1
+}

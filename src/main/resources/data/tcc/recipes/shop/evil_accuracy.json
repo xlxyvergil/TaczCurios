@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:evil_accuracy",
-  "variant": "evil_accuracy",
+  "variant": "tcc:evil_accuracy",
   "currency": "minecraft:netherite_scrap",
   "price": 48
 }

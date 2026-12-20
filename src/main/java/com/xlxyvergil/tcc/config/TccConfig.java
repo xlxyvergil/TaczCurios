@@ -10,7 +10,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  * 本 mod 的 COMMON 配置（文件名 {@code tcc-common.toml}）。
  *
  * <p><b>段结构</b>：旧工程 COMMON 配置的 96 个段、159 个键归 tcc（枪械配件、商店、方块、融合、
- * Riven 等），xlvb 拿走另外 76 段 214 键。合并后饰品从 80 件收成 57 件，因此配置也按
+ * Riven 等），xlvb 拿走另外 76 段 214 键。合并后改装件从 80 件收成 57 件，因此配置也按
  * 「57 个宿主顶层段 + 23 个变体子段」重排：宿主 id 的段名与物品 id 完全一致，
  * 变体 id 的段只在「同族两个变体数值不同」时才存在（如 {@code chamber.chamber_prime.*}）。
  * 完整落位规则见 {@code MERGE-PLAN.md} §5。</p>
@@ -57,7 +57,7 @@ public final class TccConfig {
     /** 不参与等级缩放的属性注册名（开关/阈值类属性）。 */
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LEVEL_SCALE_BLACKLIST;
 
-    // ---------------------------------------------------------- 饰品数值键（由搬运切片追加）
+    // ---------------------------------------------------------- 改装件数值键（由搬运切片追加）
 
     public static final ForgeConfigSpec.DoubleValue CHAMBER_SNIPER_DAMAGE_BOOST;
     public static final ForgeConfigSpec.DoubleValue CHAMBER_PRIME_SNIPER_DAMAGE_BOOST;
@@ -204,8 +204,6 @@ public final class TccConfig {
 
     public static final ForgeConfigSpec.DoubleValue PROPHECY_PACT_DAMAGE_BOOST;
 
-    public static final ForgeConfigSpec.DoubleValue RED_MOVEMENT_TAG_SPEED_BOOST;
-
     public static final ForgeConfigSpec.DoubleValue RIPPING_PRIME_FIRE_RATE_BOOST;
     public static final ForgeConfigSpec.DoubleValue RIPPING_PRIME_PENETRATION_BOOST;
 
@@ -272,7 +270,7 @@ public final class TccConfig {
         // ---------------------------------------------------------- fusion_upgrade
 
         builder.push("fusion_upgrade");
-        builder.comment("融合升级系统配置（饰品等级升级）。键名照抄旧 fusion_upgrade 段，仅去掉 snake_case 与其他段统一为驼峰。",
+                builder.comment("融合升级系统配置（改装件等级升级）。键名照抄旧 fusion_upgrade 段，仅去掉 snake_case 与其他段统一为驼峰。",
                 "封顶等级上限固定为 16：0-16 内满级消耗最高 40×(2^16-1)=2,621,400，仍在 int 内；",
                 "再往上（尤其 EBC 配大时）FusionUpgradeUtil#getUpgradeCost 的 EBC×(2^L-1) 会溢出成负数，",
                 "所以上界焊死在 16，不开放更高值。");
@@ -443,7 +441,7 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- hydraulic_crosshair
 
-        builder.comment("HydraulicCrosshair 家族：装备期间无常驻属性，只有爆头/击杀 Buff 的持续与叠层。");
+                builder.comment("HydraulicCrosshair 家族：安装期间无常驻属性，只有爆头/击杀 Buff 的持续与叠层。");
         builder.push("hydraulic_crosshair");
         HYDRAULIC_CROSSHAIR_DURATION = builder
                 .comment("hydraulic_crosshair 爆头后暴击几率 Buff 的持续秒数 (默认: 9)")
@@ -998,17 +996,6 @@ public final class TccConfig {
 
         builder.pop();
 
-        // ---------------------------------------------------------- red_movement_tag
-
-        builder.comment("RedMovementTag：持枪移动速度加成（随融合等级缩放）。");
-        builder.push("red_movement_tag");
-
-        RED_MOVEMENT_TAG_SPEED_BOOST = builder
-                .comment("持枪移动速度加成比例 (0 级基础值: 0.14 = 14%)")
-                .defineInRange("speedBoost", 0.14D, -1.0D, 100.0D);
-
-        builder.pop();
-
         // ---------------------------------------------------------- ripping_prime
 
         builder.comment("RippingPrime：撕裂 Prime 的射速与穿透加成（随融合等级缩放）。");
@@ -1214,11 +1201,11 @@ public final class TccConfig {
 
         // ---------------------------------------------------------- sacrifice_set
 
-        builder.comment("SacrificeSet：牺牲套装（压迫点 + 斩铁）同时装备的加成倍率。");
+                builder.comment("SacrificeSet：牺牲套装（压迫点 + 斩铁）同时安装的加成倍率（Warframe 规则：各等级统一生效）。");
         builder.push("sacrifice_set");
 
         SACRIFICE_SET_BONUS = builder
-                .comment("套装加成倍率 (默认: 1.25)")
+                .comment("套装加成倍率 (默认: 1.25，所有融合等级统一生效；对应 Warframe 牺牲套装「提升 25% 组合 MOD 数值」)")
                 .defineInRange("setBonus", 1.25D, -1.0D, 100.0D);
 
         builder.pop();

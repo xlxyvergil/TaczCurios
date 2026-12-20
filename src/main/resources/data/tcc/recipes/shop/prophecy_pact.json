@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:prophecy_pact",
-  "variant": "prophecy_pact",
+  "variant": "tcc:prophecy_pact",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

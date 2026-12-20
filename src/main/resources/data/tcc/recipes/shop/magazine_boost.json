@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:magazine_boost",
-  "variant": "magazine_boost",
+  "variant": "tcc:magazine_boost",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

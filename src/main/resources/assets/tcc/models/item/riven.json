@@ -6,49 +6,49 @@
   "overrides": [
     {
       "predicate": {
-        "tcclib:variant": 1.0
+        "tcc:weapon_mod_variant": 1
       },
       "model": "tcc:item/riven_pistol"
     },
     {
       "predicate": {
-        "tcclib:variant": 2.0
+        "tcc:weapon_mod_variant": 2
       },
       "model": "tcc:item/riven_rifle"
     },
     {
       "predicate": {
-        "tcclib:variant": 3.0
+        "tcc:weapon_mod_variant": 3
       },
       "model": "tcc:item/riven_shotgun"
     },
     {
       "predicate": {
-        "tcclib:variant": 4.0
+        "tcc:weapon_mod_variant": 4
       },
       "model": "tcc:item/riven_sniper"
     },
     {
       "predicate": {
-        "tcclib:variant": 5.0
+        "tcc:weapon_mod_variant": 5
       },
       "model": "tcc:item/riven_smg"
     },
     {
       "predicate": {
-        "tcclib:variant": 6.0
+        "tcc:weapon_mod_variant": 6
       },
       "model": "tcc:item/riven_mg"
     },
     {
       "predicate": {
-        "tcclib:variant": 7.0
+        "tcc:weapon_mod_variant": 7
       },
       "model": "tcc:item/riven_rpg"
     },
     {
       "predicate": {
-        "tcclib:variant": 8.0
+        "tcc:weapon_mod_variant": 8
       },
       "model": "tcc:item/riven_general"
     }

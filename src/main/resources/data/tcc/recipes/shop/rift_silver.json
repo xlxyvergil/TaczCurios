@@ -1,5 +1,5 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:rift_silver",
   "currency": "minecraft:netherite_scrap",
   "price": 64

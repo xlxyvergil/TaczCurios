@@ -1,0 +1,7 @@
+{
+  "series": "oppression_point",
+  "translationKey": "item.tcc.oppression_point",
+  "rarity": "minecraft:common",
+  "icon": "tcc:item/oppression_point",
+  "modelPredicateValue": 1
+}

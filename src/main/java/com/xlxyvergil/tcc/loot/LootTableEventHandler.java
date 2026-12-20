@@ -2,32 +2,22 @@ package com.xlxyvergil.tcc.loot;
 
 import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.registries.TccItems;
-import net.minecraft.core.registries.Registries;
+import com.xlxyvergil.tcclib.registry.LibContent;
+import com.xlxyvergil.tcclib.workbench.loot.SetFusionCountFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
 
 import java.util.Set;
 
 /**
- * 在下界要塞、堡垒遗迹、末地城与远古城市的战利品箱中随机添加
- * 融合容器（FusionVessel）与未揭秘裂罅（RivenUnidentified）。
- *
- * <p>本类由 {@code @Mod.EventBusSubscriber(Bus.FORGE)} 自动挂到游戏事件总线，
- * 由 {@code Tcc} 构造器把 {@link #LOOT_FUNCTIONS} 挂到 mod 事件总线。</p>
- *
- * <p>注意：1.20.1 的 {@code BuiltInRegistries} 在 mod 构造期已冻结，
- * 旧 1.12.2 版本里裸 {@code Registry.register(...)} 会在 CONSTRUCT 阶段抛
- * {@code IllegalStateException: Registry is already frozen}。这里改用 Forge 官方的
- * {@link DeferredRegister}，它在 {@code RegisterEvent}（注册表解冻窗口）里写入。</p>
+ * TCC 内容侧的战利品注入：在下界要塞、堡垒遗迹、末地城与远古城市的战利品箱中随机添加
+ * 融合容器（{@code tcclib:fusion_vessel}，公共道具由 TCCLib 注册）与未揭秘裂罅（{@code tcclib:riven_unidentified}，TCCLib 提供的公共道具）。
+ * 战利品函数类型 {@code tcclib:set_fusion_count} 由 TCCLib 注册，数值（掉落几率/区间）仍读 TCC 配置。
  */
 @Mod.EventBusSubscriber(modid = Tcc.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class LootTableEventHandler {
@@ -45,15 +35,6 @@ public class LootTableEventHandler {
 
     private static final ResourceLocation ANCIENT_CITY_TABLE =
             new ResourceLocation("minecraft:chests/ancient_city");
-
-    /** tcc 的战利品函数类型注册器，由 {@code Tcc} 构造器挂到 mod 事件总线。 */
-    public static final DeferredRegister<LootItemFunctionType> LOOT_FUNCTIONS =
-            DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, Tcc.MODID);
-
-    /** 自定义战利品函数类型 {@code tcc:set_fusion_count}。 */
-    public static final RegistryObject<LootItemFunctionType> SET_FUSION_COUNT =
-            LOOT_FUNCTIONS.register("set_fusion_count",
-                    () -> new LootItemFunctionType(new SetFusionCountFunction.Serializer()));
 
     @SubscribeEvent
     public static void onLootTableLoad(LootTableLoadEvent event) {
@@ -85,19 +66,14 @@ public class LootTableEventHandler {
         }
 
         if (chance > 0 && min <= max) {
-            // 将几率转换为负数滚动范围：UniformGenerator.between(minRoll, 1)
-            // 只有 roll >= 1 时才生成物品，概率 = 1 / (1 - minRoll + 1) = 1 / (2 - minRoll)
-            // 已知 chance = 1/N → minRoll = 2 - N
             int n = (int) Math.round(1.0 / chance);
             int minRoll = 2 - n;
-
             LootPool pool = LootPool.lootPool()
                     .name("tcc_fusion_vessel")
                     .setRolls(UniformGenerator.between(minRoll, 1))
-                    .add(LootItem.lootTableItem(TccItems.FUSION_VESSEL.get())
+                    .add(LootItem.lootTableItem(LibContent.FUSION_VESSEL.get())
                             .apply(SetFusionCountFunction.builder(min, max)))
                     .build();
-
             event.getTable().addPool(pool);
         }
 
@@ -119,7 +95,7 @@ public class LootTableEventHandler {
             LootPool rivenPool = LootPool.lootPool()
                     .name("tcc_riven_unidentified")
                     .setRolls(UniformGenerator.between(minRoll, 1))
-                    .add(LootItem.lootTableItem(TccItems.RIVEN_UNIDENTIFIED.get()))
+                    .add(LootItem.lootTableItem(LibContent.RIVEN_UNIDENTIFIED.get()))
                     .build();
             event.getTable().addPool(rivenPool);
         }

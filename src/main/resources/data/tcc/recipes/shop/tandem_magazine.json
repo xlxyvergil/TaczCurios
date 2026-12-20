@@ -1,7 +1,7 @@
 {
-  "type": "tcc:shop_entry",
+  "type": "tcclib:shop_entry",
   "item": "tcc:tandem_magazine",
-  "variant": "tandem_magazine",
+  "variant": "tcc:tandem_magazine",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

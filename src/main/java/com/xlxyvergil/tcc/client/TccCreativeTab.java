@@ -2,10 +2,9 @@ package com.xlxyvergil.tcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.tcc.Tcc;
-import com.xlxyvergil.tcc.items.curios.riven.RivenData;
-import com.xlxyvergil.tcc.registries.TccBlocks;
+import com.xlxyvergil.tcclib.riven.RivenData;
 import com.xlxyvergil.tcc.registries.TccItems;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -23,11 +22,11 @@ import org.slf4j.Logger;
 import java.util.List;
 
 /**
- * 创造模式物品栏「TACZ Curios」。
+ * 创造模式物品栏「TACZ Weapon Mods」。
  *
  * <p>合并后 57 个宿主物品、80 个变体全部挂在同一个物品上，裸 {@code new ItemStack(item)}
  * 会得到没有任何 NBT 的物品（模型走 {@code tcc:item/invalid_variant} 贴图，即「变体未设置」），
- * 所以每个条目一律用 {@link VariantStacks#of(Item, String)} 造带 {@code tcc_variant} 的栈。</p>
+ * 所以每个条目一律用 {@link ItemVariantStacks#of(Item, ResourceLocation)} 造带 {@code tcc_variant} 的栈。</p>
  *
  * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：工作方块 → 材料 → 普通 →
  * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅。前两段是普通物品 / 方块物品，直接 {@code output.accept}
@@ -35,7 +34,7 @@ import java.util.List;
  *
  * <p>裂罅（{@code tcc:riven}）已并入变体体系：类型不再写在独立的类型键上，
  * 而是 8 个变体 {@code tcc:riven_pistol} … {@code tcc:riven_general}。所以裂罅段同样用
- * {@link VariantStacks#build(Item, String)} 按系列 {@code riven} 造 8 条栈，再补一条未揭秘的裸栈；
+ * {@link ItemVariantStacks#build(Item, String)} 按系列 {@code riven} 造 8 条栈，再补一条未揭秘的裸栈；
  * 每条样品再写入两条最低档绿词条（见 {@link RivenCreativeSamples}），只为让人在创造页看出
  * 「裂罅的词条长什么样」。真实词条由工作台揭示/战利品生成，随机、带 rolls、通常还带一条红。</p>
  */
@@ -50,8 +49,8 @@ public final class TccCreativeTab {
     /** 裂罅样品词条自检是否已经打过日志（只打一次）。 */
     private static volatile boolean SAMPLE_CHECKED;
 
-    /** 展示条目总数（工作方块 2 + 材料 3 + 裂罅 9（变体 8 + 未揭秘 1）+ 变体 80）。 */
-    public static final int ENTRY_COUNT = 94;
+    /** 展示条目总数（裂罅碎银 1 + TCC 自有裂罅样品 8 + 变体 79）；未揭秘裂罅/基础父卡在 TCCLib 页签。 */
+    public static final int ENTRY_COUNT = 88;
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
 
@@ -67,7 +66,7 @@ public final class TccCreativeTab {
      * 不会像空栈那样被画成一个空框，让整个页签像是没注册。
      */
     private static ItemStack iconStack() {
-        ItemStack variant = VariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(),
+        ItemStack variant = ItemVariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(),
                 new ResourceLocation(Tcc.MODID, "soldier_basic_tag"));
         if (variant != null && !variant.isEmpty()) {
             return variant;
@@ -99,17 +98,11 @@ public final class TccCreativeTab {
                 .withTabsBefore(CreativeModeTabs.COMBAT)
                 .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
-                    // ---- 工作方块 (2)
-                    output.accept(TccBlocks.TESHIN_WORKBENCH_ITEM.get());
-                    output.accept(TccBlocks.RIVEN_WORKBENCH_ITEM.get());
-
-                    // ---- 材料 (2)；崩坏结晶归 xlvb，这里不收
-                    output.accept(TccItems.FUSION_VESSEL.get());
+                    // ---- 材料 (1)；融合容器/两个工作台归 TCCLib 自己的创造页，崩坏结晶归 xlvb
                     output.accept(TccItems.RIFT_SILVER.get());
 
                     // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
                     addRivenSamples(output);
-                    output.accept(TccItems.RIVEN_UNIDENTIFIED.get());
 
                     // ---- 普通 (15)
                     put(output, TccItems.PROPHECY_PACT, "prophecy_pact");
@@ -128,9 +121,8 @@ public final class TccCreativeTab {
                     put(output, TccItems.FRAGMENT_SHOT, "fragment_shot");
                     put(output, TccItems.HYDRAULIC_CROSSHAIR, "hydraulic_crosshair");
 
-                    // ---- 罕见 (13)
+                    // ---- 罕见 (12)
                     put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_basic_tag");
-                    put(output, TccItems.RED_MOVEMENT_TAG, "red_movement_tag");
                     put(output, TccItems.URAL_WOLF_TAG, "ural_wolf_tag");
                     put(output, TccItems.LIMIT_SPEED, "limit_speed");
                     put(output, TccItems.FEROCIOUS_EXTENSION, "ferocious_extension");
@@ -209,7 +201,7 @@ public final class TccCreativeTab {
     /**
      * 裂罅段：按变体系列 {@code riven} 出 8 条栈（类型 = 变体 id，{@code tcc:riven_pistol} … {@code tcc:riven_general}）。
      *
-     * <p>变体定义由服务端同步到客户端，数据没到之前 {@link VariantStacks#build(Item, String)} 返回空表：
+     * <p>变体定义由服务端同步到客户端，数据没到之前 {@link ItemVariantStacks#build(Item, String)} 返回空表：
      * 此时退化成一条裸栈（渲染 {@code invalid_variant} 贴图）并只警告一次 —— 不能因为数据没到就让整段消失。</p>
      *
      * <p>词条按「两条绿、全部取该词条的最低值」预置：取池里该类型可用的<b>前 2 条</b>词条，
@@ -217,7 +209,7 @@ public final class TccCreativeTab {
      * 这样 8 条样品固定可复现、不依赖随机源，玩家一眼能看出「这个类型能出什么词条、下限是多少」。</p>
      */
     private static void addRivenSamples(CreativeModeTab.Output output) {
-        List<ItemStack> stacks = VariantStacks.build(TccItems.RIVEN.get(), RivenData.SERIES_ID);
+        List<ItemStack> stacks = ItemVariantStacks.build(TccItems.RIVEN.get(), RivenData.SERIES_ID);
         boolean any = false;
         for (ItemStack stack : stacks) {
             if (stack.isEmpty()) {
@@ -258,13 +250,13 @@ public final class TccCreativeTab {
 
     private static void warnMissingVariantOnce(String variantId) {
         if (WARNED_VARIANTS.add(variantId)) {
-            LOGGER.warn("创造页跳过变体 {}：本地变体定义里找不到它（检查 data/tcc/curio_variants 是否被打包或数据包删除）", variantId);
+            LOGGER.warn("创造页跳过变体 {}：本地变体定义里找不到它（检查 data/tcc/weapon_mods 是否被打包或数据包删除）", variantId);
         }
     }
 
     private static void put(CreativeModeTab.Output output, RegistryObject<Item> host, String variantId) {
-        ItemStack stack = VariantStacks.of(host.get(), new ResourceLocation(Tcc.MODID, variantId));
-        // 变体定义还没到达客户端时，VariantStacks.of 返回 ItemStack.EMPTY。
+        ItemStack stack = ItemVariantStacks.of(host.get(), new ResourceLocation(Tcc.MODID, variantId));
+        // 变体定义还没到达客户端时，ItemVariantStacks.of 返回 ItemStack.EMPTY。
         // 1.20.1 Forge 的创造模式标签页只接受数量为 1 的栈（ForgeHooks 会抛
         // IllegalArgumentException: The stack count must be 1），而 EMPTY 是全局单例，
         // 对它 setCount(1) 会把「空栈」污染成数量 1，后果比崩溃更严重 —— 只能跳过，不能改数量。

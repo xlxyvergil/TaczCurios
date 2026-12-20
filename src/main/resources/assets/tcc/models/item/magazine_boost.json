@@ -6,13 +6,13 @@
   "overrides": [
     {
       "predicate": {
-        "tcclib:variant": 1.0
+        "tcc:weapon_mod_variant": 1
       },
       "model": "tcc:item/magazine_boost_v"
     },
     {
       "predicate": {
-        "tcclib:variant": 2.0
+        "tcc:weapon_mod_variant": 2
       },
       "model": "tcc:item/magazine_boost_prime_v"
     }

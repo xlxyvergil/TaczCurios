@@ -13,10 +13,10 @@
       "item": "minecraft:dragon_head"
     },
     "A": {
-      "item": "tcc:teshin_workbench"
+      "item": "tcclib:teshin_workbench"
     }
   },
   "result": {
-    "item": "tcc:riven_workbench"
+    "item": "tcclib:riven_workbench"
   }
 }

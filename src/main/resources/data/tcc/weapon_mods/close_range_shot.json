@@ -1,0 +1,7 @@
+{
+  "series": "close_range_shot",
+  "translationKey": "item.tcc.close_range_shot",
+  "rarity": "minecraft:uncommon",
+  "icon": "tcc:item/close_range_shot",
+  "modelPredicateValue": 1
+}

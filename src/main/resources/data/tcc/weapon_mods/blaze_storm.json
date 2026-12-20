@@ -1,0 +1,7 @@
+{
+  "series": "blaze_storm",
+  "translationKey": "item.tcc.blaze_storm",
+  "rarity": "minecraft:rare",
+  "icon": "tcc:item/blaze_storm",
+  "modelPredicateValue": 1
+}

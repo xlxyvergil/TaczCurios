@@ -1,0 +1,7 @@
+{
+  "series": "hydraulic_crosshair",
+  "translationKey": "item.tcc.gilded_hydraulic_crosshair",
+  "rarity": "minecraft:epic",
+  "icon": "tcc:item/gilded_hydraulic_crosshair",
+  "modelPredicateValue": 2
+}
