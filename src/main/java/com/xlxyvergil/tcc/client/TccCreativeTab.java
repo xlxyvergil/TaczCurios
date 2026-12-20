@@ -30,7 +30,7 @@ import java.util.List;
  *
  * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：工作方块 → 材料 → 普通 →
  * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅。前两段是普通物品 / 方块物品，直接 {@code output.accept}
- * 注册表项，不能走变体栈助手。旧版材料段的 {@code COLLAPSE_CRYSTAL}（崩坏结晶）归 xlvb，这里不收。</p>
+ * 注册表项，不能走变体栈助手。崩坏结晶等其它材料不由本模组注册。</p>
  *
  * <p>裂罅（{@code tcc:riven}）已并入变体体系：类型不再写在独立的类型键上，
  * 而是 8 个变体 {@code tcc:riven_pistol} … {@code tcc:riven_general}。所以裂罅段同样用
@@ -90,7 +90,7 @@ public final class TccCreativeTab {
                 // ---- 排序锚点（为什么必须写两条边）
                 // Forge 的 CreativeModeTabRegistry.sortTabs() 给「没声明顺序」的模组页签只补一条
                 // 「最后一个原版页签 -> 自己」的边，之后用 TopologicalSort 按注册名（ResourceLocation
-                // 全名）字典序破同层：curios:* < fusedcrit:* < tacz:* < tcc:*。
+                // 全名）字典序破同层。
                 // 也就是说只写单条边的话，本页签永远排在所有模组页签的最后（实测落到第 3/3 页），
                 // 用户开创造栏停在第 1 页，观感就是「页签不见了」。
                 // 因此这里同时声明「在 COMBAT 之后」与「FOOD_AND_DRINKS 在我之后」，
@@ -98,7 +98,7 @@ public final class TccCreativeTab {
                 .withTabsBefore(CreativeModeTabs.COMBAT)
                 .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
-                    // ---- 材料 (1)；融合容器/两个工作台归 TCCLib 自己的创造页，崩坏结晶归 xlvb
+                    // ---- 材料 (1)；融合容器与两个工作台由 TCCLib 的创造页提供
                     output.accept(TccItems.RIFT_SILVER.get());
 
                     // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
