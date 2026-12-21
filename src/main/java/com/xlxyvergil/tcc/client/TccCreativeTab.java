@@ -228,6 +228,8 @@ public final class TccCreativeTab {
             warnMissingVariantOnce(RivenData.SERIES_ID);
             output.accept(TccItems.RIVEN.get());
         }
+        // 未揭秘裂罅的展示归内容模组：接在八条已揭示样品后，共 9 个裂罅条目
+        output.accept(LibContent.RIVEN_UNIDENTIFIED.get());
     }
 
     /**
