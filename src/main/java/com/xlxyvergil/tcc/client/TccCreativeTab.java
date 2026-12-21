@@ -2,6 +2,7 @@ package com.xlxyvergil.tcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcclib.registry.LibContent;
 import com.xlxyvergil.tcclib.riven.RivenData;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
@@ -226,6 +227,8 @@ public final class TccCreativeTab {
             warnMissingVariantOnce(RivenData.SERIES_ID);
             output.accept(TccItems.RIVEN.get());
         }
+        // 未揭秘裂罅的展示归内容模组：接在八条已揭示样品后，共 9 个裂罅条目
+        output.accept(LibContent.RIVEN_UNIDENTIFIED.get());
     }
 
     /**
