@@ -29,7 +29,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code malignant_spread} / minecraft:rare / SHOTGUN</li>
  * </ul>
  *
- * <p><b>属性</b>：霰弹枪子弹伤害（{@code BULLET_GUNDAMAGE_SHOTGUN}）与 {@code INACCURACY}，均 {@code ADDITION}。
+ * <p><b>属性</b>：霰弹枪子弹伤害（{@code BULLET_GUNDAMAGE}）与 {@code INACCURACY}，均 {@code ADDITION}。
  * 条件只有「霰弹枪限制」，改为。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
@@ -48,7 +48,7 @@ public class MalignantSpread extends TccWeaponModItem {
         double inaccuracyBoost = FusionData.from(stack)
                 .getActualValue(TccConfig.MALIGNANT_SPREAD_ACCURACY_REDUCTION.get());
 
-        sink.add(AttributeHelper.BULLET_GUNDAMAGE_SHOTGUN, AttributeModifier.Operation.ADDITION, damageBoost, "damage");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADDITION, damageBoost, "damage");
 
         sink.add(AttributeHelper.INACCURACY, AttributeModifier.Operation.ADDITION, inaccuracyBoost, "inaccuracy");
     }
@@ -63,7 +63,7 @@ public class MalignantSpread extends TccWeaponModItem {
         tooltip.add(Component.literal(""));
 
         tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SHOTGUN.getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(WeaponModTooltips.formatModifierTooltip(inaccuracyBoost, "%.0f%%",
                         Component.translatable(AttributeHelper.INACCURACY.getDescriptionId()))

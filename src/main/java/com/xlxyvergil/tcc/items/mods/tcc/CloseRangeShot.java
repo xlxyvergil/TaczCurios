@@ -30,7 +30,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code close_combat_prime} / minecraft:epic / SHOTGUN</li>
  * </ul>
  *
- * <p><b>属性</b>：霰弹枪伤害（{@code BULLET_GUNDAMAGE_SHOTGUN}）的 {@code ADDITION}，两档运算方式相同、
+ * <p><b>属性</b>：霰弹枪伤害（{@code BULLET_GUNDAMAGE}）的 {@code ADDITION}，两档运算方式相同、
  * 只有数值来源不同，因此共用一条声明路径。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
@@ -58,7 +58,7 @@ public class CloseRangeShot extends TccWeaponModItem {
         String variantId = profile.variantId();
         double value = FusionData.from(stack).getActualValue(shotgunDamageBoost(variantId));
 
-        sink.add(AttributeHelper.BULLET_GUNDAMAGE_SHOTGUN, AttributeModifier.Operation.ADDITION, value, "shotgun_damage");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADDITION, value, "gun_damage");
     }
 
     @Override
@@ -71,7 +71,7 @@ public class CloseRangeShot extends TccWeaponModItem {
         double damageBoost = FusionData.from(stack).getActualValue(shotgunDamageBoost(variantId)) * 100;
         // 颜色照旧实现：close_range_shot 是 AQUA，close_combat_prime 是 WHITE
         tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SHOTGUN.getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
                 .withStyle(prime(variantId) ? ChatFormatting.WHITE : ChatFormatting.AQUA));
 
         tooltip.add(Component.literal(""));

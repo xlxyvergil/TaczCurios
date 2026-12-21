@@ -29,7 +29,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code careful_heart} / minecraft:epic / RPG+MG / {@code CarefulHeart}</li>
  * </ul>
  *
- * <p><b>属性</b>：{@code BULLET_GUNDAMAGE_LAUNCHER}（重型武器伤害）、
+ * <p><b>属性</b>：{@code BULLET_GUNDAMAGE}（重型武器伤害）、
  * {@code EXPLOSION_DAMAGE}（爆炸伤害）、{@code EXPLOSION_RADIUS}（爆炸范围）与
  * {@code EXPLOSION_ENABLED}（爆炸启用阈值）均为 <b>{@code ADDITION}</b>。
  * 前三条随融合等级缩放；{@code EXPLOSION_ENABLED} 是开关/阈值型属性，
@@ -50,7 +50,7 @@ public class CarefulHeart extends TccWeaponModItem {
         String variantId = profile.variantId();
         FusionData data = FusionData.from(stack);
 
-        sink.add(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, AttributeModifier.Operation.ADDITION, data.getActualValue(TccConfig.CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST.get()), "launcher_damage");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADDITION, data.getActualValue(TccConfig.CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST.get()), "gun_damage");
 
         sink.add(AttributeHelper.EXPLOSION_DAMAGE, AttributeModifier.Operation.ADDITION, data.getActualValue(TccConfig.CAREFUL_HEART_EXPLOSION_DAMAGE_BOOST.get()), "explosion_damage");
 
@@ -69,7 +69,7 @@ public class CarefulHeart extends TccWeaponModItem {
 
         tooltip.add(WeaponModTooltips.formatModifierTooltip(
                         data.getActualValue(TccConfig.CAREFUL_HEART_LAUNCHER_DAMAGE_BOOST.get()) * 100, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
                 .withStyle(ChatFormatting.WHITE));
         tooltip.add(WeaponModTooltips.formatModifierTooltip(
                         data.getActualValue(TccConfig.CAREFUL_HEART_EXPLOSION_DAMAGE_BOOST.get()) * 100, "%.0f%%",

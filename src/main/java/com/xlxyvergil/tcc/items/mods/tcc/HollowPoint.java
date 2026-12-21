@@ -29,7 +29,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code hollow_point} / minecraft:rare / PISTOL / {@code HollowPoint}</li>
  * </ul>
  *
- * <p><b>属性</b>：{@code CRIT_DAMAGE} 与 {@code BULLET_GUNDAMAGE_PISTOL} 两条
+ * <p><b>属性</b>：{@code CRIT_DAMAGE} 与 {@code BULLET_GUNDAMAGE} 两条
  * {@code MULTIPLY_BASE}，随融合等级缩放；手枪伤害键默认负值（{@code -0.01}），
  * 即「用伤害换暴击伤害」，与原值同号。</p>
  *
@@ -50,7 +50,7 @@ public class HollowPoint extends TccWeaponModItem {
 
         sink.add(AttributeHelper.CRIT_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE, data.getActualValue(TccConfig.HOLLOW_POINT_CRIT_DAMAGE.get()), "crit_damage");
 
-        sink.add(AttributeHelper.BULLET_GUNDAMAGE_PISTOL, AttributeModifier.Operation.MULTIPLY_BASE, data.getActualValue(TccConfig.HOLLOW_POINT_PISTOL_DAMAGE_REDUCTION.get()), "pistol_damage");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.MULTIPLY_BASE, data.getActualValue(TccConfig.HOLLOW_POINT_PISTOL_DAMAGE_REDUCTION.get()), "gun_damage");
     }
 
     @Override
@@ -66,7 +66,7 @@ public class HollowPoint extends TccWeaponModItem {
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(WeaponModTooltips.formatModifierTooltip(
                         data.getActualValue(TccConfig.HOLLOW_POINT_PISTOL_DAMAGE_REDUCTION.get()) * 100, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_PISTOL.getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
                 .withStyle(ChatFormatting.GOLD));
 
         tooltip.add(Component.literal(""));

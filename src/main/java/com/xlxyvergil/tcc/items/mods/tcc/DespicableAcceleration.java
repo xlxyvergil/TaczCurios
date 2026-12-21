@@ -32,13 +32,9 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * </ul>
  *
  * <p><b>属性</b>（全部 {@code ADDITION}，均随融合等级缩放）：射速 {@code ROUNDS_PER_MINUTE}
- * + 通用伤害 {@code BULLET_GUNDAMAGE} + 七种枪型伤害
- * {@code BULLET_GUNDAMAGE_PISTOL/RIFLE/SHOTGUN/SNIPER/SMG/LMG/LAUNCHER}，
- * 后八条共用同一个 {@code damageReduction} 值。
+ * 与通用枪械伤害 {@code BULLET_GUNDAMAGE}，共用同一个 {@code damageReduction} 值。
+ * 不再重复声明七种枪型专属伤害，也不再为不适用枪型挂无效属性。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
- *
- * <p><b>有意保留</b>：旧实现虽然把物品限制在五类主武器，却同样为 pistol / shotgun 声明伤害属性
- * （手持该类武器时本改装件本就不生效，这些修改器永不实际生效）。此处逐条保留，不裁剪语义。</p>
  *
  * <p><b>说明</b>：属性以原生物品属性修饰符输出（由 {@code WeaponModAttributeHandler}
  * 在主手事件中追加）；武器类型/枪型准入在安装时校验，属性只在武器位于主手时生效。</p>
@@ -59,17 +55,10 @@ public class DespicableAcceleration extends TccWeaponModItem {
         double damageReduction = data.getActualValue(TccConfig.DESPICABLE_ACCELERATION_DAMAGE_REDUCTION.get());
 
         emit(sink, AttributeHelper.ROUNDS_PER_MINUTE, "rounds_per_minute", firingSpeedBoost);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE, "general_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, "rifle_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, "sniper_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_SMG, "smg_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_LMG, "lmg_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, "launcher_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_PISTOL, "pistol_damage", damageReduction);
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_SHOTGUN, "shotgun_damage", damageReduction);
+        emit(sink, AttributeHelper.BULLET_GUNDAMAGE, "gun_damage", damageReduction);
     }
 
-    /** 9 条属性加成的单一输出写法：属性不同、数值与短键由调用方给出（全部 ADDITION）。 */
+    /** 属性加成的单一输出写法（全部 ADDITION）。 */
     private static void emit(ModifierSink sink, Attribute attribute, String key, double value) {
         sink.add(attribute, AttributeModifier.Operation.ADDITION, value, key);
     }
@@ -86,13 +75,6 @@ public class DespicableAcceleration extends TccWeaponModItem {
 
         line(tooltip, firingSpeedBoost, AttributeHelper.ROUNDS_PER_MINUTE);
         line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_RIFLE);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_SNIPER);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_SMG);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_LMG);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_PISTOL);
-        line(tooltip, damageReduction, AttributeHelper.BULLET_GUNDAMAGE_SHOTGUN);
 
         tooltip.add(Component.literal(""));
     }

@@ -27,11 +27,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code rifling} / minecraft:uncommon / FIVE —— 5 条伤害线 {@code ADDITION}</li>
- *   <li>{@code merged_rifling} / minecraft:epic / FIVE —— 5 条伤害线 + 持枪移动速度 {@code ADDITION}</li>
+ *   <li>{@code rifling} / minecraft:uncommon / FIVE —— 通用枪械伤害 {@code ADDITION}</li>
+ *   <li>{@code merged_rifling} / minecraft:epic / FIVE —— 通用枪械伤害 + 持枪移动速度 {@code ADDITION}</li>
  * </ul>
  *
- * <p><b>属性</b>：{@code BULLET_GUNDAMAGE_*} 五条线（步枪 / 狙击枪 / 冲锋枪 / 机枪 / 重型武器）
+ * <p><b>属性</b>：通用 {@code BULLET_GUNDAMAGE}（枪械伤害倍率，覆盖步枪 / 狙击枪 / 冲锋枪 / 机枪 / 重型武器）
  * 与 {@code MOVE_SPEED}。枪型守卫由父类负责，本类只做声明、移除与 tooltip。</p>
  */
 public class Rifling extends TccWeaponModItem {
@@ -42,21 +42,6 @@ public class Rifling extends TccWeaponModItem {
 
     private static boolean merged(String variantId) {
         return "merged_rifling".equals(variantId);
-    }
-
-    /** 五条伤害线的属性，顺序固定：步枪 / 狙击枪 / 冲锋枪 / 机枪 / 重型武器。 */
-    private static List<Attribute> damageAttributes() {
-        return List.of(
-                AttributeHelper.BULLET_GUNDAMAGE_RIFLE,
-                AttributeHelper.BULLET_GUNDAMAGE_SNIPER,
-                AttributeHelper.BULLET_GUNDAMAGE_SMG,
-                AttributeHelper.BULLET_GUNDAMAGE_LMG,
-                AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER);
-    }
-
-    /** 五条伤害线对应的名字路径，与属性顺序一一对应。 */
-    private static List<String> damageNamePaths() {
-        return List.of("rifle_damage", "sniper_damage", "smg_damage", "lmg_damage", "launcher_damage");
     }
 
     /** 该变体的伤害加成基础值（0 级）。 */
@@ -72,13 +57,8 @@ public class Rifling extends TccWeaponModItem {
         String variantId = profile.variantId();
         double damage = FusionData.from(stack).getActualValue(damageBoost(variantId));
 
-        List<Attribute> attributes = damageAttributes();
-        List<String> namePaths = damageNamePaths();
-        for (int i = 0; i < attributes.size(); i++) {
-            Attribute attribute = attributes.get(i);
-            // 属性由 WeaponModAttributeHandler 作为原生物品属性修饰符输出，仅主手生效。
-            sink.add(attribute, AttributeModifier.Operation.ADDITION, damage, namePaths.get(i));
-        }
+        // 同一倍率覆盖全部枪型：使用 TAA 通用枪械伤害，不再重复声明五条枪型专属属性。
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADDITION, damage, "gun_damage");
 
         if (merged(variantId)) {
             double speed = FusionData.from(stack).getActualValue(TccConfig.MERGED_RIFLING_MOVEMENT_SPEED_BOOST.get());
@@ -97,11 +77,9 @@ public class Rifling extends TccWeaponModItem {
         tooltip.add(Component.literal(""));
 
         double damage = data.getActualValue(damageBoost(variantId)) * 100;
-        for (Attribute attribute : damageAttributes()) {
-            tooltip.add(WeaponModTooltips.formatModifierTooltip(damage, "%.0f%%",
-                            Component.translatable(attribute.getDescriptionId()))
-                    .withStyle(color));
-        }
+        tooltip.add(WeaponModTooltips.formatModifierTooltip(damage, "%.0f%%",
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
+                .withStyle(color));
 
         if (isMerged) {
             double speed = data.getActualValue(TccConfig.MERGED_RIFLING_MOVEMENT_SPEED_BOOST.get()) * 100;

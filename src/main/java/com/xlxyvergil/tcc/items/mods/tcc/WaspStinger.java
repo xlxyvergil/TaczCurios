@@ -29,7 +29,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code wasp_stinger} / minecraft:uncommon / PISTOL</li>
  * </ul>
  *
- * <p><b>属性</b>：手枪伤害（{@code BULLET_GUNDAMAGE_PISTOL}）的 {@code ADDITION}，
+ * <p><b>属性</b>：手枪伤害（{@code BULLET_GUNDAMAGE}）的 {@code ADDITION}，
  * 随融合等级缩放。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
@@ -50,7 +50,7 @@ public class WaspStinger extends TccWeaponModItem {
         String variantId = profile.variantId();
         double value = FusionData.from(stack).getActualValue(pistolDamageBoost());
 
-        sink.add(AttributeHelper.BULLET_GUNDAMAGE_PISTOL, AttributeModifier.Operation.ADDITION, value, "pistol_damage");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADDITION, value, "gun_damage");
     }
 
     @Override
@@ -60,7 +60,7 @@ public class WaspStinger extends TccWeaponModItem {
 
         tooltip.add(Component.literal(""));
         tooltip.add(WeaponModTooltips.formatModifierTooltip(value, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_PISTOL.getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId()))
                 .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal(""));
     }
