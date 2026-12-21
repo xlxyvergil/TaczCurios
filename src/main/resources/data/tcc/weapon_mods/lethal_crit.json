@@ -5,6 +5,7 @@
   "icon": "tcc:item/lethal_crit",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

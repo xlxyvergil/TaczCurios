@@ -5,6 +5,7 @@
   "icon": "tcc:item/split_chamber",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

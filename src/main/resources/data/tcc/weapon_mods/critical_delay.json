@@ -5,6 +5,7 @@
   "icon": "tcc:item/critical_delay",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "naramon",
     "capacityCost": 2,

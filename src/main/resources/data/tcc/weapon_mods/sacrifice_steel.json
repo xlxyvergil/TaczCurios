@@ -5,6 +5,7 @@
   "icon": "tcc:item/sacrifice_steel",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "umbra",
     "capacityCost": 2,

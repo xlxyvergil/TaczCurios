@@ -117,7 +117,7 @@ public class SteelSlash extends TccWeaponModItem {
 
     /**
      * 持有者（玩家）击杀任意目标：仅 {@code gilded_steel_slash} 叠 {@code GILDED_STEEL_SLASH}
-     * （每次叠 max(1, 融合等级) 层，上限按史诗等级表折算，含除零守卫）。
+     * （每次叠 max(1, 融合等级) 层，上限按该卡变体 JSON 的 maxLevel 折算，含除零守卫）。
      */
     @Override
     protected void onLivingDeath(OwnerKillContext ctx) {
@@ -147,11 +147,11 @@ public class SteelSlash extends TccWeaponModItem {
         }
     }
 
-    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel &gt; 0 ? maxStacks / maxLevel : maxStacks。 */
+    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel（该卡变体 JSON）&gt; 0 ? maxStacks / maxLevel : maxStacks。 */
     private static void applyGildedStackingBuff(Player player, ItemStack modStack, MobEffect effect,
                                                 int durationSeconds, int maxStacks) {
         int level = Math.max(1, FusionData.from(modStack).level());
-        int maxLevel = TccConfig.MAX_LEVEL_EPIC.get();
+        int maxLevel = FusionData.from(modStack).maxLevel();
         int maxStackCount = maxLevel > 0 ? maxStacks / maxLevel : maxStacks;
         applyStackingBuff(player, effect, durationSeconds, maxStackCount, level);
     }
@@ -176,7 +176,7 @@ public class SteelSlash extends TccWeaponModItem {
         } else if (VARIANT_GILDED_STEEL_SLASH.equals(variantId)) {
             double perLevel = LibEffectValues.value(LibEffectValues.KEY_GILDED_STEEL_SLASH) * 100;
             double bonus = perLevel * (fusion.level() + 1);
-            int maxStacks = maxStacks();
+            int maxStacks = maxStacks(fusion);
             tooltip.add(Component.translatable("item.tcc.gilded_steel_slash.effect_kill",
                             String.format("%+.0f", bonus),
                             maxStacks,
@@ -188,11 +188,11 @@ public class SteelSlash extends TccWeaponModItem {
     }
 
     /**
-     * 叠层上限：旧实现是 {@code maxStacks / fusionMaxLevelEpic}（48/12=4 组），
-     * 表达「每个融合等级占一份」。等级表上限为 0 时退回原始叠层数，避免除零。
+     * 叠层上限：{@code maxStacks / 该卡变体 JSON 的 maxLevel}（默认 48/12=4 组），
+     * 表达「每个融合等级占一份」。maxLevel 为 0（无等级）时退回原始叠层数，避免除零。
      */
-    private static int maxStacks() {
-        int maxLevel = TccConfig.MAX_LEVEL_EPIC.get();
+    private static int maxStacks(FusionData data) {
+        int maxLevel = data.maxLevel();
         int stacks = TccConfig.GILDED_STEEL_SLASH_MAX_STACKS.get();
         return maxLevel > 0 ? stacks / maxLevel : stacks;
     }

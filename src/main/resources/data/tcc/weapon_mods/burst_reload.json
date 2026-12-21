@@ -5,6 +5,7 @@
   "icon": "tcc:item/burst_reload",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "naramon",
     "capacityCost": 2,

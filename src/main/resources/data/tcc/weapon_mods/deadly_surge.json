@@ -5,6 +5,7 @@
   "icon": "tcc:item/deadly_surge",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

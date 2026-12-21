@@ -5,6 +5,7 @@
   "icon": "tcc:item/blaze_storm_prime",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

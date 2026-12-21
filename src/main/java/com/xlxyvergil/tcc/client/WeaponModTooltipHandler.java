@@ -43,8 +43,8 @@ import java.util.List;
  *
  * <p>只对 {@link WeaponModItem}（含内置宿主与裂罅）生效，集中处理改装件的显示行为：</p>
  * <ol>
- *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、可升级（封顶等级 &gt; 0）且语言键存在时显示；
- *       使用 {@link FusionData#displayLevel()}/{@link FusionData#displayMaxLevel()}（显示 0..12 级，
+ *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、当前变体 JSON 配置了 maxLevel &gt; 0 且语言键存在时显示；
+ *       未配置 maxLevel 的变体没有等级系统，不显示等级行。使用 {@link FusionData#displayLevel()}/{@link FusionData#displayMaxLevel()}（显示相对等级，
  *       与内部存档/倍率/费用同一口径）；</li>
  *   <li>TCC 改装元数据行（仅 {@code tcc:weapon_mods} 定义、经 {@link ModdingMetadataResolver} 判定）：
  *       合法元数据在等级行之后追加极性行（图标 + 极性名）与当前等级的基础容量消耗行
@@ -187,7 +187,7 @@ public final class WeaponModTooltipHandler {
             lines.add(Component.literal(polarityLine(polarity).getString()));
         }
         if (language.has(CAPACITY_BASE_KEY)) {
-            // 卡牌仍显示 0..12 级；容量成长把内部 0 级当作第 1 档（档位=level+1），最终消耗与旧口径一致。
+            // 容量成长把内部 0 级当作第 1 档（档位=level+1）；未配置 maxLevel 的卡有效等级恒为 0。
             long base = ModdingCapacity.baseCost(metadata, Math.max(0, data.level()) + 1);
             lines.add(Component.literal(Component.translatable(CAPACITY_BASE_KEY, Long.toString(base)).getString()));
         }

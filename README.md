@@ -23,6 +23,7 @@ The 1.20.1 branch resolves the released TCCLib 0.3.0 directly from CurseForge (`
 TCC has no Java slot registry or hardcoded variant-to-slot table. Its content is declared by data packs:
 
 - `data/tcc/weapon_mods/*.json` — one definition per weapon-mod variant. Every entry declares `slotGroups`, e.g. `["tcclib:normal"]` for ordinary mods or `["tcc:special"]` for special-function mods. Riven variants must also declare `["tcclib:normal"]`.
+  Every TCC variant also declares a top-level integer `maxLevel` (`>= 0`): the **only** source of its fusion level cap. A variant without `maxLevel` (including other mods' cards such as xlvb) has no level system: no level line is shown and it cannot be fused or upgraded. Fusion level caps are no longer controlled by rarity or by `tcc-common.toml`.
   On 1.20.1 every TCC variant also declares `tcc_modding`: `polarity` (`madurai`, `vazarin`, `naramon`, `zenurik`, `unairu` or `umbra`), `capacityCost` (capacity tier 1, shown as level 0) and `capacityPerLevel`.
 - `data/tcc/weapon_mod_slots/*.json` — TCC's own slot definitions, with capacity, layout, colors, textures and name/description keys.
 - `data/tcc/riven_pools/*.json` — the eight typed Riven affix pools.
@@ -56,9 +57,9 @@ This is TCC-owned gameplay layered on TCCLib's generic item, fusion and workbenc
 | Card has polarity, slot is blank | `base` |
 | Card has no polarity | `base` |
 
-`base = capacityCost + (capacityRank - 1) × capacityPerLevel`, where `capacityRank = level + 1`. Cards keep displaying and saving levels **0..12**; capacity growth simply treats level 0 as tier 1 and level 12 as tier 13. TCCLib's generic display-rank offset remains `0` for TCC. Unloading is always allowed. Replacing a card first excludes the target slot's old card. A pre-existing over-capacity loadout keeps working and may replace cards only if the resulting total fits; otherwise new installs are rejected.
+`base = capacityCost + (capacityRank - 1) × capacityPerLevel`, where `capacityRank = level + 1`. Capacity growth simply treats the card's current internal level `L` as tier `L + 1`. Each card's level cap comes exclusively from its own variant JSON `maxLevel`; `fusion_upgrade` in `tcc-common.toml` still configures EBC and the level-scale blacklist, but no longer controls any level cap. Unloading is always allowed. Replacing a card first excludes the target slot's old card. A pre-existing over-capacity loadout keeps working and may replace cards only if the resulting total fits; otherwise new installs are rejected.
 
-Current TCC 1.20.1 card table (85 variants total): 84 upgradable variants (including all eight typed Rivens) have `capacityCost = 2` and grow by 1 per level; the non-upgradable `kikaku_ichijin` has fixed `capacityCost = 14` with `capacityPerLevel = 0`. With TCC's configured maximum ranks, a maxed common/uncommon card costs 12, a maxed rare/epic/Riven costs 14, and `kikaku_ichijin` always costs 14. This is TCC's own balance table, not a claim that every card matches its Warframe counterpart's base drain or rank cap.
+Temporary TCC 1.20.1 card table (85 variants total, all with an explicit `maxLevel`): 84 upgradable variants (including all eight typed Rivens) have `capacityCost = 2` and `capacityPerLevel = 1`; `kikaku_ichijin` has `capacityCost = 14`, `capacityPerLevel = 0` and `maxLevel = 0` (no level system). The temporary per-card `maxLevel` values preserve the old behaviour until the second-stage per-card balance pass: 26 common/uncommon cards use `10`, 58 rare/epic/Rift cards (including the eight Rivens) use `12`, and `kikaku_ichijin` uses `0`. With these values a maxed common/uncommon card costs 12, a maxed rare/epic/Riven costs 14, and `kikaku_ichijin` always costs 14. This is TCC's own balance table, not a claim that every card matches its Warframe counterpart's base drain or rank cap.
 
 ### Slot polarity and Forma
 

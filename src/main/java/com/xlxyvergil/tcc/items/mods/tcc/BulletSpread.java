@@ -93,11 +93,11 @@ public class BulletSpread extends TccWeaponModItem {
         }
     }
 
-    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel &gt; 0 ? maxStacks / maxLevel : maxStacks。 */
+    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel（该卡变体 JSON）&gt; 0 ? maxStacks / maxLevel : maxStacks。 */
     private static void applyGildedStackingBuff(Player player, ItemStack modStack, MobEffect effect,
                                                 int durationSeconds, int maxStacks) {
         int level = Math.max(1, FusionData.from(modStack).level());
-        int maxLevel = TccConfig.MAX_LEVEL_EPIC.get();
+        int maxLevel = FusionData.from(modStack).maxLevel();
         int maxStackCount = maxLevel > 0 ? maxStacks / maxLevel : maxStacks;
         applyStackingBuff(player, effect, durationSeconds, maxStackCount, level);
     }
@@ -120,7 +120,7 @@ public class BulletSpread extends TccWeaponModItem {
                     * 100 * (data.level() + 1);
             int duration = TccConfig.GILDED_BULLET_SPREAD_DURATION.get();
             int maxStacks = TccConfig.GILDED_BULLET_SPREAD_MAX_STACKS.get()
-                    / Math.max(1, TccConfig.MAX_LEVEL_EPIC.get());
+                    / Math.max(1, data.maxLevel());
             tooltip.add(Component.translatable("item.tcc.gilded_bullet_spread.effect_kill",
                     String.format("%+.0f", buffBulletCount), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));

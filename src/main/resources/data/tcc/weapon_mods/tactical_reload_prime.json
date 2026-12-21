@@ -5,6 +5,7 @@
   "icon": "tcc:item/tactical_reload_prime",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "naramon",
     "capacityCost": 2,
