@@ -8,7 +8,7 @@
   "maxLevel": 10,
   "tcc_modding": {
     "polarity": "madurai",
-    "capacityCost": 2,
+    "capacityCost": 4,
     "capacityPerLevel": 1
   }
 }

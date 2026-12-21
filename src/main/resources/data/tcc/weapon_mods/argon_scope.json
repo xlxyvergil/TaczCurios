@@ -5,7 +5,7 @@
   "icon": "tcc:item/argon_scope",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
-  "maxLevel": 12,
+  "maxLevel": 5,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,
