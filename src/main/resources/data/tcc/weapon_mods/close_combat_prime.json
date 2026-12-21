@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.close_combat_prime",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/close_combat_prime",
-  "modelPredicateValue": 2
+  "modelPredicateValue": 2,
+  "slotGroups": ["tcclib:normal"]
 }

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.infected_magazine",
   "rarity": "minecraft:rare",
   "icon": "tcc:item/infected_magazine",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

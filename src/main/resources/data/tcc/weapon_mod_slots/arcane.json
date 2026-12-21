@@ -1,0 +1,13 @@
+{
+  "count": 1,
+  "columns": 1,
+  "offsetX": 88,
+  "offsetY": 0,
+  "order": 30,
+  "borderColor": "#FF1F7A9C",
+  "fillColor": "#FFE8F4F8",
+  "hoverBorderColor": "#FF1F7A9C",
+  "hoverFillColor": "#FFEAE0C4",
+  "nameKey": "tcc.shop.mod.slot.arcane",
+  "descriptionKey": "tcc.shop.mod.slot.arcane.desc"
+}

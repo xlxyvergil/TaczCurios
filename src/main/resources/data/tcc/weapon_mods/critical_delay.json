@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.critical_delay",
   "rarity": "minecraft:rare",
   "icon": "tcc:item/critical_delay",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

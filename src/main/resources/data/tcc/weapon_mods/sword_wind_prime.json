@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.sword_wind_prime",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/sword_wind_prime",
-  "modelPredicateValue": 2
+  "modelPredicateValue": 2,
+  "slotGroups": ["tcclib:normal"]
 }

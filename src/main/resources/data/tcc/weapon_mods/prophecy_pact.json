@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.prophecy_pact",
   "rarity": "minecraft:common",
   "icon": "tcc:item/prophecy_pact",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.riven.pistol",
   "rarity": "tcclib:rift",
   "icon": "tcc:item/border_rift",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

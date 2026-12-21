@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.fragment_shot",
   "rarity": "minecraft:common",
   "icon": "tcc:item/fragment_shot",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

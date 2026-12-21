@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.gilded_split_chamber",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/gilded_split_chamber",
-  "modelPredicateValue": 2
+  "modelPredicateValue": 2,
+  "slotGroups": ["tcclib:normal"]
 }

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.kikaku_ichijin",
   "rarity": "tcclib:rift_legacy",
   "icon": "tcc:item/kikaku_ichijin",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcc:special"]
 }

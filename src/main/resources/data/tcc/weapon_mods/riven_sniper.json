@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.riven.sniper",
   "rarity": "tcclib:rift",
   "icon": "tcc:item/border_rift",
-  "modelPredicateValue": 4
+  "modelPredicateValue": 4,
+  "slotGroups": ["tcclib:normal"]
 }
