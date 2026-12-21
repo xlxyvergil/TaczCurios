@@ -52,29 +52,7 @@ repositories {
         name = 'LocalMaven'
         url = uri('local-maven')
     }
-    // 本地联调：tcclib 0.2.0 先 publishToMavenLocal，再从这里解析；CI/无本地仓库时自动回落到远程 TcclibMaven。
-    mavenLocal()
     mavenCentral()
-    // tcclib 公共 maven：库工程的 maven 分支根目录就是 maven 布局，由 GitHub Pages 托管。
-    // GitHub Actions 上没有 mavenLocal，CI 必须能从这里解析
-    // com.xlxyvergil:tcclib-<mc>（dev 主构件）与 -prod（生产构件）。
-    maven {
-        name = 'TcclibMaven'
-        url = uri('https://xlxyvergil.github.io/tcclib/')
-        content {
-            includeModule 'com.xlxyvergil', "tcclib-${minecraft_version}"
-            includeModule 'com.xlxyvergil', "tcclib-${minecraft_version}-prod"
-        }
-    }
-    // 兜底源：同一个 maven 分支的 raw 直出地址（Pages 构建失败时仍可解析）
-    maven {
-        name = 'TcclibMavenRaw'
-        url = uri('https://raw.githubusercontent.com/xlxyvergil/tcclib/maven/')
-        content {
-            includeModule 'com.xlxyvergil', "tcclib-${minecraft_version}"
-            includeModule 'com.xlxyvergil', "tcclib-${minecraft_version}-prod"
-        }
-    }
     exclusiveContent {
         forRepository {
             maven {
@@ -111,11 +89,9 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：0.2.0 起本地联调走 mavenLocal（见 repositories 首位），远程自有 maven 为回落。
-    // POM 带 Photon/LDLib/tacz compile 依赖（0.3.0 起已无 Curios）。
-    // transitive=false：FG6 的 fg.deobf 不自动 deobf 传递的 mod 依赖（实测纯传递编译缺包），
-    // 故 Photon/LDLib 编译期显式声明（见下）；运行期在场经 tcclib mods.toml required 保证。
-    implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") { transitive = false }
+    // tcclib 0.3.0：直接使用 CurseForge 发布文件（projectId 1853695 = tcc-lib，fileId 10504835）。
+    // CurseMaven 在线解析；生产映射 jar 经 FG6 fg.deobf 转成开发映射，不再读取 mavenLocal。
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:10504835")
 
     // Photon + LDLib：编译期显式 deobf（ Forge 1.20.1 SRG 必需）。版本与 tcclib 0.1.7 POM 对齐
     // （photon 1.1.17 / ldlib 1.0.52）；坐标走 CurseForge（CF CDN 稳，FirstDark 8MB 级 jar 易断流）。

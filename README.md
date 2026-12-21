@@ -1,6 +1,6 @@
-# TACZ Weapon Mods (TCC)
+# Xlvergil’s Combat Customization (TCC)
 
-Content mod for **TACZ (Timeless and Classics Zero)** running on **TCCLib 0.3.0**: weapon modification cards, typed Riven variants and affix pools, polarity and MOD capacity, the Teshin shop/modding workbench and the Riven workbench. All engine code lives in TCCLib; TCC ships item/block registration plus data packs, models, textures, language files and its own Modify-page panel module. Runs on integrated and dedicated servers.
+Xlvergil’s Combat Customization (TCC, Chinese display **xl的战斗改装**) is a content mod for **TACZ (Timeless and Classics Zero)** running on **TCCLib 0.3.0**: weapon modification cards, typed Riven variants and affix pools, polarity and MOD capacity, the Teshin shop/modding workbench and the Riven workbench. All engine code lives in TCCLib; TCC ships item/block registration plus data packs, models, textures, language files and its own Modify-page panel module. Runs on integrated and dedicated servers. The technical id remains `tcc` for save and artifact compatibility.
 
 > Version 2.0.0 replaces the old trinket / Curios model completely. It is **not compatible with old saves or old datapacks** and provides no migration. Stay on 1.6.x if you need the old content.
 
@@ -16,7 +16,7 @@ Content mod for **TACZ (Timeless and Classics Zero)** running on **TCCLib 0.3.0*
 
 TCC and TCCLib 0.3.0 no longer use Curios. The old TCCLib 0.2.x notes about a mandatory Curios dependency no longer apply.
 
-The 1.20.1 branch requires the current TCCLib 0.3.0 local build containing the modular `WeaponModPanelModule` API. Re-publish TCCLib before building TCC.
+The 1.20.1 branch resolves the released TCCLib 0.3.0 directly from CurseForge (`curse.maven:tcc-lib-1853695:10504835`) through CurseMaven; no local TCCLib build is required.
 
 ## Data packs
 
@@ -99,7 +99,7 @@ gradlew.bat build     # Windows
 ./gradlew build       # Linux / macOS
 ```
 
-Output: `build/libs/tcc-2.0.0-1.20.1.jar`. Local development resolves TCCLib 0.3.0 from `mavenLocal()` first; run `publishToMavenLocal` in the matching TCCLib branch before building. IDE tasks: `gradlew runClient` / `runServer` / `runData`.
+Output: `build/libs/tcc-2.0.0-1.20.1.jar`. TCCLib 0.3.0 is resolved online from CurseMaven using the pinned CurseForge file `10504835`; neither `mavenLocal()` nor a private TCCLib Maven repository is used. IDE tasks: `gradlew runClient` / `runServer` / `runData`.
 
 ## Release
 
