@@ -5,7 +5,7 @@
   "icon": "tcc:item/careful_heart",
   "modelPredicateValue": 1,
   "slotGroups": ["tcc:special"],
-  "maxLevel": 12,
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

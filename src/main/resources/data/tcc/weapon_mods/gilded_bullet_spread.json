@@ -5,10 +5,10 @@
   "icon": "tcc:item/gilded_bullet_spread",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
-  "maxLevel": 12,
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "madurai",
-    "capacityCost": 2,
+    "capacityCost": 4,
     "capacityPerLevel": 1
   }
 }

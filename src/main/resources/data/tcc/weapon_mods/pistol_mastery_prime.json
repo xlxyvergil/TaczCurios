@@ -5,7 +5,7 @@
   "icon": "tcc:item/pistol_mastery_prime",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
-  "maxLevel": 12,
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

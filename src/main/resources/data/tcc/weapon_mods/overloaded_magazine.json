@@ -5,10 +5,10 @@
   "icon": "tcc:item/overloaded_magazine",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
-  "maxLevel": 12,
+  "maxLevel": 5,
   "tcc_modding": {
     "polarity": "naramon",
-    "capacityCost": 2,
+    "capacityCost": 6,
     "capacityPerLevel": 1
   }
 }

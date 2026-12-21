@@ -5,10 +5,10 @@
   "icon": "tcc:item/tandem_magazine_prime",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
-  "maxLevel": 12,
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "naramon",
-    "capacityCost": 2,
+    "capacityCost": 4,
     "capacityPerLevel": 1
   }
 }
