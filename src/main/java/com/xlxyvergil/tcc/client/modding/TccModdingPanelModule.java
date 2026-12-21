@@ -396,6 +396,27 @@ public final class TccModdingPanelModule implements ClientWeaponModPanelModule {
         return ModdingSlots.ordinalOf(ModdingSlots.ARCANE_ID, 0);
     }
 
+    /**
+     * 指针（GUI 绝对坐标）是否落在 TCC 模块滚动后的盒子与内容区滚动视口的交集内。
+     * 仅用 0.3.1 已公开的 {@code moduleBox} / {@code frame.moduleTop()} / {@code frame.contentBottom()}，
+     * 新库返回的 {@code moduleBox} 已带当前滚动偏移，因此这里得到的就是屏幕上的可见范围。
+     */
+    private static boolean isPointerOverVisibleModule(WeaponModPanelView ctx, double mouseX, double mouseY) {
+        if (ctx == null || ctx.resolution() == null) {
+            return false;
+        }
+        WeaponModPanelModuleBox box = ctx.resolution().moduleBox(MODULE_ID);
+        if (box == null) {
+            return false;
+        }
+        WeaponModPanelFrame frame = ctx.frame();
+        int visibleTop = ctx.topPos() + Math.max(box.y(), frame.moduleTop());
+        int visibleBottom = ctx.topPos() + Math.min(box.y() + box.height(), frame.contentBottom());
+        int left = ctx.leftPos() + box.x();
+        int right = left + box.width();
+        return mouseX >= left && mouseX < right && mouseY >= visibleTop && mouseY < visibleBottom;
+    }
+
     // ================================================================== HUD 前景绘制（WIDGET_Z）
 
     @Override
@@ -677,6 +698,11 @@ public final class TccModdingPanelModule implements ClientWeaponModPanelModule {
             // 模态弹层打开时，遮罩下的极性格/按钮/容量悬停提示不再绘制（避免盖住弹层或透出）。
             return;
         }
+        // 模块区可纵向滚动：盒子可能被视口裁掉一部分甚至完全滚出视口。库已按滚动后的盒子原点绘制/裁剪前景，
+        // 这里只对「指针落在本模块当前可见矩形内」的情况做悬停命中，避免隐藏区域在页签/武器格/背包上错误弹出提示。
+        if (!isPointerOverVisibleModule(ctx, mouseX, mouseY)) {
+            return;
+        }
         ModuleFrame frame = resolveFrame(ctx);
         TeshinShopMenu menu = ctx.menu();
         Font font = ctx.font();
@@ -814,6 +840,10 @@ public final class TccModdingPanelModule implements ClientWeaponModPanelModule {
             return handleChooserClick(ctx, mouseX, mouseY, button);
         }
         if (button != 0) {
+            return false;
+        }
+        // 非模态时只响应本模块滚动后可见矩形内的点击；被视口裁掉的按钮/极性格不可命中。
+        if (!isPointerOverVisibleModule(ctx, mouseX, mouseY)) {
             return false;
         }
         ModuleFrame frame = resolveFrame(ctx);
@@ -961,6 +991,20 @@ public final class TccModdingPanelModule implements ClientWeaponModPanelModule {
             return false;
         }
         return this.chooser != null;
+    }
+
+    /**
+     * 新库（带模块区滚动的 TCCLib 0.3.2）{@code ClientWeaponModPanelModule#isModalActive} 的运行时覆写：极性选择弹层打开时，
+     * 即使指针在 TCC 模块可见区域之外（弹层居中覆盖整个面板，选项/取消/确认/点外关闭都可能落在盒子外），
+     * 也必须继续接收鼠标点击/滚轮/松开。此处不加 {@code @Override}，源码可继续用 0.3.1 发布构件编译；
+     * 运行时由新库的接口默认方法按虚分派命中本方法。
+     */
+    public boolean isModalActive(@Nullable WeaponModPanelView ctx) {
+        if (ctx == null) {
+            return false;
+        }
+        ensureBound(ctx.menu());
+        return ctx.tab() == TeshinShopMenu.TAB_MOD && this.chooser != null;
     }
 
     /** 有弹层时任意键先被模态消费；Esc 只关弹层不发包（再按一次才由库交给原版关闭界面）。 */
