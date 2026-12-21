@@ -32,7 +32,7 @@ package com.xlxyvergil.tcc.client.modding;
  * rightGap = clamp(24 + floor(extra / 10), 24, 32)
  * totalW = 18 + weaponGap + (3*colPitch + 18) + rightGap + 18
  * clusterLeft = floor((availW - totalW) / 2)      // 面板坐标 = invX + clusterLeft
- * slack = max(0, avail - 88)；clusterTop = 22 + floor(slack / 2)   // 面板坐标 = contentTop + clusterTop
+ * clusterTop = BUTTON_TOP_LIFT = 30（固定在模块顶部排布，不再按剩余高度垂直居中）
  * clusterBottom = clusterTop + 66
  * normalX(c) = clusterLeft + 18 + weaponGap + c*colPitch
  * rightX = clusterLeft + 18 + weaponGap + 3*colPitch + 18 + rightGap
@@ -51,8 +51,8 @@ public final class ModdingPageLayout {
     public static final int PANEL_PAD = 8;
     /** 内容区顶部（面板坐标基准）。 */
     public static final int CONTENT_TOP = 26;
-    /** 库在模块上方保留的武器区高度：18px 武器格 + 8px 间距。 */
-    public static final int WEAPON_AREA_HEIGHT = 26;
+    /** 库在模块上方保留的武器区高度：18px 武器格 + 10px 间距。 */
+    public static final int WEAPON_AREA_HEIGHT = 28;
     /** 模块盒上缘的面板相对 Y = 内容顶部 + 武器区高度。 */
     public static final int MODULE_TOP = CONTENT_TOP + WEAPON_AREA_HEIGHT;
     /** 状态行高度。 */
@@ -167,8 +167,9 @@ public final class ModdingPageLayout {
         this.totalW = SLOT_SIZE + this.weaponGap + (3 * this.colPitch + SLOT_SIZE) + this.rightGap + SLOT_SIZE;
         this.clusterLeft = Math.floorDiv(this.availW - this.totalW, 2);
 
-        int slack = Math.max(0, this.avail - 88);
-        this.clusterTop = 22 + Math.floorDiv(slack, 2);
+        // 模块盒紧接武器格下方 10px 开始；内部不再按剩余高度居中，紧凑地从盒顶向下排布：
+        // Catalyst 按钮 y=0..16、容量文字 y=19..27、极性图标 y=30..40、槽群 y=42..96、托盘 y=30..96。
+        this.clusterTop = BUTTON_TOP_LIFT;
         this.clusterBottom = this.clusterTop + CLUSTER_HEIGHT;
 
         this.normalX = new int[NORMAL_COLUMNS];

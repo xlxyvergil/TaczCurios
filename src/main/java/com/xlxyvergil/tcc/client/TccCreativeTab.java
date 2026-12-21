@@ -50,8 +50,8 @@ public final class TccCreativeTab {
     /** 裂罅样品词条自检是否已经打过日志（只打一次）。 */
     private static volatile boolean SAMPLE_CHECKED;
 
-    /** 展示条目总数（材料 3：裂罅碎银 + 奥罗金催化剂 + Forma；另加 TCC 自有裂罅样品 8 + 变体 79 = 90）；未揭秘裂罅/基础父卡在 TCCLib 页签。 */
-    public static final int ENTRY_COUNT = 90;
+    /** 展示条目总数（材料 3：裂罅碎银 + 奥罗金催化剂 + Forma；另加 TCC 自有裂罅样品 8 + 未揭秘 1 + 普通变体 77 = 89）；基础父卡在 TCCLib 页签。 */
+    public static final int ENTRY_COUNT = 89;
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
 
@@ -62,17 +62,10 @@ public final class TccCreativeTab {
     }
 
     /**
-     * 页签图标。优先用基础变体栈（有正确贴图）；万一变体数据没到（客户端没收到同步 / 数据包被删），
-     * 退化成裸栈 —— 裸栈渲染的是 {@code tcc:item/invalid_variant} 贴图，至少是「看得见」的图标，
-     * 不会像空栈那样被画成一个空框，让整个页签像是没注册。
+     * 页签图标：裂罅碎银是 TCC 自己的普通材料物品，不依赖变体同步，始终能正确显示。
      */
     private static ItemStack iconStack() {
-        ItemStack variant = ItemVariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(),
-                new ResourceLocation(Tcc.MODID, "soldier_basic_tag"));
-        if (variant != null && !variant.isEmpty()) {
-            return variant;
-        }
-        return new ItemStack(TccItems.SOLDIER_BASIC_TAG.get());
+        return new ItemStack(TccItems.RIFT_SILVER.get());
     }
 
     @SubscribeEvent
@@ -125,7 +118,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.HYDRAULIC_CROSSHAIR, "hydraulic_crosshair");
 
                     // ---- 罕见 (12)
-                    put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_basic_tag");
                     put(output, TccItems.URAL_WOLF_TAG, "ural_wolf_tag");
                     put(output, TccItems.LIMIT_SPEED, "limit_speed");
                     put(output, TccItems.FEROCIOUS_EXTENSION, "ferocious_extension");
@@ -163,7 +155,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.CONDITION_OVERLOAD, "condition_overload");
 
                     // ---- 史诗 (20)
-                    put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_specific_tag");
                     put(output, TccItems.RIFLING, "merged_rifling");
                     put(output, TccItems.CAREFUL_HEART, "careful_heart");
                     put(output, TccItems.BLAZE_STORM, "blaze_storm_prime");

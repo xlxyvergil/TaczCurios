@@ -4,7 +4,7 @@
   "rarity": "minecraft:epic",
   "icon": "tcc:item/careful_heart",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcclib:normal"],
+  "slotGroups": ["tcc:special"],
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

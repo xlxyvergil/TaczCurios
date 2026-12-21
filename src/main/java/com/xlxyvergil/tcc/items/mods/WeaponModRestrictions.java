@@ -52,7 +52,6 @@ public final class WeaponModRestrictions {
                 "evil_accuracy",
                 "ferocious_extension",
                 "limit_speed",
-                "soldier_basic_tag", "soldier_specific_tag",
                 "ural_wolf_tag");
 
         // FIVE（18）

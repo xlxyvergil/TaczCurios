@@ -32,7 +32,7 @@ Current TCC slot layout:
 | Slot group | Count | Placement | Accepted TCC cards |
 |---|---:|---|---|
 | `tcclib:normal` | 8 (4 columns × 2 rows) | Main mod grid | Ordinary weapon mods and Rivens; built-in TCCLib slot definition |
-| `tcc:special` | 1 | Right of the normal grid, lower row | Special-function mods: Ferocious Extension, Limit Speed, Kikaku Ichijin |
+| `tcc:special` | 1 | Right of the normal grid, lower row | Special-function mods: Ferocious Extension, Limit Speed, Kikaku Ichijin, Ural Wolf Tag, Careful Heart |
 | `tcc:arcane` | 1 | Right of the normal grid, upper row | Arcane slot is displayed without polarity and consumes no MOD capacity; no arcane card is assigned yet |
 
 A weapon modification item is only installable when its variant definition explicitly names a loaded slot group; there is no default-slot fallback. TCCLib loads definitions on the server and syncs them to clients on login and `/reload`. Reopen an already-open modify screen after reloading so its slots are rebuilt. Tooltips show the slot type (`普通改装槽 / 特殊功能槽 / 赋能槽`) through TCCLib's `WeaponModSlotTooltip`.
@@ -58,7 +58,7 @@ This is TCC-owned gameplay layered on TCCLib's generic item, fusion and workbenc
 
 `base = capacityCost + (capacityRank - 1) × capacityPerLevel`, where `capacityRank = level + 1`. Cards keep displaying and saving levels **0..12**; capacity growth simply treats level 0 as tier 1 and level 12 as tier 13. TCCLib's generic display-rank offset remains `0` for TCC. Unloading is always allowed. Replacing a card first excludes the target slot's old card. A pre-existing over-capacity loadout keeps working and may replace cards only if the resulting total fits; otherwise new installs are rejected.
 
-Current TCC 1.20.1 card values: 86 upgradable variants (including all eight typed Rivens) have `capacityCost = 2` and grow by 1 per level; the non-upgradable `kikaku_ichijin` has fixed `capacityCost = 14` with `capacityPerLevel = 0`. With TCC's configured maximum ranks, a maxed common/uncommon card costs 12, a maxed rare/epic/Riven costs 14, and `kikaku_ichijin` always costs 14. This is TCC's own balance table, not a claim that every card matches its Warframe counterpart's base drain or rank cap.
+Current TCC 1.20.1 card table (85 variants total): 84 upgradable variants (including all eight typed Rivens) have `capacityCost = 2` and grow by 1 per level; the non-upgradable `kikaku_ichijin` has fixed `capacityCost = 14` with `capacityPerLevel = 0`. With TCC's configured maximum ranks, a maxed common/uncommon card costs 12, a maxed rare/epic/Riven costs 14, and `kikaku_ichijin` always costs 14. This is TCC's own balance table, not a claim that every card matches its Warframe counterpart's base drain or rank cap.
 
 ### Slot polarity and Forma
 

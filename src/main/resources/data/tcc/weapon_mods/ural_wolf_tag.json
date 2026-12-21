@@ -4,7 +4,7 @@
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/ural_wolf_tag",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcclib:normal"],
+  "slotGroups": ["tcc:special"],
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

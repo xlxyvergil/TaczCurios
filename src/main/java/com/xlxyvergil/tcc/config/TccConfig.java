@@ -111,8 +111,6 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue SHOTGUN_EXPANSION_CAPACITY_BOOST;
     public static final ForgeConfigSpec.DoubleValue SHOTGUN_EXPANSION_PRIME_CAPACITY_BOOST;
 
-    public static final ForgeConfigSpec.DoubleValue SOLDIER_BASIC_TAG_DAMAGE_BOOST;
-    public static final ForgeConfigSpec.DoubleValue SOLDIER_SPECIFIC_TAG_DAMAGE_BOOST;
 
     public static final ForgeConfigSpec.DoubleValue SPLIT_CHAMBER_BULLET_COUNT_BOOST;
     public static final ForgeConfigSpec.DoubleValue GILDED_SPLIT_CHAMBER_BULLET_COUNT_BASE;
@@ -572,22 +570,6 @@ public final class TccConfig {
         SHOTGUN_EXPANSION_PRIME_CAPACITY_BOOST = builder
                 .comment("shotgun_expansion_prime 变体的每级弹匣容量加成 (默认: 0.09 = +9%)")
                 .defineInRange("capacityBoost", 0.09D, -1.0D, 100.0D);
-        builder.pop();
-
-        builder.pop();
-
-        // ---------------------------------------------------------- soldier_basic_tag
-
-        builder.comment("SoldierBasicTag 家族：全枪械伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
-        builder.push("soldier_basic_tag");
-        SOLDIER_BASIC_TAG_DAMAGE_BOOST = builder
-                .comment("soldier_basic_tag 变体的每级伤害加成 (默认: 0.03 = +3%)")
-                .defineInRange("damageBoost", 0.03D, -1.0D, 100.0D);
-
-        builder.push("soldier_specific_tag");
-        SOLDIER_SPECIFIC_TAG_DAMAGE_BOOST = builder
-                .comment("soldier_specific_tag 变体的每级伤害加成 (默认: 0.04 = +4%)")
-                .defineInRange("damageBoost", 0.04D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();

@@ -93,7 +93,6 @@ public final class TccItems {
     public static final RegistryObject<Item> SHARP_AMMO = register("sharp_ammo", () -> new SharpAmmo(props()));
     public static final RegistryObject<Item> SHARP_BULLET = register("sharp_bullet", () -> new SharpBullet(props()));
     public static final RegistryObject<Item> SHOTGUN_EXPANSION = register("shotgun_expansion", () -> new ShotgunExpansion(props()));
-    public static final RegistryObject<Item> SOLDIER_BASIC_TAG = register("soldier_basic_tag", () -> new SoldierBasicTag(props()));
     public static final RegistryObject<Item> SPLIT_CHAMBER = register("split_chamber", () -> new SplitChamber(props()));
     public static final RegistryObject<Item> STEEL_SLASH = register("steel_slash", () -> new SteelSlash(props()));
     public static final RegistryObject<Item> SUSTAINED_FIRE = register("sustained_fire", () -> new SustainedFire(props()));
