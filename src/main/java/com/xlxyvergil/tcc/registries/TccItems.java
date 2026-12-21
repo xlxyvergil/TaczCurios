@@ -17,7 +17,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * 57 个宿主物品的注册表（合并前 85 个注册项 → 合并后 62 个）。
+ * TCC 物品注册表：56 个宿主物品（55 个改装宿主 + 裂罅宿主 {@code tcc:riven}，进入 {@link #ORDERED}）
+ * 与 3 个材料物品（裂罅碎银 / 奥罗金催化剂 / Forma，仅注册、不进 {@link #ORDERED}），共 59 个注册项。
  *
  * <p>物品 id 一律复用「基础变体」的旧 id，所以 lang 键与贴图零改名。
  * 每个宿主只保留一个注册项，组内其它变体靠 NBT {@code tcc_variant} 区分。</p>
@@ -95,7 +96,6 @@ public final class TccItems {
     public static final DeferredHolder<Item, Item> SHARP_AMMO = register("sharp_ammo", () -> new SharpAmmo(props()));
     public static final DeferredHolder<Item, Item> SHARP_BULLET = register("sharp_bullet", () -> new SharpBullet(props()));
     public static final DeferredHolder<Item, Item> SHOTGUN_EXPANSION = register("shotgun_expansion", () -> new ShotgunExpansion(props()));
-    public static final DeferredHolder<Item, Item> SOLDIER_BASIC_TAG = register("soldier_basic_tag", () -> new SoldierBasicTag(props()));
     public static final DeferredHolder<Item, Item> SPLIT_CHAMBER = register("split_chamber", () -> new SplitChamber(props()));
     public static final DeferredHolder<Item, Item> STEEL_SLASH = register("steel_slash", () -> new SteelSlash(props()));
     public static final DeferredHolder<Item, Item> SUSTAINED_FIRE = register("sustained_fire", () -> new SustainedFire(props()));
@@ -112,6 +112,12 @@ public final class TccItems {
 
     /** 裂罅碎银（右键从战利品表里抽一件改装件）。融合容器/基础父卡/未揭秘裂罅归 TCCLib；TCC 只注册自己的 8 类型定制裂罅卡宿主。 */
     public static final DeferredHolder<Item, Item> RIFT_SILVER = registerRaw("rift_silver", () -> new RiftSilver(new Item.Properties()));
+    /** 奥罗金催化剂（tcc:orokin_catalyst）：可堆叠 64 的改装材料，用于永久催化武器（容量 30 → 60）。 */
+    public static final DeferredHolder<Item, Item> OROKIN_CATALYST = registerRaw("orokin_catalyst",
+            () -> new Item(new Item.Properties().stacksTo(64)));
+    /** Forma（tcc:forma）：可堆叠 64 的改装材料，用于把空改装槽设置为指定极性。 */
+    public static final DeferredHolder<Item, Item> FORMA = registerRaw("forma",
+            () -> new Item(new Item.Properties().stacksTo(64)));
     /** 已揭示的裂罅宿主（tcc:riven，继承 TCCLib 通用 RivenItem；8 个变体 riven_pistol…riven_general）。 */
     public static final DeferredHolder<Item, Item> RIVEN = register("riven",
             () -> new TccRivenItem(new Item.Properties().stacksTo(1).rarity(LibRarities.RIFT)));

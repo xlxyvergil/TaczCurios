@@ -26,13 +26,15 @@ import java.util.List;
 /**
  * 创造模式物品栏「TACZ Weapon Mods」。
  *
- * <p>合并后 57 个宿主物品、80 个变体全部挂在同一个物品上，裸 {@code new ItemStack(item)}
+ * <p>合并后 56 个宿主物品、85 个变体（77 个普通/镀层变体 + 8 个已揭示裂罅类型变体；其中 84 个可升级，
+ * 仅 {@code kikaku_ichijin} 为固定容量 14 的不可升级卡）挂在各自宿主物品上，裸 {@code new ItemStack(item)}
  * 会得到没有任何 NBT 的物品（模型走 {@code tcc:item/invalid_variant} 贴图，即「变体未设置」），
  * 所以每个条目一律用 {@link ItemVariantStacks#of(Item, ResourceLocation)} 造带 {@code tcc_variant} 的栈。</p>
  *
- * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：工作方块 → 材料 → 普通 →
- * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅。前两段是普通物品 / 方块物品，直接 {@code output.accept}
- * 注册表项，不能走变体栈助手。崩坏结晶等其它材料不由本模组注册。</p>
+ * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：材料 → 裂罅 → 普通 →
+ * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅改装件。材料段是普通物品 / 材料（裂罅碎银、奥罗金催化剂、Forma），
+ * 直接 {@code output.accept} 注册表项，不能走变体栈助手；融合容器与两个工作台由 TCCLib 的创造页提供，
+ * 崩坏结晶等其它材料不由本模组注册。</p>
  *
  * <p>裂罅（{@code tcc:riven}）已并入变体体系：类型不再写在独立的类型键上，
  * 而是 8 个变体 {@code tcc:riven_pistol} … {@code tcc:riven_general}。所以裂罅段同样用
@@ -51,8 +53,8 @@ public final class TccCreativeTab {
     /** 裂罅样品词条自检是否已经打过日志（只打一次）。 */
     private static volatile boolean SAMPLE_CHECKED;
 
-    /** 展示条目总数（裂罅碎银 1 + TCC 自有裂罅样品 8 + 变体 79）；未揭秘裂罅/基础父卡在 TCCLib 页签。 */
-    public static final int ENTRY_COUNT = 88;
+    /** 展示条目总数（材料 3：裂罅碎银 + 奥罗金催化剂 + Forma；另加 TCC 自有裂罅样品 8 + 未揭秘 1 + 普通/镀层等变体 77 = 89）；基础父卡在 TCCLib 页签。 */
+    public static final int ENTRY_COUNT = 89;
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
 
@@ -63,17 +65,10 @@ public final class TccCreativeTab {
     }
 
     /**
-     * 页签图标。优先用基础变体栈（有正确贴图）；万一变体数据没到（客户端没收到同步 / 数据包被删），
-     * 退化成裸栈 —— 裸栈渲染的是 {@code tcc:item/invalid_variant} 贴图，至少是「看得见」的图标，
-     * 不会像空栈那样被画成一个空框，让整个页签像是没注册。
+     * 页签图标：裂罅碎银是 TCC 自己的普通材料物品，不依赖变体同步，始终能正确显示。
      */
     private static ItemStack iconStack() {
-        ItemStack variant = ItemVariantStacks.of(TccItems.SOLDIER_BASIC_TAG.get(),
-                ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "soldier_basic_tag"));
-        if (variant != null && !variant.isEmpty()) {
-            return variant;
-        }
-        return new ItemStack(TccItems.SOLDIER_BASIC_TAG.get());
+        return new ItemStack(TccItems.RIFT_SILVER.get());
     }
 
     @SubscribeEvent
@@ -100,8 +95,10 @@ public final class TccCreativeTab {
                 .withTabsBefore(CreativeModeTabs.COMBAT)
                 .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
-                    // ---- 材料 (1)；融合容器与两个工作台由 TCCLib 的创造页提供
+                    // ---- 材料 (3)；融合容器与两个工作台由 TCCLib 的创造页提供
                     output.accept(TccItems.RIFT_SILVER.get());
+                    output.accept(TccItems.OROKIN_CATALYST.get());
+                    output.accept(TccItems.FORMA.get());
 
                     // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
                     addRivenSamples(output);
@@ -124,7 +121,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.HYDRAULIC_CROSSHAIR, "hydraulic_crosshair");
 
                     // ---- 罕见 (12)
-                    put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_basic_tag");
                     put(output, TccItems.URAL_WOLF_TAG, "ural_wolf_tag");
                     put(output, TccItems.LIMIT_SPEED, "limit_speed");
                     put(output, TccItems.FEROCIOUS_EXTENSION, "ferocious_extension");
@@ -162,7 +158,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.CONDITION_OVERLOAD, "condition_overload");
 
                     // ---- 史诗 (20)
-                    put(output, TccItems.SOLDIER_BASIC_TAG, "soldier_specific_tag");
                     put(output, TccItems.RIFLING, "merged_rifling");
                     put(output, TccItems.CAREFUL_HEART, "careful_heart");
                     put(output, TccItems.BLAZE_STORM, "blaze_storm_prime");

@@ -4,5 +4,10 @@
   "rarity": "minecraft:epic",
   "icon": "tcc:item/weakness_mastery_prime",
   "modelPredicateValue": 2,
-  "slotGroups": ["tcclib:normal"]
+  "slotGroups": ["tcclib:normal"],
+  "tcc_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
 }

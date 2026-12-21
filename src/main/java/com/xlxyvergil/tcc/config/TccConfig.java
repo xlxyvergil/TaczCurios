@@ -111,9 +111,6 @@ public final class TccConfig {
     public static final ModConfigSpec.DoubleValue SHOTGUN_EXPANSION_CAPACITY_BOOST;
     public static final ModConfigSpec.DoubleValue SHOTGUN_EXPANSION_PRIME_CAPACITY_BOOST;
 
-    public static final ModConfigSpec.DoubleValue SOLDIER_BASIC_TAG_DAMAGE_BOOST;
-    public static final ModConfigSpec.DoubleValue SOLDIER_SPECIFIC_TAG_DAMAGE_BOOST;
-
     public static final ModConfigSpec.DoubleValue SPLIT_CHAMBER_BULLET_COUNT_BOOST;
     public static final ModConfigSpec.DoubleValue GILDED_SPLIT_CHAMBER_BULLET_COUNT_BASE;
     public static final ModConfigSpec.IntValue GILDED_SPLIT_CHAMBER_DURATION;
@@ -224,6 +221,20 @@ public final class TccConfig {
     public static final ModConfigSpec.IntValue FUSION_VESSEL_LOOT_END_MAX;
     public static final ModConfigSpec.DoubleValue FUSION_VESSEL_LOOT_NETHER_CHANCE;
     public static final ModConfigSpec.DoubleValue FUSION_VESSEL_LOOT_END_CHANCE;
+
+    public static final ModConfigSpec.IntValue OROKIN_CATALYST_LOOT_NETHER_MIN;
+    public static final ModConfigSpec.IntValue OROKIN_CATALYST_LOOT_NETHER_MAX;
+    public static final ModConfigSpec.IntValue OROKIN_CATALYST_LOOT_END_MIN;
+    public static final ModConfigSpec.IntValue OROKIN_CATALYST_LOOT_END_MAX;
+    public static final ModConfigSpec.DoubleValue OROKIN_CATALYST_LOOT_NETHER_CHANCE;
+    public static final ModConfigSpec.DoubleValue OROKIN_CATALYST_LOOT_END_CHANCE;
+
+    public static final ModConfigSpec.IntValue FORMA_LOOT_NETHER_MIN;
+    public static final ModConfigSpec.IntValue FORMA_LOOT_NETHER_MAX;
+    public static final ModConfigSpec.IntValue FORMA_LOOT_END_MIN;
+    public static final ModConfigSpec.IntValue FORMA_LOOT_END_MAX;
+    public static final ModConfigSpec.DoubleValue FORMA_LOOT_NETHER_CHANCE;
+    public static final ModConfigSpec.DoubleValue FORMA_LOOT_END_CHANCE;
 
     public static final ModConfigSpec.DoubleValue RIVEN_LOOT_NETHER_CHANCE;
     public static final ModConfigSpec.DoubleValue RIVEN_LOOT_END_CHANCE;
@@ -558,22 +569,6 @@ public final class TccConfig {
         SHOTGUN_EXPANSION_PRIME_CAPACITY_BOOST = builder
                 .comment("shotgun_expansion_prime 变体的每级弹匣容量加成 (默认: 0.09 = +9%)")
                 .defineInRange("capacityBoost", 0.09D, -1.0D, 100.0D);
-        builder.pop();
-
-        builder.pop();
-
-        // ---------------------------------------------------------- soldier_basic_tag
-
-        builder.comment("SoldierBasicTag 家族：全枪械伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
-        builder.push("soldier_basic_tag");
-        SOLDIER_BASIC_TAG_DAMAGE_BOOST = builder
-                .comment("soldier_basic_tag 变体的每级伤害加成 (默认: 0.03 = +3%)")
-                .defineInRange("damageBoost", 0.03D, -1.0D, 100.0D);
-
-        builder.push("soldier_specific_tag");
-        SOLDIER_SPECIFIC_TAG_DAMAGE_BOOST = builder
-                .comment("soldier_specific_tag 变体的每级伤害加成 (默认: 0.04 = +4%)")
-                .defineInRange("damageBoost", 0.04D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -1103,6 +1098,57 @@ public final class TccConfig {
 
         FUSION_VESSEL_LOOT_END_CHANCE = builder
                 .comment("末地城战利品箱中出现融合容器的几率（0~1，默认: 0.05 = 5%）")
+                .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
+
+        builder.pop();
+
+        // ---------------------------------------------------------- orokin_catalyst_loot
+
+        builder.comment("OrokinCatalystLoot：奥罗金催化剂战利品（下界要塞/堡垒遗迹与末地城宝箱）。");
+        builder.push("orokin_catalyst_loot");
+
+        OROKIN_CATALYST_LOOT_NETHER_MIN = builder
+                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的奥罗金催化剂最小数量（默认: 1）")
+                .defineInRange("netherMin", 1, 1, 64);
+        OROKIN_CATALYST_LOOT_NETHER_MAX = builder
+                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的奥罗金催化剂最大数量（默认: 1）")
+                .defineInRange("netherMax", 1, 1, 64);
+        OROKIN_CATALYST_LOOT_END_MIN = builder
+                .comment("末地城宝箱中每次掉落的奥罗金催化剂最小数量（默认: 1）")
+                .defineInRange("endMin", 1, 1, 64);
+        OROKIN_CATALYST_LOOT_END_MAX = builder
+                .comment("末地城宝箱中每次掉落的奥罗金催化剂最大数量（默认: 1）")
+                .defineInRange("endMax", 1, 1, 64);
+        OROKIN_CATALYST_LOOT_NETHER_CHANCE = builder
+                .comment("下界要塞/堡垒遗迹宝箱中出现奥罗金催化剂的几率（0~1，默认: 0.05 = 5%）")
+                .defineInRange("netherChance", 0.05D, 0.0D, 1.0D);
+        OROKIN_CATALYST_LOOT_END_CHANCE = builder
+                .comment("末地城宝箱中出现奥罗金催化剂的几率（0~1，默认: 0.05 = 5%）")
+                .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
+        builder.pop();
+
+        // ---------------------------------------------------------- forma_loot
+
+        builder.comment("FormaLoot：福马战利品（下界要塞/堡垒遗迹与末地城宝箱）。");
+        builder.push("forma_loot");
+
+        FORMA_LOOT_NETHER_MIN = builder
+                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的福马最小数量（默认: 1）")
+                .defineInRange("netherMin", 1, 1, 64);
+        FORMA_LOOT_NETHER_MAX = builder
+                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的福马最大数量（默认: 1）")
+                .defineInRange("netherMax", 1, 1, 64);
+        FORMA_LOOT_END_MIN = builder
+                .comment("末地城宝箱中每次掉落的福马最小数量（默认: 1）")
+                .defineInRange("endMin", 1, 1, 64);
+        FORMA_LOOT_END_MAX = builder
+                .comment("末地城宝箱中每次掉落的福马最大数量（默认: 1）")
+                .defineInRange("endMax", 1, 1, 64);
+        FORMA_LOOT_NETHER_CHANCE = builder
+                .comment("下界要塞/堡垒遗迹宝箱中出现福马的几率（0~1，默认: 0.05 = 5%）")
+                .defineInRange("netherChance", 0.05D, 0.0D, 1.0D);
+        FORMA_LOOT_END_CHANCE = builder
+                .comment("末地城宝箱中出现福马的几率（0~1，默认: 0.05 = 5%）")
                 .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
 
         builder.pop();

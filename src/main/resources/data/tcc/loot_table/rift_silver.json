@@ -250,17 +250,6 @@
         {
           "type": "minecraft:item",
           "weight": 198,
-          "name": "tcc:soldier_basic_tag",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:soldier_specific_tag" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
           "name": "tcc:chamber",
           "functions": [
             {

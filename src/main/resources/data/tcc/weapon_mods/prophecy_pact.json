@@ -4,5 +4,10 @@
   "rarity": "minecraft:common",
   "icon": "tcc:item/prophecy_pact",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcclib:normal"]
+  "slotGroups": ["tcclib:normal"],
+  "tcc_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
 }

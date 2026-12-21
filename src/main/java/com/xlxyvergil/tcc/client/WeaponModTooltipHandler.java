@@ -1,6 +1,12 @@
 package com.xlxyvergil.tcc.client;
 
+import com.mojang.datafixers.util.Either;
 import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcc.client.modding.PolarityTooltipComponent;
+import com.xlxyvergil.tcc.modding.ModdingCapacity;
+import com.xlxyvergil.tcc.modding.ModdingMetadata;
+import com.xlxyvergil.tcc.modding.ModdingMetadataResolver;
+import com.xlxyvergil.tcc.modding.ModdingPolarity;
 import com.xlxyvergil.tcclib.weapon.WeaponModSlotTooltip;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
@@ -14,11 +20,13 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -36,13 +44,18 @@ import java.util.List;
  * <p>只对 {@link WeaponModItem}（含内置宿主与裂罅）生效，集中处理改装件的显示行为：</p>
  * <ol>
  *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、可升级（封顶等级 &gt; 0）且语言键存在时显示；</li>
+ *   <li>TCC 改装元数据行（仅 {@code tcc:weapon_mods} 定义、经 {@link ModdingMetadataResolver} 判定）：
+ *       合法元数据在等级行之后追加极性行（图标 + 极性名）与当前等级的基础容量消耗行
+ *       （{@code ModdingCapacity.baseCost(meta, level + 1)}，0 级按容量第 1 档；空槽/无匹配前的原价）；
+ *       元数据缺失/非法的 TCC 卡显示红色诊断行；非 TCC 卡完全豁免、不加任何行；</li>
  *   <li>稀有度整行：取 {@link LibRarities#lines}（数据包定义的 rarity，退回物品当前稀有度反查）；</li>
  *   <li>槽位类型行：调用 TCCLib {@link WeaponModSlotTooltip}，按变体数据包声明与实际槽组定义输出
  *       「槽位：普通改装槽 / 特殊功能槽 / 赋能槽」；</li>
  *   <li>武器类型限定行：按变体画像的 {@link WeaponRestriction} 输出「限定：近战武器 / 全枪械 / 限定枪械：…」；</li>
- *   <li>以上四类行一起插在物品名之后（index 1），顺序 等级 → 稀有度 → 槽位 → 限定；各宿主自己的效果行由
- *       {@code appendVariantTooltip} 生成，排在这些行之后；</li>
- *   <li>渲染阶段：tooltip 限宽 160，并把底部夹到屏幕底部预留 64px 之上。</li>
+ *   <li>以上各类行一起插在物品名之后（index 1），顺序 等级 → 极性 → 基础容量消耗（或缺失诊断）→ 稀有度 → 槽位 → 限定；
+ *       各宿主自己的效果行由 {@code appendVariantTooltip} 生成，排在这些行之后；</li>
+ *   <li>渲染阶段：tooltip 限宽 160，并把底部夹到屏幕底部预留 64px 之上；{@code GatherComponents} 同时把极性文本行
+ *       至多替换一次为带真实图标的 {@link PolarityTooltipComponent}（找不到该行/无有效图标时保留纯文字回退）。</li>
  * </ol>
  *
  * <p>{@code value = Dist.CLIENT}：专用服务器上 FML 的自动订阅扫描会跳过本类，不会加载客户端类。</p>
@@ -57,6 +70,13 @@ public final class WeaponModTooltipHandler {
     /** 融合等级行语言键（沿用旧键名，不新增）。 */
     private static final String LEVEL_KEY = "tcc.tooltip.fusion_level";
 
+    /** 卡极性行语言键（{@code §7极性：§f%s}）。 */
+    private static final String MOD_POLARITY_KEY = "tcc.tooltip.mod_polarity";
+    /** 基础容量消耗行语言键（{@code §7基础容量消耗：§e%s}）。 */
+    private static final String CAPACITY_BASE_KEY = "tcc.tooltip.capacity_base";
+    /** TCC 卡元数据缺失/非法的红色诊断行语言键。 */
+    private static final String MODDING_INVALID_KEY = "tcc.tooltip.modding_invalid";
+
     /** tooltip 宽度上限（像素），与旧版改装件 tooltip 一致。 */
     private static final int MAX_TOOLTIP_WIDTH = 160;
 
@@ -66,7 +86,7 @@ public final class WeaponModTooltipHandler {
     private WeaponModTooltipHandler() {
     }
 
-    /** 物品提示文本：把等级、稀有度、槽位类型、限定行插到物品名下方（index 1）。 */
+    /** 物品提示文本：把等级、TCC 极性/基础容量（或诊断）、稀有度、槽位类型、限定行插到物品名下方（index 1）。 */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -74,15 +94,18 @@ public final class WeaponModTooltipHandler {
             return;
         }
         List<Component> tooltip = event.getToolTip();
-        List<Component> lines = new ArrayList<>(5);
+        List<Component> lines = new ArrayList<>(8);
 
-        // ① 融合等级：仅 tcc:weapon_mods 标签内 + 可升级的改装件
+        // ① 融合等级：仅 tcc:weapon_mods 标签内 + 可升级的改装件；只读显示等级（偏移不改内部 level/NBT/倍率）
         FusionData data = FusionData.from(stack);
         if (stack.is(WEAPON_MODS_TAG) && data.isUpgradeable() && Language.getInstance().has(LEVEL_KEY)) {
-            int maxLevel = data.maxLevel();
+            int maxLevel = data.displayMaxLevel();
             lines.add(Component.literal(Component.translatable(LEVEL_KEY,
-                    Math.min(data.level(), maxLevel), maxLevel).getString()));
+                    Math.min(data.displayLevel(), maxLevel), maxLevel).getString()));
         }
+
+        // ①b TCC 极性 + 当前显示等级的基础容量消耗（缺失/非法只给红色诊断；非 TCC 豁免）
+        appendModdingLines(stack, data, lines);
 
         // ② 稀有度整行：缺键时库返回空列表（不会多出空行）
         ResourceLocation rarityId = rarityIdOf(stack);
@@ -112,6 +135,7 @@ public final class WeaponModTooltipHandler {
         if (max < 0 || max > MAX_TOOLTIP_WIDTH) {
             event.setMaxWidth(MAX_TOOLTIP_WIDTH);
         }
+        replacePolarityLine(event, event.getItemStack());
     }
 
     /** 底部夹紧：把 tooltip 往上夹，底边不进入屏幕底部的预留区域。 */
@@ -134,6 +158,89 @@ public final class WeaponModTooltipHandler {
     }
 
     // ------------------------------------------------------------------ 内部
+
+    /**
+     * 等级行之后追加 TCC 改装元数据行（顺序：极性 → 基础容量消耗；或单行红色诊断）。
+     * 非 TCC 卡（其他模组 WeaponModItem/空栈/普通物品）与无有效元数据的卡不加任何行。
+     * 全部行先经语言键存在性检查；缺失键不显示原始 key。
+     */
+    private static void appendModdingLines(ItemStack stack, FusionData data, List<Component> lines) {
+        ModdingMetadataResolver.Resolution resolution = ModdingMetadataResolver.resolve(stack);
+        if (resolution.isExemptNonTcc()) {
+            return;
+        }
+        Language language = Language.getInstance();
+        if (resolution.isMissingTcc()) {
+            if (language.has(MODDING_INVALID_KEY)) {
+                lines.add(Component.literal(Component.translatable(MODDING_INVALID_KEY).getString()));
+            }
+            return;
+        }
+        ModdingMetadata metadata = resolution.metadata();
+        if (metadata == null) {
+            return; // 防御：Resolution 保证 VALID 时非 null
+        }
+        ModdingPolarity polarity = metadata.polarity();
+        if (language.has(MOD_POLARITY_KEY) && language.has(polarity.translationKey())) {
+            lines.add(Component.literal(polarityLine(polarity).getString()));
+        }
+        if (language.has(CAPACITY_BASE_KEY)) {
+            // 卡牌仍显示 0..12 级；容量成长把内部 0 级当作第 1 档（档位=level+1），最终消耗与旧口径一致。
+            long base = ModdingCapacity.baseCost(metadata, Math.max(0, data.level()) + 1);
+            lines.add(Component.literal(Component.translatable(CAPACITY_BASE_KEY, Long.toString(base)).getString()));
+        }
+    }
+
+    /** 极性行（未烘焙格式码的 Component）；onTooltip 与 GatherComponents 的文本匹配共用同一份构造。 */
+    private static Component polarityLine(ModdingPolarity polarity) {
+        return Component.translatable(MOD_POLARITY_KEY, Component.translatable(polarity.translationKey()));
+    }
+
+    /**
+     * 在 {@code GatherComponents} 的可修改元素表里，把 onTooltip 加入的那一条极性文本行替换为带真实 10×10 图标的
+     * {@link PolarityTooltipComponent}。只替换第一次命中的 left 文本；不改动/不新增其它元素；找不到（例如非物品
+     * 事件路径、文本被别的模组改写、语言键缺失）时什么都不做，保留纯文字回退。{@code none} 极性没有对应贴图，同样保留文字。
+     */
+    private static void replacePolarityLine(RenderTooltipEvent.GatherComponents event, ItemStack stack) {
+        ModdingMetadataResolver.Resolution resolution = ModdingMetadataResolver.resolve(stack);
+        if (!resolution.isValid()) {
+            return;
+        }
+        ModdingMetadata metadata = resolution.metadata();
+        if (metadata == null) {
+            return;
+        }
+        ModdingPolarity polarity = metadata.polarity();
+        if (!polarity.isSelectable()) {
+            return; // 卡极性 none：无图标贴图，保留文字行
+        }
+        Language language = Language.getInstance();
+        if (!language.has(MOD_POLARITY_KEY) || !language.has(polarity.translationKey())) {
+            return;
+        }
+        String expected = polarityLine(polarity).getString();
+        if (expected.isEmpty()) {
+            return;
+        }
+        List<Either<FormattedText, TooltipComponent>> elements = event.getTooltipElements();
+        for (int i = 0; i < elements.size(); i++) {
+            Either<FormattedText, TooltipComponent> element = elements.get(i);
+            if (element == null || element.right().isPresent()) {
+                continue;
+            }
+            FormattedText text = element.left().orElse(null);
+            if (text == null || !expected.equals(text.getString())) {
+                continue;
+            }
+            try {
+                elements.set(i, Either.<FormattedText, TooltipComponent>right(
+                        new PolarityTooltipComponent(polarity, Component.literal(expected))));
+            } catch (RuntimeException ignored) {
+                // 只读列表等异常：放弃替换，纯文字行照常显示，绝不影响其它行
+            }
+            return; // 仅替换一次
+        }
+    }
 
     /**
      * 取该物品栈当前稀有度在 {@link LibRarities} 里的 id：变体物品优先读定义上的 {@code rarity}；
