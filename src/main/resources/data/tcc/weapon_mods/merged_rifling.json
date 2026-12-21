@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.merged_rifling",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/merged_rifling",
-  "modelPredicateValue": 2
+  "modelPredicateValue": 2,
+  "slotGroups": ["tcclib:normal"]
 }

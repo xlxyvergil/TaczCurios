@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.ural_wolf_tag",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/ural_wolf_tag",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

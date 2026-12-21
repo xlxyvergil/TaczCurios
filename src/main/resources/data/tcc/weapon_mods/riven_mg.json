@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.riven.mg",
   "rarity": "tcclib:rift",
   "icon": "tcc:item/border_rift",
-  "modelPredicateValue": 6
+  "modelPredicateValue": 6,
+  "slotGroups": ["tcclib:normal"]
 }

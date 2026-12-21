@@ -1,0 +1,13 @@
+{
+  "count": 1,
+  "columns": 1,
+  "offsetX": 88,
+  "offsetY": 22,
+  "order": 20,
+  "borderColor": "#FF7B5EA7",
+  "fillColor": "#FFF1ECF8",
+  "hoverBorderColor": "#FF7B5EA7",
+  "hoverFillColor": "#FFEAE0C4",
+  "nameKey": "tcc.shop.mod.slot.special",
+  "descriptionKey": "tcc.shop.mod.slot.special.desc"
+}

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.laser_scope",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/laser_scope",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

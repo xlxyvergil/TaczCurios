@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.sacrifice_oppression",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/sacrifice_oppression",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

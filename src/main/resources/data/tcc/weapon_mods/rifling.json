@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.rifling",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/rifling",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

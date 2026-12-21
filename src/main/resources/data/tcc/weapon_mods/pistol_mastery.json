@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.pistol_mastery",
   "rarity": "minecraft:common",
   "icon": "tcc:item/pistol_mastery",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

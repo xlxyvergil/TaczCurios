@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.weakness_mastery",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/weakness_mastery",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

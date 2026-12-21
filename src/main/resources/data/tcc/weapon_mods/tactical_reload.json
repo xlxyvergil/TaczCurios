@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.tactical_reload",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/tactical_reload",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

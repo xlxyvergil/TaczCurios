@@ -3,9 +3,7 @@ package com.xlxyvergil.tcc;
 import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.config.TccEngineSettings;
 import com.xlxyvergil.tcc.items.mods.WeaponModRestrictions;
-import com.xlxyvergil.tcc.items.mods.WeaponModSlotRules;
 import com.xlxyvergil.tcc.registries.TccItems;
-import com.xlxyvergil.tcc.registries.TccSlotGroups;
 import com.xlxyvergil.tcclib.fusion.EngineSettings;
 import com.xlxyvergil.tcclib.registry.LibContent;
 import com.xlxyvergil.tcclib.riven.RivenHosts;
@@ -33,21 +31,19 @@ public class Tcc {
         // COMMON 配置（tcc-common.toml）
         TccConfig.register(modContainer);
 
-        // ① 槽组：TCC 自己的特殊槽（tcc:special）与赋能槽（tcc:arcane），核心库只自带 tcclib:normal
-        TccSlotGroups.register();
-
-        // ② 资格规则：变体 → 武器类型准入 / 允许槽组（TCC 内容侧静态表，经公共 API 注册）
+        // ① 资格规则：变体 → 武器类型准入（TCC 内容侧静态表，经公共 API 注册）
+        // 槽位归属与槽组定义全部走数据包：data/tcc/weapon_mods/*.json 的 slotGroups +
+        // data/tcc/weapon_mod_slots/*.json（tcc:special / tcc:arcane）
         WeaponModRules.registerRestrictionResolver(100, WeaponModRestrictions::find);
-        WeaponModRules.registerSlotGroupResolver(100, WeaponModSlotRules::groupsOrNull);
 
-        // ③ 数值：把 TCCLib 引擎数值面接到 TccConfig 原有配置键
+        // ② 数值：把 TCCLib 引擎数值面接到 TccConfig 原有配置键
         EngineSettings.setProvider(TccEngineSettings.INSTANCE);
 
-        // ④ 裂罅宿主：TCC 注册自己的 tcc:riven（继承 lib RivenItem）并成为主宿主（揭示产物用它）
+        // ③ 裂罅宿主：TCC 注册自己的 tcc:riven（继承 lib RivenItem）并成为主宿主（揭示产物用它）
         RivenHosts.register(ResourceLocation.fromNamespaceAndPath(MODID, "riven"), 100);
         LibContent.registerHost(() -> TccItems.RIVEN);
 
-        // ⑤ 内容物品：57 个宿主 + 裂罅宿主 + 裂罅碎银
+        // ④ 内容物品：57 个宿主 + 裂罅宿主 + 裂罅碎银
         TccItems.ITEMS.register(modEventBus);
     }
 }

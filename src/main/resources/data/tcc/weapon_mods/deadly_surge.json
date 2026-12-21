@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.deadly_surge",
   "rarity": "minecraft:rare",
   "icon": "tcc:item/deadly_surge",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.lethal_crit",
   "rarity": "minecraft:common",
   "icon": "tcc:item/lethal_crit",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

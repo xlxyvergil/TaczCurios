@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.burst_reload",
   "rarity": "minecraft:common",
   "icon": "tcc:item/burst_reload",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

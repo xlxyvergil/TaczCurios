@@ -254,8 +254,8 @@
   "message.tcc.update_notice.manual_adjust": "manual adjustments",
   "message.tcc.update_notice.regen_config": "regenerate the default configuration",
   "message.tcc.update_notice.inflation": "10x",
-  "tcc.shop.mod.slot.special": "Special Slot",
-  "tcc.shop.mod.slot.special.desc": "Accepts special weapon mods only",
+  "tcc.shop.mod.slot.special": "Special Function Slot",
+  "tcc.shop.mod.slot.special.desc": "Accepts special function weapon mods only",
   "tcc.shop.mod.slot.arcane": "Arcane Slot",
   "tcc.shop.mod.slot.arcane.desc": "Arcane weapon mods are not available yet"
 }

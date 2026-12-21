@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.shotgun_expansion",
   "rarity": "minecraft:common",
   "icon": "tcc:item/shotgun_expansion",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

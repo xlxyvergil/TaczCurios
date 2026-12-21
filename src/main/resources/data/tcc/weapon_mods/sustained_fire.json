@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.sustained_fire",
   "rarity": "minecraft:common",
   "icon": "tcc:item/sustained_fire",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

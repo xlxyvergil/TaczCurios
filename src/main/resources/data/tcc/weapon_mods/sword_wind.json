@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.sword_wind",
   "rarity": "minecraft:common",
   "icon": "tcc:item/sword_wind",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

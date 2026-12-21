@@ -254,8 +254,8 @@
   "message.tcc.update_notice.manual_adjust": "手动调整",
   "message.tcc.update_notice.regen_config": "重新生成默认配置",
   "message.tcc.update_notice.inflation": "10倍",
-  "tcc.shop.mod.slot.special": "特殊槽",
-  "tcc.shop.mod.slot.special.desc": "仅可安装特殊改装件",
+  "tcc.shop.mod.slot.special": "特殊功能槽",
+  "tcc.shop.mod.slot.special.desc": "仅可安装特殊功能改装件",
   "tcc.shop.mod.slot.arcane": "赋能槽",
   "tcc.shop.mod.slot.arcane.desc": "赋能改装件暂未开放"
 }

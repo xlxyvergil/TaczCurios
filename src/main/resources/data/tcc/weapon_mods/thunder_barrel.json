@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.thunder_barrel",
   "rarity": "minecraft:common",
   "icon": "tcc:item/thunder_barrel",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.careful_heart",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/careful_heart",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

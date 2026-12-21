@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.weakness_sense",
   "rarity": "minecraft:rare",
   "icon": "tcc:item/weakness_sense",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

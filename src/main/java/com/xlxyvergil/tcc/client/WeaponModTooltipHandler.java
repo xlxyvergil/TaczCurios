@@ -1,6 +1,7 @@
 package com.xlxyvergil.tcc.client;
 
 import com.xlxyvergil.tcc.Tcc;
+import com.xlxyvergil.tcclib.weapon.WeaponModSlotTooltip;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.weapon.api.WeaponRestriction;
@@ -36,8 +37,10 @@ import java.util.List;
  * <ol>
  *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、可升级（封顶等级 &gt; 0）且语言键存在时显示；</li>
  *   <li>稀有度整行：取 {@link LibRarities#lines}（数据包定义的 rarity，退回物品当前稀有度反查）；</li>
+ *   <li>槽位类型行：调用 TCCLib {@link WeaponModSlotTooltip}，按变体数据包声明与实际槽组定义输出
+ *       「槽位：普通改装槽 / 特殊功能槽 / 赋能槽」；</li>
  *   <li>武器类型限定行：按变体画像的 {@link WeaponRestriction} 输出「限定：近战武器 / 全枪械 / 限定枪械：…」；</li>
- *   <li>以上三类行一起插在物品名之后（index 1），顺序 等级 → 稀有度 → 限定；各宿主自己的效果行由
+ *   <li>以上四类行一起插在物品名之后（index 1），顺序 等级 → 稀有度 → 槽位 → 限定；各宿主自己的效果行由
  *       {@code appendVariantTooltip} 生成，排在这些行之后；</li>
  *   <li>渲染阶段：tooltip 限宽 160，并把底部夹到屏幕底部预留 64px 之上。</li>
  * </ol>
@@ -63,7 +66,7 @@ public final class WeaponModTooltipHandler {
     private WeaponModTooltipHandler() {
     }
 
-    /** 物品提示文本：把等级、稀有度、限定行插到物品名下方（index 1）。 */
+    /** 物品提示文本：把等级、稀有度、槽位类型、限定行插到物品名下方（index 1）。 */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -71,7 +74,7 @@ public final class WeaponModTooltipHandler {
             return;
         }
         List<Component> tooltip = event.getToolTip();
-        List<Component> lines = new ArrayList<>(4);
+        List<Component> lines = new ArrayList<>(5);
 
         // ① 融合等级：仅 tcc:weapon_mods 标签内 + 可升级的改装件
         FusionData data = FusionData.from(stack);
@@ -87,7 +90,10 @@ public final class WeaponModTooltipHandler {
             lines.addAll(LibRarities.lines(rarityId));
         }
 
-        // ③ 武器类型限定行
+        // ③ 槽位类型行
+        lines.addAll(WeaponModSlotTooltip.lines(stack));
+
+        // ④ 武器类型限定行
         lines.addAll(restrictionLines(stack));
 
         if (lines.isEmpty()) {

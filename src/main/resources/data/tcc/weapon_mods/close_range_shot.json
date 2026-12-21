@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.close_range_shot",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/close_range_shot",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.steel_slash",
   "rarity": "minecraft:common",
   "icon": "tcc:item/steel_slash",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }

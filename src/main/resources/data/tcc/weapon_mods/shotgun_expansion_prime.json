@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.shotgun_expansion_prime",
   "rarity": "minecraft:epic",
   "icon": "tcc:item/shotgun_expansion_prime",
-  "modelPredicateValue": 2
+  "modelPredicateValue": 2,
+  "slotGroups": ["tcclib:normal"]
 }

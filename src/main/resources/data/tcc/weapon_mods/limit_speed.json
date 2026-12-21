@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.limit_speed",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/limit_speed",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcc:special"]
 }

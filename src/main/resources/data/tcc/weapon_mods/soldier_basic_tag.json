@@ -3,5 +3,6 @@
   "translationKey": "item.tcc.soldier_basic_tag",
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/soldier_basic_tag",
-  "modelPredicateValue": 1
+  "modelPredicateValue": 1,
+  "slotGroups": ["tcclib:normal"]
 }
