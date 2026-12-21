@@ -5,6 +5,7 @@
   "icon": "tcc:item/oppression_point_prime",
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

@@ -43,7 +43,8 @@ import java.util.List;
  *
  * <p>只对 {@link WeaponModItem}（含内置宿主与裂罅）生效，集中处理改装件的显示行为：</p>
  * <ol>
- *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、可升级（封顶等级 &gt; 0）且语言键存在时显示；</li>
+ *   <li>融合等级行：仅 {@code tcc:weapon_mods} 标签内、当前变体 JSON 配置了 maxLevel &gt; 0 且语言键存在时显示；
+ *       未配置 maxLevel 的变体没有等级系统，不显示等级行。</li>
  *   <li>TCC 改装元数据行（仅 {@code tcc:weapon_mods} 定义、经 {@link ModdingMetadataResolver} 判定）：
  *       合法元数据在等级行之后追加极性行（图标 + 极性名）与当前等级的基础容量消耗行
  *       （{@code ModdingCapacity.baseCost(meta, level + 1)}，0 级按容量第 1 档；空槽/无匹配前的原价）；

@@ -5,6 +5,7 @@
   "icon": "tcc:item/ferocious_extension",
   "modelPredicateValue": 1,
   "slotGroups": ["tcc:special"],
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "naramon",
     "capacityCost": 2,

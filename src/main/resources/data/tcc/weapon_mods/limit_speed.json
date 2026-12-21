@@ -5,6 +5,7 @@
   "icon": "tcc:item/limit_speed",
   "modelPredicateValue": 1,
   "slotGroups": ["tcc:special"],
+  "maxLevel": 10,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

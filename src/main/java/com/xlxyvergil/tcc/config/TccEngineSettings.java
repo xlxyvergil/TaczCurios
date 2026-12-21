@@ -8,38 +8,16 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * TCC 配置适配器：把 TCCLib 引擎的数值面接到 {@link TccConfig} 原有配置键上
- * （fusion_upgrade.ebc* / maxLevel* / levelScaleBlacklist、riven_cost.*、riven_roll.negativeChance、
+ * TCC 配置适配器：把 TCCLib 引擎的经济数值面接到 {@link TccConfig} 配置键上
+ * （fusion_upgrade.ebc* / levelScaleBlacklist、riven_cost.*、riven_roll.negativeChance、
  * fusion_vessel.capacity）。算法全部在 TCCLib，TCC 只提供数值。
+ * 融合等级上限已与 TOML 完全解耦，只由变体定义 JSON 的 maxLevel 决定，因此这里不再提供 maxLevel。
  */
 public final class TccEngineSettings implements EngineSettings.Provider {
 
     public static final TccEngineSettings INSTANCE = new TccEngineSettings();
 
     private TccEngineSettings() {
-    }
-
-    @Override
-    public int maxLevel(@Nullable Rarity rarity, int defaultMaxLevel) {
-        if (rarity == null) {
-            return 0;
-        }
-        if (rarity == LibRarities.RIFT) {
-            return TccConfig.MAX_LEVEL_RIFT.get();
-        }
-        if (rarity == Rarity.COMMON) {
-            return TccConfig.MAX_LEVEL_COMMON.get();
-        }
-        if (rarity == Rarity.UNCOMMON) {
-            return TccConfig.MAX_LEVEL_UNCOMMON.get();
-        }
-        if (rarity == Rarity.RARE) {
-            return TccConfig.MAX_LEVEL_RARE.get();
-        }
-        if (rarity == Rarity.EPIC) {
-            return TccConfig.MAX_LEVEL_EPIC.get();
-        }
-        return 0;
     }
 
     @Override

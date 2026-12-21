@@ -104,13 +104,13 @@ public class HydraulicCrosshair extends TccWeaponModItem {
     }
 
     /**
-     * 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限按史诗等级表折算
+     * 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限按该卡变体 JSON 的 maxLevel 折算
      * （maxLevel &gt; 0 ? maxStacks / maxLevel : maxStacks，含除零守卫）。
      */
     private static void applyGildedStackingBuff(Player player, ItemStack modStack, Holder<MobEffect> effect,
                                                 int durationSeconds, int maxStacks) {
         int level = Math.max(1, FusionData.from(modStack).level());
-        int maxLevel = TccConfig.MAX_LEVEL_EPIC.get();
+        int maxLevel = FusionData.from(modStack).maxLevel();
         int maxStackCount = maxLevel > 0 ? maxStacks / maxLevel : maxStacks;
         applyStackingBuff(player, effect, durationSeconds, maxStackCount, level);
     }
@@ -134,9 +134,9 @@ public class HydraulicCrosshair extends TccWeaponModItem {
             double buffCrit = LibEffectValues.value(LibEffectValues.KEY_GILDED_HYDRAULIC_CROSSHAIR_KILL)
                     * 100 * (data.level() + 1);
             int duration = TccConfig.GILDED_HYDRAULIC_CROSSHAIR_DURATION.get();
-            // 除零守卫：maxLevelEpic 允许被配成 0
+            // 按该卡变体 maxLevel 折算；无等级（0）时退回原始叠层数，避免除零
             int maxStacks = TccConfig.GILDED_HYDRAULIC_CROSSHAIR_MAX_STACKS.get()
-                    / Math.max(1, TccConfig.MAX_LEVEL_EPIC.get());
+                    / Math.max(1, data.maxLevel());
             tooltip.add(Component.translatable("item.tcc.gilded_hydraulic_crosshair.effect_base",
                     String.format("%+.0f", baseCrit), duration)
                     .withStyle(ChatFormatting.WHITE));

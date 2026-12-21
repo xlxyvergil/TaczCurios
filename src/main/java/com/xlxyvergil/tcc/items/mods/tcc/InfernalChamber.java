@@ -98,11 +98,11 @@ public class InfernalChamber extends TccWeaponModItem {
         }
     }
 
-    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel &gt; 0 ? maxStacks / maxLevel : maxStacks。 */
+    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel（该卡变体 JSON）&gt; 0 ? maxStacks / maxLevel : maxStacks。 */
     private static void applyGildedStackingBuff(Player player, ItemStack modStack, Holder<MobEffect> effect,
                                                 int durationSeconds, int maxStacks) {
         int level = Math.max(1, FusionData.from(modStack).level());
-        int maxLevel = TccConfig.MAX_LEVEL_EPIC.get();
+        int maxLevel = FusionData.from(modStack).maxLevel();
         int maxStackCount = maxLevel > 0 ? maxStacks / maxLevel : maxStacks;
         applyStackingBuff(player, effect, durationSeconds, maxStackCount, level);
     }
@@ -124,9 +124,9 @@ public class InfernalChamber extends TccWeaponModItem {
             double killBoost = LibEffectValues.value(LibEffectValues.KEY_GILDED_INFERNAL_CHAMBER)
                     * 100 * (data.level() + 1);
             int duration = TccConfig.GILDED_INFERNAL_CHAMBER_DURATION.get();
-            // 除零守卫：maxLevelEpic 允许被配成 0
+            // 按该卡变体 maxLevel 折算；无等级（0）时退回原始叠层数，避免除零
             int maxStacks = TccConfig.GILDED_INFERNAL_CHAMBER_MAX_STACKS.get()
-                    / Math.max(1, TccConfig.MAX_LEVEL_EPIC.get());
+                    / Math.max(1, data.maxLevel());
             tooltip.add(Component.translatable("item.tcc.gilded_infernal_chamber.effect_kill",
                     String.format("%+.0f", killBoost), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));

@@ -41,17 +41,12 @@ public final class TccConfig {
 
     // ---------------------------------------------------------- fusion_upgrade
 
-    /** 融合等级消耗（EBC）与封顶等级：按稀有度一行，见 {@code util.FusionUpgradeUtil}。 */
+    /** 融合升级经济（EBC）与等级缩放黑名单；封顶等级只由各变体 JSON 的 maxLevel 决定，不再有 TOML 键。 */
     public static final ModConfigSpec.IntValue EBC_COMMON;
     public static final ModConfigSpec.IntValue EBC_UNCOMMON;
     public static final ModConfigSpec.IntValue EBC_RARE;
     public static final ModConfigSpec.IntValue EBC_EPIC;
     public static final ModConfigSpec.IntValue EBC_RIFT;
-    public static final ModConfigSpec.IntValue MAX_LEVEL_COMMON;
-    public static final ModConfigSpec.IntValue MAX_LEVEL_UNCOMMON;
-    public static final ModConfigSpec.IntValue MAX_LEVEL_RARE;
-    public static final ModConfigSpec.IntValue MAX_LEVEL_EPIC;
-    public static final ModConfigSpec.IntValue MAX_LEVEL_RIFT;
 
     /** 不参与等级缩放的属性注册名（开关/阈值类属性）。 */
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LEVEL_SCALE_BLACKLIST;
@@ -280,10 +275,10 @@ public final class TccConfig {
         // ---------------------------------------------------------- fusion_upgrade
 
         builder.push("fusion_upgrade");
-        builder.comment("融合升级系统配置（改装件等级升级）。键名照抄旧 fusion_upgrade 段，仅去掉 snake_case 与其他段统一为驼峰。",
-                "封顶等级上限固定为 16：0-16 内满级消耗最高 40×(2^16-1)=2,621,400，仍在 int 内；",
-                "再往上（尤其 EBC 配大时）FusionUpgradeUtil#getUpgradeCost 的 EBC×(2^L-1) 会溢出成负数，",
-                "所以上界焊死在 16，不开放更高值。");
+        builder.comment("融合升级经济配置（EBC 与等级缩放黑名单）。",
+                "改装件等级上限不在这里配置：完全由各变体定义 JSON 的 maxLevel 决定；",
+                "未配置 maxLevel 的变体没有等级系统（不能融合升级、不显示等级行）。",
+                "升级消耗仍为 EBC×(2^L-1)，用 long 计算并在高位饱和到 int 上限。");
 
         EBC_COMMON = builder.comment("COMMON 稀有度 EBC（基础内融核心消耗）(默认: 10)")
                 .defineInRange("ebcCommon", 10, 1, 10000);
@@ -295,17 +290,6 @@ public final class TccConfig {
                 .defineInRange("ebcEpic", 40, 1, 10000);
         EBC_RIFT = builder.comment("RIFT 稀有度（裂罅）EBC，与传说一致 (默认: 40)")
                 .defineInRange("ebcRift", 40, 1, 10000);
-
-        MAX_LEVEL_COMMON = builder.comment("COMMON 稀有度封顶等级 (默认: 10，上限: 16)")
-                .defineInRange("maxLevelCommon", 10, 0, 16);
-        MAX_LEVEL_UNCOMMON = builder.comment("UNCOMMON 稀有度封顶等级 (默认: 10，上限: 16)")
-                .defineInRange("maxLevelUncommon", 10, 0, 16);
-        MAX_LEVEL_RARE = builder.comment("RARE 稀有度封顶等级 (默认: 12，上限: 16)")
-                .defineInRange("maxLevelRare", 12, 0, 16);
-        MAX_LEVEL_EPIC = builder.comment("EPIC 稀有度封顶等级 (默认: 12，上限: 16)")
-                .defineInRange("maxLevelEpic", 12, 0, 16);
-        MAX_LEVEL_RIFT = builder.comment("RIFT 稀有度（裂罅）封顶等级 (默认: 12，上限: 16)")
-                .defineInRange("maxLevelRift", 12, 0, 16);
 
         LEVEL_SCALE_BLACKLIST = builder
                 .comment("不参与融合等级缩放的属性注册名（开关 / 阈值类属性，例如 taa:explosion_enabled 这种 > 2.0 视为开启的）",
@@ -373,7 +357,7 @@ public final class TccConfig {
                 .comment("gilded_argon_scope 变体 Buff 的持续秒数 (默认: 12)")
                 .defineInRange("duration", 12, 1, 300);
         GILDED_ARGON_SCOPE_MAX_STACKS = builder
-                .comment("gilded_argon_scope 变体 Buff 的最大总叠层数，按 EPIC 封顶等级换算成每级层数 (默认: 60)")
+                .comment("gilded_argon_scope 变体 Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
                 .defineInRange("maxStacks", 60, 1, 200);
         builder.pop();
 
@@ -395,7 +379,7 @@ public final class TccConfig {
                 .comment("gilded_bullet_spread 击杀后弹丸数量 Buff 的持续秒数 (默认: 20)")
                 .defineInRange("duration", 20, 1, 300);
         GILDED_BULLET_SPREAD_MAX_STACKS = builder
-                .comment("gilded_bullet_spread Buff 的最大总叠层数，按 EPIC 封顶等级换算成每级层数 (默认: 48)")
+                .comment("gilded_bullet_spread Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 48)")
                 .defineInRange("maxStacks", 48, 1, 200);
         builder.pop();
 
@@ -462,7 +446,7 @@ public final class TccConfig {
                 .comment("gilded_hydraulic_crosshair 爆头/击杀 Buff 的持续秒数 (默认: 12)")
                 .defineInRange("duration", 12, 1, 300);
         GILDED_HYDRAULIC_CROSSHAIR_MAX_STACKS = builder
-                .comment("gilded_hydraulic_crosshair 击杀 Buff 的最大总叠层数，按 EPIC 封顶等级换算成每级层数 (默认: 60)")
+                .comment("gilded_hydraulic_crosshair 击杀 Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
                 .defineInRange("maxStacks", 60, 1, 200);
         builder.pop();
 
@@ -484,7 +468,7 @@ public final class TccConfig {
                 .comment("gilded_infernal_chamber 击杀后弹头数量 Buff 的持续秒数 (默认: 20)")
                 .defineInRange("duration", 20, 1, 300);
         GILDED_INFERNAL_CHAMBER_MAX_STACKS = builder
-                .comment("gilded_infernal_chamber Buff 的最大总叠层数，按 EPIC 封顶等级换算成每级层数 (默认: 60)")
+                .comment("gilded_infernal_chamber Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
                 .defineInRange("maxStacks", 60, 1, 200);
         builder.pop();
 
@@ -589,7 +573,7 @@ public final class TccConfig {
                 .comment("gilded_split_chamber 击杀后弹头数量 Buff 的持续秒数 (默认: 20)")
                 .defineInRange("duration", 20, 1, 300);
         GILDED_SPLIT_CHAMBER_MAX_STACKS = builder
-                .comment("gilded_split_chamber Buff 的最大总叠层数，按 EPIC 封顶等级换算成每级层数 (默认: 60)")
+                .comment("gilded_split_chamber Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
                 .defineInRange("maxStacks", 60, 1, 200);
         builder.pop();
 

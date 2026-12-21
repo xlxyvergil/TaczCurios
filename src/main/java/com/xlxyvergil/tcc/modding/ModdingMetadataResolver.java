@@ -3,6 +3,7 @@ package com.xlxyvergil.tcc.modding;
 import com.google.gson.JsonObject;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.riven.RivenItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -115,6 +116,13 @@ public final class ModdingMetadataResolver {
         ModdingMetadata metadata = ModdingMetadata.fromDefinitionJson(raw);
         if (metadata == null) {
             return new Resolution(Kind.MISSING_TCC, null, definitionId);
+        }
+        if (item instanceof RivenItem) {
+            ModdingPolarity instancePolarity = RivenPolarityNbt.read(stack);
+            if (instancePolarity != null) {
+                metadata = new ModdingMetadata(instancePolarity, metadata.capacityCost(),
+                        metadata.capacityPerLevel());
+            }
         }
         return new Resolution(Kind.VALID, metadata, definitionId);
     }

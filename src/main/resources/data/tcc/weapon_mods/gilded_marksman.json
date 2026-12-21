@@ -5,6 +5,7 @@
   "icon": "tcc:item/gilded_marksman",
   "modelPredicateValue": 1,
   "slotGroups": ["tcclib:normal"],
+  "maxLevel": 12,
   "tcc_modding": {
     "polarity": "vazarin",
     "capacityCost": 2,

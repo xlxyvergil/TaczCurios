@@ -2,8 +2,14 @@ package com.xlxyvergil.tcc.items.mods.riven;
 
 import com.xlxyvergil.tcclib.riven.RivenItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponRestriction;
+import com.xlxyvergil.tcc.modding.ModdingMetadata;
+import com.xlxyvergil.tcc.modding.ModdingMetadataResolver;
+import com.xlxyvergil.tcc.modding.ModdingPolarity;
+import com.xlxyvergil.tcc.modding.RivenPolarityNbt;
 import com.xlxyvergil.tcc.items.mods.WeaponModRestrictions;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.RandomSource;
 
 /**
  * TCC 自己的裂罅宿主物品 {@code tcc:riven}（8 个变体 {@code tcc:riven_pistol … riven_general}）。
@@ -23,5 +29,19 @@ public class TccRivenItem extends RivenItem {
     @Override
     protected WeaponRestriction restrictionFor(String variantId) {
         return WeaponModRestrictions.of(variantId);
+    }
+
+    /**
+     * 每次成功循环必定更改这张裂罅的极性：只从五种常规极性中排除当前极性后等概率选择，永不含 Umbra。
+     * 只写实例覆盖标签，不改词条/次数/锁定掩码；失败循环不会走到这里。
+     */
+    @Override
+    protected void onRivenRerolled(ItemStack stack, RandomSource random) {
+        ModdingPolarity current = RivenPolarityNbt.read(stack);
+        if (current == null) {
+            ModdingMetadata metadata = ModdingMetadataResolver.metadataOf(stack);
+            current = metadata == null ? ModdingPolarity.MADURAI : metadata.polarity();
+        }
+        RivenPolarityNbt.write(stack, RivenPolarityNbt.rollDifferent(current, random));
     }
 }

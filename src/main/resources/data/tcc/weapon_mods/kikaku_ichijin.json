@@ -5,6 +5,7 @@
   "icon": "tcc:item/kikaku_ichijin",
   "modelPredicateValue": 1,
   "slotGroups": ["tcc:special"],
+  "maxLevel": 0,
   "tcc_modding": {
     "polarity": "madurai",
     "capacityCost": 14,
