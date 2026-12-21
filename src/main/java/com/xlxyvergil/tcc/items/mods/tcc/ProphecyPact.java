@@ -29,7 +29,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code prophecy_pact} / minecraft:common / PISTOL</li>
  * </ul>
  *
- * <p><b>属性</b>：手枪子弹伤害（{@code BULLET_GUNDAMAGE_PISTOL}）的 {@code ADDITION}。
+ * <p><b>属性</b>：手枪子弹伤害（{@code BULLET_GUNDAMAGE}）的 {@code ADDITION}。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
 public class ProphecyPact extends TccWeaponModItem {
@@ -45,7 +45,7 @@ public class ProphecyPact extends TccWeaponModItem {
         double damageBoost = FusionData.from(stack)
                 .getActualValue(TccConfig.PROPHECY_PACT_DAMAGE_BOOST.get());
 
-        sink.add(AttributeHelper.BULLET_GUNDAMAGE_PISTOL, AttributeModifier.Operation.ADD_VALUE, damageBoost, "pistol_damage");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADD_VALUE, damageBoost, "gun_damage");
     }
 
     @Override
@@ -57,7 +57,7 @@ public class ProphecyPact extends TccWeaponModItem {
         tooltip.add(Component.literal(""));
 
         tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_PISTOL.value().getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId()))
                 .withStyle(ChatFormatting.BLUE));
 
         tooltip.add(Component.literal(""));

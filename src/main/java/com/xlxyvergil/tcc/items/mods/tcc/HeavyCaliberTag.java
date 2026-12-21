@@ -30,8 +30,8 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code heavy_caliber_tag} / minecraft:rare / FIVE</li>
  * </ul>
  *
- * <p><b>属性</b>：5 条枪型专属子弹伤害（{@code BULLET_GUNDAMAGE_RIFLE / SNIPER / SMG / LMG / LAUNCHER}）
- * 与 {@code INACCURACY}，全部 {@code ADDITION}。
+ * <p><b>属性</b>：通用枪械伤害 {@code BULLET_GUNDAMAGE} 与 {@code INACCURACY}，全部 {@code ADDITION}。
+ * 同一伤害倍率覆盖所有安装准入枪型，不再逐枪型重复声明。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
 public class HeavyCaliberTag extends TccWeaponModItem {
@@ -49,18 +49,8 @@ public class HeavyCaliberTag extends TccWeaponModItem {
         double inaccuracyBoost = FusionData.from(stack)
                 .getActualValue(TccConfig.HEAVY_CALIBER_TAG_INACCURACY_BOOST.get());
 
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_RIFLE, damageBoost, "rifle_damage");
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_SNIPER, damageBoost, "sniper_damage");
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_SMG, damageBoost, "smg_damage");
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_LMG, damageBoost, "lmg_damage");
-        emit(sink, AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER, damageBoost, "launcher_damage");
-
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADD_VALUE, damageBoost, "gun_damage");
         sink.add(AttributeHelper.INACCURACY, AttributeModifier.Operation.ADD_VALUE, inaccuracyBoost, "inaccuracy");
-    }
-
-    /** 5 条伤害加成的单一写法：属性不同、数值与短键按枪型区分（全部 ADDITION）。 */
-    private static void emit(ModifierSink sink, net.minecraft.core.Holder<Attribute> attribute, double value, String key) {
-        sink.add(attribute, AttributeModifier.Operation.ADD_VALUE, value, key);
     }
 
     @Override
@@ -73,19 +63,7 @@ public class HeavyCaliberTag extends TccWeaponModItem {
         tooltip.add(Component.literal(""));
 
         tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_RIFLE.value().getDescriptionId()))
-                .withStyle(ChatFormatting.GOLD));
-        tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SNIPER.value().getDescriptionId()))
-                .withStyle(ChatFormatting.GOLD));
-        tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_SMG.value().getDescriptionId()))
-                .withStyle(ChatFormatting.GOLD));
-        tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LMG.value().getDescriptionId()))
-                .withStyle(ChatFormatting.GOLD));
-        tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE_LAUNCHER.value().getDescriptionId()))
+                        Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId()))
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(WeaponModTooltips.formatModifierTooltip(inaccuracyBoost, "%.0f%%",
                         Component.translatable(AttributeHelper.INACCURACY.value().getDescriptionId()))
