@@ -104,4 +104,5 @@ public final class TccEngineSettings implements EngineSettings.Provider {
     public int fusionVesselCapacity() {
         return TccConfig.FUSION_VESSEL_CAPACITY.get();
     }
+
 }

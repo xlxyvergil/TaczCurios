@@ -4,5 +4,10 @@
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/soldier_basic_tag",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcclib:normal"]
+  "slotGroups": ["tcclib:normal"],
+  "tcc_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
 }

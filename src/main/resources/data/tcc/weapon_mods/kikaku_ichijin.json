@@ -4,5 +4,10 @@
   "rarity": "tcclib:rift_legacy",
   "icon": "tcc:item/kikaku_ichijin",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcc:special"]
+  "slotGroups": ["tcc:special"],
+  "tcc_modding": {
+    "polarity": "madurai",
+    "capacityCost": 14,
+    "capacityPerLevel": 0
+  }
 }

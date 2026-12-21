@@ -2,11 +2,15 @@ package com.xlxyvergil.tcc.loot;
 
 import com.xlxyvergil.tcc.Tcc;
 import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.registry.LibContent;
 import com.xlxyvergil.tcclib.workbench.loot.SetFusionCountFunction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -16,7 +20,8 @@ import java.util.Set;
 
 /**
  * TCC 内容侧的战利品注入：在下界要塞、堡垒遗迹、末地城与远古城市的战利品箱中随机添加
- * 融合容器（{@code tcclib:fusion_vessel}，公共道具由 TCCLib 注册）与未揭秘裂罅（{@code tcclib:riven_unidentified}，TCCLib 提供的公共道具）。
+ * 融合容器（{@code tcclib:fusion_vessel}，公共道具由 TCCLib 注册）、未揭秘裂罅（{@code tcclib:riven_unidentified}，TCCLib 提供的公共道具），
+ * 以及 TCC 的奥罗金催化剂与福马。催化剂和福马分别使用独立可配置战利品池，出现范围与融合容器一致（下界要塞/堡垒遗迹/末地城）。
  * 战利品函数类型 {@code tcclib:set_fusion_count} 由 TCCLib 注册，数值（掉落几率/区间）仍读 TCC 配置。
  */
 @Mod.EventBusSubscriber(modid = Tcc.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -77,6 +82,35 @@ public class LootTableEventHandler {
             event.getTable().addPool(pool);
         }
 
+        // 奥罗金催化剂与福马：与融合容器相同的箱子范围与独立概率池，数量由各自配置决定。
+        if (nether || END_CITY_TABLE.equals(id)) {
+            float catalystChance;
+            int catalystMin;
+            int catalystMax;
+            float formaChance;
+            int formaMin;
+            int formaMax;
+            if (nether) {
+                catalystChance = TccConfig.OROKIN_CATALYST_LOOT_NETHER_CHANCE.get().floatValue();
+                catalystMin = TccConfig.OROKIN_CATALYST_LOOT_NETHER_MIN.get();
+                catalystMax = TccConfig.OROKIN_CATALYST_LOOT_NETHER_MAX.get();
+                formaChance = TccConfig.FORMA_LOOT_NETHER_CHANCE.get().floatValue();
+                formaMin = TccConfig.FORMA_LOOT_NETHER_MIN.get();
+                formaMax = TccConfig.FORMA_LOOT_NETHER_MAX.get();
+            } else {
+                catalystChance = TccConfig.OROKIN_CATALYST_LOOT_END_CHANCE.get().floatValue();
+                catalystMin = TccConfig.OROKIN_CATALYST_LOOT_END_MIN.get();
+                catalystMax = TccConfig.OROKIN_CATALYST_LOOT_END_MAX.get();
+                formaChance = TccConfig.FORMA_LOOT_END_CHANCE.get().floatValue();
+                formaMin = TccConfig.FORMA_LOOT_END_MIN.get();
+                formaMax = TccConfig.FORMA_LOOT_END_MAX.get();
+            }
+            addItemPool(event.getTable(), "tcc_orokin_catalyst", TccItems.OROKIN_CATALYST.get(),
+                    catalystChance, catalystMin, catalystMax);
+            addItemPool(event.getTable(), "tcc_forma", TccItems.FORMA.get(),
+                    formaChance, formaMin, formaMax);
+        }
+
         float rivenChance;
         if (ancientCity) {
             rivenChance = TccConfig.RIVEN_LOOT_ANCIENT_CITY_CHANCE.get().floatValue();
@@ -99,5 +133,24 @@ public class LootTableEventHandler {
                     .build();
             event.getTable().addPool(rivenPool);
         }
+    }
+
+    /**
+     * 追加一个独立稀有物品池：沿用融合容器的 {@code UniformGenerator.between(2-n,1)} 低几率模型，
+     * 每次命中随机产生 {@code min..max} 个普通可堆叠物品。
+     */
+    private static void addItemPool(LootTable table, String name, Item item, float chance, int minCount, int maxCount) {
+        if (chance <= 0.0F || minCount <= 0 || minCount > maxCount) {
+            return;
+        }
+        int n = (int) Math.round(1.0 / chance);
+        int minRoll = 2 - n;
+        LootPool pool = LootPool.lootPool()
+                .name(name)
+                .setRolls(UniformGenerator.between(minRoll, 1))
+                .add(LootItem.lootTableItem(item)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(minCount, maxCount))))
+                .build();
+        table.addPool(pool);
     }
 }

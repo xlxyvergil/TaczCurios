@@ -4,5 +4,10 @@
   "rarity": "minecraft:rare",
   "icon": "tcc:item/argon_scope",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcclib:normal"]
+  "slotGroups": ["tcclib:normal"],
+  "tcc_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
 }

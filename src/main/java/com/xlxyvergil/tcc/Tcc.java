@@ -3,10 +3,13 @@ package com.xlxyvergil.tcc;
 import com.xlxyvergil.tcclib.fusion.EngineSettings;
 import com.xlxyvergil.tcclib.registry.LibContent;
 import com.xlxyvergil.tcclib.riven.RivenHosts;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModInstallRules;
 import com.xlxyvergil.tcclib.weapon.WeaponModRules;
 import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.config.TccEngineSettings;
 import com.xlxyvergil.tcc.items.mods.WeaponModRestrictions;
+import com.xlxyvergil.tcc.modding.net.ModdingNet;
+import com.xlxyvergil.tcc.modding.TccCapacityInstallValidator;
 import com.xlxyvergil.tcc.registries.TccItems;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.common.Mod;
@@ -34,6 +37,12 @@ public class Tcc {
 
         // ② 数值：把 TCCLib 引擎数值面接到 TccConfig 原有配置键
         EngineSettings.setProvider(TccEngineSettings.INSTANCE);
+
+        // ②b 通用安装校验：TCC 容量校验器（优先级 100；骨架阶段恒放行，真实容量规则由 C2 实现）
+        WeaponModInstallRules.register(TccCapacityInstallValidator.PRIORITY, TccCapacityInstallValidator::canInstall);
+
+        // ②c TCC 自有改装网络通道 tcc:modding v1（幂等；不改 TCCLib 的 tcclib:main / tcclib:workbench）
+        ModdingNet.init();
 
         // ③ 裂罅宿主：TCC 注册自己的 tcc:riven（继承 lib RivenItem）并成为主宿主（揭示产物用它）
         RivenHosts.register(new ResourceLocation(MODID, "riven"), 100);

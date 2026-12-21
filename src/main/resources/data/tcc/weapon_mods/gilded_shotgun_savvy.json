@@ -4,5 +4,10 @@
   "rarity": "minecraft:epic",
   "icon": "tcc:item/gilded_shotgun_savvy",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcclib:normal"]
+  "slotGroups": ["tcclib:normal"],
+  "tcc_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
 }

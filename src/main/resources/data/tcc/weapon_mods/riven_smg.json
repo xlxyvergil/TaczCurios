@@ -4,5 +4,10 @@
   "rarity": "tcclib:rift",
   "icon": "tcc:item/border_rift",
   "modelPredicateValue": 5,
-  "slotGroups": ["tcclib:normal"]
+  "slotGroups": ["tcclib:normal"],
+  "tcc_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
 }
