@@ -17,49 +17,19 @@ GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使�
 
 ### 中文
 
-适用于 Forge 1.20.1（需要 TCC Lib 0.2.0 或更高）。
+适用于 Forge 1.20.1。需要 TCCLib 0.4.0、TaCZ 1.2.0 或更高、Tacz Attribute Add 1.4.10 或更高。
 
-> **破坏性更新，不兼容旧存档与旧数据包，不提供迁移或兼容层。** 旧 Curios 已装备的饰品、旧 `data/*/curio_variants` 数据包、旧 `tcc_slot` 槽位数据与旧版物品栈均不再被识别；需要继续旧内容的请留在 1.6.x。
-
-#### 重大变更
-
-- **彻底舍弃饰品 / Curios 模型**：原有 57 个宿主与裂罅全部改为普通物品「武器改装件」（`WeaponModItem`），只能安装到武器自身的 8 个改装位（`tcc_mods`），不再占用任何饰品栏；TCC 不再编译依赖 Curios，相关饰品类、槽位注册、饰品种族与数据标签全部删除。
-- **泰辛工作台新增「改装」页**：放入 TACZ 枪械或近战武器后显示 2×4 改装位；武器类型/枪型限制与「同本体只能装 1 件、至多 1 张裂罅」在安装时由服务端校验。改装位内容实时写回武器 NBT，关闭界面、走远或死亡时武器连同全部已装件归还玩家。
-- **属性改装件改为原生物品属性修饰符**：仅在武器拿在主手时生效，不再写实体属性、不再依赖全局槽位；所有数值公式、`TccConfig` 键与默认值、融合等级、裂罅词条、商店与裂罅工作台功能语义保持不变。
-- **特效改装件改由触发武器上的安装项驱动**：爆头、击杀、命中、受伤、死亡等事件只分派给触发武器上安装的对应改装件；`Chamber` 以开火瞬间的快照为准（开火后切枪/换手不影响在途子弹，之后再次开火以最新一发为准）。
-- **数据与资源**：变体定义迁到 `data/<ns>/weapon_mods/*.json`，模型谓词改为 `tcc:weapon_mod_variant`，改装件清单标签为 `tcc:weapon_mods`；需要 TCC Lib 0.2.0（协议版本 6）。
-
-#### 语义变化（升级前请阅读）
-
-1. 不再有饰品与穿戴：原来的改装件都是普通武器改装件，只能装进泰辛工作台改装的武器。
-2. 每把武器的加成只在它拿在主手时生效；收起或换枪即失效。
-3. 每把武器有各自的 8 个改装位与组合，不再是一个全局共享的 8 槽。
-4. 触发效果只由装着对应改装件的触发武器造成的击杀/爆头/命中触发；`Chamber` 按开火快照绑定开火枪。
-5. 同一把武器上同本体互斥，一把武器至多安装 1 张裂罅。
-6. 旧 Curios 已装备物品不会迁移；升级前请先卸下旧饰品，希望保留旧内容的请停留在 1.6.x。
+- 卡牌从 Curios 饰品迁为可安装到武器的改装件。泰辛工作台提供 8 个普通、1 个特殊、1 个赋能槽；改装属性和效果仅在主手生效。
+- TCC 继续提供卡牌、限制、数值和特殊效果；通用安装、槽位、容量与极性由 TCCLib 提供。普通卡牌宿主直接继承 TCCLib 的 TaCZ 改装件基类。
+- 破坏性升级：不迁移旧 Curios 饰品与数据包，或旧库级改装数据。请先备份存档。
 
 ### English
 
-Supported version: Forge 1.20.1 (requires TCC Lib 0.2.0 or newer).
+For Forge 1.20.1. Requires TCCLib 0.4.0, TaCZ 1.2.0 or later, and Tacz Attribute Add 1.4.10 or later.
 
-> **Breaking update. Incompatible with old saves and old datapacks; no migration or compatibility layer is provided.** Curios-equipped curios from old saves, old `data/*/curio_variants` datapacks, old `tcc_slot` slot data and old item stacks are no longer recognized. Stay on 1.6.x if you need the old content.
-
-#### Highlights
-
-- **Curios / trinket model removed entirely**: all 57 hosts and the Riven item are now plain "weapon mods" (`WeaponModItem`) that can only be installed into a weapon's own 8 mod slots (`tcc_mods`) and never occupy a curio slot. TCC no longer compiles against Curios; trinket classes, slot registration, slot tags and related data were removed.
-- **New "Modify" tab in the Teshin workbench**: insert a TACZ gun or a melee weapon to reveal the 2×4 mod slots. Weapon category/gun-type restrictions and the "one mod per item type, at most one Riven per weapon" rules are validated on the server at install time. Slots are written back to the weapon's NBT immediately, and the weapon with every installed mod is returned to the player when the screen closes, the player walks away or dies.
-- **Attribute mods use native item attribute modifiers**: they only apply while the weapon is held in the main hand and no longer write entity attributes or rely on a global slot. All numeric formulas, `TccConfig` keys/defaults, fusion levels, Riven affixes, shop and Riven workbench semantics are unchanged.
-- **Effect mods are dispatched from the installed mods of the triggering weapon**: headshot, kill, hit, hurt and death events only reach the matching mods installed on that weapon. `Chamber` uses a snapshot taken at the moment of firing (switching weapons afterwards does not affect bullets in flight; the latest shot always replaces the snapshot).
-- **Data and resources**: variant definitions moved to `data/<ns>/weapon_mods/*.json`, the model predicate is now `tcc:weapon_mod_variant`, the weapon-mod item tag is `tcc:weapon_mods`, and TCC Lib 0.2.0 (protocol version 6) is required.
-
-#### Semantic changes
-
-1. There are no trinkets or equipping anymore: every former mod is a plain weapon mod installed into a weapon.
-2. A weapon's bonuses only apply while that weapon is held in the main hand; holstering or switching removes them.
-3. Every weapon owns its own 8 mod slots and combination instead of one shared global 8-slot set.
-4. Triggered effects only come from kill / headshot / hit events caused by the weapon carrying the matching mod; `Chamber` is bound to the firing weapon by its shot snapshot.
-5. One mod per item type per weapon, and at most one Riven per weapon.
-6. Items equipped in Curios are not migrated; unequip them before upgrading, or stay on 1.6.x to keep the old content.
+- Cards are now installed as weapon mods instead of Curios accessories. The Teshin workbench provides eight normal, one special, and one exilus slot; mod effects apply in the main hand only.
+- TCC still provides cards, restrictions, stats, and special effects. Installation, slots, capacity, and polarity are provided by TCCLib. Standard card hosts extend its TaCZ item base directly.
+- Breaking upgrade: old Curios items, datapacks, and legacy library-level modding data are not migrated. Back up your world first.
 
 ## v1.6.5-1.20.1
 
