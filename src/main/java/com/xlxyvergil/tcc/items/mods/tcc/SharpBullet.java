@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.GunKillContext;
@@ -42,7 +42,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>事件</b>：任意枪械击杀（{@code EntityKillByGunEvent}）时引擎调用本类的 {@link #onGunKill}，
  * 施加 {@code LibMobEffects.SHARP_BULLET}（非叠层，amplifier 0，不判爆头，时长取配置）。</p>
  */
-public class SharpBullet extends TccWeaponModItem {
+public class SharpBullet extends TaczWeaponModItem {
 
     public SharpBullet(Item.Properties properties) {
         super(properties, "sharp_bullet");

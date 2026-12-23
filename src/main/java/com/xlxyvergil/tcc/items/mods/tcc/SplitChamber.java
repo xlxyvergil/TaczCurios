@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -39,7 +39,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p><b>属性</b>：弹头数量（{@code BULLET_COUNT}）。两个变体运算方式不同，UUID 由变体 id 派生。</p>
  */
-public class SplitChamber extends TccWeaponModItem {
+public class SplitChamber extends TaczWeaponModItem {
 
     public SplitChamber(Item.Properties properties) {
         super(properties, "split_chamber", "gilded_split_chamber");

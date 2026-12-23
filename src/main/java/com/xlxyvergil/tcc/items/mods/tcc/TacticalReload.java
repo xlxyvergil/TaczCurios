@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -32,7 +32,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p><b>属性</b>：装填时间（{@code RELOAD_TIME}）。</p>
  */
-public class TacticalReload extends TccWeaponModItem {
+public class TacticalReload extends TaczWeaponModItem {
 
     public TacticalReload(Item.Properties properties) {
         super(properties, "tactical_reload", "tactical_reload_prime");

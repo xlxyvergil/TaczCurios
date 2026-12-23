@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -34,7 +34,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * （{@code MULTIPLY_BASE}，<b>不</b>随等级缩放，直接取配置原值；&gt; 2.0 视为开启）。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
-public class BlazeStorm extends TccWeaponModItem {
+public class BlazeStorm extends TaczWeaponModItem {
 
     public BlazeStorm(Item.Properties properties) {
         super(properties, "blaze_storm", "blaze_storm_prime");

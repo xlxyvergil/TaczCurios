@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -36,7 +36,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>tooltip</b>：由 {@link WeaponModTooltips#formatModifierTooltip} 生成，配色 GOLD，
  * 格式 {@code %.0f%%}；modifier 名使用 {@code tcc.deadly_surge.<属性>} 统一后缀。</p>
  */
-public class DeadlySurge extends TccWeaponModItem {
+public class DeadlySurge extends TaczWeaponModItem {
 
     public DeadlySurge(Item.Properties properties) {
         super(properties, "deadly_surge");

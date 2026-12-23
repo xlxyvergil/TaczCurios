@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -36,7 +36,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>tooltip 口径</b>：射速与穿透两行统一用融合后的实际值，与属性面板一致
  * （属性使用 {@code getActualValue(...)} 换算）。</p>
  */
-public class RippingPrime extends TccWeaponModItem {
+public class RippingPrime extends TaczWeaponModItem {
 
     public RippingPrime(Item.Properties properties) {
         super(properties, "ripping_prime");

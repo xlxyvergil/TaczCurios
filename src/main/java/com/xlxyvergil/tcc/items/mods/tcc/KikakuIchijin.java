@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.OwnerHurtContext;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
@@ -41,7 +41,7 @@ import java.util.List;
  * 没有女仆则最近的玩家，都没有则自己。女仆判定与显示名走 tcclib 的 {@link MaidCompat}
  * （女仆模组缺失时全部退化为「不认作女仆」）。</p>
  */
-public class KikakuIchijin extends TccWeaponModItem {
+public class KikakuIchijin extends TaczWeaponModItem {
 
     public KikakuIchijin(Item.Properties properties) {
         super(properties, "kikaku_ichijin");

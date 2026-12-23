@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -32,7 +32,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>属性</b>：弹药速度（{@code AMMO_SPEED}）的 {@code MULTIPLY_BASE}。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
-public class LimitSpeed extends TccWeaponModItem {
+public class LimitSpeed extends TaczWeaponModItem {
 
     public LimitSpeed(Item.Properties properties) {
         super(properties, "limit_speed");

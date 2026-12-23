@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -34,7 +34,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 同一伤害倍率覆盖所有安装准入枪型，不再逐枪型重复声明。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
-public class HeavyCaliberTag extends TccWeaponModItem {
+public class HeavyCaliberTag extends TaczWeaponModItem {
 
     public HeavyCaliberTag(Item.Properties properties) {
         super(properties, "heavy_caliber_tag");

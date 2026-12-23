@@ -3,7 +3,7 @@ package com.xlxyvergil.tcc.items.mods.tcc;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.GunFireContext;
 import com.xlxyvergil.tcclib.weapon.api.GunHurtContext;
 import com.xlxyvergil.tcclib.fusion.FusionData;
@@ -42,7 +42,7 @@ import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
  * 开火时记录「这一发是否来自满匣」（TACZ 扣弹前的 {@code GunFireEvent}），命中时按
  * 当时的佩戴物与融合等级结算，语义就是「满匣打出的那一发，伤害 ×(1 + 加成)」。</p>
  */
-public class Chamber extends TccWeaponModItem {
+public class Chamber extends TaczWeaponModItem {
 
     public Chamber(Item.Properties properties) {
         super(properties, "chamber", "chamber_prime");

@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -41,7 +41,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 镀层档 {@code MULTIPLY_BASE}，所以是同一属性、两个独立的声明分支。镀层档另有击杀叠层效果
  * （tcclib {@code GildedInfernalChamberEffect}），那部分不在这里声明，只体现在 tooltip。</p>
  */
-public class InfernalChamber extends TccWeaponModItem {
+public class InfernalChamber extends TaczWeaponModItem {
 
     public InfernalChamber(Item.Properties properties) {
         super(properties, "infernal_chamber", "gilded_infernal_chamber");

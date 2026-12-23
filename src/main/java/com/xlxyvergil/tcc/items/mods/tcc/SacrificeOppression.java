@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
@@ -38,7 +38,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 套装加成折进同一个属性修饰符：与基础加成同为 {@code MULTIPLY_BASE}，系数线性相加，
  * 等效 {@code base * setBonus}，且不额外创建 UUID。</p>
  */
-public class SacrificeOppression extends TccWeaponModItem {
+public class SacrificeOppression extends TaczWeaponModItem {
 
     public SacrificeOppression(Item.Properties properties) {
         super(properties, "sacrifice_oppression");

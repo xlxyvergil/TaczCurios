@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -32,7 +32,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p><b>属性</b>：弹匣容量（{@code MAGAZINE_CAPACITY}）的 {@code ADDITION}，两档只差数值来源。</p>
  */
-public class MagazineBoost extends TccWeaponModItem {
+public class MagazineBoost extends TaczWeaponModItem {
 
     public MagazineBoost(Item.Properties properties) {
         super(properties, "magazine_boost", "magazine_boost_prime");

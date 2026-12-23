@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.GunHeadshotContext;
@@ -39,7 +39,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>属性</b>：无安装常驻属性，暴击几率全部来自爆头 Buff（{@code tcclib} 的效果类）。
  * 效果钩子：{@link #onGunHeadshot} 刷新氩晶/镀层氩晶 Buff；{@link #onGunKill} 在镀层爆头击杀时叠加击杀 Buff。</p>
  */
-public class ArgonScope extends TccWeaponModItem {
+public class ArgonScope extends TaczWeaponModItem {
 
     public ArgonScope(Item.Properties properties) {
         super(properties, "argon_scope", "gilded_argon_scope");

@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -34,7 +34,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>属性</b>：通用 {@code BULLET_GUNDAMAGE}（枪械伤害倍率，覆盖步枪 / 狙击枪 / 冲锋枪 / 机枪 / 重型武器）
  * 与 {@code MOVE_SPEED}。枪型守卫由父类负责，本类只做声明、移除与 tooltip。</p>
  */
-public class Rifling extends TccWeaponModItem {
+public class Rifling extends TaczWeaponModItem {
 
     public Rifling(Item.Properties properties) {
         super(properties, "rifling", "merged_rifling");
