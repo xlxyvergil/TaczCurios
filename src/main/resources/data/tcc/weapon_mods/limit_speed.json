@@ -4,9 +4,9 @@
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/limit_speed",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcc:special"],
+  "slotGroups": ["tcclib:special"],
   "maxLevel": 3,
-  "tcc_modding": {
+  "tcclib_modding": {
     "polarity": "madurai",
     "capacityCost": 4,
     "capacityPerLevel": 1

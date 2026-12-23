@@ -1,6 +1,6 @@
 package com.xlxyvergil.tcc.items.mods;
 
-import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponRestriction;
 import net.minecraft.world.item.Item;
 
@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
  *
  * <p>通用引擎在 TCCLib；本类只是 TCC 内容侧的规则接线。</p>
  */
-public class TccWeaponModItem extends WeaponModItem {
+public class TccWeaponModItem extends TaczWeaponModItem {
 
     public TccWeaponModItem(Item.Properties properties, String... variantIds) {
         super(properties, variantIds);

@@ -112,12 +112,6 @@ public final class TccItems {
 
     /** 裂罅碎银（右键从战利品表里抽一件改装件）。融合容器/基础父卡/未揭秘裂罅归 TCCLib；TCC 只注册自己的 8 类型定制裂罅卡宿主。 */
     public static final DeferredHolder<Item, Item> RIFT_SILVER = registerRaw("rift_silver", () -> new RiftSilver(new Item.Properties()));
-    /** 奥罗金催化剂（tcc:orokin_catalyst）：可堆叠 64 的改装材料，用于永久催化武器（容量 30 → 60）。 */
-    public static final DeferredHolder<Item, Item> OROKIN_CATALYST = registerRaw("orokin_catalyst",
-            () -> new Item(new Item.Properties().stacksTo(64)));
-    /** Forma（tcc:forma）：可堆叠 64 的改装材料，用于把空改装槽设置为指定极性。 */
-    public static final DeferredHolder<Item, Item> FORMA = registerRaw("forma",
-            () -> new Item(new Item.Properties().stacksTo(64)));
     /** 已揭示的裂罅宿主（tcc:riven，继承 TCCLib 通用 RivenItem；8 个变体 riven_pistol…riven_general）。 */
     public static final DeferredHolder<Item, Item> RIVEN = register("riven",
             () -> new TccRivenItem(new Item.Properties().stacksTo(1).rarity(LibRarities.RIFT)));

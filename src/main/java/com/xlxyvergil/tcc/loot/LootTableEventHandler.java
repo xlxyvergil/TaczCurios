@@ -88,36 +88,6 @@ public class LootTableEventHandler {
             event.getTable().addPool(pool);
         }
 
-        // 奥罗金催化剂与福马：与融合容器相同的箱子范围（下界五表 + 末地城）与独立概率池，数量由各自配置决定。
-        // ancientCity 时 nether=false 且 END_CITY_TABLE.equals(id)=false，不会追加这两个新池。
-        if (nether || END_CITY_TABLE.equals(id)) {
-            float catalystChance;
-            int catalystMin;
-            int catalystMax;
-            float formaChance;
-            int formaMin;
-            int formaMax;
-            if (nether) {
-                catalystChance = TccConfig.OROKIN_CATALYST_LOOT_NETHER_CHANCE.get().floatValue();
-                catalystMin = TccConfig.OROKIN_CATALYST_LOOT_NETHER_MIN.get();
-                catalystMax = TccConfig.OROKIN_CATALYST_LOOT_NETHER_MAX.get();
-                formaChance = TccConfig.FORMA_LOOT_NETHER_CHANCE.get().floatValue();
-                formaMin = TccConfig.FORMA_LOOT_NETHER_MIN.get();
-                formaMax = TccConfig.FORMA_LOOT_NETHER_MAX.get();
-            } else {
-                catalystChance = TccConfig.OROKIN_CATALYST_LOOT_END_CHANCE.get().floatValue();
-                catalystMin = TccConfig.OROKIN_CATALYST_LOOT_END_MIN.get();
-                catalystMax = TccConfig.OROKIN_CATALYST_LOOT_END_MAX.get();
-                formaChance = TccConfig.FORMA_LOOT_END_CHANCE.get().floatValue();
-                formaMin = TccConfig.FORMA_LOOT_END_MIN.get();
-                formaMax = TccConfig.FORMA_LOOT_END_MAX.get();
-            }
-            addItemPool(event.getTable(), "tcc_orokin_catalyst", TccItems.OROKIN_CATALYST.get(),
-                    catalystChance, catalystMin, catalystMax);
-            addItemPool(event.getTable(), "tcc_forma", TccItems.FORMA.get(),
-                    formaChance, formaMin, formaMax);
-        }
-
         float rivenChance;
         if (ancientCity) {
             rivenChance = TccConfig.RIVEN_LOOT_ANCIENT_CITY_CHANCE.get().floatValue();
@@ -142,22 +112,4 @@ public class LootTableEventHandler {
         }
     }
 
-    /**
-     * 追加一个独立稀有物品池：沿用融合容器的 {@code UniformGenerator.between(2-n,1)} 低几率模型，
-     * 每次命中随机产生 {@code min..max} 个普通可堆叠物品。
-     */
-    private static void addItemPool(LootTable table, String name, Item item, float chance, int minCount, int maxCount) {
-        if (chance <= 0.0F || minCount <= 0 || minCount > maxCount) {
-            return;
-        }
-        int n = (int) Math.round(1.0 / chance);
-        int minRoll = 2 - n;
-        LootPool pool = LootPool.lootPool()
-                .name(name)
-                .setRolls(UniformGenerator.between(minRoll, 1))
-                .add(LootItem.lootTableItem(item)
-                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(minCount, maxCount))))
-                .build();
-        table.addPool(pool);
-    }
 }
