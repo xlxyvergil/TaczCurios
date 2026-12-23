@@ -22,14 +22,14 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib 0.4.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
+# tcclib 0.3.1（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
 # 内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店、通用物品变体层，以及工作台/祭坛共用的
-# 自有 FX 运行时与自有 GUI 绘制。0.4.0 不需要任何第三方 VFX/GUI 前置；0.3.x 依赖的这类前置，与本版不兼容。
+# 自有 FX 运行时与自有 GUI 绘制。0.3.1 不需要任何第三方 VFX/GUI 前置；0.3.x 依赖的这类前置，与本版不兼容。
 # fusedcritical 仍由 tcclib jarJar 内嵌。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
-versionRange="[0.4.0,)"
+versionRange="[0.3.1,)"
 ordering="AFTER"
 side="BOTH"
 
