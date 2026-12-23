@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcc.registries.TccItems;
 import com.xlxyvergil.tcclib.fusion.FusionData;
@@ -49,7 +49,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 套装加成折进同一个属性修饰符：两条同为 {@code MULTIPLY_BASE}，系数线性相加，
  * 等效 {@code base * setBonus}，且不额外创建 UUID。</p>
  */
-public class SteelSlash extends TccWeaponModItem {
+public class SteelSlash extends TaczWeaponModItem {
 
     private static final String VARIANT_SACRIFICE_STEEL = "sacrifice_steel";
     private static final String VARIANT_GILDED_STEEL_SLASH = "gilded_steel_slash";

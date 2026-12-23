@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -38,7 +38,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p><b>属性</b>：弹丸数量（{@code BULLET_COUNT}）。两个变体的运算方式不同，因此各自一套 UUID/名字。</p>
  */
-public class BulletSpread extends TccWeaponModItem {
+public class BulletSpread extends TaczWeaponModItem {
 
     public BulletSpread(Item.Properties properties) {
         super(properties, "bullet_spread", "gilded_bullet_spread");

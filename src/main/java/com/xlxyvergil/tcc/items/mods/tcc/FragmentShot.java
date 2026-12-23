@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.GunKillContext;
@@ -44,7 +44,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * {@code defineEffectValue(builder, "fragment_shot", 0.11D)} 与
  * {@code util/LibEffectValues.java:102}），否则 tooltip 与实际施加的数值会漂移。</p>
  */
-public class FragmentShot extends TccWeaponModItem {
+public class FragmentShot extends TaczWeaponModItem {
 
     /** 镜像 {@code tcclib} 的 {@code KEY_FRAGMENT_SHOT} 默认值：每层霰弹枪暴击伤害加成（tooltip 基础值）。 */
     private static final double CRIT_DAMAGE_PER_STACK = 0.11D;

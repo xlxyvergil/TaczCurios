@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -36,7 +36,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 在武器位于主手时追加到物品上；五类枪（rifle / sniper / smg / mg / rpg）的准入在安装时由
  * {@code TccShopMenu} / {@code TeshinModSession} 依据 {@code WeaponModProfile} 校验，本类不重复写。</p>
  */
-public class CorruptMagazine extends TccWeaponModItem {
+public class CorruptMagazine extends TaczWeaponModItem {
 
     public CorruptMagazine(Item.Properties properties) {
         super(properties, "corrupt_magazine");

@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.OwnerHurtContext;
@@ -37,7 +37,7 @@ import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
  * <p><b>tooltip</b>：由 {@link WeaponModTooltips#formatModifierTooltip} 生成近战伤害乘区行，
  * 数值为 {@code perHarmful * 100}，带正号语义由 {@code %+.0f} 保留，与其它宿主的行风格统一。</p>
  */
-public class ConditionOverload extends TccWeaponModItem {
+public class ConditionOverload extends TaczWeaponModItem {
 
     public ConditionOverload(Item.Properties properties) {
         super(properties, "condition_overload");

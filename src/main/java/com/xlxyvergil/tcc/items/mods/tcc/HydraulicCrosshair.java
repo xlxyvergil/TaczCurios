@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.GunHeadshotContext;
@@ -37,7 +37,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>属性</b>：无安装常驻属性，暴击几率全部来自 tcclib 的效果类。效果钩子：
  * {@link #onGunHeadshot} 刷新液压准心/镀层液压准心 Buff；{@link #onGunKill} 在镀层爆头击杀时叠加击杀 Buff。</p>
  */
-public class HydraulicCrosshair extends TccWeaponModItem {
+public class HydraulicCrosshair extends TaczWeaponModItem {
 
     public HydraulicCrosshair(Item.Properties properties) {
         super(properties, "hydraulic_crosshair", "gilded_hydraulic_crosshair");

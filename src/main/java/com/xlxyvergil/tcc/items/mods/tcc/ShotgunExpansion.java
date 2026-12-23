@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -32,7 +32,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p><b>属性</b>：弹匣容量（{@code MAGAZINE_CAPACITY}）。两个变体的 UUID 由变体 id 派生，天然不同。</p>
  */
-public class ShotgunExpansion extends TccWeaponModItem {
+public class ShotgunExpansion extends TaczWeaponModItem {
 
     public ShotgunExpansion(Item.Properties properties) {
         super(properties, "shotgun_expansion", "shotgun_expansion_prime");

@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.GunHeadshotContext;
 import com.xlxyvergil.tcclib.effect.LaserScopeEffect;
@@ -39,7 +39,7 @@ import java.util.List;
  * <p>每级数值取 {@link LibEffectValues#value(String)}（tcclib 配置，缺省
  * {@link LaserScopeEffect#DEFAULT_VALUE_PER_LEVEL}）；数值外置到配置，tooltip 与效果实际施加的数值同源。</p>
  */
-public class LaserScope extends TccWeaponModItem {
+public class LaserScope extends TaczWeaponModItem {
 
     public LaserScope(Item.Properties properties) {
         super(properties, "laser_scope");

@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
@@ -33,7 +33,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>属性</b>：实体交互距离（{@code ENTITY_REACH}）。tooltip 用 {@code "%.1f"} 显示方块数，
  * 不带百分号。</p>
  */
-public class SwordWind extends TccWeaponModItem {
+public class SwordWind extends TaczWeaponModItem {
 
     public SwordWind(Item.Properties properties) {
         super(properties, "sword_wind", "sword_wind_prime");

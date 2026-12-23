@@ -1,7 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
-import com.xlxyvergil.tcc.items.mods.TccWeaponModItem;
+import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
 import com.xlxyvergil.tcclib.weapon.api.OwnerHurtContext;
@@ -39,7 +39,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * <p><b>tooltip</b>：使用 {@code item.tcc.gilded_rifle_aptitude.effect} 键（没有可命名的常驻属性），
  * 参数为 0 级融合后的 {@code perHarmful * 100}，配色 WHITE。</p>
  */
-public class GildedRifleAptitude extends TccWeaponModItem {
+public class GildedRifleAptitude extends TaczWeaponModItem {
 
     public GildedRifleAptitude(Item.Properties properties) {
         super(properties, "gilded_rifle_aptitude");
