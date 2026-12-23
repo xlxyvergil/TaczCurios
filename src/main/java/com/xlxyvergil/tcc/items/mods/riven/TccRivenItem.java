@@ -2,9 +2,9 @@ package com.xlxyvergil.tcc.items.mods.riven;
 
 import com.xlxyvergil.tcclib.riven.RivenItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponRestriction;
-import com.xlxyvergil.tcc.modding.ModdingMetadata;
-import com.xlxyvergil.tcc.modding.ModdingMetadataResolver;
-import com.xlxyvergil.tcc.modding.ModdingPolarity;
+import com.xlxyvergil.tcclib.modding.ModdingMetadata;
+import com.xlxyvergil.tcclib.modding.ModdingMetadataResolver;
+import com.xlxyvergil.tcclib.modding.ModdingPolarity;
 import com.xlxyvergil.tcc.modding.RivenPolarityNbt;
 import com.xlxyvergil.tcc.items.mods.WeaponModRestrictions;
 import net.minecraft.world.item.Item;

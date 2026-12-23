@@ -4,9 +4,9 @@
   "rarity": "minecraft:uncommon",
   "icon": "tcc:item/ferocious_extension",
   "modelPredicateValue": 1,
-  "slotGroups": ["tcc:special"],
+  "slotGroups": ["tcclib:special"],
   "maxLevel": 3,
-  "tcc_modding": {
+  "tcclib_modding": {
     "polarity": "naramon",
     "capacityCost": 2,
     "capacityPerLevel": 1

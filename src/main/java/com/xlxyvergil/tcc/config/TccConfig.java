@@ -218,19 +218,6 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue FUSION_VESSEL_LOOT_NETHER_CHANCE;
     public static final ForgeConfigSpec.DoubleValue FUSION_VESSEL_LOOT_END_CHANCE;
 
-    public static final ForgeConfigSpec.IntValue OROKIN_CATALYST_LOOT_NETHER_MIN;
-    public static final ForgeConfigSpec.IntValue OROKIN_CATALYST_LOOT_NETHER_MAX;
-    public static final ForgeConfigSpec.IntValue OROKIN_CATALYST_LOOT_END_MIN;
-    public static final ForgeConfigSpec.IntValue OROKIN_CATALYST_LOOT_END_MAX;
-    public static final ForgeConfigSpec.DoubleValue OROKIN_CATALYST_LOOT_NETHER_CHANCE;
-    public static final ForgeConfigSpec.DoubleValue OROKIN_CATALYST_LOOT_END_CHANCE;
-
-    public static final ForgeConfigSpec.IntValue FORMA_LOOT_NETHER_MIN;
-    public static final ForgeConfigSpec.IntValue FORMA_LOOT_NETHER_MAX;
-    public static final ForgeConfigSpec.IntValue FORMA_LOOT_END_MIN;
-    public static final ForgeConfigSpec.IntValue FORMA_LOOT_END_MAX;
-    public static final ForgeConfigSpec.DoubleValue FORMA_LOOT_NETHER_CHANCE;
-    public static final ForgeConfigSpec.DoubleValue FORMA_LOOT_END_CHANCE;
 
     public static final ForgeConfigSpec.DoubleValue RIVEN_LOOT_NETHER_CHANCE;
     public static final ForgeConfigSpec.DoubleValue RIVEN_LOOT_END_CHANCE;
@@ -1083,57 +1070,6 @@ public final class TccConfig {
 
         FUSION_VESSEL_LOOT_END_CHANCE = builder
                 .comment("末地城战利品箱中出现融合容器的几率（0~1，默认: 0.05 = 5%）")
-                .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
-
-        builder.pop();
-
-        // ---------------------------------------------------------- orokin_catalyst_loot
-
-        builder.comment("OrokinCatalystLoot：奥罗金催化剂战利品（下界要塞/堡垒遗迹与末地城宝箱）。")
-                .push("orokin_catalyst_loot");
-
-        OROKIN_CATALYST_LOOT_NETHER_MIN = builder
-                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的奥罗金催化剂最小数量（默认: 1）")
-                .defineInRange("netherMin", 1, 1, 64);
-        OROKIN_CATALYST_LOOT_NETHER_MAX = builder
-                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的奥罗金催化剂最大数量（默认: 1）")
-                .defineInRange("netherMax", 1, 1, 64);
-        OROKIN_CATALYST_LOOT_END_MIN = builder
-                .comment("末地城宝箱中每次掉落的奥罗金催化剂最小数量（默认: 1）")
-                .defineInRange("endMin", 1, 1, 64);
-        OROKIN_CATALYST_LOOT_END_MAX = builder
-                .comment("末地城宝箱中每次掉落的奥罗金催化剂最大数量（默认: 1）")
-                .defineInRange("endMax", 1, 1, 64);
-        OROKIN_CATALYST_LOOT_NETHER_CHANCE = builder
-                .comment("下界要塞/堡垒遗迹宝箱中出现奥罗金催化剂的几率（0~1，默认: 0.05 = 5%）")
-                .defineInRange("netherChance", 0.05D, 0.0D, 1.0D);
-        OROKIN_CATALYST_LOOT_END_CHANCE = builder
-                .comment("末地城宝箱中出现奥罗金催化剂的几率（0~1，默认: 0.05 = 5%）")
-                .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
-        builder.pop();
-
-        // ---------------------------------------------------------- forma_loot
-
-        builder.comment("FormaLoot：福马战利品（下界要塞/堡垒遗迹与末地城宝箱）。")
-                .push("forma_loot");
-
-        FORMA_LOOT_NETHER_MIN = builder
-                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的福马最小数量（默认: 1）")
-                .defineInRange("netherMin", 1, 1, 64);
-        FORMA_LOOT_NETHER_MAX = builder
-                .comment("下界要塞/堡垒遗迹宝箱中每次掉落的福马最大数量（默认: 1）")
-                .defineInRange("netherMax", 1, 1, 64);
-        FORMA_LOOT_END_MIN = builder
-                .comment("末地城宝箱中每次掉落的福马最小数量（默认: 1）")
-                .defineInRange("endMin", 1, 1, 64);
-        FORMA_LOOT_END_MAX = builder
-                .comment("末地城宝箱中每次掉落的福马最大数量（默认: 1）")
-                .defineInRange("endMax", 1, 1, 64);
-        FORMA_LOOT_NETHER_CHANCE = builder
-                .comment("下界要塞/堡垒遗迹宝箱中出现福马的几率（0~1，默认: 0.05 = 5%）")
-                .defineInRange("netherChance", 0.05D, 0.0D, 1.0D);
-        FORMA_LOOT_END_CHANCE = builder
-                .comment("末地城宝箱中出现福马的几率（0~1，默认: 0.05 = 5%）")
                 .defineInRange("endChance", 0.05D, 0.0D, 1.0D);
 
         builder.pop();

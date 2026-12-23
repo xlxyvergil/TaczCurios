@@ -1,15 +1,15 @@
 package com.xlxyvergil.tcc;
 
+import com.xlxyvergil.tcc.modding.RivenPolarityNbt;
 import com.xlxyvergil.tcclib.fusion.EngineSettings;
+import com.xlxyvergil.tcclib.modding.ModdingMetadataResolver;
+import com.xlxyvergil.tcclib.riven.RivenItem;
 import com.xlxyvergil.tcclib.registry.LibContent;
 import com.xlxyvergil.tcclib.riven.RivenHosts;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModInstallRules;
 import com.xlxyvergil.tcclib.weapon.WeaponModRules;
 import com.xlxyvergil.tcc.config.TccConfig;
 import com.xlxyvergil.tcc.config.TccEngineSettings;
 import com.xlxyvergil.tcc.items.mods.WeaponModRestrictions;
-import com.xlxyvergil.tcc.modding.net.ModdingNet;
-import com.xlxyvergil.tcc.modding.TccCapacityInstallValidator;
 import com.xlxyvergil.tcc.registries.TccItems;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.common.Mod;
@@ -31,18 +31,19 @@ public class Tcc {
         TccConfig.register(context);
 
         // ① 资格规则：变体 → 武器类型准入（TCC 内容侧静态表，经公共 API 注册）
-        // 槽位归属与槽组定义全部走数据包：data/tcc/weapon_mods/*.json 的 slotGroups +
-        // data/tcc/weapon_mod_slots/*.json（tcc:special / tcc:arcane）
-        WeaponModRules.registerRestrictionResolver(100, WeaponModRestrictions::find);
+        // 卡牌归属仍由数据包声明：data/tcc/weapon_mods/*.json 的 slotGroups 只写槽组 id
+        // （使用 tcclib:normal / tcclib:special 等 TCCLib 代码注册的内置组）；槽组数量/位置/视觉由 TCCLib 代码注册。
+        // 命名空间隔离：TCC 的静态限制表只对 tcc: 命名空间的卡牌生效，不劫持第三方或库裂罅的同名变体
+        WeaponModRules.registerNamespacedRestrictionResolver(100, MODID, WeaponModRestrictions::find);
 
         // ② 数值：把 TCCLib 引擎数值面接到 TccConfig 原有配置键
         EngineSettings.setProvider(TccEngineSettings.INSTANCE);
 
-        // ②b 通用安装校验：TCC 容量校验器（优先级 100；骨架阶段恒放行，真实容量规则由 C2 实现）
-        WeaponModInstallRules.register(TccCapacityInstallValidator.PRIORITY, TccCapacityInstallValidator::canInstall);
-
-        // ②c TCC 自有改装网络通道 tcc:modding v1（幂等；不改 TCCLib 的 tcclib:main / tcclib:workbench）
-        ModdingNet.init();
+        // ②b 卡槽框架（默认校验器、tcclib:modding 网络与内置面板）由 TCCLib 构造器统一注册；
+        // TCC 只声明自己的卡牌定义必须携带 tcclib_modding 元数据，并登记裂罅卡的逐实例极性钩子。
+        ModdingMetadataResolver.requireMetadataFor(MODID);
+        ModdingMetadataResolver.registerPolarityOverride(stack -> stack.getItem() instanceof RivenItem,
+                RivenPolarityNbt::read);
 
         // ③ 裂罅宿主：TCC 注册自己的 tcc:riven（继承 lib RivenItem）并成为主宿主（揭示产物用它）
         RivenHosts.register(new ResourceLocation(MODID, "riven"), 100);

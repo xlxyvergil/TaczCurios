@@ -6,7 +6,7 @@
   "modelPredicateValue": 2,
   "slotGroups": ["tcclib:normal"],
   "maxLevel": 10,
-  "tcc_modding": {
+  "tcclib_modding": {
     "polarity": "madurai",
     "capacityCost": 2,
     "capacityPerLevel": 1

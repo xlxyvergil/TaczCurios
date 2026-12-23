@@ -94,8 +94,6 @@ public final class TccCreativeTab {
                 .displayItems((parameters, output) -> {
                     // ---- 材料 (3)；融合容器与两个工作台由 TCCLib 的创造页提供
                     output.accept(TccItems.RIFT_SILVER.get());
-                    output.accept(TccItems.OROKIN_CATALYST.get());
-                    output.accept(TccItems.FORMA.get());
 
                     // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
                     addRivenSamples(output);

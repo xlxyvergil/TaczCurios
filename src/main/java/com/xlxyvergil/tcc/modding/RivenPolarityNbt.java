@@ -1,5 +1,6 @@
 package com.xlxyvergil.tcc.modding;
 
+import com.xlxyvergil.tcclib.modding.ModdingPolarity;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
