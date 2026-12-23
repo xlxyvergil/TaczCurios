@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code magazine_boost}：合并掉 2 个变体（magazine_boost / magazine_boost_prime）。
+ * 宿主物品 {@code magazine_boost}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -30,8 +30,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code magazine_boost_prime} / minecraft:epic / 同上 5 类</li>
  * </ul>
  *
- * <p><b>属性</b>：弹匣容量（{@code MAGAZINE_CAPACITY}）的 {@code ADDITION}，两档只差数值来源。
- * 旧 {@code magazine_boost} 段里还有一个 {@code reloadSpeedBoost} 配置项，旧类从未读取，此处不搬。</p>
+ * <p><b>属性</b>：弹匣容量（{@code MAGAZINE_CAPACITY}）的 {@code ADDITION}，两档只差数值来源。</p>
  */
 public class MagazineBoost extends TccWeaponModItem {
 
@@ -39,7 +38,7 @@ public class MagazineBoost extends TccWeaponModItem {
         super(properties, "magazine_boost", "magazine_boost_prime");
     }
 
-    /** 第二档（prime）：旧类 {@code MagazineBoostPrime}。 */
+    /** 第二档（prime）。 */
     private static boolean prime(String variantId) {
         return "magazine_boost_prime".equals(variantId);
     }

@@ -29,7 +29,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code infernal_chamber}：合并掉 2 个变体（infernal_chamber / gilded_infernal_chamber）。
+ * 宿主物品 {@code infernal_chamber}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -47,7 +47,7 @@ public class InfernalChamber extends TccWeaponModItem {
         super(properties, "infernal_chamber", "gilded_infernal_chamber");
     }
 
-    /** 第二档（gilded）：旧类 {@code GildedInfernalChamber}。 */
+    /** 第二档（gilded）。 */
     private static boolean gilded(String variantId) {
         return "gilded_infernal_chamber".equals(variantId);
     }

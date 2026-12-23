@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code weakness_sense}：合并掉 1 个变体。
+ * 宿主物品 {@code weakness_sense}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>

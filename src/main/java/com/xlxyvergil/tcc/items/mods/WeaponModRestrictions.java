@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 内置变体 id → 武器类型准入限制的静态表（由旧 {@code WeaponModRestrictions} 迁移而来）。
+ * 内置变体 id → 武器类型准入限制的静态表。
  *
  * <p>普通变体 80 条（含全通用的 {@code kikaku_ichijin}）+ 裂罅 8 条（其中 {@code riven_general} 归近战限定），
  * 共 88 条登记；重复登记在静态初始化时抛 {@link IllegalStateException}。

@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code sword_wind}：合并掉 2 个变体（sword_wind / sword_wind_prime）。
+ * 宿主物品 {@code sword_wind}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -31,7 +31,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * </ul>
  *
  * <p><b>属性</b>：实体交互距离（{@code ENTITY_REACH}）。tooltip 用 {@code "%.1f"} 显示方块数，
- * 不带百分号（旧实现如此）。</p>
+ * 不带百分号。</p>
  */
 public class SwordWind extends TccWeaponModItem {
 

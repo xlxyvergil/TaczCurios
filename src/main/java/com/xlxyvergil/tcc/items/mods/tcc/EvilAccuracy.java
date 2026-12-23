@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code evil_accuracy}：合并掉 1 个旧 id（{@code evil_accuracy}）。
+ * 宿主物品 {@code evil_accuracy}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code evil_accuracy} / minecraft:rare / ALL7 / {@code EvilAccuracy}</li>
+ *   <li>{@code evil_accuracy} / minecraft:rare / ALL7</li>
  * </ul>
  *
  * <p><b>属性</b>（均 {@code ADDITION}，随融合等级缩放）：后坐力 {@code RECOIL}

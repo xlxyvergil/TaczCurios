@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code pistol_mastery}：合并掉 2 个变体（pistol_mastery / pistol_mastery_prime）。
+ * 宿主物品 {@code pistol_mastery}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -39,7 +39,7 @@ public class PistolMastery extends TccWeaponModItem {
         super(properties, "pistol_mastery", "pistol_mastery_prime");
     }
 
-    /** 第二档（prime）：旧类 {@code PistolMasteryPrime}。 */
+    /** 第二档（prime）。 */
     private static boolean prime(String variantId) {
         return "pistol_mastery_prime".equals(variantId);
     }

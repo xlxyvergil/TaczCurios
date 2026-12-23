@@ -22,13 +22,12 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code tandem_magazine}：合并掉 2 个旧 id
- * （{@code tandem_magazine} / {@code tandem_magazine_prime}）。
+ * 宿主物品 {@code tandem_magazine}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code tandem_magazine} / minecraft:common / PISTOL / {@code TandemMagazine}</li>
- *   <li>{@code tandem_magazine_prime} / minecraft:epic / PISTOL / {@code TandemMagazinePrime}</li>
+ *   <li>{@code tandem_magazine} / minecraft:common / PISTOL</li>
+ *   <li>{@code tandem_magazine_prime} / minecraft:epic / PISTOL</li>
  * </ul>
  *
  * <p><b>属性</b>：两个变体都只有 {@code MAGAZINE_CAPACITY}（手枪容量加成），

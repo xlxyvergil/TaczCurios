@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code blaze_storm}：合并掉 2 个变体（blaze_storm / blaze_storm_prime）。
+ * 宿主物品 {@code blaze_storm}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -72,7 +72,7 @@ public class BlazeStorm extends TccWeaponModItem {
 
         sink.add(AttributeHelper.EXPLOSION_DAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, data.getActualValue(explosionDamageBoost(variantId)), "explosion_damage");
 
-        // 开关/阈值类属性：旧实现直接取配置原值，不乘等级。
+        // 开关/阈值类属性：直接取配置原值，不乘等级。
         sink.add(AttributeHelper.EXPLOSION_ENABLED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, explosionEnabled(variantId), "explosion_enabled");
     }
 

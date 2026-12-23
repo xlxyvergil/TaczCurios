@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code close_range_shot}：合并掉 2 个变体（close_range_shot / close_combat_prime）。
+ * 宿主物品 {@code close_range_shot}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -40,7 +40,7 @@ public class CloseRangeShot extends TccWeaponModItem {
         super(properties, "close_range_shot", "close_combat_prime");
     }
 
-    /** 第二档（prime）：旧类 {@code CloseCombatPrime}。 */
+    /** 第二档（prime）。 */
     private static boolean prime(String variantId) {
         return "close_combat_prime".equals(variantId);
     }
@@ -69,7 +69,7 @@ public class CloseRangeShot extends TccWeaponModItem {
         tooltip.add(Component.literal(""));
 
         double damageBoost = FusionData.from(stack).getActualValue(shotgunDamageBoost(variantId)) * 100;
-        // 颜色照旧实现：close_range_shot 是 AQUA，close_combat_prime 是 WHITE
+        // 颜色：close_range_shot 是 AQUA，close_combat_prime 是 WHITE
         tooltip.add(WeaponModTooltips.formatModifierTooltip(damageBoost, "%.0f%%",
                         Component.translatable(AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId()))
                 .withStyle(prime(variantId) ? ChatFormatting.WHITE : ChatFormatting.AQUA));

@@ -23,21 +23,19 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
 
 /**
- * 宿主物品 {@code condition_overload}：合并掉 1 个旧 id（{@code condition_overload}）。
+ * 宿主物品 {@code condition_overload}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code condition_overload} / minecraft:rare / MELEE / {@code ConditionOverload}</li>
+ *   <li>{@code condition_overload} / minecraft:rare / MELEE</li>
  * </ul>
  *
  * <p><b>属性</b>：无安装常驻属性——伤害乘算发生在 {@code LivingHurtEvent} 里
  * （目标每有一种 HARMFUL 效果就乘 {@code 1 + n * perHarmful}）。引擎以 LOW 优先级分派
  * {@link #onHurt}，本类在其中按融合等级换算 {@code perHarmful}、四舍五入到 4 位小数后乘算本次伤害。</p>
  *
- * <p><b>有意变更</b>：tooltip 从旧的单个 {@code .effect} 复合行改为
- * {@link WeaponModTooltips#formatModifierTooltip} 生成的
- * 近战伤害乘区行（数值来源与旧实现相同：{@code perHarmful * 100}，带正号语义由 %+.0f 保留），
- * 与其它宿主的行风格统一。</p>
+ * <p><b>tooltip</b>：由 {@link WeaponModTooltips#formatModifierTooltip} 生成近战伤害乘区行，
+ * 数值为 {@code perHarmful * 100}，带正号语义由 {@code %+.0f} 保留，与其它宿主的行风格统一。</p>
  */
 public class ConditionOverload extends TccWeaponModItem {
 

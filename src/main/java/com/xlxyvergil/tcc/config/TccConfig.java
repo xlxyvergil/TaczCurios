@@ -12,13 +12,13 @@ import net.neoforged.fml.ModContainer;
  * <p><b>段结构</b>：配置覆盖枪械配件、商店、方块、融合、Riven 与改装件。改装件按
  * 「57 个宿主顶层段 + 23 个变体子段」组织：宿主 id 的段名与物品 id 完全一致，
  * 变体 id 的段只在「同族两个变体数值不同」时才存在（如 {@code chamber.chamber_prime.*}）。
- * 完整落位规则见 {@code MERGE-PLAN.md} §5。</p>
+</p>
  *
  * <p><b>段落组织</b>：开头是 {@code curio_conflicts} 与 {@code fusion_upgrade} 两个全局段，其后的
  * 各宿主数值键按 {@code // ---------------------------------------------------------- <宿主 id>}
  * 注释块集中排列在文件末尾；新增键时只允许在 {@code SPEC = builder.build();} 之前插入，不要打散到别处。</p>
  *
- * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让迁移与键数校验失效。</p>
+ * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让配置同步与键数校验失效。</p>
  */
 public final class TccConfig {
 
@@ -33,9 +33,6 @@ public final class TccConfig {
      * {@code critical_delay=thunder_barrel} 同时禁掉 {@code thunder_barrel} 与
      * {@code thunder_barrel_prime}。同宿主不同变体之间的互斥由 tcclib 的「同一 Item 全域判重」
      * 隐式提供，<b>不需要</b>写进这里。</p>
-     *
-     * <p>默认两条 = 旧工程配置 :2339-2340 的交集（旧 :2338
-     * 的 {@code lethal_crit} 一行按裁决不迁移：{@code critical_delay} 已单飞，两者可共存）。</p>
      */
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CONFLICT_RULES;
 

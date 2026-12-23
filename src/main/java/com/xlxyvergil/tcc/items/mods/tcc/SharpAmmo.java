@@ -26,14 +26,14 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code sharp_ammo}：合并掉 1 个旧 id（{@code sharp_ammo}）。
+ * 宿主物品 {@code sharp_ammo}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code sharp_ammo} / minecraft:uncommon / PISTOL / {@code SharpAmmo}</li>
+ *   <li>{@code sharp_ammo} / minecraft:uncommon / PISTOL</li>
  * </ul>
  *
- * <p><b>属性</b>：无安装常驻属性（旧实现 {@code declareModifiers} 本就是空体）——
+ * <p><b>属性</b>：无安装常驻属性——
  * 暴击伤害由枪械击杀后施加的 {@code tcclib:sharp_ammo} 效果提供，每级 +8% 暴击伤害。
  * 效果类与数值都在 tcclib：{@code effect/SharpAmmoEffect.java:18}；每级数值由
  * {@link LibEffectValues#KEY_SHARP_AMMO} 承载（{@code util/LibEffectValues.java:65}，默认 0.08D）。

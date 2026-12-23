@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code corrupt_magazine}：合并掉 1 个旧 id（{@code corrupt_magazine}）。
+ * 宿主物品 {@code corrupt_magazine}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code corrupt_magazine} / minecraft:rare / FIVE / {@code CorruptMagazine}</li>
+ *   <li>{@code corrupt_magazine} / minecraft:rare / FIVE</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code MAGAZINE_CAPACITY}（容量加成，正值）与 {@code RELOAD_TIME}

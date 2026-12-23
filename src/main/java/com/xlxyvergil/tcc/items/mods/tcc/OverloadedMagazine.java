@@ -22,17 +22,17 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code overloaded_magazine}：合并掉 1 个旧 id（{@code overloaded_magazine}）。
+ * 宿主物品 {@code overloaded_magazine}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code overloaded_magazine} / minecraft:rare / SHOTGUN / {@code OverloadedMagazine}</li>
+ *   <li>{@code overloaded_magazine} / minecraft:rare / SHOTGUN</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code MAGAZINE_CAPACITY} 与 {@code RELOAD_TIME} 均为
  * <b>{@code ADDITION}</b>（弹匣格数 / 装填秒数的线性加减，不是百分比），随融合等级缩放；
- * 装填时间键默认正值（{@code +0.01}），即装填更慢，与原值同号。
- * 注意 tooltip 仍按 {@code *100 + %.0f%%} 显示（旧实现即如此），属展示口径而非属性口径。</p>
+ * 装填时间键默认正值（{@code +0.01}），即装填更慢。
+ * 注意 tooltip 按 {@code *100 + %.0f%%} 显示，属展示口径而非属性口径。</p>
  *
  * <p><b>说明</b>：属性以原生物品属性修饰符输出（由 {@code WeaponModAttributeHandler}
  * 在主手事件中追加）；武器类型/枪型准入在安装时校验，属性只在武器位于主手时生效。</p>

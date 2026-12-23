@@ -23,7 +23,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code sacrifice_oppression}：合并掉 1 个变体。
+ * 宿主物品 {@code sacrifice_oppression}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -34,9 +34,9 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  *
  * <p><b>套装</b>：与 {@code steel_slash} 的 {@code sacrifice_steel} 变体配对，同时佩戴时按
- * {@code sacrifice_set.setBonus} 放大近战伤害（套装规则：所有等级统一按配置倍率生效，不随融合等级插值）。旧实现另加一个
- * {@code set_bonus} 修饰符，这里折进同一个值：两者都是同一属性上的 {@code MULTIPLY_BASE}，
- * 系数线性相加，{@code base * setBonus} 与旧实现数值等价，且不额外造 UUID。</p>
+ * {@code sacrifice_set.setBonus} 放大近战伤害（套装规则：所有等级统一按配置倍率生效，不随融合等级插值）。
+ * 套装加成折进同一个属性修饰符：与基础加成同为 {@code MULTIPLY_BASE}，系数线性相加，
+ * 等效 {@code base * setBonus}，且不额外创建 UUID。</p>
  */
 public class SacrificeOppression extends TccWeaponModItem {
 

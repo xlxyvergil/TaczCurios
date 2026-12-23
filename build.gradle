@@ -38,7 +38,7 @@ repositories {
         name = 'NeoForged'
         url = 'https://maven.neoforged.net/releases'
     }
-    // ---- 1.21.1 迁移补齐（与 tcclib / xlvergilbaubles 同构） ----
+    // ---- CurseForge 仓库（与 tcclib / xlvergilbaubles 同构） ----
     // CurseForge（Curios / TACZ / TACZ Attribute Add / Lootr 等，fileId 取自各工程 gradle.properties）
     exclusiveContent {
         forRepository {
@@ -144,7 +144,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // 只在 neoforge.mods.toml 上做占位符展开，其它资源文件原样复制。
 // 注意：expand 底层是 Groovy 模板引擎，会把它看到的任何“美元号+花括号”片段
 // 当作表达式求值——资源文件里出现非占位符的该类写法会让构建以模板解析失败报错。
-// 占位符表在配置期显式列出（与 1.20.1 蓝本一致）：好处是只看这一段就知道 toml
+// 占位符表在配置期显式列出：好处是只看这一段就知道 toml
 // 能用哪些键，写错键会直接报 Missing property，而不是被 project.properties 兜过去；
 // 同时满足 org.gradle.configuration-cache=true 的约束——执行期不再访问 project。
 tasks.named('processResources', ProcessResources).configure {
@@ -177,7 +177,7 @@ jar {
                 "Implementation-Version"  : project.jar.archiveVersion,
                 "Implementation-Vendor"   : mod_authors,
                 "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                // 与 1.20.1 蓝本一致：即使 tcc 目前没有 mixin（配置表为空）也照旧声明，
+                // 即使 tcc 目前没有 mixin（配置表为空）也仍然声明，
                 // 免得以后加 mixin 时忘了这一行导致它静默不加载。路径必须带 META-INF/ 前缀，
                 // 与 jar 内实际位置一致（写成裸文件名会 MixinInitialisationError，服直接起不来）。
                 "MixinConfigs"            : "META-INF/tcc.mixins.json"
@@ -187,7 +187,6 @@ jar {
 
 // Java 源码含中文注释与中文字面量，必须显式 UTF-8：
 // 中文 Windows 下 javac 默认按 GBK 解码，会把中文读成乱码且**不报错**（只悄悄损坏 lang/tooltip 文本）。
-// 这条与 1.20.1 蓝本 build.gradle 的同名块一致（蓝本第 209-212 行）。
 // -Xmaxerrs 400：一次看到更多编译错误，少跑几轮收敛。
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

@@ -23,17 +23,16 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code despicable_acceleration}：合并掉 1 个旧 id（{@code despicable_acceleration}）。
+ * 宿主物品 {@code despicable_acceleration}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code despicable_acceleration} / minecraft:rare / FIVE（rifle/sniper/smg/mg/rpg） /
- *       {@code DespicableAcceleration}</li>
+ *   <li>{@code despicable_acceleration} / minecraft:rare / FIVE（rifle/sniper/smg/mg/rpg）</li>
  * </ul>
  *
  * <p><b>属性</b>（全部 {@code ADDITION}，均随融合等级缩放）：射速 {@code ROUNDS_PER_MINUTE}
  * 与通用枪械伤害 {@code BULLET_GUNDAMAGE}，共用同一个 {@code damageReduction} 值。
- * 不再重复声明七种枪型专属伤害，也不再为不适用枪型挂无效属性。
+ * 只声明通用枪伤，不重复声明七种枪型专属伤害，也不为不适用枪型挂无效属性。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  *
  * <p><b>说明</b>：属性以原生物品属性修饰符输出（由 {@code WeaponModAttributeHandler}

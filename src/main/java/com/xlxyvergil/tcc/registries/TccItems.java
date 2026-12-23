@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  * TCC 物品注册表：56 个宿主物品（55 个改装宿主 + 裂罅宿主 {@code tcc:riven}，进入 {@link #ORDERED}）
  * 与 3 个材料物品（裂罅碎银 / 奥罗金催化剂 / Forma，仅注册、不进 {@link #ORDERED}），共 59 个注册项。
  *
- * <p>物品 id 一律复用「基础变体」的旧 id，所以 lang 键与贴图零改名。
+ * <p>物品 id 使用「基础变体」的 id，lang 键与贴图保持同名。
  * 每个宿主只保留一个注册项，组内其它变体靠 NBT {@code tcc_variant} 区分。</p>
  */
 public final class TccItems {
@@ -33,7 +33,7 @@ public final class TccItems {
     private TccItems() {
     }
 
-    /** 合并后的统一属性：不可堆叠。 */
+    /** 宿主物品的统一属性：不可堆叠。 */
     private static Item.Properties props() {
         return new Item.Properties().stacksTo(1);
     }

@@ -23,7 +23,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code rifling}：合并掉 2 个变体（rifling / merged_rifling）。
+ * 宿主物品 {@code rifling}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>

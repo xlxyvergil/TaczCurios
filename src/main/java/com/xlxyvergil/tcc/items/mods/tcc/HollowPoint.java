@@ -22,16 +22,16 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code hollow_point}：合并掉 1 个旧 id（{@code hollow_point}）。
+ * 宿主物品 {@code hollow_point}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code hollow_point} / minecraft:rare / PISTOL / {@code HollowPoint}</li>
+ *   <li>{@code hollow_point} / minecraft:rare / PISTOL</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code CRIT_DAMAGE} 与 {@code BULLET_GUNDAMAGE} 两条
  * {@code MULTIPLY_BASE}，随融合等级缩放；手枪伤害键默认负值（{@code -0.01}），
- * 即「用伤害换暴击伤害」，与原值同号。</p>
+ * 即「用伤害换暴击伤害」。</p>
  *
  * <p><b>说明</b>：属性以原生物品属性修饰符输出（由 {@code WeaponModAttributeHandler}
  * 在主手事件中追加）；武器类型/枪型准入在安装时校验，属性只在武器位于主手时生效。</p>
