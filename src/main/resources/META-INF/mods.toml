@@ -18,10 +18,12 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib：0.3.0 起提供完整武器改装引擎、动态槽组、货币/融合规则、双子工作台与商店/裂罅引擎，硬依赖
+# tcclib 0.4.0：提供完整武器改装引擎、动态槽组、货币/融合规则、双子工作台与商店/裂罅引擎，
+# 以及工作台/祭坛共用的自有 FX 运行时与自有 GUI 绘制；0.4.0 起不再需要任何第三方 VFX/GUI 前置。
+# 旧 0.3.x 仍会拉取已移除的第三方前置，与本版不兼容。
 [[dependencies.${mod_id}]]
 modId="tcclib"
-versionRange="[0.3.0,)"
+versionRange="[0.4.0,)"
 mandatory=true
 ordering="AFTER"
 side="BOTH"
@@ -37,7 +39,7 @@ side="BOTH"
 # TAA（TaczAttributeAdd）：属性创建等实现细节依赖它，硬依赖
 [[dependencies.${mod_id}]]
 modId="taa"
-versionRange="[1.4.2,)"
+versionRange="[1.4.10,)"
 mandatory=true
 ordering="AFTER"
 side="BOTH"

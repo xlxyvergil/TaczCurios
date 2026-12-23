@@ -46,15 +46,14 @@ minecraft {
     }
 }
 
+// TAA 1.4.10 官方 CurseForge 发布件（MC 1.20.1 Forge，fileId 10550785）。
+
 repositories {
-    // 本地联调：TAA 最新构建（含 Fused Critical 暴击面板）放在工程内 local-maven，仅本地 dev 使用。
+    // 本地联调：历史 local-maven，保留给用户其它本地件；TAA 1.4.10 从官方 CurseMaven 解析。
     maven {
         name = 'LocalMaven'
         url = uri('local-maven')
     }
-    // TCCLib 0.3.2 尚未发布到 CurseForge：从 mavenLocal 解析其 official 映射开发构件
-    // （由 TCCLib 工程 publishMavenJavaPublicationToMavenLocal 发布；local-maven 只是本机可选镜像，不入库）。
-    mavenLocal()
     mavenCentral()
     exclusiveContent {
         forRepository {
@@ -92,25 +91,29 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib 0.3.2（本地开发构件，official 映射 dev jar）：模块区滚动需要新库的滚动视图与模态输入探测。
-    // 先由 TCCLib 工程 publishMavenJavaPublicationToMavenLocal 发布；已是 official 名，不再 fg.deobf。
-    implementation("com.xlxyvergil:tcclib-1.20.1:${tcclib_version}") { transitive = false }
-
-    // Photon + LDLib：编译期显式 deobf（ Forge 1.20.1 SRG 必需）。版本与 tcclib 0.1.7 POM 对齐
-    // （photon 1.1.17 / ldlib 1.0.52）；坐标走 CurseForge（CF CDN 稳，FirstDark 8MB 级 jar 易断流）。
-    // 不 jarJar 内嵌（Photon CC BY-NC-SA 4.0 非商用）；运行期由 tcclib required photon/ldlib 带出。
-    implementation fg.deobf("curse.maven:photon-871522:${photon_cf}") { transitive = false }
-    implementation fg.deobf("curse.maven:ldlib-626676:${ldlib_cf}") { transitive = false }
+    // TCCLib 0.4.0：独立必需库（自有 fx 运行时与自有 gui-paint）。0.4.0 尚未发布到远端，
+    // 不伪造 Curse fileId，也不把 mavenLocal 当依赖源：本地开发直接消费 TCCLib 工程刚构建的
+    // 1.20.1 official 映射 dev jar（build/devlibs，含 refmap 与 jarJar 内嵌件，无需 fg.deobf）。
+    // 可用 -PtccLocalTcclibJar=<绝对路径>（或 -PlocalTcclibJar=...）显式选择其他已构建 jar；
+    // 未指定时使用同级 TCCLib 工程的 0.4.0 dev jar。缺件时直接报错并提示先构建库。
+    def tccLocalTcclibJar = project.findProperty('tccLocalTcclibJar') ?: project.findProperty('localTcclibJar')
+    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.20.1/tcclib/build/devlibs/tcclib-0.4.0-1.20.1.jar')
+    def resolvedTcclibJar = tccLocalTcclibJar != null ? project.file(tccLocalTcclibJar.toString()) : defaultTcclibJar
+    if (!resolvedTcclibJar.isFile()) {
+        throw new GradleException("TCCLib 0.4.0 dev jar not found: ${resolvedTcclibJar}. Build TCCLib 1.20.1 (mc_gradle task=build then task=devJar) or pass -PtccLocalTcclibJar=<path>.")
+    }
+    implementation files(resolvedTcclibJar)
+    logger.lifecycle("[tcc-deps] TCCLib local dev jar = ${resolvedTcclibJar.canonicalPath}")
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，
     // 从不 import fusedcrit-core 的类，因此不需要它的编译期类型。
     // 玩家侧的前置要求仍写在 mods.toml 的 mandatory 声明里（由 tcclib 统一提供）。
-    // 2.1.0 起不再声明、不再 runtimeOnly 装配 Curios；TCCLib 0.3.0 已彻底移除 Curios。
+    // 2.1.0 起不再声明、不再 runtimeOnly 装配 Curios；TCCLib 0.3.0 起已彻底移除 Curios。
     // 枪型判定与属性来源
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
-    // TAA 本地最新构建（1.4.9，暴击面板支持 Fused Critical）；本地 dev 联调用，不再用 CurseMaven 旧 1.4.2。
-    implementation fg.deobf("com.xlxyvergil:taa:${taa_version}")
+    // 官方 1.4.10（Forge 生产件需 fg.deobf），避免命中同名旧 1.4.9 二进制。
+    implementation fg.deobf("curse.maven:taczattributeadd-1393583:10550785")
 
     // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
     // 只依赖 API：分页高度不再读 JEI 的非公开实现包（见 TeshinJeiRecipes 的 ASSUMED_JEI_HEIGHT），
