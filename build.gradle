@@ -19,6 +19,8 @@ tasks.named('jar', Jar) {
     archiveVersion = "${mod_version}-${minecraft_version}"
 }
 
+// TAA 1.4.10 官方 CurseForge 发布件（MC 1.21.1 NeoForge，fileId 见 gradle.properties 的 taa_cf）。
+
 // 依赖仓库：本机 maven.neoforged.net 被 DNS 污染（解析到 162.125.83.1），BMCLAPI 镜像
 // 必须声明在官方仓库之前，否则 NeoForm / NeoForge 的 artifact 仍会先撞被污染的域名。
 // 官方行保留作兜底（镜像缺件时回落）。moddev 插件本身在镜像上 404，走 gradlePluginPortal。
@@ -103,17 +105,19 @@ neoForge {
 // neoforge.mods.toml 里已把 tcclib 声明为 required，缺了在加载器层面就报错，不会静默降级。
 // ---------------------------------------------------------------------------
 dependencies {
-    // tcclib 0.3.0：直接使用 CurseForge 发布文件（projectId 1853695 = tcc-lib，fileId 10504811）。
-    // 1.21.1 的 NeoForge 21.1 使用官方映射，无需再包 deobf；不再读取 mavenLocal。
-    implementation "curse.maven:tcc-lib-1853695:10504811"
-
-    // Photon 2.x（VFX 运行时）+ LDLib2（前置）：工作台 Photon 特效 / LDLib2 主题 GUI 的编译期类型。
-    // 1.21.1 mojmap 无需 deobf；transitive=false。运行期由玩家单独安装的 photon / ldlib2 模组提供
-    // （经 tcclib required 依赖链声明），不内嵌进本模组 jar。坐标与 tcclib 0.1.7 POM / xlvb 1.21.1 一致：
-    //   10077595 = photon-neoforge-1.21.1-2.2.12-all.jar
-    //   10063628 = ldlib2-neoforge-1.21.1-2.2.49-all.jar
-    compileOnly("curse.maven:photon-871522:10077595") { transitive = false }
-    compileOnly("curse.maven:ldlib-626676:10063628") { transitive = false }
+    // TCCLib 0.4.0：独立必需库（自有 fx 运行时与自有 gui-paint）。0.4.0 尚未发布到远端，
+    // 不伪造 Curse fileId，也不把 mavenLocal 当依赖源：本地开发直接消费 TCCLib 工程刚构建的
+    // 1.21.1 mojmap jar（build/libs，NeoForge 无需 deobf）。
+    // 可用 -PtccLocalTcclibJar=<绝对路径>（或 -PlocalTcclibJar=...）显式选择其他已构建 jar；
+    // 未指定时使用同级 TCCLib 工程的 0.4.0 构件。缺件时直接报错并提示先构建库。
+    def tccLocalTcclibJar = project.findProperty('tccLocalTcclibJar') ?: project.findProperty('localTcclibJar')
+    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.21.1/tcclib/build/libs/tcclib-0.4.0-1.21.1.jar')
+    def resolvedTcclibJar = tccLocalTcclibJar != null ? project.file(tccLocalTcclibJar.toString()) : defaultTcclibJar
+    if (!resolvedTcclibJar.isFile()) {
+        throw new GradleException("TCCLib 0.4.0 jar not found: ${resolvedTcclibJar}. Build TCCLib 1.21.1 first (mc_gradle task=build) or pass -PtccLocalTcclibJar=<path>.")
+    }
+    implementation files(resolvedTcclibJar)
+    logger.lifecycle("[tcc-deps] TCCLib local jar = ${resolvedTcclibJar.canonicalPath}")
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类，
@@ -123,8 +127,8 @@ dependencies {
     // 2.1.0 起彻底无 Curios：TCC 与 TCCLib 0.3.0 均不声明、不装配、不引用任何 Curios 依赖。
     // TACZ：IGun / 枪械事件与数据
     implementation "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
-    // TAA 本地最新构建（1.4.9-1.21.1，暴击面板支持 Fused Critical）；本地 dev 联调用。
-    implementation "com.xlxyvergil:taa:${taa_version}"
+    // TAA：官方 1.4.10，同时用于编译与 dev 运行。
+    implementation "curse.maven:taczattributeadd-1393583:${taa_cf}"
 
     // JEI：仅客户端展示用（mods.toml 里是 mandatory=false 的软依赖）。
     // 只依赖 API：分页高度不再读 JEI 的非公开实现包（见 TeshinJeiRecipes 的 ASSUMED_JEI_HEIGHT），

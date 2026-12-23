@@ -1,6 +1,6 @@
 # Xlvergil’s Combat Customization (TCC)
 
-Xlvergil’s Combat Customization (TCC, Chinese display **xl的战斗改装**) is a content mod for **TACZ (Timeless and Classics Zero)** running on **TCCLib 0.3.0**: weapon modification cards, typed Riven variants and affix pools, polarity and MOD capacity, the Teshin shop/modding workbench and the Riven workbench. All engine code lives in TCCLib; TCC ships item/block registration plus data packs, models, textures, language files and its own Modify-page panel module. Runs on integrated and dedicated servers. Version 2.0.0 targets NeoForge 1.21.1. The technical id remains `tcc` for save and artifact compatibility.
+Xlvergil’s Combat Customization (TCC, Chinese display **xl的战斗改装**) is a content mod for **TACZ (Timeless and Classics Zero)** running on **TCCLib 0.4.0**: weapon modification cards, typed Riven variants and affix pools, polarity and MOD capacity, the Teshin shop/modding workbench and the Riven workbench. All engine code lives in TCCLib; TCC ships item/block registration plus data packs, models, textures, language files and its own Modify-page panel module. Runs on integrated and dedicated servers. Version 2.0.0 targets NeoForge 1.21.1. The technical id remains `tcc` for save and artifact compatibility. TCCLib 0.4.0 draws workbench VFX and UI with its own runtime; no third-party VFX/GUI library is required.
 
 > Version 2.0.0 replaces the old trinket / Curios model completely. It is **not compatible with old saves or old datapacks** and provides no migration.
 
@@ -11,13 +11,12 @@ Xlvergil’s Combat Customization (TCC, Chinese display **xl的战斗改装**) i
 | Minecraft | 1.21.1 |
 | Mod loader | NeoForge 21.1.x |
 | Java | 21 |
-| Required mods | **TCC Lib 0.3.0**, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
-| Client-only prerequisites of TCCLib | Photon 2.x, LDLib2 2.x |
+| Required mods | **TCC Lib 0.4.0**, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
 | Optional | JEI |
 
-TCC and TCCLib 0.3.0 no longer use Curios. The old TCCLib 0.2.x notes about a mandatory Curios dependency no longer apply.
+TCC and TCCLib 0.3.0+ no longer use Curios. The old TCCLib 0.2.x notes about a mandatory Curios dependency no longer apply.
 
-The 1.21.1 branch resolves the released TCCLib 0.3.0 directly from CurseForge (`curse.maven:tcc-lib-1853695:10504811`) through CurseMaven; no local TCCLib build is required.
+The 1.21.1 branch targets **TCCLib 0.4.0** (`versionRange="[0.4.0,)"`). 0.4.0 is not published to CurseForge or any public Maven yet; do not use the old 0.3.x CurseMaven file, which still declares third-party VFX dependencies. For local development build TCCLib 1.21.1 first, then build TCC against that official-mapped jar.
 
 ## Data packs
 
@@ -87,7 +86,7 @@ The module declares its own `size` (the right content area width × local height
 ## Install
 
 1. Install NeoForge 21.1.x for Minecraft 1.21.1.
-2. Put `tcc-2.0.0-1.21.1.jar`, `tcclib-0.3.0-1.21.1.jar`, TACZ and TAA into `mods/`.
+2. Put `tcc-2.0.0-1.21.1.jar`, `tcclib-0.4.0-1.21.1.jar`, TACZ and TAA into `mods/`.
 3. Launch once and check `config/tcc-common.toml`.
 
 ## Versions
@@ -104,7 +103,7 @@ gradlew.bat build     # Windows
 ./gradlew build       # Linux / macOS
 ```
 
-Output: `build/libs/tcc-2.0.0-1.21.1.jar`. TCCLib 0.3.0 is resolved online from CurseMaven using the pinned CurseForge file `10504811`; neither `mavenLocal()` nor a private TCCLib Maven repository is used. IDE tasks: `gradlew runClient` / `runServer` / `runData`.
+Output: `build/libs/tcc-2.0.0-1.21.1.jar`. TCCLib 0.4.0 is not on a public repository yet; the build consumes a locally built jar by default (`TCCLib/TCCLib 1.21.1/tcclib/build/libs/tcclib-0.4.0-1.21.1.jar`, sibling to this workspace) or an explicit `-PtccLocalTcclibJar=<absolute path>` (alias `-PlocalTcclibJar=...`). Neither `mavenLocal()` nor CurseMaven is used for TCCLib; the old `10504811` fileId is intentionally not referenced. IDE tasks: `gradlew runClient` / `runServer` / `runData`.
 
 ## Release
 
@@ -116,4 +115,4 @@ GPL-3.0. See [LICENSE.md](LICENSE.md).
 
 ---
 
-TCC 2.0.0 是 TCCLib 0.3.0 上的 TACZ 武器改装件内容模组，不依赖 Curios。槽位定义（特殊功能槽、赋能槽）与所有改装件的槽位归属均由数据包声明；普通件必须在 `weapon_mods/*.json` 写 `slotGroups`，缺省不允许安装。1.21.1 与 1.20.1 分支均支持极性、MOD 容量（未催化 30 / 催化 60）、奥罗金催化剂与 Forma、宝箱掉落、85 个变体（84 个可升级）以及 TCC 自有的严格槽位面板模块（`tcc:modding_panel`，`order = 1`，模块高 96，武器格由 TCCLib 固定在模块上方并统一以 `inventoryCenterX()` 居中）；1.21.1 由 `TccClientSetup` 在客户端 setup 注册，网络使用 `tcc:modding` v1 NeoForge 载荷，服务端权威。引擎、安装校验、数据同步和 tooltip 显示由 TCCLib 提供。
+TCC 2.0.0 是 TCCLib 0.4.0 上的 TACZ 武器改装件内容模组，不依赖 Curios，也不需要任何第三方 VFX/GUI 前置。槽位定义（特殊功能槽、赋能槽）与所有改装件的槽位归属均由数据包声明；普通件必须在 `weapon_mods/*.json` 写 `slotGroups`，缺省不允许安装。1.21.1 与 1.20.1 分支均支持极性、MOD 容量（未催化 30 / 催化 60）、奥罗金催化剂与 Forma、宝箱掉落、85 个变体（84 个可升级）以及 TCC 自有的严格槽位面板模块（`tcc:modding_panel`，`order = 1`，模块高 96，武器格由 TCCLib 固定在模块上方并统一以 `inventoryCenterX()` 居中）；1.21.1 由 `TccClientSetup` 在客户端 setup 注册，网络使用 `tcc:modding` v1 NeoForge 载荷，服务端权威。引擎、安装校验、数据同步和 tooltip 显示由 TCCLib 提供。

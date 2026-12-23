@@ -22,12 +22,14 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib（本模组与 xlvergilbaubles 共用的库）：独立必需模组，0.3.0 起提供武器改装核心、动态槽组、
-# 内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店与通用物品变体层。fusedcritical 由 tcclib jarJar 内嵌。
+# tcclib 0.4.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
+# 内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店、通用物品变体层，以及工作台/祭坛共用的
+# 自有 FX 运行时与自有 GUI 绘制。0.4.0 起不再需要任何第三方 VFX/GUI 前置；旧 0.3.x 仍带已移除的第三方前置，不兼容本版。
+# fusedcritical 仍由 tcclib jarJar 内嵌。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
-versionRange="[0.3.0,)"
+versionRange="[0.4.0,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -43,7 +45,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="taa"
 type="required"
-versionRange="[1.4.9,)"
+versionRange="[1.4.10,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -54,21 +56,6 @@ type="required"
 versionRange="[1.0.3,2.0.0)"
 ordering="AFTER"
 side="BOTH"
-
-# Photon + LDLib2：VFX 运行时（工作台特效），运行期由玩家/前置链提供
-[[dependencies.${mod_id}]]
-modId="photon"
-type="required"
-versionRange="[2.2.12,)"
-ordering="AFTER"
-side="CLIENT"
-
-[[dependencies.${mod_id}]]
-modId="ldlib2"
-type="required"
-versionRange="[2.2.49,)"
-ordering="AFTER"
-side="CLIENT"
 
 # 2.1.0 起 TCC 与 TCCLib 0.3.0 均彻底无 Curios：不声明 curios 依赖。
 
