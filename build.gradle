@@ -105,19 +105,17 @@ neoForge {
 // neoforge.mods.toml 里已把 tcclib 声明为 required，缺了在加载器层面就报错，不会静默降级。
 // ---------------------------------------------------------------------------
 dependencies {
-    // TCCLib 0.4.0：独立必需库（自有 fx 运行时与自有 gui-paint）。0.4.0 尚未发布到远端，
-    // 不伪造 Curse fileId，也不把 mavenLocal 当依赖源：本地开发直接消费 TCCLib 工程刚构建的
-    // 1.21.1 mojmap jar（build/libs，NeoForge 无需 deobf）。
-    // 可用 -PtccLocalTcclibJar=<绝对路径>（或 -PlocalTcclibJar=...）显式选择其他已构建 jar；
-    // 未指定时使用同级 TCCLib 工程的 0.4.0 构件。缺件时直接报错并提示先构建库。
+    // CI 与默认构建使用正式发布的 Mojmap jar；本地联调可显式指定 jar。
     def tccLocalTcclibJar = project.findProperty('tccLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.21.1/tcclib/build/libs/tcclib-0.4.0-1.21.1.jar')
-    def resolvedTcclibJar = tccLocalTcclibJar != null ? project.file(tccLocalTcclibJar.toString()) : defaultTcclibJar
-    if (!resolvedTcclibJar.isFile()) {
-        throw new GradleException("TCCLib 0.4.0 jar not found: ${resolvedTcclibJar}. Build TCCLib 1.21.1 first (mc_gradle task=build) or pass -PtccLocalTcclibJar=<path>.")
+    if (tccLocalTcclibJar != null) {
+        def resolvedTcclibJar = project.file(tccLocalTcclibJar.toString())
+        if (!resolvedTcclibJar.isFile()) {
+            throw new GradleException("TCCLib Mojmap jar not found: ${resolvedTcclibJar}")
+        }
+        implementation files(resolvedTcclibJar)
+    } else {
+        implementation "curse.maven:tcc-lib-1853695:${tcclib_cf}"
     }
-    implementation files(resolvedTcclibJar)
-    logger.lifecycle("[tcc-deps] TCCLib local jar = ${resolvedTcclibJar.canonicalPath}")
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类，
