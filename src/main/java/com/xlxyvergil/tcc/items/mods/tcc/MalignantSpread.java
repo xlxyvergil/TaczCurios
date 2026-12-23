@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code malignant_spread}：合并掉 1 个变体。
+ * 宿主物品 {@code malignant_spread}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -30,7 +30,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * </ul>
  *
  * <p><b>属性</b>：霰弹枪子弹伤害（{@code BULLET_GUNDAMAGE}）与 {@code INACCURACY}，均 {@code ADDITION}。
- * 条件只有「霰弹枪限制」，改为。
+ * 条件只有「霰弹枪限制」。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  */
 public class MalignantSpread extends TccWeaponModItem {

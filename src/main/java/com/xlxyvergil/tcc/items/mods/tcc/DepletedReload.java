@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code depleted_reload}：合并掉 1 个旧 id（{@code depleted_reload}）。
+ * 宿主物品 {@code depleted_reload}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code depleted_reload} / minecraft:rare / SNIPER / {@code DepletedReload}</li>
+ *   <li>{@code depleted_reload} / minecraft:rare / SNIPER</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code MAGAZINE_CAPACITY}（容量惩罚，负值）与 {@code RELOAD_TIME}
@@ -57,7 +57,7 @@ public class DepletedReload extends TccWeaponModItem {
                                          List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
         FusionData data = FusionData.from(stack);
 
-        // 旧实现第一行取绝对值展示：容量惩罚本身是负数，绝对值才是玩家看到的「减少 X%」
+        // 第一行取绝对值展示：容量惩罚本身是负数，绝对值才是玩家看到的「减少 X%」
         double magazinePenalty =
                 Math.abs(data.getActualValue(TccConfig.DEPLETED_RELOAD_MAGAZINE_CAPACITY_PENALTY.get()) * 100);
 

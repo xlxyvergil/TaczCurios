@@ -28,7 +28,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code split_chamber}：合并掉 2 个变体（split_chamber / gilded_split_chamber）。
+ * 宿主物品 {@code split_chamber}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>

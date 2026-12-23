@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code weakness_mastery}：合并掉 2 个变体。
+ * 宿主物品 {@code weakness_mastery}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -47,7 +47,7 @@ public class WeaknessMastery extends TccWeaponModItem {
                 : TccConfig.WEAKNESS_MASTERY_CRIT_DAMAGE.get();
     }
 
-    /** prime 变体在 tooltip 中用白色，base 用青色（沿用旧实现）。 */
+    /** prime 变体在 tooltip 中用白色，base 用青色。 */
     private static ChatFormatting tooltipColor(String variantId) {
         return "weakness_mastery_prime".equals(variantId) ? ChatFormatting.WHITE : ChatFormatting.AQUA;
     }

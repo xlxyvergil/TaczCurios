@@ -30,7 +30,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code steel_slash}：合并掉 3 个变体。
+ * 宿主物品 {@code steel_slash}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -46,8 +46,8 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *
  * <p><b>套装</b>：{@code sacrifice_steel} 与 {@code sacrifice_oppression} 互为一对，
  * 同时安装时直接按 {@code sacrifice_set.setBonus} 放大暴击几率（套装规则：所有等级统一按配置倍率生效，不随融合等级插值）。
- * 旧实现用第二个修饰符叠加，这里折进同一个值——两条都是同一属性上的 {@code MULTIPLY_BASE}，
- * 系数线性相加，故 {@code base * setBonus} 与旧实现数值等价，且不额外造 UUID。</p>
+ * 套装加成折进同一个属性修饰符：两条同为 {@code MULTIPLY_BASE}，系数线性相加，
+ * 等效 {@code base * setBonus}，且不额外创建 UUID。</p>
  */
 public class SteelSlash extends TccWeaponModItem {
 
@@ -67,7 +67,7 @@ public class SteelSlash extends TccWeaponModItem {
         };
     }
 
-    /** 短键：{@code gilded_steel_slash} 沿用旧后缀 {@code base_crit_chance}，其余为 {@code crit_chance}。 */
+    /** 短键：{@code gilded_steel_slash} 使用后缀 {@code base_crit_chance}，其余为 {@code crit_chance}。 */
     private static String modifierKey(String variantId) {
         return VARIANT_GILDED_STEEL_SLASH.equals(variantId) ? "base_crit_chance" : "crit_chance";
     }
@@ -75,8 +75,8 @@ public class SteelSlash extends TccWeaponModItem {
     /**
      * 该栈是否为 {@code sacrifice_steel} 变体。
      *
-     * <p>公开给 {@link SacrificeOppression} 做套装判定：旧实现直接比较物品
-     * {@code TccItems.SACRIFICE_STEEL}，合并后同一物品承载三个变体，必须再看变体 id。</p>
+     * <p>公开给 {@link SacrificeOppression} 做套装判定：同一物品承载三个变体，
+     * 必须按变体 id 判断。</p>
      */
     public static boolean isSacrificeSteel(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof SteelSlash)) {

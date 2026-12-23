@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code sustained_fire}：合并掉 1 个旧 id（{@code sustained_fire}）。
+ * 宿主物品 {@code sustained_fire}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code sustained_fire} / minecraft:common / PISTOL / {@code SustainedFire}</li>
+ *   <li>{@code sustained_fire} / minecraft:common / PISTOL</li>
  * </ul>
  *
  * <p><b>属性</b>：只有 {@code RELOAD_TIME}（手枪装填时间加成，负值 = 更快），

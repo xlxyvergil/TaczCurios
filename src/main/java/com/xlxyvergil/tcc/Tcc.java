@@ -36,7 +36,7 @@ public class Tcc {
         // 命名空间隔离：TCC 的静态限制表只对 tcc: 命名空间的卡牌生效，不劫持第三方或库裂罅的同名变体
         WeaponModRules.registerNamespacedRestrictionResolver(100, MODID, WeaponModRestrictions::find);
 
-        // ② 数值：把 TCCLib 引擎数值面接到 TccConfig 原有配置键
+        // ② 数值：把 TCCLib 引擎数值面接到 TccConfig 的配置键
         EngineSettings.setProvider(TccEngineSettings.INSTANCE);
 
         // ②b 卡槽框架（默认校验器、tcclib:modding 网络与内置面板）由 TCCLib 构造器统一注册；

@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code dismemberment}：合并掉 1 个旧 id（{@code dismemberment}）。
+ * 宿主物品 {@code dismemberment}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code dismemberment} / minecraft:common / MELEE / {@code Dismemberment}</li>
+ *   <li>{@code dismemberment} / minecraft:common / MELEE</li>
  * </ul>
  *
  * <p><b>属性</b>：暴击伤害 {@code CRIT_DAMAGE}（{@code MULTIPLY_BASE}，随融合等级缩放）。

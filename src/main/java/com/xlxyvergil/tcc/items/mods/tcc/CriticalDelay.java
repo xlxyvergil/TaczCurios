@@ -22,15 +22,15 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code critical_delay}：合并掉 1 个旧 id（{@code critical_delay}）。
+ * 宿主物品 {@code critical_delay}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code critical_delay} / minecraft:rare / ALL7 / {@code CriticalDelay}</li>
+ *   <li>{@code critical_delay} / minecraft:rare / ALL7</li>
  * </ul>
  *
  * <p><b>属性</b>：暴击几率与射速均为 {@code MULTIPLY_BASE}，基础值随融合等级缩放。
- * 射速键默认是负值（{@code -0.02}），即「射速降低」，与原值同号，不做取反。</p>
+ * 射速键默认是负值（{@code -0.02}），即「射速降低」，不做取反。</p>
  *
  * <p><b>说明</b>：属性以原生物品属性修饰符输出（由 {@code WeaponModAttributeHandler}
  * 在主手事件中追加）；武器类型/枪型准入在安装时校验，属性只在武器位于主手时生效。</p>

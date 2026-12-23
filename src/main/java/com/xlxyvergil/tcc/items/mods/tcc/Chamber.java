@@ -27,7 +27,7 @@ import java.util.WeakHashMap;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
 
 /**
- * 宿主物品 {@code chamber}：合并掉 2 个变体（chamber / chamber_prime）。
+ * 宿主物品 {@code chamber}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -37,14 +37,10 @@ import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
  *
  * <p><b>本宿主不声明任何常驻属性</b>：狙击枪伤害加成在「开火时记录这一发是否来自满匣、命中结算时
  * 直接改这一次伤害」两段完成（{@link #onGunFire} / {@link #onGunHurtPre}，由
- * {@code event.WeaponModEffectHandler} 分派）。原因与等价性：</p>
- * <ul>
- *   <li>旧写法是 {@code BULLET_GUNDAMAGE} 的 {@code MULTIPLY_BASE}（基础值 1.0）→ 伤害 ×(1 + 加成)，
- *       但它必须靠「主手是狙击枪且弹匣已满」的<b>每 tick 声明</b>来开关，而「弹匣已满」在命中/换弹的
- *       任何瞬间都会被打破，于是加成的实际生效时机和「这一发是不是从满匣打出去的」并不对应；</li>
- *   <li>新写法在开火时记「这一发是否来自满匣」（TACZ 扣弹前的 {@code GunFireEvent}），在命中时按
- *       当时的佩戴物与融合等级结算，语义就是「满匣打出的那一发，伤害 ×(1 + 加成)」。</li>
- * </ul>
+ * {@code event.WeaponModEffectHandler} 分派）。这样加成的生效时机严格对应
+ * 「这一发是不是从满匣打出去的」，不会因命中/换弹途中弹匣状态变化而错位：
+ * 开火时记录「这一发是否来自满匣」（TACZ 扣弹前的 {@code GunFireEvent}），命中时按
+ * 当时的佩戴物与融合等级结算，语义就是「满匣打出的那一发，伤害 ×(1 + 加成)」。</p>
  */
 public class Chamber extends TccWeaponModItem {
 

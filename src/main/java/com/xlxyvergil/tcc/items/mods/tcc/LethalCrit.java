@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code lethal_crit}：合并掉 1 个旧 id（{@code lethal_crit}）。
+ * 宿主物品 {@code lethal_crit}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code lethal_crit} / minecraft:common / FIVE / {@code LethalCrit}</li>
+ *   <li>{@code lethal_crit} / minecraft:common / FIVE</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code CRIT_CHANCE} 的 {@code MULTIPLY_BASE}，随融合等级缩放。</p>

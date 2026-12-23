@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code oppression_point}：合并掉 2 个变体（oppression_point / oppression_point_prime）。
+ * 宿主物品 {@code oppression_point}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -39,7 +39,7 @@ public class OppressionPoint extends TccWeaponModItem {
         super(properties, "oppression_point", "oppression_point_prime");
     }
 
-    /** 第二档（prime）：旧类 {@code OppressionPointPrime}。 */
+    /** 第二档（prime）。 */
     private static boolean prime(String variantId) {
         return "oppression_point_prime".equals(variantId);
     }

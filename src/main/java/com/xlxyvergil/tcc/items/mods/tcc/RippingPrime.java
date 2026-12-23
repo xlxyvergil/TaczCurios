@@ -22,7 +22,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code ripping_prime}：合并掉 1 个变体。
+ * 宿主物品 {@code ripping_prime}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -33,10 +33,8 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * 穿透（{@code PIERCE}）的 {@code ADDITION}，两条都随融合等级缩放。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  *
- * <p><b>tooltip 口径修正</b>：旧实现穿透行取的是<b>未经融合缩放</b>的原始配置值
- * （旧工程配置键 {@code ripping_prime.penetrationBoost} 的原始值，未经 {@code FusionData} 换算），而属性用的是
- * {@code getActualValue(...)}，于是 0 级以上穿透行与真实加成不一致。这里两行统一用融合后的实际值，
- * 与属性面板一致（只有显示口径变化，加成本身与旧实现同值）。</p>
+ * <p><b>tooltip 口径</b>：射速与穿透两行统一用融合后的实际值，与属性面板一致
+ * （属性使用 {@code getActualValue(...)} 换算）。</p>
  */
 public class RippingPrime extends TccWeaponModItem {
 
@@ -72,7 +70,7 @@ public class RippingPrime extends TccWeaponModItem {
 
         FusionData fusion = FusionData.from(stack);
         double fireRate = fusion.getActualValue(fireRateBoost()) * 100;
-        // 与属性同口径：用融合后的实际值（旧实现这里取的是未缩放的原始配置）
+        // 与属性同口径：用融合后的实际值
         double pierce = fusion.getActualValue(penetrationBoost());
 
         tooltip.add(WeaponModTooltips.formatModifierTooltip(fireRate, "%.0f%%",

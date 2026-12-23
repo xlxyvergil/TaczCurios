@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * 57 个宿主物品的注册表（合并前 85 个注册项 → 合并后 62 个）。
+ * TCC 物品注册表：57 个宿主物品，共 62 个注册项。
  *
- * <p>物品 id 一律复用「基础变体」的旧 id，所以 lang 键与贴图零改名。
+ * <p>物品 id 使用「基础变体」的 id，lang 键与贴图保持同名。
  * 每个宿主只保留一个注册项，组内其它变体靠 NBT {@code tcc_variant} 区分。</p>
  */
 public final class TccItems {
@@ -30,7 +30,7 @@ public final class TccItems {
     private TccItems() {
     }
 
-    /** 合并后的统一属性：不可堆叠。 */
+    /** 宿主物品的统一属性：不可堆叠。 */
     private static Item.Properties props() {
         return new Item.Properties().stacksTo(1);
     }

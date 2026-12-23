@@ -22,11 +22,11 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code alloy_drill}：合并掉 1 个旧 id（{@code alloy_drill}）。
+ * 宿主物品 {@code alloy_drill}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code alloy_drill} / minecraft:rare / ALL7 / {@code AlloyDrill}</li>
+ *   <li>{@code alloy_drill} / minecraft:rare / ALL7</li>
  * </ul>
  *
  * <p><b>属性</b>：只有 {@code ARMOR_IGNORE}（护甲穿透加成），

@@ -24,7 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 宿主物品 {@code kikaku_ichijin}：合并掉 1 个变体。
+ * 宿主物品 {@code kikaku_ichijin}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -35,9 +35,9 @@ import java.util.List;
  * {@code LivingHurtEvent} 时对攻击者主手武器上安装的本改装件分派）：攻击者的这一击按「祭品最大生命 ×
  * {@code kikaku_ichijin.healthMultiplier}」倍乘，然后祭品死亡、受害者周围方块（按配置）被摧毁。
  * 攻击方解析（本体 / 弹射物主人 / 可拥有者主人）已由 {@code event.WeaponModEffectHandler} 统一完成，
- * 本类不再自行订阅事件、也不再搜索改装件槽位。</p>
+ * 本类不自行订阅事件，也不搜索改装件槽位。</p>
  *
- * <p>祭品选取沿用旧规则：攻击者是女仆 → 最近的玩家（没有则自己）；攻击者是玩家 → 最近的女仆，
+ * <p>祭品选取规则：攻击者是女仆 → 最近的玩家（没有则自己）；攻击者是玩家 → 最近的女仆，
  * 没有女仆则最近的玩家，都没有则自己。女仆判定与显示名走 tcclib 的 {@link MaidCompat}
  * （女仆模组缺失时全部退化为「不认作女仆」）。</p>
  */
@@ -99,7 +99,7 @@ public class KikakuIchijin extends TccWeaponModItem {
         }
     }
 
-    /** 祭品选取：女仆 ↔ 玩家互选，选不到就献祭自己（与旧实现完全一致）。 */
+    /** 祭品选取：女仆 ↔ 玩家互选，选不到就献祭自己。 */
     private static LivingEntity findSacrifice(LivingEntity attacker, ServerLevel level) {
         AABB searchBox = attacker.getBoundingBox().inflate(64.0);
 

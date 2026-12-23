@@ -22,20 +22,19 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code deadly_surge}：合并掉 1 个旧 id（{@code deadly_surge}）。
+ * 宿主物品 {@code deadly_surge}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code deadly_surge} / minecraft:rare / PISTOL / {@code DeadlySurge}</li>
+ *   <li>{@code deadly_surge} / minecraft:rare / PISTOL</li>
  * </ul>
  *
  * <p><b>属性</b>：手枪射速（{@code ROUNDS_PER_MINUTE}）与弹头数量（{@code BULLET_COUNT}），
  * 均 {@code ADDITION}，随融合等级缩放。
  * 属性由 {@code WeaponModAttributeHandler} 作为原生物品属性修饰符输出；武器类型/枪型准入在安装时校验，仅主手生效。</p>
  *
- * <p><b>有意变更</b>：modifier 名从旧的 {@code tcc.deadly_surge.*}_damage 系命名改为
- * {@code tcc.deadly_surge.<属性>} 统一后缀；tooltip 由手写行改为
- * {@link WeaponModTooltips#formatModifierTooltip}（数值与配色同旧实现：GOLD，{@code %.0f%%}）。</p>
+ * <p><b>tooltip</b>：由 {@link WeaponModTooltips#formatModifierTooltip} 生成，配色 GOLD，
+ * 格式 {@code %.0f%%}；modifier 名使用 {@code tcc.deadly_surge.<属性>} 统一后缀。</p>
  */
 public class DeadlySurge extends TccWeaponModItem {
 

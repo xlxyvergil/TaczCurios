@@ -22,26 +22,22 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code gilded_rifle_aptitude}：合并掉 1 个旧 id（{@code gilded_rifle_aptitude}）。
+ * 宿主物品 {@code gilded_rifle_aptitude}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code gilded_rifle_aptitude} / minecraft:epic / FIVE（rifle/sniper/smg/mg/rpg） /
- *       {@code GildedRifleAptitude}</li>
+ *   <li>{@code gilded_rifle_aptitude} / minecraft:epic / FIVE（rifle/sniper/smg/mg/rpg）</li>
  * </ul>
  *
- * <p><b>为什么是独立宿主而不是某个 base 的 gilded 变体</b>：旧工程只有
- * {@code GildedRifleAptitude.java}，没有 {@code RifleAptitude.java} 本体；
- * {@code MERGE-PLAN.md} §0.2 的 57 id 清单、§1.1 宿主总表、本工程
- * {@code WeaponModRestrictions} 与 {@code weapon_mods/gilded_rifle_aptitude.json} 也一致
- * 把它登记为单变体宿主（旧 id 数 = 1）。因此本类是宿主本体，不存在需要归并的 base 宿主。</p>
+ * <p><b>独立宿主</b>：本改装件没有 base 本体，只有 gilded 一个变体；
+ * {@code WeaponModRestrictions} 与 {@code weapon_mods/gilded_rifle_aptitude.json} 都把它登记为单变体宿主。</p>
  *
  * <p><b>属性</b>：无安装常驻属性——伤害乘算发生在 {@code LivingHurtEvent} 里（目标每有一种
  * HARMFUL 效果就乘 {@code 1 + n * perHarmful}）。引擎以 LOW 优先级分派 {@link #onHurt}，
  * 本类在其中按融合等级换算 {@code perHarmful}、四舍五入到 4 位小数后乘算本次伤害。</p>
  *
- * <p><b>有意变更</b>：tooltip 保留旧的 {@code item.tcc.gilded_rifle_aptitude.effect} 键
- * （没有可命名的常驻属性），参数为 0 级融合后的 {@code perHarmful * 100}，配色沿用旧的 WHITE。</p>
+ * <p><b>tooltip</b>：使用 {@code item.tcc.gilded_rifle_aptitude.effect} 键（没有可命名的常驻属性），
+ * 参数为 0 级融合后的 {@code perHarmful * 100}，配色 WHITE。</p>
  */
 public class GildedRifleAptitude extends TccWeaponModItem {
 

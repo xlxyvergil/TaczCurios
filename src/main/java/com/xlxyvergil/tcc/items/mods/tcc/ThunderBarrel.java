@@ -22,12 +22,12 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code thunder_barrel}：合并掉 2 个旧 id（{@code thunder_barrel} / {@code thunder_barrel_prime}）。
+ * 宿主物品 {@code thunder_barrel}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code thunder_barrel} / minecraft:common / SHOTGUN / {@code ThunderBarrel}</li>
- *   <li>{@code thunder_barrel_prime} / minecraft:epic / SHOTGUN / {@code ThunderBarrelPrime}</li>
+ *   <li>{@code thunder_barrel} / minecraft:common / SHOTGUN</li>
+ *   <li>{@code thunder_barrel_prime} / minecraft:epic / SHOTGUN</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code CRIT_CHANCE} 的 {@code MULTIPLY_BASE}，仅数值随变体不同

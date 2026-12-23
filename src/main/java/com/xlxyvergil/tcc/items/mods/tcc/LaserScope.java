@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 宿主物品 {@code laser_scope}：合并掉 1 个变体。
+ * 宿主物品 {@code laser_scope}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -37,8 +37,7 @@ import java.util.List;
  * {@code LASER_SCOPE}（amplifier 0，时长取配置）。</p>
  *
  * <p>每级数值取 {@link LibEffectValues#value(String)}（tcclib 配置，缺省
- * {@link LaserScopeEffect#DEFAULT_VALUE_PER_LEVEL}），不再用旧工程写死的 {@code VALUE_PER_LEVEL}，
- * 因为库已把数值外置到配置，tooltip 必须与效果实际施加的数值同源。</p>
+ * {@link LaserScopeEffect#DEFAULT_VALUE_PER_LEVEL}）；数值外置到配置，tooltip 与效果实际施加的数值同源。</p>
  */
 public class LaserScope extends TccWeaponModItem {
 

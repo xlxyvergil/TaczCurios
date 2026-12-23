@@ -26,7 +26,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code hydraulic_crosshair}：合并掉 2 个变体（hydraulic_crosshair / gilded_hydraulic_crosshair）。
+ * 宿主物品 {@code hydraulic_crosshair}。
  *
  * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
@@ -43,7 +43,7 @@ public class HydraulicCrosshair extends TccWeaponModItem {
         super(properties, "hydraulic_crosshair", "gilded_hydraulic_crosshair");
     }
 
-    /** 第二档（gilded）：旧类 {@code GildedHydraulicCrosshair}。 */
+    /** 第二档（gilded）。 */
     private static boolean gilded(String variantId) {
         return "gilded_hydraulic_crosshair".equals(variantId);
     }

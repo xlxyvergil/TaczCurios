@@ -25,16 +25,16 @@ import java.util.List;
 /**
  * 创造模式物品栏「TACZ Weapon Mods」。
  *
- * <p>合并后 57 个宿主物品、80 个变体全部挂在同一个物品上，裸 {@code new ItemStack(item)}
+ * <p>共 57 个宿主物品、80 个变体，每个宿主物品通过 {@code tcc_variant} 区分自己的变体；裸 {@code new ItemStack(item)}
  * 会得到没有任何 NBT 的物品（模型走 {@code tcc:item/invalid_variant} 贴图，即「变体未设置」），
  * 所以每个条目一律用 {@link ItemVariantStacks#of(Item, ResourceLocation)} 造带 {@code tcc_variant} 的栈。</p>
  *
- * <p>分段与排布沿用旧工程的 {@code creativetab.TccCreativeTab}：工作方块 → 材料 → 普通 →
+ * <p>分段与排布：工作方块 → 材料 → 普通 →
  * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅。前两段是普通物品 / 方块物品，直接 {@code output.accept}
  * 注册表项，不能走变体栈助手。崩坏结晶等其它材料不由本模组注册。</p>
  *
- * <p>裂罅（{@code tcc:riven}）已并入变体体系：类型不再写在独立的类型键上，
- * 而是 8 个变体 {@code tcc:riven_pistol} … {@code tcc:riven_general}。所以裂罅段同样用
+ * <p>裂罅（{@code tcc:riven}）属于变体体系：类型写在变体 id 上，共 8 个变体
+ * {@code tcc:riven_pistol} … {@code tcc:riven_general}。所以裂罅段用
  * {@link ItemVariantStacks#build(Item, String)} 按系列 {@code riven} 造 8 条栈，再补一条未揭秘的裸栈；
  * 每条样品再写入两条最低档绿词条（见 {@link RivenCreativeSamples}），只为让人在创造页看出
  * 「裂罅的词条长什么样」。真实词条由工作台揭示/战利品生成，随机、带 rolls、通常还带一条红。</p>

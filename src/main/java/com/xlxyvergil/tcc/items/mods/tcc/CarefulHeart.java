@@ -22,18 +22,18 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 
 /**
- * 宿主物品 {@code careful_heart}：合并掉 1 个旧 id（{@code careful_heart}）。
+ * 宿主物品 {@code careful_heart}。
  *
- * <p>变体（id / 稀有度 / 枪型限制 / 对应旧类）：</p>
+ * <p>变体（id / 稀有度 / 枪型限制）：</p>
  * <ul>
- *   <li>{@code careful_heart} / minecraft:epic / RPG+MG / {@code CarefulHeart}</li>
+ *   <li>{@code careful_heart} / minecraft:epic / RPG+MG</li>
  * </ul>
  *
  * <p><b>属性</b>：{@code BULLET_GUNDAMAGE}（重型武器伤害）、
  * {@code EXPLOSION_DAMAGE}（爆炸伤害）、{@code EXPLOSION_RADIUS}（爆炸范围）与
  * {@code EXPLOSION_ENABLED}（爆炸启用阈值）均为 <b>{@code ADDITION}</b>。
  * 前三条随融合等级缩放；{@code EXPLOSION_ENABLED} 是开关/阈值型属性，
- * 按旧实现<b>直接取配置原值、不乘融合等级</b>（与 {@code BlazeStorm} 同口径）。</p>
+ * <b>直接取配置原值、不乘融合等级</b>（与 {@code BlazeStorm} 同口径）。</p>
  *
  * <p><b>说明</b>：属性以原生物品属性修饰符输出（由 {@code WeaponModAttributeHandler}
  * 在主手事件中追加）；武器类型/枪型准入在安装时校验，属性只在武器位于主手时生效。</p>
