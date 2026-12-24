@@ -1,115 +1,100 @@
-# Xlvergil’s Combat Customization (TCC)
+# Xlvergil’s Combat Customization (TCC) 2.0.0
 
-Xlvergil’s Combat Customization (TCC, Chinese display **xl的战斗改装**) is a content mod for **TACZ (Timeless and Classics Zero)** running on **TCCLib 0.4.0**: weapon modification cards, typed Riven variants and affix pools, polarity and MOD capacity, the Teshin shop/modding workbench and the Riven workbench. All engine code lives in TCCLib; TCC ships item/block registration plus data packs, models, textures, language files and its own Modify-page panel module. Runs on integrated and dedicated servers. The technical id remains `tcc` for save and artifact compatibility. TCCLib 0.4.0 draws workbench VFX and UI with its own runtime; no third-party VFX/GUI library is required.
+Xlvergil’s Combat Customization（TCC，显示名 **xl的战斗改装**）是面向 **TACZ（Timeless and Classics Zero）** 的武器改装件内容模组，运行于 **TCCLib 0.4.0**。TCC 提供自己的卡牌宿主、裂罅卡与词条池、卡面资源、数值配置；通用改装引擎、卡牌基类、槽位、容量与极性、奥罗金催化剂和 Forma、安装事务、泰辛／裂罅工作台和客户端界面都在 **TCCLib**。
 
-> Version 2.0.0 replaces the old trinket / Curios model completely. It is **not compatible with old saves or old datapacks** and provides no migration. Stay on 1.6.x if you need the old content.
+当前目标为 **Minecraft 1.20.1 / Forge 47.x / Java 17**。2.0.0 不再使用 Curios 饰品模型，不兼容旧饰品存档与旧 `curio_variants` 数据包，也不自动迁移旧版 `tcc:` 库级改装 NBT；升级前请先备份。
 
-## Requirements
+## 给其他模组作者：制作自己的卡牌
 
-| | Version |
+**不要依赖 TCC 来制作卡牌。** TCC 是官方内容示例，不是基类库；第三方只依赖 TCCLib 0.4.0。通用卡不需要 TCC、TaCZ 或 TAA。
+
+完整、可复制的中英文教程见：
+
+- [TCCLib 0.4.0 卡牌开发指南（1.20.1 分支）](https://github.com/xlxyvergil/tcclib/blob/1.20.1/README_ADDON.md)
+
+最短流程：
+
+1. **继承正确基类。** 普通第三方卡直接继承 `com.xlxyvergil.tcclib.weapon.api.WeaponModItem`。只有需要响应 TaCZ 枪械事件时才继承 `com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem`；它已在 TCCLib 中，钩子上下文引用 TaCZ 类型，所以不要在没有 TaCZ 的环境加载它。
+2. **注册自己的物品。** 用你模组的 `DeferredRegister<Item>` 注册，物品使用 `.stacksTo(1)`，构造器 `super(properties, "my_card")` 中的 path 必须与你的变体 JSON 路径对应。
+3. **实现效果。** 属性在 `collectModifiers(...)` 中通过 `ModifierSink.add(...)` 输出；注意 1.20.1 属性类型为 `Attribute`，运算枚举为 `ADDITION` / `MULTIPLY_BASE` / `MULTIPLY_TOTAL`。通用事件可覆写 `onHurt` / `onLivingDeath`；枪械事件才使用 `TaczWeaponModItem` 的 `onGunFire` / `onGunHeadshot` / `onGunKill` / `onGunHurtPre`。不要覆写 `final` 的 `*For` 桥。
+4. **写变体 JSON。** `data/<你的命名空间>/weapon_mods/<path>.json` 至少提供 `series`、`translationKey`、`rarity`、`icon`、`modelPredicateValue`，武器卡必须显式写非空 `slotGroups`，例如 `["tcclib:normal"]`。融合等级上限只来自顶层可选整数 `maxLevel`；要参与通用容量／极性计费时写 `tcclib_modding`（不要再写 `tcc_modding`），并在模组初始化时用 `ModdingRules.requireMetadataFor(你的MODID)` 做缺字段 fail-closed。TCC 的 `tcc-common.toml` 不是第三方卡牌的数值入口。
+5. **发放有效变体栈。** 用 `com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks.of(item, variantId)` 或 `.build(item, series)`；返回空栈／空表时跳过。不要发裸 `new ItemStack(item)`，否则会红名“数据缺失，此物品无效”且不能安装。模型谓词（多变体外观时才必需）、中英文语言键和贴图由你放置在 `assets/<你的命名空间>/`。
+
+TCCLib 的 CurseMaven 正式依赖（0.4.0，文件号 `10559219`）：
+
+```groovy
+repositories {
+    maven { url = "https://www.cursemaven.com" }
+}
+dependencies {
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:10559219")
+}
+```
+
+纯数据包只能给已注册且已在构造器白名单中的宿主提供／重载变体定义及数值，不能新增物品、Java 类或效果，也不能通过旧的 `weapon_mod_slots/*.json` 注册槽组。
+
+## TCC 自己的卡牌如何组织
+
+TCC 自身的普通卡在 `src/main/java/com/xlxyvergil/tcc/items/mods/tcc/`，由 TCCLib 的安装事件驱动。它们**直接继承** `com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem`；项目中没有 `TccWeaponModItem` 中间基类。
+
+- [`HeavyFirepower.java`](src/main/java/com/xlxyvergil/tcc/items/mods/tcc/HeavyFirepower.java)：属性型示例，在 `collectModifiers` 中输出原生修饰符；当前 1.20.1 使用 `AttributeModifier.Operation.ADDITION`。
+- [`ArgonScope.java`](src/main/java/com/xlxyvergil/tcc/items/mods/tcc/ArgonScope.java)：双变体、枪械事件型示例，覆写 `onGunHeadshot` 与 `onGunKill`，用 `ctx.profile().variantId()` 区分普通／镀层变体。
+- [`TccItems.java`](src/main/java/com/xlxyvergil/tcc/registries/TccItems.java)：TCC 自己的物品注册。
+- [`TccClientSetup.java`](src/main/java/com/xlxyvergil/tcc/client/TccClientSetup.java)：仅为 TCC 宿主注册 `tcc:weapon_mod_variant` 模型谓词。
+
+第三方不要继承 `com.xlxyvergil.tcc.*`，也不要引用 `TccConfig` / `TccItems`。在 `Tcc` 入口中，TCC 通过公共 API 向 TCCLib 登记 `tcc` 命名空间限制解析器、要求 `tcc` 卡牌携带合法 `tcclib_modding` 元数据、登记裂罅实例极性钩子，并注册自己的 `tcc:riven` 宿主与物品。配置 `TccConfig` 与 `TccEngineSettings` 只服务 TCC 自己的卡牌和引擎数值。
+
+TCC 的数据位于 `src/main/resources/data/tcc/`：
+
+- `weapon_mods/*.json`：卡牌变体定义，使用 `slotGroups`、`tcclib_modding` 和顶层 `maxLevel`。
+- `riven_pools/*.json`：TCC 的裂罅词条池。
+- 没有 `weapon_mod_slots/*.json`：槽组由 TCCLib 代码注册，不通过数据包定义。
+
+## 槽位、容量与极性
+
+TCCLib 0.4.0 内置三组代码注册槽位，固定 **8 / 1 / 1**，两版相同：
+
+| 槽组 id | 数量 | 用途 |
+|---|---:|---|
+| `tcclib:normal` | 8 | 普通改装槽，计入容量 |
+| `tcclib:special` | 1 | 特殊功能槽，计入容量 |
+| `tcclib:arcane` | 1 | 赋能槽，不计入容量、不可极化 |
+
+TCC 的卡牌在变体 JSON 中声明槽组归属，例如普通卡用 `["tcclib:normal"]`，特殊卡用 `["tcclib:special"]`。不存在 `tcc:special` 或 `tcc:arcane` 槽组。
+
+通用安装校验、30／60 基础与催化容量、极性折扣与惩罚、安装事务、面板绘制和网络协议均由 TCCLib 提供；`tcclib:orokin_catalyst` 与 `tcclib:forma` 也由 TCCLib 注册。TCC 自身只声明本命名空间卡牌的元数据要求、枪型限制表与卡牌数值。卡牌数据只在登录／重载时从服务端同步，变体定义修改后需 `/reload` 并重开改装界面；槽位集合不随数据包或 `/reload` 改变。
+
+## 前置与安装
+
+| 项目 | 版本 |
 |---|---|
 | Minecraft | 1.20.1 |
-| Mod loader | Forge 47.x |
+| 加载器 | Forge 47.x |
 | Java | 17 |
-| Required mods | **TCC Lib 0.4.0**, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
-| Optional | JEI |
+| 必需 | TCCLib 0.4.0、TACZ 1.2.0+、TAA 1.4.10+；共享前置由 TCCLib 声明与打包 |
+| 可选 | JEI |
 
-TCC and TCCLib 0.3.0+ no longer use Curios. The old TCCLib 0.2.x notes about a mandatory Curios dependency no longer apply.
+把 `tcc-2.0.0-1.20.1.jar`、`tcclib-0.4.0-1.20.1.jar`、TACZ、TAA 放入 `mods/`。玩家只装 TCCLib 就能使用其通用卡牌能力；TCC 自己的所有卡牌需要 TACZ 环境。
 
-The 1.20.1 branch targets **TCCLib 0.4.0** (`versionRange="[0.4.0,)"`). 0.4.0 is not published to CurseForge or any public Maven yet; do not use the old 0.3.x CurseMaven file, which still declares third-party VFX dependencies. For local development build TCCLib 1.20.1 first (`build` and `devJar`), then build TCC against that official-mapped dev jar.
+## 构建与发布
 
-## Data packs
-
-TCC has no Java slot registry or hardcoded variant-to-slot table. Its content is declared by data packs:
-
-- `data/tcc/weapon_mods/*.json` — one definition per weapon-mod variant. Every entry declares `slotGroups`, e.g. `["tcclib:normal"]` for ordinary mods or `["tcc:special"]` for special-function mods. Riven variants must also declare `["tcclib:normal"]`.
-  Every TCC variant also declares a top-level integer `maxLevel` (`>= 0`): the **only** source of its fusion level cap. A variant without `maxLevel` (including other mods' cards such as xlvb) has no level system: no level line is shown and it cannot be fused or upgraded. Fusion level caps are no longer controlled by rarity or by `tcc-common.toml`.
-  On 1.20.1 every TCC variant also declares `tcc_modding`: `polarity` (`madurai`, `vazarin`, `naramon`, `zenurik`, `unairu` or `umbra`), `capacityCost` (capacity tier 1, shown as level 0) and `capacityPerLevel`.
-- `data/tcc/weapon_mod_slots/*.json` — TCC's own slot definitions, with capacity, layout, colors, textures and name/description keys.
-- `data/tcc/riven_pools/*.json` — the eight typed Riven affix pools.
-
-Current TCC slot layout:
-
-| Slot group | Count | Placement | Accepted TCC cards |
-|---|---:|---|---|
-| `tcclib:normal` | 8 (4 columns × 2 rows) | Main mod grid | Ordinary weapon mods and Rivens; built-in TCCLib slot definition |
-| `tcc:special` | 1 | Right of the normal grid, lower row | Special-function mods: Ferocious Extension, Limit Speed, Kikaku Ichijin, Ural Wolf Tag, Careful Heart |
-| `tcc:arcane` | 1 | Right of the normal grid, upper row | Arcane slot is displayed without polarity and consumes no MOD capacity; no arcane card is assigned yet |
-
-A weapon modification item is only installable when its variant definition explicitly names a loaded slot group; there is no default-slot fallback. TCCLib loads definitions on the server and syncs them to clients on login and `/reload`. Reopen an already-open modify screen after reloading so its slots are rebuilt. Tooltips show the slot type (`普通改装槽 / 特殊功能槽 / 赋能槽`) through TCCLib's `WeaponModSlotTooltip`.
-
-## Polarity and MOD capacity (1.20.1)
-
-This is TCC-owned gameplay layered on TCCLib's generic item, fusion and workbench engine. The 1.21.1 branch has not received this feature yet.
-
-### Capacity
-
-- Every modifiable weapon has a fixed **30** capacity. There is no equipment level, weapon rank or capacity growth config.
-- **Orokin Catalyst** (`tcc:orokin_catalyst`) permanently doubles one weapon instance to **60** capacity. The Modify-page button consumes exactly one catalyst from the player's main inventory; the flag lives in that weapon's NBT and a second activation is rejected without consuming anything.
-- Both `tcc:orokin_catalyst` and `tcc:forma` can appear in the same loot chests as the fusion vessel: nether fortress, all four bastion chest tables and End City treasure. Each has its own independent configurable pool under `orokin_catalyst_loot` / `forma_loot` in `tcc-common.toml` (`netherChance`, `endChance`, `netherMin/Max`, `endMin/Max`). Defaults are 5% in both dimensions and one item per hit. Ancient City chests do not receive these two pools.
-- Only ordinary (`tcclib:normal`) and special-function (`tcc:special`) slots have polarity and consume capacity. The arcane slot has no polarity, cannot be polarized, and is always outside MOD capacity accounting. Non-TCC cards without TCC metadata are exempt; malformed or missing TCC metadata fails closed for new installs.
-- Capacity used is always derived from currently installed cards, their fusion levels and slot polarities. It is never cached in NBT.
-
-| Card polarity vs. slot polarity | Actual drain |
-|---|---|
-| Same valid polarity | `ceil(base × 0.5)` |
-| Different valid polarities | `ceil(base × 1.25)` |
-| Card has polarity, slot is blank | `base` |
-| Card has no polarity | `base` |
-
-`base = capacityCost + (capacityRank - 1) × capacityPerLevel`, where `capacityRank = level + 1`. Capacity growth simply treats the card's current internal level `L` as tier `L + 1`. Each card's level cap comes exclusively from its own variant JSON `maxLevel`; `fusion_upgrade` in `tcc-common.toml` still configures EBC and the level-scale blacklist, but no longer controls any level cap. Unloading is always allowed. Replacing a card first excludes the target slot's old card. A pre-existing over-capacity loadout keeps working and may replace cards only if the resulting total fits; otherwise new installs are rejected.
-
-Temporary TCC 1.20.1 card table (85 variants total, all with an explicit `maxLevel`): 84 upgradable variants (including all eight typed Rivens) have `capacityCost = 2` and `capacityPerLevel = 1`; `kikaku_ichijin` has `capacityCost = 14`, `capacityPerLevel = 0` and `maxLevel = 0` (no level system). The temporary per-card `maxLevel` values preserve the old behaviour until the second-stage per-card balance pass: 26 common/uncommon cards use `10`, 58 rare/epic/Rift cards (including the eight Rivens) use `12`, and `kikaku_ichijin` uses `0`. With these values a maxed common/uncommon card costs 12, a maxed rare/epic/Riven costs 14, and `kikaku_ichijin` always costs 14. This is TCC's own balance table, not a claim that every card matches its Warframe counterpart's base drain or rank cap.
-
-### Slot polarity and Forma
-
-- All slots of a fresh weapon are blank (no polarity). Cards always have polarities, including all eight typed TCC Rivens; there are no unpolarized TCC cards.
-- Polarity icons are drawn by the TCC panel module above the eight ordinary slots and the special-function slot only. Clicking an icon opens a modal picker with Madurai, Vazarin, Naramon, Zenurik, Unairu and Umbra. The arcane slot has no polarity marker or picker, and the server rejects polarity-change packets targeting it.
-- Changing a slot polarity consumes one **Forma** (`tcc:forma`). Only an empty slot may be polarized or re-polarized; if a card is installed the client is told to remove it first and nothing is consumed.
-- Cancel, clicking outside and Escape close the picker without a request. Confirmation, material availability, menu identity, target slot emptiness, writable state and item consumption are revalidated on the server. Results are matched to the originating request id and menu container id.
-- Server actions for catalysis and polarization use TCC's own `tcc:modding` channel (protocol `1`), independent of TCCLib's variant-slot sync protocol.
-
-### TCC slot panel module
-
-On 1.20.1 TCC registers `tcc:modding_panel` with unique `order = 1` implementing TCCLib's neutral `ClientWeaponModPanelModule`. It declares its own module `size` and supplies local coordinates relative to the box TCCLib allocates; the library stacks module boxes by order without overlap. It claims only `tcclib:normal`, `tcc:special` and `tcc:arcane`, owns their frames, polarity icons, capacity HUD, Catalyst button, count badges, tooltips and modal picker, and supplies the capacity installation check. Other mods' slot groups are never validated, positioned or drawn by TCC; unclaimed groups are filled through declared default trays or the owning mod's own module (xlvb registers its own module with `order = 2`). The 1.20.1 panel contract is strict: invalid size, layout or overflow throws instead of falling back to old absolute coordinates. No Mixin and no private TCC `MenuType` are used; native item transport stays in TCCLib's menu. See TCCLib's `README_PANEL_API.md` for the public contract.
-
-## Usage
-
-- Open the Teshin workbench and switch to the **Modify** tab: place a TACZ gun or a qualifying melee weapon in the weapon slot, then put mods into the matching slot groups.
-- Weapon categories are **TACZ gun / bow and crossbow / qualifying melee**. Firearm restrictions and melee eligibility are checked by TCCLib on the server during installation; `kikaku_ichijin` is universally accepted by weapon type but still belongs in the special-function slot.
-- Attribute mods apply only while the weapon is held in the main hand. Effect mods trigger only from the weapon carrying them.
-- Installed mods persist in the weapon's NBT; closing the workbench returns the weapon together with its installed mods.
-
-## Install
-
-1. Install Forge 47.x for Minecraft 1.20.1.
-2. Put `tcc-2.0.0-1.20.1.jar`, `tcclib-0.4.0-1.20.1.jar`, TACZ and TAA into `mods/`.
-3. Launch once and check `config/tcc-common.toml`.
-
-## Versions
-
-| Minecraft | Branch | Loader | Artifact |
-|---|---|---|---|
-| 1.20.1 | `1.20.1` | Forge 47.x | `tcc-2.0.0-1.20.1.jar` |
-| 1.21.1 | `1.21.1` | NeoForge 21.1.x | `tcc-2.0.0-1.21.1.jar` |
-
-## Build from source
+默认构建从 CurseMaven 解析已发布的 TCCLib 0.4.0（`tcclib_cf=10559219`）：
 
 ```sh
 gradlew.bat build     # Windows
-./gradlew build       # Linux / macOS
+./gradlew build       # macOS / Linux
 ```
 
-Output: `build/libs/tcc-2.0.0-1.20.1.jar`. TCCLib 0.4.0 is not on a public repository yet; the build consumes a locally built jar by default (`TCCLib/TCCLib 1.20.1/tcclib/build/devlibs/tcclib-0.4.0-1.20.1.jar`, sibling to this workspace) or an explicit `-PtccLocalTcclibJar=<absolute path>` (alias `-PlocalTcclibJar=...`). Neither `mavenLocal()` nor CurseMaven is used for TCCLib; the old `10504835` fileId is intentionally not referenced. IDE tasks: `gradlew runClient` / `runServer` / `runData`.
+产物为 `build/libs/tcc-2.0.0-1.20.1.jar`。本地联调可用 `-PtccLocalTcclibJar=<official 映射 dev jar>`（或 `-PlocalTcclibJar=...`）显式覆盖；普通构建不需要本地 TCCLib 工程。推送 `v2.0.0-1.20.1` 这类标签会运行 `.github/workflows/build.yml`，构建并发布 GitHub Release、CurseForge。更新说明来自 [CHANGELOG.md](CHANGELOG.md)。
 
-## Release
+## 许可
 
-Pushing a tag `v<mod_version>-<minecraft_version>` triggers `.github/workflows/build.yml`: build, GitHub release and CurseForge upload. Release notes come from [CHANGELOG.md](CHANGELOG.md).
-
-## License
-
-GPL-3.0. See [LICENSE.md](LICENSE.md).
+GPL-3.0，见 [LICENSE.md](LICENSE.md)。
 
 ---
 
-TCC 2.0.0 是 TCCLib 0.4.0 上的 TACZ 武器改装件内容模组，不依赖 Curios，也不需要任何第三方 VFX/GUI 前置。槽位定义（特殊功能槽、赋能槽）与所有改装件的槽位归属均由数据包声明；普通件必须在 `weapon_mods/*.json` 写 `slotGroups`，缺省不允许安装。引擎、安装校验、数据同步和 tooltip 显示由 TCCLib 提供。
+## English summary
+
+TCC 2.0.0 is TACZ content for Minecraft 1.20.1 Forge on TCCLib 0.4.0. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `tcclib:orokin_catalyst`, `tcclib:forma` and workbench UI live in TCCLib. TCC's own host items directly extend `TaczWeaponModItem`; there is no `TccWeaponModItem`.
+
+Third-party card authors depend on TCCLib only. Do not extend or import TCC classes/config. Follow the [TCCLib card-author guide](https://github.com/xlxyvergil/tcclib/blob/1.20.1/README_ADDON.md): your own `.stacksTo(1)` `WeaponModItem`/`TaczWeaponModItem`, JSON under your own namespace with non-empty `slotGroups` and optional `maxLevel`/`tcclib_modding`, `ItemVariantStacks` for every issued stack, and resources under your own namespace. The old `tcc_modding` key, `tcc:special`/`tcc:arcane` ids and datapack slot definitions are not current APIs.
