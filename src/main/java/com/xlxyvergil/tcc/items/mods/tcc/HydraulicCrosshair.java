@@ -51,14 +51,15 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
     private static final String VARIANT_HYDRAULIC_CROSSHAIR = "hydraulic_crosshair";
     private static final String VARIANT_GILDED_HYDRAULIC_CROSSHAIR = "gilded_hydraulic_crosshair";
 
-    /** 爆头（含爆头击杀）：普通液压准心非叠层 amp 0；镀层液压准心 amp = 融合等级。 */
+    /** 爆头（含爆头击杀）：普通液压准心非叠层，等级按配置；镀层液压准心 amp = 融合等级。 */
     @Override
     protected void onGunHeadshot(GunHeadshotContext ctx) {
         Player player = ctx.attacker();
         String variantId = ctx.profile().variantId();
         if (VARIANT_HYDRAULIC_CROSSHAIR.equals(variantId)) {
             applyNonStackingBuff(player, LibMobEffects.HYDRAULIC_CROSSHAIR.get(),
-                    TccConfig.HYDRAULIC_CROSSHAIR_DURATION.get());
+                    TccConfig.HYDRAULIC_CROSSHAIR_DURATION.get(),
+                    TccConfig.HYDRAULIC_CROSSHAIR_BUFF_LEVELS.amplifier(FusionData.from(ctx.modStack()).level()));
         } else if (VARIANT_GILDED_HYDRAULIC_CROSSHAIR.equals(variantId)) {
             applyGildedBuff(player, ctx.modStack(), LibMobEffects.GILDED_HYDRAULIC_CROSSHAIR.get(),
                     TccConfig.GILDED_HYDRAULIC_CROSSHAIR_DURATION.get());
@@ -78,9 +79,9 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
 
     // ---------------------------------------------------------------- 施加器
 
-    /** 非叠层 Buff：amplifier 固定 0，时长刷新（ambient=false, visible=false, showIcon=true）。 */
-    private static void applyNonStackingBuff(Player player, MobEffect effect, int durationSeconds) {
-        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), 0, false, false, true));
+    /** 非叠层 Buff：等级按配置，时长刷新（ambient=false, visible=false, showIcon=true）。 */
+    private static void applyNonStackingBuff(Player player, MobEffect effect, int durationSeconds, int amplifier) {
+        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), amplifier, false, false, true));
     }
 
     /** 镀层基础 Buff：amplifier 直接取融合等级。 */
@@ -143,10 +144,11 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
                     String.format("%+.0f", buffCrit), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));
         } else {
-            double baseCrit = data.getActualValue(LibEffectValues.value(LibEffectValues.KEY_HYDRAULIC_CROSSHAIR)) * 100;
+            double baseCrit = LibEffectValues.value(LibEffectValues.KEY_HYDRAULIC_CROSSHAIR)
+                    * TccConfig.HYDRAULIC_CROSSHAIR_BUFF_LEVELS.level(data.level()) * 100;
             int duration = TccConfig.HYDRAULIC_CROSSHAIR_DURATION.get();
             tooltip.add(Component.translatable("item.tcc.hydraulic_crosshair.effect",
-                    String.format("%+.0f", baseCrit), duration)
+                    String.format("%.1f", baseCrit), duration)
                     .withStyle(ChatFormatting.BLUE));
         }
 

@@ -34,7 +34,7 @@ import java.util.List;
  *
  * <p>Buff 的施加时机：引擎在爆头（{@code EntityHurtByGunEvent.Post}）与爆头击杀
  * （{@code EntityKillByGunEvent}）时调用本类的 {@link #onGunHeadshot}，施加非叠层
- * {@code LASER_SCOPE}（amplifier 0，时长取配置）。</p>
+ * {@code LASER_SCOPE}（等级按配置，时长取配置）。</p>
  *
  * <p>每级数值取 {@link LibEffectValues#value(String)}（tcclib 配置，缺省
  * {@link LaserScopeEffect#DEFAULT_VALUE_PER_LEVEL}）；数值外置到配置，tooltip 与效果实际施加的数值同源。</p>
@@ -47,7 +47,7 @@ public class LaserScope extends TaczWeaponModItem {
 
     private static final String VARIANT_LASER_SCOPE = "laser_scope";
 
-    /** 爆头（含爆头击杀）：非叠层雷射瞄具 Buff，amplifier 固定 0。 */
+    /** 爆头（含爆头击杀）：非叠层雷射瞄具 Buff，等级按配置。 */
     @Override
     protected void onGunHeadshot(GunHeadshotContext ctx) {
         if (!VARIANT_LASER_SCOPE.equals(ctx.profile().variantId())) {
@@ -55,20 +55,21 @@ public class LaserScope extends TaczWeaponModItem {
         }
         Player player = ctx.attacker();
         int ticks = TccConfig.LASER_SCOPE_DURATION.get() * 20;
-        player.addEffect(new MobEffectInstance(LibMobEffects.LASER_SCOPE.get(), ticks, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(LibMobEffects.LASER_SCOPE.get(), ticks,
+                TccConfig.LASER_SCOPE_BUFF_LEVELS.amplifier(FusionData.from(ctx.modStack()).level()), false, false, true));
     }
 
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
-        double baseCrit = FusionData.from(stack)
-                .getActualValue(LibEffectValues.value(LibEffectValues.KEY_LASER_SCOPE)) * 100;
+        double baseCrit = LibEffectValues.value(LibEffectValues.KEY_LASER_SCOPE)
+                * TccConfig.LASER_SCOPE_BUFF_LEVELS.level(FusionData.from(stack).level()) * 100;
         int duration = TccConfig.LASER_SCOPE_DURATION.get();
 
         tooltip.add(Component.literal(""));
 
         tooltip.add(Component.translatable("item.tcc.laser_scope.effect",
-                        String.format("%+.0f", baseCrit), duration)
+                        String.format("%.1f", baseCrit), duration)
                 .withStyle(ChatFormatting.AQUA));
 
         tooltip.add(Component.literal(""));
