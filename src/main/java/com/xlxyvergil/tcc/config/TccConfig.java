@@ -61,6 +61,7 @@ public final class TccConfig {
     public static final ModConfigSpec.DoubleValue BLAZE_STORM_PRIME_EXPLOSION_ENABLED;
 
     public static final ModConfigSpec.IntValue ARGON_SCOPE_DURATION;
+    public static final BuffLevels ARGON_SCOPE_BUFF_LEVELS;
     public static final ModConfigSpec.IntValue GILDED_ARGON_SCOPE_DURATION;
     public static final ModConfigSpec.IntValue GILDED_ARGON_SCOPE_MAX_STACKS;
 
@@ -79,6 +80,7 @@ public final class TccConfig {
     public static final ModConfigSpec.DoubleValue CLOSE_COMBAT_PRIME_SHOTGUN_DAMAGE_BOOST;
 
     public static final ModConfigSpec.IntValue HYDRAULIC_CROSSHAIR_DURATION;
+    public static final BuffLevels HYDRAULIC_CROSSHAIR_BUFF_LEVELS;
     public static final ModConfigSpec.IntValue GILDED_HYDRAULIC_CROSSHAIR_DURATION;
     public static final ModConfigSpec.IntValue GILDED_HYDRAULIC_CROSSHAIR_MAX_STACKS;
 
@@ -128,7 +130,9 @@ public final class TccConfig {
     public static final ModConfigSpec.DoubleValue OVERLOADED_MAGAZINE_RELOAD_SPEED_REDUCTION;
 
     public static final ModConfigSpec.IntValue SHARP_AMMO_DURATION;
+    public static final BuffLevels SHARP_AMMO_BUFF_LEVELS;
     public static final ModConfigSpec.IntValue SHARP_BULLET_DURATION;
+    public static final BuffLevels SHARP_BULLET_BUFF_LEVELS;
 
     public static final ModConfigSpec.DoubleValue THUNDER_BARREL_CRIT_CHANCE;
     public static final ModConfigSpec.DoubleValue THUNDER_BARREL_PRIME_CRIT_CHANCE;
@@ -168,6 +172,7 @@ public final class TccConfig {
     public static final ModConfigSpec.DoubleValue EVIL_ACCURACY_FIRE_RATE_REDUCTION;
 
     public static final ModConfigSpec.IntValue FRAGMENT_SHOT_DURATION;
+    public static final BuffLevels FRAGMENT_SHOT_BUFF_LEVELS;
 
     public static final ModConfigSpec.DoubleValue GILDED_MARKSMAN_PER_HARMFUL;
     public static final ModConfigSpec.DoubleValue GILDED_RIFLE_APTITUDE_PER_HARMFUL;
@@ -184,6 +189,7 @@ public final class TccConfig {
     public static final ModConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS;
 
     public static final ModConfigSpec.IntValue LASER_SCOPE_DURATION;
+    public static final BuffLevels LASER_SCOPE_BUFF_LEVELS;
 
     public static final ModConfigSpec.DoubleValue LIMIT_SPEED_BULLET_SPEED_BOOST;
 
@@ -289,13 +295,13 @@ public final class TccConfig {
         builder.comment("Chamber 家族：狙击枪弹匣满时提供的子弹伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("chamber");
         CHAMBER_SNIPER_DAMAGE_BOOST = builder
-                .comment("chamber 变体的每级子弹伤害加成 (默认: 0.03 = +3%)")
-                .defineInRange("sniperDamageBoost", 0.03D, -1.0D, 100.0D);
+                .comment("chamber 变体的每级子弹伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("sniperDamageBoost", 0.1D, -1.0D, 100.0D);
 
         builder.push("chamber_prime");
         CHAMBER_PRIME_SNIPER_DAMAGE_BOOST = builder
-                .comment("chamber_prime 变体的每级子弹伤害加成 (默认: 0.08 = +8%)")
-                .defineInRange("sniperDamageBoost", 0.08D, -1.0D, 100.0D);
+                .comment("chamber_prime 变体的每级子弹伤害加成 (Rank 0: 0.25 = +25%)")
+                .defineInRange("sniperDamageBoost", 0.25D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -305,8 +311,8 @@ public final class TccConfig {
         builder.comment("BlazeStorm 家族：爆炸范围 / 爆炸伤害 / 爆炸启用阈值。");
         builder.push("blaze_storm");
         BLAZE_STORM_EXPLOSION_RADIUS_BOOST = builder
-                .comment("blaze_storm 变体的每级爆炸范围加成 (默认: 0.02 = +2%)")
-                .defineInRange("explosionRadiusBoost", 0.02D, -1.0D, 100.0D);
+                .comment("blaze_storm 变体的每级爆炸范围加成 (Rank 0: 0.06 = +6%)")
+                .defineInRange("explosionRadiusBoost", 0.06D, -1.0D, 100.0D);
         BLAZE_STORM_EXPLOSION_DAMAGE_BOOST = builder
                 .comment("blaze_storm 变体的每级爆炸伤害加成 (默认: 0.02 = +2%)")
                 .defineInRange("explosionDamageBoost", 0.02D, -1.0D, 100.0D);
@@ -316,8 +322,8 @@ public final class TccConfig {
 
         builder.push("blaze_storm_prime");
         BLAZE_STORM_PRIME_EXPLOSION_RADIUS_BOOST = builder
-                .comment("blaze_storm_prime 变体的每级爆炸范围加成 (默认: 0.05 = +5%)")
-                .defineInRange("explosionRadiusBoost", 0.05D, -1.0D, 100.0D);
+                .comment("blaze_storm_prime 变体的每级爆炸范围加成 (Rank 0: 0.04 = +4%)")
+                .defineInRange("explosionRadiusBoost", 0.04D, -1.0D, 100.0D);
         BLAZE_STORM_PRIME_EXPLOSION_DAMAGE_BOOST = builder
                 .comment("blaze_storm_prime 变体的每级爆炸伤害加成 (默认: 0.05 = +5%)")
                 .defineInRange("explosionDamageBoost", 0.05D, -1.0D, 100.0D);
@@ -335,6 +341,7 @@ public final class TccConfig {
         ARGON_SCOPE_DURATION = builder
                 .comment("argon_scope 变体爆头后暴击几率 Buff 的持续秒数 (默认: 9)")
                 .defineInRange("duration", 9, 1, 300);
+        ARGON_SCOPE_BUFF_LEVELS = defineBuffLevels(builder);
 
         builder.push("gilded_argon_scope");
         GILDED_ARGON_SCOPE_DURATION = builder
@@ -352,13 +359,13 @@ public final class TccConfig {
         builder.comment("BulletSpread 家族：弹丸数量加成。");
         builder.push("bullet_spread");
         BULLET_SPREAD_BULLET_COUNT_BOOST = builder
-                .comment("bullet_spread 变体的每级弹丸数量加成（ADDITION，默认: 0.09）")
-                .defineInRange("bulletCountBoost", 0.09D, -1.0D, 100.0D);
+                .comment("bullet_spread 变体的每级弹丸数量加成（ADDITION，默认: 0.09） (Rank 0: 0.2 = +20%)")
+                .defineInRange("bulletCountBoost", 0.2D, -1.0D, 100.0D);
 
         builder.push("gilded_bullet_spread");
         GILDED_BULLET_SPREAD_BULLET_COUNT_BASE = builder
-                .comment("gilded_bullet_spread 变体的每级弹丸数量加成（MULTIPLY_BASE，默认: 0.09）")
-                .defineInRange("bulletCountBase", 0.09D, -1.0D, 100.0D);
+                .comment("gilded_bullet_spread 变体的每级弹丸数量加成（MULTIPLY_BASE，默认: 0.09） (Rank 0: 0.1 = +10%)")
+                .defineInRange("bulletCountBase", 0.1D, -1.0D, 100.0D);
         GILDED_BULLET_SPREAD_DURATION = builder
                 .comment("gilded_bullet_spread 击杀后弹丸数量 Buff 的持续秒数 (默认: 20)")
                 .defineInRange("duration", 20, 1, 300);
@@ -374,13 +381,13 @@ public final class TccConfig {
         builder.comment("BurstReload 家族：装填速度加成（ADDITION，负值=更快）。");
         builder.push("burst_reload");
         BURST_RELOAD_RELOAD_SPEED_BOOST = builder
-                .comment("burst_reload 变体的每级装填速度加成 (默认: -0.03)")
-                .defineInRange("reloadSpeedBoost", -0.03D, -1.0D, 100.0D);
+                .comment("burst_reload 变体的每级装填速度加成 (Rank 0: -0.05 = -5%)")
+                .defineInRange("reloadSpeedBoost", -0.05D, -1.0D, 100.0D);
 
         builder.push("burst_reload_prime");
         BURST_RELOAD_PRIME_RELOAD_SPEED_BOOST = builder
-                .comment("burst_reload_prime 变体的每级装填速度加成 (默认: -0.04)")
-                .defineInRange("reloadSpeedBoost", -0.04D, -1.0D, 100.0D);
+                .comment("burst_reload_prime 变体的每级装填速度加成 (Rank 0: -0.05 = -5%)")
+                .defineInRange("reloadSpeedBoost", -0.05D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -390,13 +397,13 @@ public final class TccConfig {
         builder.comment("Destruction 家族：霰弹枪暴击伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("destruction");
         DESTRUCTION_CRIT_DAMAGE = builder
-                .comment("destruction 变体的每级暴击伤害加成 (默认: 0.05 = +5%)")
-                .defineInRange("critDamage", 0.05D, -1.0D, 100.0D);
+                .comment("destruction 变体的每级暴击伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("critDamage", 0.1D, -1.0D, 100.0D);
 
         builder.push("destruction_prime");
         DESTRUCTION_PRIME_CRIT_DAMAGE = builder
-                .comment("destruction_prime 变体的每级暴击伤害加成 (默认: 0.09 = +9%)")
-                .defineInRange("critDamage", 0.09D, -1.0D, 100.0D);
+                .comment("destruction_prime 变体的每级暴击伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("critDamage", 0.1D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -406,13 +413,13 @@ public final class TccConfig {
         builder.comment("CloseRangeShot 家族：霰弹枪伤害加成（ADDITION，随融合等级缩放）。");
         builder.push("close_range_shot");
         CLOSE_RANGE_SHOT_DAMAGE_BOOST = builder
-                .comment("close_range_shot 变体的每级霰弹枪伤害加成 (默认: 0.08 = +8%)")
-                .defineInRange("damageBoost", 0.08D, -1.0D, 100.0D);
+                .comment("close_range_shot 变体的每级霰弹枪伤害加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("damageBoost", 0.15D, -1.0D, 100.0D);
 
         builder.push("close_combat_prime");
         CLOSE_COMBAT_PRIME_SHOTGUN_DAMAGE_BOOST = builder
-                .comment("close_combat_prime 变体的每级霰弹枪伤害加成 (默认: 0.13 = +13%)")
-                .defineInRange("shotgunDamageBoost", 0.13D, -1.0D, 100.0D);
+                .comment("close_combat_prime 变体的每级霰弹枪伤害加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("shotgunDamageBoost", 0.15D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -424,6 +431,7 @@ public final class TccConfig {
         HYDRAULIC_CROSSHAIR_DURATION = builder
                 .comment("hydraulic_crosshair 爆头后暴击几率 Buff 的持续秒数 (默认: 9)")
                 .defineInRange("duration", 9, 1, 300);
+        HYDRAULIC_CROSSHAIR_BUFF_LEVELS = defineBuffLevels(builder);
 
         builder.push("gilded_hydraulic_crosshair");
         GILDED_HYDRAULIC_CROSSHAIR_DURATION = builder
@@ -441,13 +449,13 @@ public final class TccConfig {
         builder.comment("InfernalChamber 家族：霰弹枪弹头数量加成（随融合等级缩放）。");
         builder.push("infernal_chamber");
         INFERNAL_CHAMBER_BULLET_COUNT_BOOST = builder
-                .comment("infernal_chamber 变体的每级弹头数量加成（ADDITION，默认: 0.09）")
-                .defineInRange("bulletCountBoost", 0.09D, -1.0D, 100.0D);
+                .comment("infernal_chamber 变体的每级弹头数量加成（ADDITION，默认: 0.09） (Rank 0: 0.2 = +20%)")
+                .defineInRange("bulletCountBoost", 0.2D, -1.0D, 100.0D);
 
         builder.push("gilded_infernal_chamber");
         GILDED_INFERNAL_CHAMBER_BULLET_COUNT_BASE = builder
-                .comment("gilded_infernal_chamber 变体的每级弹头数量加成（MULTIPLY_BASE，默认: 0.09）")
-                .defineInRange("bulletCountBase", 0.09D, -1.0D, 100.0D);
+                .comment("gilded_infernal_chamber 变体的每级弹头数量加成（MULTIPLY_BASE，默认: 0.09） (Rank 0: 0.1 = +10%)")
+                .defineInRange("bulletCountBase", 0.1D, -1.0D, 100.0D);
         GILDED_INFERNAL_CHAMBER_DURATION = builder
                 .comment("gilded_infernal_chamber 击杀后弹头数量 Buff 的持续秒数 (默认: 20)")
                 .defineInRange("duration", 20, 1, 300);
@@ -463,13 +471,13 @@ public final class TccConfig {
         builder.comment("MagazineBoost 家族：弹匣容量加成（ADDITION，随融合等级缩放）。");
         builder.push("magazine_boost");
         MAGAZINE_BOOST_CAPACITY_BOOST = builder
-                .comment("magazine_boost 变体的每级弹匣容量加成 (默认: 0.03 = +3%)")
-                .defineInRange("capacityBoost", 0.03D, -1.0D, 100.0D);
+                .comment("magazine_boost 变体的每级弹匣容量加成 (Rank 0: 0.05 = +5%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
 
         builder.push("magazine_boost_prime");
         MAGAZINE_BOOST_PRIME_CAPACITY_BOOST = builder
-                .comment("magazine_boost_prime 变体的每级弹匣容量加成 (默认: 0.04 = +4%)")
-                .defineInRange("capacityBoost", 0.04D, -1.0D, 100.0D);
+                .comment("magazine_boost_prime 变体的每级弹匣容量加成 (Rank 0: 0.05 = +5%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -479,13 +487,13 @@ public final class TccConfig {
         builder.comment("OppressionPoint 家族：近战攻击伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("oppression_point");
         OPPRESSION_POINT_MELEE_DAMAGE_BOOST = builder
-                .comment("oppression_point 变体的每级近战伤害加成 (默认: 0.11 = +11%)")
-                .defineInRange("meleeDamageBoost", 0.11D, -1.0D, 100.0D);
+                .comment("oppression_point 变体的每级近战伤害加成 (Rank 0: 0.2 = +20%)")
+                .defineInRange("meleeDamageBoost", 0.2D, -1.0D, 100.0D);
 
         builder.push("oppression_point_prime");
         OPPRESSION_POINT_PRIME_MELEE_DAMAGE_BOOST = builder
-                .comment("oppression_point_prime 变体的每级近战伤害加成 (默认: 0.13 = +13%)")
-                .defineInRange("meleeDamageBoost", 0.13D, -1.0D, 100.0D);
+                .comment("oppression_point_prime 变体的每级近战伤害加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("meleeDamageBoost", 0.15D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -495,13 +503,13 @@ public final class TccConfig {
         builder.comment("PistolMastery 家族：手枪暴击几率加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("pistol_mastery");
         PISTOL_MASTERY_CRIT_CHANCE = builder
-                .comment("pistol_mastery 变体的每级暴击几率加成 (默认: 0.11 = +11%)")
-                .defineInRange("critChance", 0.11D, -1.0D, 100.0D);
+                .comment("pistol_mastery 变体的每级暴击几率加成 (Rank 0: 0.2 = +20%)")
+                .defineInRange("critChance", 0.2D, -1.0D, 100.0D);
 
         builder.push("pistol_mastery_prime");
         PISTOL_MASTERY_PRIME_CRIT_CHANCE = builder
-                .comment("pistol_mastery_prime 变体的每级暴击几率加成 (默认: 0.14 = +14%)")
-                .defineInRange("critChance", 0.14D, -1.0D, 100.0D);
+                .comment("pistol_mastery_prime 变体的每级暴击几率加成 (Rank 0: 0.17 = +17%)")
+                .defineInRange("critChance", 0.17D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -516,8 +524,8 @@ public final class TccConfig {
 
         builder.push("merged_rifling");
         MERGED_RIFLING_DAMAGE_BOOST = builder
-                .comment("merged_rifling 变体的每级伤害加成 (默认: 0.12 = +12%)")
-                .defineInRange("damageBoost", 0.12D, -1.0D, 100.0D);
+                .comment("merged_rifling 变体的每级伤害加成 (Rank 0: 0.14 = +14%)")
+                .defineInRange("damageBoost", 0.14D, -1.0D, 100.0D);
         MERGED_RIFLING_MOVEMENT_SPEED_BOOST = builder
                 .comment("merged_rifling 变体的每级持枪移动速度加成 (默认: 0.02 = +2%)")
                 .defineInRange("movementSpeedBoost", 0.02D, -1.0D, 100.0D);
@@ -530,13 +538,13 @@ public final class TccConfig {
         builder.comment("ShotgunExpansion 家族：霰弹枪弹匣容量加成（ADDITION，随融合等级缩放）。");
         builder.push("shotgun_expansion");
         SHOTGUN_EXPANSION_CAPACITY_BOOST = builder
-                .comment("shotgun_expansion 变体的每级弹匣容量加成 (默认: 0.06 = +6%)")
-                .defineInRange("capacityBoost", 0.06D, -1.0D, 100.0D);
+                .comment("shotgun_expansion 变体的每级弹匣容量加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("capacityBoost", 0.1D, -1.0D, 100.0D);
 
         builder.push("shotgun_expansion_prime");
         SHOTGUN_EXPANSION_PRIME_CAPACITY_BOOST = builder
-                .comment("shotgun_expansion_prime 变体的每级弹匣容量加成 (默认: 0.09 = +9%)")
-                .defineInRange("capacityBoost", 0.09D, -1.0D, 100.0D);
+                .comment("shotgun_expansion_prime 变体的每级弹匣容量加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("capacityBoost", 0.1D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -546,13 +554,13 @@ public final class TccConfig {
         builder.comment("SplitChamber 家族：弹头数量加成（base 档 ADDITION / 镀层档 MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("split_chamber");
         SPLIT_CHAMBER_BULLET_COUNT_BOOST = builder
-                .comment("split_chamber 变体的每级弹头数量加成（ADDITION，默认: 0.07）")
-                .defineInRange("bulletCountBoost", 0.07D, -1.0D, 100.0D);
+                .comment("split_chamber 变体的每级弹头数量加成（ADDITION，默认: 0.07） (Rank 0: 0.15 = +15%)")
+                .defineInRange("bulletCountBoost", 0.15D, -1.0D, 100.0D);
 
         builder.push("gilded_split_chamber");
         GILDED_SPLIT_CHAMBER_BULLET_COUNT_BASE = builder
-                .comment("gilded_split_chamber 变体的每级弹头数量加成（MULTIPLY_BASE，默认: 0.06）")
-                .defineInRange("bulletCountBase", 0.06D, -1.0D, 100.0D);
+                .comment("gilded_split_chamber 变体的每级弹头数量加成（MULTIPLY_BASE，默认: 0.06） (Rank 0: 0.073 = +7.3%)")
+                .defineInRange("bulletCountBase", 0.073D, -1.0D, 100.0D);
         GILDED_SPLIT_CHAMBER_DURATION = builder
                 .comment("gilded_split_chamber 击杀后弹头数量 Buff 的持续秒数 (默认: 20)")
                 .defineInRange("duration", 20, 1, 300);
@@ -568,13 +576,13 @@ public final class TccConfig {
         builder.comment("SwordWind 家族：近战交互距离加成（ADDITION，随融合等级缩放）。");
         builder.push("sword_wind");
         SWORD_WIND_MELEE_RANGE_BOOST = builder
-                .comment("sword_wind 变体的每级近战距离加成 (默认: 0.1)")
-                .defineInRange("meleeRangeBoost", 0.1D, -1.0D, 100.0D);
+                .comment("sword_wind 变体的每级近战距离加成 (Rank 0: 0.4)")
+                .defineInRange("meleeRangeBoost", 0.4D, -1.0D, 100.0D);
 
         builder.push("sword_wind_prime");
         SWORD_WIND_PRIME_MELEE_RANGE_BOOST = builder
-                .comment("sword_wind_prime 变体的每级近战距离加成 (默认: 0.23)")
-                .defineInRange("meleeRangeBoost", 0.23D, -1.0D, 100.0D);
+                .comment("sword_wind_prime 变体的每级近战距离加成 (Rank 0: 0.3)")
+                .defineInRange("meleeRangeBoost", 0.3D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -584,13 +592,13 @@ public final class TccConfig {
         builder.comment("TacticalReload 家族：霰弹枪装填时间加成（ADDITION，负值=更快）。");
         builder.push("tactical_reload");
         TACTICAL_RELOAD_RELOAD_SPEED_BOOST = builder
-                .comment("tactical_reload 变体的每级装填时间加成 (默认: -0.06 = -6%)")
-                .defineInRange("reloadSpeedBoost", -0.06D, -1.0D, 100.0D);
+                .comment("tactical_reload 变体的每级装填时间加成 (Rank 0: -0.1 = -10%)")
+                .defineInRange("reloadSpeedBoost", -0.1D, -1.0D, 100.0D);
 
         builder.push("tactical_reload_prime");
         TACTICAL_RELOAD_PRIME_RELOAD_SPEED_BOOST = builder
-                .comment("tactical_reload_prime 变体的每级装填时间加成 (默认: -0.07 = -7%)")
-                .defineInRange("reloadSpeedBoost", -0.07D, -1.0D, 100.0D);
+                .comment("tactical_reload_prime 变体的每级装填时间加成 (Rank 0: -0.091 = -9.1%)")
+                .defineInRange("reloadSpeedBoost", -0.091D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -600,8 +608,8 @@ public final class TccConfig {
         builder.comment("ConditionOverload 家族：目标每有一种负面效果就乘算一次伤害（LivingIncomingDamageEvent 内计算，宿主无常驻属性）。");
         builder.push("condition_overload");
         CONDITION_OVERLOAD_PER_HARMFUL = builder
-                .comment("每负面效果种数增伤比例 (0 级基础值: 0.06 = 6.2%)")
-                .defineInRange("perHarmful", 0.06D, -1.0D, 100.0D);
+                .comment("每负面效果种数增伤比例 (Rank 0: 0.133 = +13.3%)")
+                .defineInRange("perHarmful", 0.133D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- critical_delay
@@ -609,11 +617,11 @@ public final class TccConfig {
         builder.comment("CriticalDelay 家族：暴击几率加成（MULTIPLY_BASE）与射速降低（MULTIPLY_BASE，默认负值）。");
         builder.push("critical_delay");
         CRITICAL_DELAY_CRIT_CHANCE_BOOST = builder
-                .comment("暴击几率加成 (0 级基础值: 0.15 = 15.4%)")
-                .defineInRange("critChanceBoost", 0.15D, -1.0D, 100.0D);
+                .comment("暴击几率加成 (Rank 0: 0.333 = +33.3%)")
+                .defineInRange("critChanceBoost", 0.333D, -1.0D, 100.0D);
         CRITICAL_DELAY_FIRE_RATE_REDUCTION = builder
-                .comment("射速降低 (0 级基础值: -0.02 = -1.5%)")
-                .defineInRange("fireRateReduction", -0.02D, -1.0D, 0.0D);
+                .comment("射速降低 (Rank 0: -0.033 = -3.3%)")
+                .defineInRange("fireRateReduction", -0.033D, -1.0D, 0.0D);
         builder.pop();
 
         // ---------------------------------------------------------- hollow_point
@@ -621,11 +629,11 @@ public final class TccConfig {
         builder.comment("HollowPoint 家族：暴击伤害加成（MULTIPLY_BASE）与手枪伤害降低（MULTIPLY_BASE，默认负值）。");
         builder.push("hollow_point");
         HOLLOW_POINT_CRIT_DAMAGE = builder
-                .comment("暴击伤害加成 (0 级基础值: 0.05 = 4.6%)")
-                .defineInRange("critDamage", 0.05D, -1.0D, 100.0D);
+                .comment("暴击伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("critDamage", 0.1D, -1.0D, 100.0D);
         HOLLOW_POINT_PISTOL_DAMAGE_REDUCTION = builder
-                .comment("手枪伤害降低 (0 级基础值: -0.01 = -1.2%)")
-                .defineInRange("pistolDamageReduction", -0.01D, -1.0D, 0.0D);
+                .comment("手枪伤害降低 (Rank 0: -0.025 = -2.5%)")
+                .defineInRange("pistolDamageReduction", -0.025D, -1.0D, 0.0D);
         builder.pop();
 
         // ---------------------------------------------------------- lethal_crit
@@ -633,8 +641,8 @@ public final class TccConfig {
         builder.comment("LethalCrit 家族：暴击几率加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("lethal_crit");
         LETHAL_CRIT_CRIT_CHANCE = builder
-                .comment("暴击几率加成 (0 级基础值: 0.14 = 13.6%)")
-                .defineInRange("critChance", 0.14D, -1.0D, 100.0D);
+                .comment("暴击几率加成 (Rank 0: 0.25 = +25%)")
+                .defineInRange("critChance", 0.25D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- overloaded_magazine
@@ -642,11 +650,11 @@ public final class TccConfig {
         builder.comment("OverloadedMagazine 家族：霰弹枪弹匣容量加成与装填时间增加（均 ADDITION）。");
         builder.push("overloaded_magazine");
         OVERLOADED_MAGAZINE_CAPACITY_BOOST = builder
-                .comment("霰弹枪弹匣容量加成 (0 级基础值: 0.046 = 4.6%)")
-                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
+                .comment("霰弹枪弹匣容量加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("capacityBoost", 0.1D, -1.0D, 100.0D);
         OVERLOADED_MAGAZINE_RELOAD_SPEED_REDUCTION = builder
-                .comment("装填时间增加 (0 级基础值: +0.014 = +1.4%)")
-                .defineInRange("reloadSpeedReduction", 0.01D, -1.0D, 1.0D);
+                .comment("装填时间增加 (Rank 0: 0.03 = +3%)")
+                .defineInRange("reloadSpeedReduction", 0.03D, -1.0D, 1.0D);
         builder.pop();
 
         // ---------------------------------------------------------- sharp_ammo
@@ -656,6 +664,7 @@ public final class TccConfig {
         SHARP_AMMO_DURATION = builder
                 .comment("Buff持续时间(秒) (默认: 9)")
                 .defineInRange("duration", 9, 1, 300);
+        SHARP_AMMO_BUFF_LEVELS = defineBuffLevels(builder);
         builder.pop();
 
         // ---------------------------------------------------------- sharp_bullet
@@ -665,6 +674,7 @@ public final class TccConfig {
         SHARP_BULLET_DURATION = builder
                 .comment("Buff持续时间(秒) (默认: 9)")
                 .defineInRange("duration", 9, 1, 300);
+        SHARP_BULLET_BUFF_LEVELS = defineBuffLevels(builder);
         builder.pop();
 
         // ---------------------------------------------------------- thunder_barrel
@@ -672,13 +682,13 @@ public final class TccConfig {
         builder.comment("ThunderBarrel 家族：霰弹枪暴击几率加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("thunder_barrel");
         THUNDER_BARREL_CRIT_CHANCE = builder
-                .comment("暴击几率加成 (0 级基础值: 0.08 = 8.2%)")
-                .defineInRange("critChance", 0.08D, -1.0D, 100.0D);
+                .comment("暴击几率加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("critChance", 0.15D, -1.0D, 100.0D);
 
         builder.push("thunder_barrel_prime");
         THUNDER_BARREL_PRIME_CRIT_CHANCE = builder
-                .comment("暴击几率加成 (0 级基础值: 0.13 = 12.7%)")
-                .defineInRange("critChance", 0.13D, -1.0D, 100.0D);
+                .comment("暴击几率加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("critChance", 0.15D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -688,8 +698,8 @@ public final class TccConfig {
         builder.comment("CorruptMagazine 家族：弹匣容量加成与装填时间增加（均 ADDITION）。");
         builder.push("corrupt_magazine");
         CORRUPT_MAGAZINE_CAPACITY_BOOST = builder
-                .comment("弹匣容量加成 (0 级基础值: +0.051 = +5.1%)")
-                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
+                .comment("弹匣容量加成 (Rank 0: 0.06 = +6%)")
+                .defineInRange("capacityBoost", 0.06D, -1.0D, 100.0D);
         CORRUPT_MAGAZINE_RELOAD_SPEED_REDUCTION = builder
                 .comment("装填时间增加 (0 级基础值: +0.025 = +2.5%)")
                 .defineInRange("reloadSpeedReduction", 0.03D, -1.0D, 1.0D);
@@ -700,11 +710,11 @@ public final class TccConfig {
         builder.comment("InfectedMagazine 家族：手枪弹匣容量加成与装填时间增加（均 ADDITION）。");
         builder.push("infected_magazine");
         INFECTED_MAGAZINE_CAPACITY_BOOST = builder
-                .comment("手枪弹匣容量加成 (0 级基础值: 0.046 = 4.6%)")
-                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
+                .comment("手枪弹匣容量加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("capacityBoost", 0.1D, -1.0D, 100.0D);
         INFECTED_MAGAZINE_RELOAD_SPEED_REDUCTION = builder
-                .comment("装填时间增加 (0 级基础值: +0.023 = +2.3%)")
-                .defineInRange("reloadSpeedReduction", 0.02D, -1.0D, 1.0D);
+                .comment("装填时间增加 (Rank 0: 0.05 = +5%)")
+                .defineInRange("reloadSpeedReduction", 0.05D, -1.0D, 1.0D);
         builder.pop();
 
         // ---------------------------------------------------------- tandem_magazine
@@ -712,13 +722,13 @@ public final class TccConfig {
         builder.comment("TandemMagazine 家族：手枪弹匣容量加成（ADDITION，随融合等级缩放）。");
         builder.push("tandem_magazine");
         TANDEM_MAGAZINE_CAPACITY_BOOST = builder
-                .comment("tandem_magazine 变体的每级弹匣容量加成 (0 级基础值: 0.027 = 2.7%)")
-                .defineInRange("capacityBoost", 0.03D, -1.0D, 100.0D);
+                .comment("tandem_magazine 变体的每级弹匣容量加成 (Rank 0: 0.05 = +5%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
 
         builder.push("tandem_magazine_prime");
         TANDEM_MAGAZINE_PRIME_CAPACITY_BOOST = builder
-                .comment("tandem_magazine_prime 变体的每级弹匣容量加成 (0 级基础值: 0.042 = 4.2%)")
-                .defineInRange("capacityBoost", 0.04D, -1.0D, 100.0D);
+                .comment("tandem_magazine_prime 变体的每级弹匣容量加成 (Rank 0: 0.05 = +5%)")
+                .defineInRange("capacityBoost", 0.05D, -1.0D, 100.0D);
         builder.pop();
 
         builder.pop();
@@ -728,11 +738,11 @@ public final class TccConfig {
         builder.comment("DepletedReload 家族：弹匣容量减少与装填时间加成（均 ADDITION，负值=更快）。");
         builder.push("depleted_reload");
         DEPLETED_RELOAD_MAGAZINE_CAPACITY_PENALTY = builder
-                .comment("弹匣容量减少 (0 级基础值: -0.046 = -4.6%)")
-                .defineInRange("magazineCapacityPenalty", -0.05D, -1.0D, 0.0D);
+                .comment("弹匣容量减少 (Rank 0: -0.1 = -10%)")
+                .defineInRange("magazineCapacityPenalty", -0.1D, -1.0D, 0.0D);
         DEPLETED_RELOAD_RELOAD_SPEED_BOOST = builder
-                .comment("装填时间加成 (0 级基础值: -0.037 = -3.7%)")
-                .defineInRange("reloadSpeedBoost", -0.04D, -1.0D, 100.0D);
+                .comment("装填时间加成 (Rank 0: -0.08 = -8%)")
+                .defineInRange("reloadSpeedBoost", -0.08D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- sustained_fire
@@ -740,8 +750,8 @@ public final class TccConfig {
         builder.comment("SustainedFire 家族：手枪装填时间加成（ADDITION，负值=更快）。");
         builder.push("sustained_fire");
         SUSTAINED_FIRE_RELOAD_SPEED_BOOST = builder
-                .comment("手枪装填时间加成 (0 级基础值: -0.044 = -4.4%)")
-                .defineInRange("reloadSpeedBoost", -0.04D, -1.0D, 100.0D);
+                .comment("手枪装填时间加成 (Rank 0: -0.08 = -8%)")
+                .defineInRange("reloadSpeedBoost", -0.08D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- ferocious_extension
@@ -785,11 +795,11 @@ public final class TccConfig {
         builder.comment("DeadlySurge 家族：手枪射速与弹头数量加成（均 ADDITION，随融合等级缩放）。");
         builder.push("deadly_surge");
         DEADLY_SURGE_FIRE_RATE_BOOST = builder
-                .comment("手枪射速加成 (0 级基础值: 0.046 = 4.6%)")
-                .defineInRange("fireRateBoost", 0.05D, -1.0D, 100.0D);
+                .comment("手枪射速加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("fireRateBoost", 0.1D, -1.0D, 100.0D);
         DEADLY_SURGE_BULLET_COUNT_BOOST = builder
-                .comment("弹头数量加成 (0 级基础值: 0.046 = 4.6%)")
-                .defineInRange("bulletCountBoost", 0.05D, -1.0D, 100.0D);
+                .comment("弹头数量加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("bulletCountBoost", 0.1D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- despicable_acceleration
@@ -797,11 +807,11 @@ public final class TccConfig {
         builder.comment("DespicableAcceleration 家族：射速加成与伤害惩罚（均 ADDITION，随融合等级缩放）。");
         builder.push("despicable_acceleration");
         DESPICABLE_ACCELERATION_FIRE_RATE_BOOST = builder
-                .comment("射击速度加成 (0 级基础值: 0.069 = 6.9%)")
-                .defineInRange("fireRateBoost", 0.07D, -1.0D, 100.0D);
+                .comment("射击速度加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("fireRateBoost", 0.15D, -1.0D, 100.0D);
         DESPICABLE_ACCELERATION_DAMAGE_REDUCTION = builder
-                .comment("伤害降低 (0 级基础值: -0.012 = -1.2%)")
-                .defineInRange("damageReduction", -0.01D, -1.0D, 0.0D);
+                .comment("伤害降低 (Rank 0: -0.025 = -2.5%)")
+                .defineInRange("damageReduction", -0.025D, -1.0D, 0.0D);
         builder.pop();
 
         // ---------------------------------------------------------- dismemberment
@@ -809,8 +819,8 @@ public final class TccConfig {
         builder.comment("Dismemberment 家族：暴击伤害加成（MULTIPLY_BASE，随融合等级缩放）。");
         builder.push("dismemberment");
         DISMEMBERMENT_CRIT_DAMAGE = builder
-                .comment("暴击伤害加成 (0 级基础值: 0.08 = 8.2%)")
-                .defineInRange("critDamage", 0.08D, -1.0D, 100.0D);
+                .comment("暴击伤害加成 (Rank 0: 0.15 = +15%)")
+                .defineInRange("critDamage", 0.15D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- evil_accuracy
@@ -818,11 +828,11 @@ public final class TccConfig {
         builder.comment("EvilAccuracy 家族：后坐力降低与射速降低（均 ADDITION，随融合等级缩放）。");
         builder.push("evil_accuracy");
         EVIL_ACCURACY_RECOIL_REDUCTION = builder
-                .comment("后坐力降低 (0 级基础值: -0.069 = -6.9%)")
-                .defineInRange("recoilReduction", -0.07D, -1.0D, 1.0D);
+                .comment("后坐力降低 (Rank 0: -0.15 = -15%)")
+                .defineInRange("recoilReduction", -0.15D, -1.0D, 1.0D);
         EVIL_ACCURACY_FIRE_RATE_REDUCTION = builder
-                .comment("射速降低 (0 级基础值: -0.028 = -2.8%)")
-                .defineInRange("fireRateReduction", -0.03D, -1.0D, 0.0D);
+                .comment("射速降低 (Rank 0: -0.06 = -6%)")
+                .defineInRange("fireRateReduction", -0.06D, -1.0D, 0.0D);
         builder.pop();
 
         // ---------------------------------------------------------- fragment_shot
@@ -832,6 +842,7 @@ public final class TccConfig {
         FRAGMENT_SHOT_DURATION = builder
                 .comment("Buff持续时间(秒) (默认: 9)")
                 .defineInRange("duration", 9, 1, 300);
+        FRAGMENT_SHOT_BUFF_LEVELS = defineBuffLevels(builder);
         builder.pop();
 
         // ---------------------------------------------------------- gilded_marksman
@@ -839,8 +850,8 @@ public final class TccConfig {
         builder.comment("GildedMarksman 家族：每负面效果种数的增伤比例（LivingIncomingDamageEvent 乘算，随融合等级缩放）。");
         builder.push("gilded_marksman");
         GILDED_MARKSMAN_PER_HARMFUL = builder
-                .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
-                .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
+                .comment("每负面效果种数增伤比例 (Rank 0: 0.036 = +3.6%)")
+                .defineInRange("perHarmful", 0.036D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- gilded_rifle_aptitude
@@ -848,8 +859,8 @@ public final class TccConfig {
         builder.comment("GildedRifleAptitude 家族：每负面效果种数的增伤比例（LivingIncomingDamageEvent 乘算，随融合等级缩放）。");
         builder.push("gilded_rifle_aptitude");
         GILDED_RIFLE_APTITUDE_PER_HARMFUL = builder
-                .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
-                .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
+                .comment("每负面效果种数增伤比例 (Rank 0: 0.036 = +3.6%)")
+                .defineInRange("perHarmful", 0.036D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- gilded_shotgun_savvy
@@ -857,8 +868,8 @@ public final class TccConfig {
         builder.comment("GildedShotgunSavvy 家族：每负面效果种数的增伤比例（LivingIncomingDamageEvent 乘算，随融合等级缩放）。");
         builder.push("gilded_shotgun_savvy");
         GILDED_SHOTGUN_SAVVY_PER_HARMFUL = builder
-                .comment("每负面效果种数增伤比例 (0 级基础值: 0.03 = 3.1%)")
-                .defineInRange("perHarmful", 0.03D, -1.0D, 100.0D);
+                .comment("每负面效果种数增伤比例 (Rank 0: 0.036 = +3.6%)")
+                .defineInRange("perHarmful", 0.036D, -1.0D, 100.0D);
         builder.pop();
 
         // ---------------------------------------------------------- heavy_caliber_tag
@@ -867,12 +878,12 @@ public final class TccConfig {
         builder.push("heavy_caliber_tag");
 
         HEAVY_CALIBER_TAG_DAMAGE_BOOST = builder
-                .comment("枪械伤害加成比例 (0 级基础值: 0.13 = 13%)")
-                .defineInRange("damageBoost", 0.13D, -1.0D, 100.0D);
+                .comment("枪械伤害加成比例 (Rank 0: 0.15 = +15%)")
+                .defineInRange("damageBoost", 0.15D, -1.0D, 100.0D);
 
         HEAVY_CALIBER_TAG_INACCURACY_BOOST = builder
-                .comment("枪械散布增加比例 (0 级基础值: 0.04 = 4%)")
-                .defineInRange("inaccuracyBoost", 0.04D, -1.0D, 100.0D);
+                .comment("枪械散布增加比例 (Rank 0: 0.05 = +5%)")
+                .defineInRange("inaccuracyBoost", 0.05D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -882,12 +893,12 @@ public final class TccConfig {
         builder.push("heavy_firepower");
 
         HEAVY_FIREPOWER_DAMAGE_BOOST = builder
-                .comment("枪械伤害加成比例 (0 级基础值: 0.13 = 13%)")
-                .defineInRange("damageBoost", 0.13D, -1.0D, 100.0D);
+                .comment("枪械伤害加成比例 (Rank 0: 0.15 = +15%)")
+                .defineInRange("damageBoost", 0.15D, -1.0D, 100.0D);
 
         HEAVY_FIREPOWER_ACCURACY_REDUCTION = builder
-                .comment("枪械散布增加比例 (0 级基础值: 0.04 = 4%)")
-                .defineInRange("accuracyReduction", 0.04D, -1.0D, 1.0D);
+                .comment("枪械散布增加比例 (Rank 0: 0.05 = +5%)")
+                .defineInRange("accuracyReduction", 0.05D, -1.0D, 1.0D);
 
         builder.pop();
 
@@ -918,6 +929,7 @@ public final class TccConfig {
         LASER_SCOPE_DURATION = builder
                 .comment("Buff 持续时间（刻）")
                 .defineInRange("duration", 9, 1, 300);
+        LASER_SCOPE_BUFF_LEVELS = defineBuffLevels(builder);
 
         builder.pop();
 
@@ -927,8 +939,8 @@ public final class TccConfig {
         builder.push("limit_speed");
 
         LIMIT_SPEED_BULLET_SPEED_BOOST = builder
-                .comment("子弹速度加成比例 (0 级基础值: 0.06 = 6%)")
-                .defineInRange("bulletSpeedBoost", 0.06D, -1.0D, 100.0D);
+                .comment("子弹速度加成比例 (Rank 0: 0.15 = +15%)")
+                .defineInRange("bulletSpeedBoost", 0.15D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -938,12 +950,12 @@ public final class TccConfig {
         builder.push("malignant_spread");
 
         MALIGNANT_SPREAD_DAMAGE_BOOST = builder
-                .comment("枪械伤害加成比例 (0 级基础值: 0.13 = 13%)")
-                .defineInRange("damageBoost", 0.13D, -1.0D, 100.0D);
+                .comment("枪械伤害加成比例 (Rank 0: 0.15 = +15%)")
+                .defineInRange("damageBoost", 0.15D, -1.0D, 100.0D);
 
         MALIGNANT_SPREAD_ACCURACY_REDUCTION = builder
-                .comment("枪械散布增加比例 (0 级基础值: 0.04 = 4%)")
-                .defineInRange("accuracyReduction", 0.04D, -1.0D, 1.0D);
+                .comment("枪械散布增加比例 (Rank 0: 0.1 = +10%)")
+                .defineInRange("accuracyReduction", 0.1D, -1.0D, 1.0D);
 
         builder.pop();
 
@@ -953,8 +965,8 @@ public final class TccConfig {
         builder.push("prophecy_pact");
 
         PROPHECY_PACT_DAMAGE_BOOST = builder
-                .comment("枪械伤害加成比例 (0 级基础值: 0.08 = 8%)")
-                .defineInRange("damageBoost", 0.08D, -1.0D, 100.0D);
+                .comment("枪械伤害加成比例 (Rank 0: 0.15 = +15%)")
+                .defineInRange("damageBoost", 0.15D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -964,12 +976,12 @@ public final class TccConfig {
         builder.push("ripping_prime");
 
         RIPPING_PRIME_FIRE_RATE_BOOST = builder
-                .comment("射速加成 (0 级基础值: 0.042 = 4.2%)")
-                .defineInRange("fireRateBoost", 0.04D, -1.0D, 100.0D);
+                .comment("射速加成 (Rank 0: 0.05 = +5%)")
+                .defineInRange("fireRateBoost", 0.05D, -1.0D, 100.0D);
 
         RIPPING_PRIME_PENETRATION_BOOST = builder
-                .comment("穿透加成 (0 级基础值: 0.169 = 16.9%)")
-                .defineInRange("penetrationBoost", 0.17D, -1.0D, 100.0D);
+                .comment("穿透加成 (Rank 0: 0.2)")
+                .defineInRange("penetrationBoost", 0.2D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -979,8 +991,8 @@ public final class TccConfig {
         builder.push("sacrifice_oppression");
 
         SACRIFICE_OPPRESSION_MELEE_DAMAGE = builder
-                .comment("近战伤害加成 (0 级基础值: 0.09 = 8.5%)")
-                .defineInRange("meleeDamage", 0.09D, -1.0D, 100.0D);
+                .comment("近战伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("meleeDamage", 0.1D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -990,8 +1002,8 @@ public final class TccConfig {
         builder.push("steel_slash");
 
         STEEL_SLASH_CRIT_CHANCE = builder
-                .comment("暴击几率加成 (0 级基础值: 0.11 = 10.9%)")
-                .defineInRange("critChance", 0.11D, -1.0D, 100.0D);
+                .comment("暴击几率加成 (Rank 0: 0.2 = +20%)")
+                .defineInRange("critChance", 0.2D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -1023,8 +1035,8 @@ public final class TccConfig {
         builder.push("weakness_mastery");
 
         WEAKNESS_MASTERY_CRIT_DAMAGE = builder
-                .comment("暴击伤害加成 (0 级基础值: 0.06 = 5.5%)")
-                .defineInRange("critDamage", 0.06D, -1.0D, 100.0D);
+                .comment("暴击伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("critDamage", 0.1D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -1034,8 +1046,8 @@ public final class TccConfig {
         builder.push("weakness_sense");
 
         WEAKNESS_SENSE_CRIT_DAMAGE = builder
-                .comment("暴击伤害加成 (0 级基础值: 0.09 = 9.2%)")
-                .defineInRange("critDamage", 0.09D, -1.0D, 100.0D);
+                .comment("暴击伤害加成 (Rank 0: 0.2 = +20%)")
+                .defineInRange("critDamage", 0.2D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -1141,8 +1153,8 @@ public final class TccConfig {
         builder.push("sacrifice_steel");
 
         SACRIFICE_STEEL_CRIT_CHANCE = builder
-                .comment("暴击几率加成 (0 级基础值: 0.17 = 16.9%)")
-                .defineInRange("critChance", 0.17D, -1.0D, 100.0D);
+                .comment("暴击几率加成 (Rank 0: 0.2 = +20%)")
+                .defineInRange("critChance", 0.2D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -1152,8 +1164,8 @@ public final class TccConfig {
         builder.push("gilded_steel_slash");
 
         GILDED_STEEL_SLASH_CRIT_CHANCE_BASE = builder
-                .comment("基础暴击几率 (0 级基础值: 0.09 = 8.5%)")
-                .defineInRange("critChanceBase", 0.09D, -1.0D, 100.0D);
+                .comment("基础暴击几率 (Rank 0: 0.1 = +10%)")
+                .defineInRange("critChanceBase", 0.1D, -1.0D, 100.0D);
 
         GILDED_STEEL_SLASH_DURATION = builder
                 .comment("Buff持续时间(秒) (基础值: 20)")
@@ -1182,8 +1194,8 @@ public final class TccConfig {
         builder.push("weakness_mastery_prime");
 
         WEAKNESS_MASTERY_PRIME_CRIT_DAMAGE = builder
-                .comment("暴击伤害加成 (0 级基础值: 0.09 = 8.5%)")
-                .defineInRange("critDamage", 0.09D, -1.0D, 100.0D);
+                .comment("暴击伤害加成 (Rank 0: 0.1 = +10%)")
+                .defineInRange("critDamage", 0.1D, -1.0D, 100.0D);
 
         builder.pop();
 
@@ -1199,6 +1211,28 @@ public final class TccConfig {
         builder.pop();
 
         SPEC = builder.build();
+    }
+
+    private static BuffLevels defineBuffLevels(ModConfigSpec.Builder builder) {
+        return new BuffLevels(
+                builder.comment("卡牌 Rank 0 的 Buff 等级（1 对应 Buff I）。")
+                        .defineInRange("buffBaseLevel", 1, 1, BuffLevels.MAX_LEVEL),
+                builder.comment("卡牌每升 1 Rank 增加的 Buff 等级，0 表示不随卡牌升级变化。")
+                        .defineInRange("buffLevelsPerRank", 1, 0, BuffLevels.MAX_LEVEL - 1));
+    }
+
+    /** 普通非叠层 Buff 的显示等级和 Minecraft 放大等级使用同一条曲线。 */
+    public record BuffLevels(ModConfigSpec.IntValue baseLevel, ModConfigSpec.IntValue levelsPerRank) {
+        // 1.20.1 的存档 amplifier 是有符号字节；两版使用共同的安全上限。
+        private static final int MAX_LEVEL = 128;
+
+        public int level(int rank) {
+            return (int) Math.min(MAX_LEVEL, baseLevel.get() + (long) levelsPerRank.get() * Math.max(0, rank));
+        }
+
+        public int amplifier(int rank) {
+            return level(rank) - 1;
+        }
     }
 
     private TccConfig() {

@@ -48,13 +48,14 @@ public class ArgonScope extends TaczWeaponModItem {
     private static final String VARIANT_ARGON_SCOPE = "argon_scope";
     private static final String VARIANT_GILDED_ARGON_SCOPE = "gilded_argon_scope";
 
-    /** 爆头（含爆头击杀）：普通氩晶非叠层 amp 0；镀层氩晶 amp = 融合等级。 */
+    /** 爆头（含爆头击杀）：普通氩晶非叠层，等级按配置；镀层氩晶 amp = 融合等级。 */
     @Override
     protected void onGunHeadshot(GunHeadshotContext ctx) {
         Player player = ctx.attacker();
         String variantId = ctx.profile().variantId();
         if (VARIANT_ARGON_SCOPE.equals(variantId)) {
-            applyNonStackingBuff(player, LibMobEffects.ARGON_SCOPE, TccConfig.ARGON_SCOPE_DURATION.get());
+            applyNonStackingBuff(player, LibMobEffects.ARGON_SCOPE, TccConfig.ARGON_SCOPE_DURATION.get(),
+                    TccConfig.ARGON_SCOPE_BUFF_LEVELS.amplifier(FusionData.from(ctx.modStack()).level()));
         } else if (VARIANT_GILDED_ARGON_SCOPE.equals(variantId)) {
             applyGildedBuff(player, ctx.modStack(), LibMobEffects.GILDED_ARGON_SCOPE,
                     TccConfig.GILDED_ARGON_SCOPE_DURATION.get());
@@ -73,9 +74,9 @@ public class ArgonScope extends TaczWeaponModItem {
 
     // ---------------------------------------------------------------- 施加器
 
-    /** 非叠层 Buff：amplifier 固定 0，时长刷新（ambient=false, visible=false, showIcon=true）。 */
-    private static void applyNonStackingBuff(Player player, Holder<MobEffect> effect, int durationSeconds) {
-        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), 0, false, false, true));
+    /** 非叠层 Buff：等级按配置，时长刷新（ambient=false, visible=false, showIcon=true）。 */
+    private static void applyNonStackingBuff(Player player, Holder<MobEffect> effect, int durationSeconds, int amplifier) {
+        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), amplifier, false, false, true));
     }
 
     /** 镀层基础 Buff：amplifier 直接取融合等级。 */
@@ -136,10 +137,11 @@ public class ArgonScope extends TaczWeaponModItem {
                     String.format("%+.0f", buffCrit), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));
         } else {
-            double baseCrit = data.getActualValue(LibEffectValues.value(LibEffectValues.KEY_ARGON_SCOPE)) * 100;
+            double baseCrit = LibEffectValues.value(LibEffectValues.KEY_ARGON_SCOPE)
+                    * TccConfig.ARGON_SCOPE_BUFF_LEVELS.level(data.level()) * 100;
             int duration = TccConfig.ARGON_SCOPE_DURATION.get();
             tooltip.add(Component.translatable("item.tcc.argon_scope.effect",
-                    String.format("%+.0f", baseCrit), duration)
+                    String.format("%.1f", baseCrit), duration)
                     .withStyle(ChatFormatting.GOLD));
         }
 
