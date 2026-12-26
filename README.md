@@ -37,7 +37,7 @@ dependencies {
 
 TCC 自身的普通卡在 `src/main/java/com/xlxyvergil/tcc/items/mods/tcc/`，由 TCCLib 的安装事件驱动。它们**直接继承** `com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem`；项目中没有 `TccWeaponModItem` 中间基类。
 
-- [`HeavyFirepower.java`](src/main/java/com/xlxyvergil/tcc/items/mods/tcc/HeavyFirepower.java)：属性型示例，在 `collectModifiers` 中输出原生修饰符；当前 1.20.1 使用 `AttributeModifier.Operation.ADDITION`。
+- [`TccDataCardItem.java`](src/main/java/com/xlxyvergil/tcc/card/TccDataCardItem.java)：通用数据卡宿主，38 个纯静态属性卡由它承载；属性条目、数值、运算、缩放与 tooltip 显示元数据全部来自 `tcclib_attribute_modifiers` JSON（见下文）。
 - [`ArgonScope.java`](src/main/java/com/xlxyvergil/tcc/items/mods/tcc/ArgonScope.java)：双变体、枪械事件型示例，覆写 `onGunHeadshot` 与 `onGunKill`，用 `ctx.profile().variantId()` 区分普通／镀层变体。
 - [`TccItems.java`](src/main/java/com/xlxyvergil/tcc/registries/TccItems.java)：TCC 自己的物品注册。
 - [`TccClientSetup.java`](src/main/java/com/xlxyvergil/tcc/client/TccClientSetup.java)：仅为 TCC 宿主注册 `tcc:weapon_mod_variant` 模型谓词。
@@ -46,9 +46,27 @@ TCC 自身的普通卡在 `src/main/java/com/xlxyvergil/tcc/items/mods/tcc/`，�
 
 TCC 的数据位于 `src/main/resources/data/tcc/`：
 
-- `weapon_mods/*.json`：卡牌变体定义，使用 `slotGroups`、`tcclib_modding` 和顶层 `maxLevel`。
+- `weapon_mods/*.json`：卡牌变体定义，使用 `slotGroups`、`tcclib_modding` 和顶层 `maxLevel`；60 个变体还带 `tcclib_attribute_modifiers`（见下文）。
 - `riven_pools/*.json`：TCC 的裂罅词条池。
 - 没有 `weapon_mod_slots/*.json`：槽组由 TCCLib 代码注册，不通过数据包定义。
+
+### `tcclib_attribute_modifiers`（TCCLib 0.5.0 公共格式）
+
+TCC 的 38 个纯静态属性卡已合并为通用宿主 `TccDataCardItem`，其常驻属性修饰符不再写死在 Java 里，而是由数据包 `weapon_mods/*.json` 顶层的可选数组 `tcclib_attribute_modifiers` 决定。每条声明含：
+
+| 键 | 说明 |
+|---|---|
+| `id` | `tcc:<变体>/<key>` 形式的稳定数据标识 |
+| `key` | 传给 `ModifierSink.add` 的稳定短键（身份的一部分，不可改名） |
+| `attribute` | 目标属性注册名（如 `taa:bullet_gundamage`） |
+| `operation` | `add_value` / `add_multiplied_base` / `add_multiplied_total` |
+| `base` | Rank 0 原始数值（有限 JSON 数字） |
+| `scaling` | `flat`（恒为 base）或 `fusion_rank`（随融合等级缩放） |
+| `display` | 可选：`format`（`%.0f%%` / `%.1f`）、`scale`、`color`、`absolute`、`hidden` |
+
+空数组合法（0 条，即删除某卡全部静态条目）；未知键／错类型／坏枚举／非有限数／重复 key 会让整组失效（fail-closed，不回退 TOML）。tooltip 行顺序、颜色、格式与缩放完全由 `display` 驱动。另有 4 个卡（`blaze_storm`、`blaze_storm_prime`、`rifling`、`merged_rifling`）带顶层 `tcc_static_hints`（灰色互斥提示行）。
+
+数据包可以增删／替换这些条目，无需改代码；动态 Buff、事件条件、全属性、套装与全局配置仍在 Java 与 `tcc-common.toml`。
 
 ## 槽位、容量与极性
 

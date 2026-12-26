@@ -10,5 +10,33 @@
     "polarity": "naramon",
     "capacityCost": 4,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:hollow_point/crit_damage",
+      "key": "crit_damage",
+      "attribute": "fusedcritical:crit_damage",
+      "operation": "add_multiplied_base",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "tcc:hollow_point/gun_damage",
+      "key": "gun_damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_multiplied_base",
+      "base": -0.025,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

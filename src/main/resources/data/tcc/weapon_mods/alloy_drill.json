@@ -10,5 +10,20 @@
     "polarity": "naramon",
     "capacityCost": 10,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:alloy_drill/armor_ignore",
+      "key": "armor_ignore",
+      "attribute": "taa:armor_ignore",
+      "operation": "add_multiplied_base",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

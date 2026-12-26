@@ -1,12 +1,11 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.card.TccStaticModifiers;
 import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.fusion.FusionData;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModTooltips;
 import com.xlxyvergil.tcclib.weapon.api.GunKillContext;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.LibEffectValues;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
@@ -14,9 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -36,9 +33,8 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  *   <li>{@code gilded_infernal_chamber} / minecraft:epic / SHOTGUN</li>
  * </ul>
  *
- * <p><b>属性</b>：霰弹枪弹头数量（{@code BULLET_COUNT}）。两档运算方式不同——基础档 {@code ADDITION}，
- * 镀层档 {@code MULTIPLY_BASE}，所以是同一属性、两个独立的声明分支。镀层档另有击杀叠层效果
- * （tcclib {@code GildedInfernalChamberEffect}），那部分不在这里声明，只体现在 tooltip。</p>
+ * <p><b>属性</b>：霰弹枪弹头数量（{@code BULLET_COUNT}）。静态条目由
+ * {@code tcclib_attribute_modifiers} 数据驱动；镀层击杀叠层 Buff 仍走 Java。</p>
  */
 public class InfernalChamber extends TaczWeaponModItem {
 
@@ -51,21 +47,10 @@ public class InfernalChamber extends TaczWeaponModItem {
         return "gilded_infernal_chamber".equals(variantId);
     }
 
-    /** 该变体的弹头数量加成基础值（0 级）。 */
-    private static double bulletCountBoost(String variantId) {
-        return gilded(variantId)
-                ? TccConfig.GILDED_INFERNAL_CHAMBER_BULLET_COUNT_BASE.get()
-                : TccConfig.INFERNAL_CHAMBER_BULLET_COUNT_BOOST.get();
-    }
-
     @Override
     protected void collectModifiers(ItemStack stack, ItemVariantDefinition definition, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
-        String variantId = profile.variantId();
-        boolean isGilded = gilded(variantId);
-        double value = FusionData.from(stack).getActualValue(bulletCountBoost(variantId));
-
-        sink.add(AttributeHelper.BULLET_COUNT, isGilded ? AttributeModifier.Operation.MULTIPLY_BASE : AttributeModifier.Operation.ADDITION, value, (isGilded ? "base_bullet_count" : "bullet_count"));
+        TccStaticModifiers.emit(definition.id(), FusionData.from(stack), sink);
     }
 
     /**
@@ -108,26 +93,23 @@ public class InfernalChamber extends TaczWeaponModItem {
 
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
-                                        List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
+                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
         String variantId = definition.id().getPath();
         FusionData data = FusionData.from(stack);
+        boolean isGilded = gilded(variantId);
 
         tooltip.add(Component.literal(""));
 
-        double bulletCount = data.getActualValue(bulletCountBoost(variantId)) * 100;
-        tooltip.add(WeaponModTooltips.formatModifierTooltip(bulletCount, "%.0f%%",
-                        Component.translatable(AttributeHelper.BULLET_COUNT.getDescriptionId()))
-                .withStyle(gilded(variantId) ? ChatFormatting.WHITE : ChatFormatting.GOLD));
+        TccStaticModifiers.appendStaticLines(definition.id(), data, tooltip);
 
-        if (gilded(variantId)) {
-            double killBoost = LibEffectValues.value(LibEffectValues.KEY_GILDED_INFERNAL_CHAMBER)
+        if (isGilded) {
+            double buffBulletCount = LibEffectValues.value(LibEffectValues.KEY_GILDED_INFERNAL_CHAMBER)
                     * 100 * (data.level() + 1);
             int duration = TccConfig.GILDED_INFERNAL_CHAMBER_DURATION.get();
-            // 按该卡变体 maxLevel 折算；无等级（0）时退回原始叠层数，避免除零
             int maxStacks = TccConfig.GILDED_INFERNAL_CHAMBER_MAX_STACKS.get()
                     / Math.max(1, data.maxLevel());
             tooltip.add(Component.translatable("item.tcc.gilded_infernal_chamber.effect_kill",
-                    String.format("%+.0f", killBoost), maxStacks, duration)
+                    String.format("%+.0f", buffBulletCount), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));
         }
 

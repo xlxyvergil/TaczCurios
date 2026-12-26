@@ -10,5 +10,20 @@
     "polarity": "madurai",
     "capacityCost": 4,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:oppression_point_prime/attack_damage",
+      "key": "attack_damage",
+      "attribute": "minecraft:generic.attack_damage",
+      "operation": "add_multiplied_base",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

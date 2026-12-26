@@ -23,7 +23,7 @@ mandatory=true
 # 0.3.x 依赖的第三方 VFX/GUI 前置，与本版不兼容。
 [[dependencies.${mod_id}]]
 modId="tcclib"
-versionRange="[0.4.0,)"
+versionRange="[0.5.0,0.6.0)"
 mandatory=true
 ordering="AFTER"
 side="BOTH"

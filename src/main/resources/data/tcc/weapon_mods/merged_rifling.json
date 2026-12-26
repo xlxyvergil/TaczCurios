@@ -10,5 +10,39 @@
     "polarity": "madurai",
     "capacityCost": 6,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:merged_rifling/gun_damage",
+      "key": "gun_damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_value",
+      "base": 0.14,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "tcc:merged_rifling/movement_speed",
+      "key": "movement_speed",
+      "attribute": "taa:move_speed",
+      "operation": "add_value",
+      "base": 0.02,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ],
+  "tcc_static_hints": [
+    {
+      "translate": "item.tcc.merged_rifling.note",
+      "color": "gray"
+    }
+  ]
 }
