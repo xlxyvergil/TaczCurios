@@ -10,5 +10,20 @@
     "polarity": "madurai",
     "capacityCost": 6,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:thunder_barrel_prime/crit_chance",
+      "key": "crit_chance",
+      "attribute": "fusedcritical:crit_chance",
+      "operation": "add_multiplied_base",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 {
+  "tooltip.tcc.card_data_invalid": "Invalid attribute data; this card's attribute bonuses are disabled.",
   "attribute.name.taa.explosion_knockbacknew": "Explosion Knockback",
   "attribute.name.taa.explosion_knockbacknew.desc": "Explosion knockback effect",
   "attribute.name.tcc.imaginary_damage_resistance": "Imaginary Damage Resistance",

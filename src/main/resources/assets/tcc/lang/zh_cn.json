@@ -1,4 +1,5 @@
 {
+  "tooltip.tcc.card_data_invalid": "属性数据无效；此卡牌的属性加成已停用。",
   "attribute.name.taa.explosion_knockbacknew": "爆炸击退",
   "attribute.name.taa.explosion_knockbacknew.desc": "爆炸击退效果",
   "attribute.name.tcc.imaginary_damage_resistance": "虚数抗性",

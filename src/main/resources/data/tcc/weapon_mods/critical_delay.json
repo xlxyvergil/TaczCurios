@@ -10,5 +10,33 @@
     "polarity": "naramon",
     "capacityCost": 4,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:critical_delay/crit_chance",
+      "key": "crit_chance",
+      "attribute": "fusedcritical:crit_chance",
+      "operation": "add_multiplied_base",
+      "base": 0.333,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "tcc:critical_delay/fire_rate",
+      "key": "fire_rate",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_multiplied_base",
+      "base": -0.033,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

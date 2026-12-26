@@ -10,5 +10,33 @@
     "polarity": "madurai",
     "capacityCost": 6,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:deadly_surge/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "tcc:deadly_surge/bullet_count",
+      "key": "bullet_count",
+      "attribute": "taa:bullet_count",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

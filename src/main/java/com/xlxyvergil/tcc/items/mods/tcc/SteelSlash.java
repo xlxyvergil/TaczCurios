@@ -1,6 +1,7 @@
 package com.xlxyvergil.tcc.items.mods.tcc;
 
 import com.xlxyvergil.tcc.config.TccConfig;
+import com.xlxyvergil.tcc.card.TccStaticModifiers;
 import com.xlxyvergil.tcclib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcc.registries.TccItems;
@@ -17,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
@@ -41,9 +41,9 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
  * </ul>
  *
  * <p><b>属性</b>：三者都是暴击几率（{@code CRIT_CHANCE}）的 {@code MULTIPLY_BASE}，按变体取不同配置键，
- * 随融合等级缩放；{@code gilded_steel_slash} 除基础暴击几率外还挂「击杀叠层加暴击伤害」效果
- * （{@code tcclib:gilded_steel_slash}，数值取 {@link LibEffectValues#KEY_GILDED_STEEL_SLASH}，
- * 击杀触发走本类的 {@link #onLivingDeath}）。</p>
+ * 随融合等级缩放；{@code steel_slash}/{@code gilded_steel_slash} 的静态条目由
+ * {@code tcclib_attribute_modifiers} 数据驱动，{@code sacrifice_steel} 因套装条件折进同一条 modifier，
+ * 整变体保留 Java 计算。</p>
  *
  * <p><b>套装</b>：{@code sacrifice_steel} 与 {@code sacrifice_oppression} 互为一对，
  * 同时安装时直接按 {@code sacrifice_set.setBonus} 放大暴击几率（套装规则：所有等级统一按配置倍率生效，不随融合等级插值）。
@@ -57,20 +57,6 @@ public class SteelSlash extends TaczWeaponModItem {
 
     public SteelSlash(Item.Properties properties) {
         super(properties, "steel_slash", "sacrifice_steel", "gilded_steel_slash");
-    }
-
-    /** 该变体的暴击几率加成基础值（0 级）。base 键平铺，非 base 键下沉在各自变体段。 */
-    private static double critChanceBoost(String variantId) {
-        return switch (variantId) {
-            case VARIANT_SACRIFICE_STEEL -> TccConfig.SACRIFICE_STEEL_CRIT_CHANCE.get();
-            case VARIANT_GILDED_STEEL_SLASH -> TccConfig.GILDED_STEEL_SLASH_CRIT_CHANCE_BASE.get();
-            default -> TccConfig.STEEL_SLASH_CRIT_CHANCE.get();
-        };
-    }
-
-    /** 短键：{@code gilded_steel_slash} 使用后缀 {@code base_crit_chance}，其余为 {@code crit_chance}。 */
-    private static String modifierKey(String variantId) {
-        return VARIANT_GILDED_STEEL_SLASH.equals(variantId) ? "base_crit_chance" : "crit_chance";
     }
 
     /**
@@ -106,14 +92,13 @@ public class SteelSlash extends TaczWeaponModItem {
     protected void collectModifiers(ItemStack stack, ItemVariantDefinition definition, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
         String variantId = profile.variantId();
-        double base = FusionData.from(stack).getActualValue(critChanceBoost(variantId));
-
-        double multiplier = 1.0D;
-        if (VARIANT_SACRIFICE_STEEL.equals(variantId) && hasSacrificeOppression(ctx)) {
-            multiplier = setBonusMultiplier();
+        if (VARIANT_SACRIFICE_STEEL.equals(variantId)) {
+            double base = FusionData.from(stack).getActualValue(TccConfig.SACRIFICE_STEEL_CRIT_CHANCE.get());
+            double multiplier = hasSacrificeOppression(ctx) ? setBonusMultiplier() : 1.0D;
+            sink.add(AttributeHelper.CRIT_CHANCE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, base * multiplier, "crit_chance");
+        } else {
+            TccStaticModifiers.emit(definition.id(), FusionData.from(stack), sink);
         }
-
-        sink.add(AttributeHelper.CRIT_CHANCE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, base * multiplier, modifierKey(variantId));
     }
 
     /**
@@ -159,30 +144,33 @@ public class SteelSlash extends TaczWeaponModItem {
 
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
-                                        List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
+                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
         String variantId = definition.id().getPath();
         FusionData fusion = FusionData.from(stack);
-        double critChance = fusion.getActualValue(critChanceBoost(variantId)) * 100;
 
         tooltip.add(Component.literal(""));
-        tooltip.add(WeaponModTooltips.formatModifierTooltip(critChance, "%.0f%%",
-                        Component.translatable(AttributeHelper.CRIT_CHANCE.value().getDescriptionId()))
-                .withStyle("steel_slash".equals(variantId) ? ChatFormatting.BLUE : ChatFormatting.WHITE));
 
         if (VARIANT_SACRIFICE_STEEL.equals(variantId)) {
-        double setBonus = setBonusMultiplier() - 1.0D;
+            double critChance = fusion.getActualValue(TccConfig.SACRIFICE_STEEL_CRIT_CHANCE.get()) * 100;
+            tooltip.add(WeaponModTooltips.formatModifierTooltip(critChance, "%.0f%%",
+                            Component.translatable(AttributeHelper.CRIT_CHANCE.value().getDescriptionId()))
+                    .withStyle(ChatFormatting.WHITE));
+            double setBonus = setBonusMultiplier() - 1.0D;
             tooltip.add(Component.translatable("item.tcc.sacrifice_steel.set_bonus",
                             String.format("%+.0f", setBonus * 100))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
-        } else if (VARIANT_GILDED_STEEL_SLASH.equals(variantId)) {
-            double perLevel = LibEffectValues.value(LibEffectValues.KEY_GILDED_STEEL_SLASH) * 100;
-            double bonus = perLevel * (fusion.level() + 1);
-            int maxStacks = maxStacks(fusion);
-            tooltip.add(Component.translatable("item.tcc.gilded_steel_slash.effect_kill",
-                            String.format("%+.0f", bonus),
-                            maxStacks,
-                            TccConfig.GILDED_STEEL_SLASH_DURATION.get())
-                    .withStyle(ChatFormatting.WHITE));
+        } else {
+            TccStaticModifiers.appendStaticLines(definition.id(), fusion, tooltip);
+            if (VARIANT_GILDED_STEEL_SLASH.equals(variantId)) {
+                double perLevel = LibEffectValues.value(LibEffectValues.KEY_GILDED_STEEL_SLASH) * 100;
+                double bonus = perLevel * (fusion.level() + 1);
+                int maxStacks = maxStacks(fusion);
+                tooltip.add(Component.translatable("item.tcc.gilded_steel_slash.effect_kill",
+                                String.format("%+.0f", bonus),
+                                maxStacks,
+                                TccConfig.GILDED_STEEL_SLASH_DURATION.get())
+                        .withStyle(ChatFormatting.WHITE));
+            }
         }
 
         tooltip.add(Component.literal(""));

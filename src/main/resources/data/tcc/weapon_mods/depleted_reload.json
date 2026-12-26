@@ -10,5 +10,34 @@
     "polarity": "naramon",
     "capacityCost": 2,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:depleted_reload/magazine_capacity",
+      "key": "magazine_capacity",
+      "attribute": "taa:magazine_capacity",
+      "operation": "add_value",
+      "base": -0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%",
+        "absolute": true
+      }
+    },
+    {
+      "id": "tcc:depleted_reload/reload",
+      "key": "reload",
+      "attribute": "taa:reload_time",
+      "operation": "add_value",
+      "base": -0.08,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }

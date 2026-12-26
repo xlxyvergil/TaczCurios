@@ -10,5 +10,20 @@
     "polarity": "madurai",
     "capacityCost": 6,
     "capacityPerLevel": 1
-  }
+  },
+  "tcclib_attribute_modifiers": [
+    {
+      "id": "tcc:bullet_spread/bullet_count",
+      "key": "bullet_count",
+      "attribute": "taa:bullet_count",
+      "operation": "add_value",
+      "base": 0.2,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
 }
