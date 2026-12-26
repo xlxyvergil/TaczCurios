@@ -45,12 +45,6 @@
         "tcc:weapon_mod_variant": 7
       },
       "model": "tcc:item/riven_rpg"
-    },
-    {
-      "predicate": {
-        "tcc:weapon_mod_variant": 8
-      },
-      "model": "tcc:item/riven_general"
     }
   ]
 }

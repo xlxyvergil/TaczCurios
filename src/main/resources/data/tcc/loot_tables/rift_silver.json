@@ -238,17 +238,6 @@
         },
         {
           "type": "minecraft:item",
-          "weight": 2025,
-          "name": "tcc:condition_overload",
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{tcc_variant:\"tcc:condition_overload\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "weight": 198,
           "name": "tcc:chamber",
           "functions": [
@@ -310,28 +299,6 @@
             {
               "function": "minecraft:set_nbt",
               "tag": "{tcc_variant:\"tcc:careful_heart\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:oppression_point",
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{tcc_variant:\"tcc:oppression_point_prime\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:sword_wind",
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{tcc_variant:\"tcc:sword_wind_prime\"}"
             }
           ]
         },
@@ -436,28 +403,6 @@
         },
         {
           "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:sacrifice_oppression",
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{tcc_variant:\"tcc:sacrifice_oppression\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:steel_slash",
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{tcc_variant:\"tcc:sacrifice_steel\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "weight": 110,
           "name": "tcc:argon_scope",
           "functions": [
@@ -508,17 +453,6 @@
             {
               "function": "minecraft:set_nbt",
               "tag": "{tcc_variant:\"tcc:gilded_bullet_spread\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 110,
-          "name": "tcc:steel_slash",
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{tcc_variant:\"tcc:gilded_steel_slash\"}"
             }
           ]
         },

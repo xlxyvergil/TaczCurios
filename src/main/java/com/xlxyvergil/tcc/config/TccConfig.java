@@ -14,8 +14,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  * 变体 id 的段只在「同族两个变体数值不同」时才存在（如 {@code chamber.chamber_prime.*}）。
 </p>
  *
- * <p><b>段落组织</b>：开头是 {@code curio_conflicts} 与 {@code fusion_upgrade} 两个全局段，其后的
- * 各宿主数值键按 {@code // ---------------------------------------------------------- <宿主 id>}
+ * <p><b>段落组织</b>： * 各宿主数值键按 {@code // ---------------------------------------------------------- <宿主 id>}
  * 注释块集中排列在文件末尾；新增键时只允许在 {@code SPEC = builder.build();} 之前插入，不要打散到别处。</p>
  *
  * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让配置同步与键数校验失效。</p>
@@ -24,7 +23,6 @@ public final class TccConfig {
 
     public static final ForgeConfigSpec SPEC;
 
-    // ---------------------------------------------------------- curio_conflicts
 
     /**
      * 跨物品互斥规则，格式 {@code "a=b"}，两侧为物品注册名（可省略 {@code tcc:} 前缀）。
@@ -34,7 +32,6 @@ public final class TccConfig {
      * {@code thunder_barrel_prime}。同宿主不同变体之间的互斥由 tcclib 的「同一 Item 全域判重」
      * 隐式提供，<b>不需要</b>写进这里。</p>
      */
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CONFLICT_RULES;
 
     // ---------------------------------------------------------- fusion_upgrade
 
@@ -72,7 +69,6 @@ public final class TccConfig {
     public static final ForgeConfigSpec.IntValue GILDED_SPLIT_CHAMBER_DURATION;
     public static final ForgeConfigSpec.IntValue GILDED_SPLIT_CHAMBER_MAX_STACKS;
 
-    public static final ForgeConfigSpec.DoubleValue CONDITION_OVERLOAD_PER_HARMFUL;
 
     public static final ForgeConfigSpec.IntValue SHARP_AMMO_DURATION;
     public static final BuffLevels SHARP_AMMO_BUFF_LEVELS;
@@ -86,14 +82,10 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue GILDED_RIFLE_APTITUDE_PER_HARMFUL;
     public static final ForgeConfigSpec.DoubleValue GILDED_SHOTGUN_SAVVY_PER_HARMFUL;
 
-    public static final ForgeConfigSpec.DoubleValue KIKAKU_ICHIJIN_HEALTH_MULTIPLIER;
-    public static final ForgeConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_UNBREAKABLE_BLOCKS;
-    public static final ForgeConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS;
 
     public static final ForgeConfigSpec.IntValue LASER_SCOPE_DURATION;
     public static final BuffLevels LASER_SCOPE_BUFF_LEVELS;
 
-    public static final ForgeConfigSpec.DoubleValue SACRIFICE_OPPRESSION_MELEE_DAMAGE;
 
     public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_NETHER_MIN;
     public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_NETHER_MAX;
@@ -115,12 +107,8 @@ public final class TccConfig {
     public static final ForgeConfigSpec.IntValue RIVEN_COST_CAP;
     public static final ForgeConfigSpec.IntValue RIVEN_MAX_LOCKS;
 
-    public static final ForgeConfigSpec.DoubleValue SACRIFICE_STEEL_CRIT_CHANCE;
 
-    public static final ForgeConfigSpec.IntValue GILDED_STEEL_SLASH_DURATION;
-    public static final ForgeConfigSpec.IntValue GILDED_STEEL_SLASH_MAX_STACKS;
 
-    public static final ForgeConfigSpec.DoubleValue SACRIFICE_SET_BONUS;
 
     // ---------------------------------------------------------- fusion_vessel
 
@@ -130,15 +118,6 @@ public final class TccConfig {
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
-        builder.push("curio_conflicts");
-        builder.comment(
-                "跨物品互斥规则，格式 \"a=b\"（物品注册名，tcc: 前缀可省略）。",
-                "规则按物品生效，自动包含该物品的全部变体。",
-                "同宿主内不同变体的互斥由物品本身保证，不需要写在这里。");
-        CONFLICT_RULES = builder.defineList("conflictRules",
-                List.of("critical_delay=thunder_barrel", "critical_delay=pistol_mastery"),
-                o -> o instanceof String s && s.contains("="));
-        builder.pop();
 
         // ---------------------------------------------------------- fusion_upgrade
 
@@ -272,14 +251,7 @@ public final class TccConfig {
 
         builder.pop();
 
-        // ---------------------------------------------------------- condition_overload
 
-        builder.comment("ConditionOverload 家族：目标每有一种负面效果就乘算一次伤害（LivingHurtEvent 内计算，宿主无常驻属性）。");
-        builder.push("condition_overload");
-        CONDITION_OVERLOAD_PER_HARMFUL = builder
-                .comment("每负面效果种数增伤比例 (Rank 0: 0.133 = +13.3%)")
-                .defineInRange("perHarmful", 0.133D, -1.0D, 100.0D);
-        builder.pop();
 
         // ---------------------------------------------------------- sharp_ammo
 
@@ -338,24 +310,7 @@ public final class TccConfig {
                 .defineInRange("perHarmful", 0.036D, -1.0D, 100.0D);
         builder.pop();
 
-        // ---------------------------------------------------------- kikaku_ichijin
 
-        builder.comment("KikakuIchijin：命中时献祭一名同伴换取本次伤害倍率，并摧毁受害者周围方块。");
-        builder.push("kikaku_ichijin");
-
-        KIKAKU_ICHIJIN_HEALTH_MULTIPLIER = builder
-                .comment("祭品最大生命值转化为伤害的倍率 (默认: 0.2 = 20%)")
-                .defineInRange("healthMultiplier", 0.2D, 0.2D, 1.0D);
-
-        KIKAKU_ICHIJIN_DESTROY_UNBREAKABLE_BLOCKS = builder
-                .comment("是否摧毁不可破坏方块（硬度 < 0）")
-                .define("destroyUnbreakableBlocks", false);
-
-        KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS = builder
-                .comment("是否摧毁普通方块")
-                .define("destroyNormalBlocks", false);
-
-        builder.pop();
 
         // ---------------------------------------------------------- laser_scope
 
@@ -369,16 +324,7 @@ public final class TccConfig {
 
         builder.pop();
 
-        // ---------------------------------------------------------- sacrifice_oppression
 
-        builder.comment("SacrificeOppression：牺牲压迫的近战伤害加成（随融合等级缩放）。");
-        builder.push("sacrifice_oppression");
-
-        SACRIFICE_OPPRESSION_MELEE_DAMAGE = builder
-                .comment("近战伤害加成 (Rank 0: 0.1 = +10%)")
-                .defineInRange("meleeDamage", 0.1D, -1.0D, 100.0D);
-
-        builder.pop();
 
         // ---------------------------------------------------------- fusion_vessel_loot
 
@@ -472,42 +418,11 @@ public final class TccConfig {
 
         builder.pop();
 
-        // ---------------------------------------------------------- sacrifice_steel
 
-        builder.comment("SacrificeSteel：牺牲斩铁的暴击几率加成（随融合等级缩放）。");
-        builder.push("sacrifice_steel");
 
-        SACRIFICE_STEEL_CRIT_CHANCE = builder
-                .comment("暴击几率加成 (Rank 0: 0.2 = +20%)")
-                .defineInRange("critChance", 0.2D, -1.0D, 100.0D);
 
-        builder.pop();
 
-        // ---------------------------------------------------------- gilded_steel_slash
 
-        builder.comment("GildedSteelSlash：镀层斩铁的暴击几率 Buff（每级数值与持续时间走这里）。");
-        builder.push("gilded_steel_slash");
-
-        GILDED_STEEL_SLASH_DURATION = builder
-                .comment("Buff持续时间(秒) (基础值: 20)")
-                .defineInRange("duration", 20, 1, 300);
-
-        GILDED_STEEL_SLASH_MAX_STACKS = builder
-                .comment("最大buff等级 (基础值: 48)")
-                .defineInRange("maxStacks", 48, 1, 200);
-
-        builder.pop();
-
-        // ---------------------------------------------------------- sacrifice_set
-
-                builder.comment("SacrificeSet：牺牲套装（压迫点 + 斩铁）同时安装的加成倍率（各等级统一生效）。");
-        builder.push("sacrifice_set");
-
-        SACRIFICE_SET_BONUS = builder
-                .comment("套装加成倍率 (默认: 1.25，所有融合等级统一生效；同时安装时提升 25% 套装内改装件的数值)")
-                .defineInRange("setBonus", 1.25D, -1.0D, 100.0D);
-
-        builder.pop();
 
         // ---------------------------------------------------------- fusion_vessel
 

@@ -30,7 +30,6 @@ public final class WeaponModRestrictions {
     // 公开 API WeaponRestriction.gunTypes 只提供 (String...) 与 (Set<String>) 两个工厂；这里用保序 Set 传入。
     private static final WeaponRestriction ALL_GUNS_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(ALL7));
     private static final WeaponRestriction FIVE_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(FIVE));
-    private static final WeaponRestriction MELEE_RULE = WeaponRestriction.meleeOnly();
     private static final WeaponRestriction PISTOL_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(PISTOL));
     private static final WeaponRestriction SHOTGUN_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(SHOTGUN));
     private static final WeaponRestriction SNIPER_RULE = WeaponRestriction.gunTypes(new java.util.LinkedHashSet<>(SNIPER));
@@ -41,9 +40,6 @@ public final class WeaponModRestrictions {
 
     static {
         int beforeRiven;
-        // 全通用（普通变体 1）：任何武器类型（枪械/弓弩/近战）都可安装
-        put(WeaponRestriction.any(), "kikaku_ichijin");
-
         // ALL7（11）
         put(ALL_GUNS_RULE,
                 "alloy_drill",
@@ -69,15 +65,6 @@ public final class WeaponModRestrictions {
                 "sharp_bullet",
                 "split_chamber", "gilded_split_chamber",
                 "weakness_sense");
-
-        // MELEE（10）
-        put(MELEE_RULE,
-                "condition_overload",
-                "dismemberment",
-                "oppression_point", "oppression_point_prime",
-                "sacrifice_oppression",
-                "steel_slash", "sacrifice_steel", "gilded_steel_slash",
-                "sword_wind", "sword_wind_prime");
 
         // PISTOL（19）
         put(PISTOL_RULE,
@@ -128,7 +115,6 @@ public final class WeaponModRestrictions {
         put(WeaponRestriction.gunTypes("smg"), "riven_smg");
         put(WeaponRestriction.gunTypes("mg"), "riven_mg");
         put(WeaponRestriction.gunTypes("rpg"), "riven_rpg");
-        put(MELEE_RULE, "riven_general");
 
         NORMAL_COUNT = beforeRiven;
     }

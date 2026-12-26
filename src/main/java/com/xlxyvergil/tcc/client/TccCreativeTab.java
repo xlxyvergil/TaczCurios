@@ -102,16 +102,12 @@ public final class TccCreativeTab {
                     put(output, TccItems.PROPHECY_PACT, "prophecy_pact");
                     put(output, TccItems.BURST_RELOAD, "burst_reload");
                     put(output, TccItems.SUSTAINED_FIRE, "sustained_fire");
-                    put(output, TccItems.OPPRESSION_POINT, "oppression_point");
-                    put(output, TccItems.SWORD_WIND, "sword_wind");
                     put(output, TccItems.SHOTGUN_EXPANSION, "shotgun_expansion");
                     put(output, TccItems.MAGAZINE_BOOST, "magazine_boost");
                     put(output, TccItems.TANDEM_MAGAZINE, "tandem_magazine");
                     put(output, TccItems.LETHAL_CRIT, "lethal_crit");
                     put(output, TccItems.THUNDER_BARREL, "thunder_barrel");
                     put(output, TccItems.PISTOL_MASTERY, "pistol_mastery");
-                    put(output, TccItems.STEEL_SLASH, "steel_slash");
-                    put(output, TccItems.DISMEMBERMENT, "dismemberment");
                     put(output, TccItems.FRAGMENT_SHOT, "fragment_shot");
                     put(output, TccItems.HYDRAULIC_CROSSHAIR, "hydraulic_crosshair");
 
@@ -150,7 +146,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.DESTRUCTION, "destruction");
                     put(output, TccItems.HOLLOW_POINT, "hollow_point");
                     put(output, TccItems.ARGON_SCOPE, "argon_scope");
-                    put(output, TccItems.CONDITION_OVERLOAD, "condition_overload");
 
                     // ---- 史诗 (20)
                     put(output, TccItems.RIFLING, "merged_rifling");
@@ -159,8 +154,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.RIPPING_PRIME, "ripping_prime");
                     put(output, TccItems.CLOSE_RANGE_SHOT, "close_combat_prime");
                     put(output, TccItems.CHAMBER, "chamber_prime");
-                    put(output, TccItems.OPPRESSION_POINT, "oppression_point_prime");
-                    put(output, TccItems.SWORD_WIND, "sword_wind_prime");
                     put(output, TccItems.BURST_RELOAD, "burst_reload_prime");
                     put(output, TccItems.TACTICAL_RELOAD, "tactical_reload_prime");
                     put(output, TccItems.SHOTGUN_EXPANSION, "shotgun_expansion_prime");
@@ -170,8 +163,6 @@ public final class TccCreativeTab {
                     put(output, TccItems.THUNDER_BARREL, "thunder_barrel_prime");
                     put(output, TccItems.WEAKNESS_MASTERY, "weakness_mastery_prime");
                     put(output, TccItems.PISTOL_MASTERY, "pistol_mastery_prime");
-                    put(output, TccItems.SACRIFICE_OPPRESSION, "sacrifice_oppression");
-                    put(output, TccItems.STEEL_SLASH, "sacrifice_steel");
 
                     // ---- 镀层 (9)
                     put(output, TccItems.ARGON_SCOPE, "gilded_argon_scope");
@@ -179,13 +170,11 @@ public final class TccCreativeTab {
                     put(output, TccItems.INFERNAL_CHAMBER, "gilded_infernal_chamber");
                     put(output, TccItems.HYDRAULIC_CROSSHAIR, "gilded_hydraulic_crosshair");
                     put(output, TccItems.BULLET_SPREAD, "gilded_bullet_spread");
-                    put(output, TccItems.STEEL_SLASH, "gilded_steel_slash");
                     put(output, TccItems.GILDED_RIFLE_APTITUDE, "gilded_rifle_aptitude");
                     put(output, TccItems.GILDED_SHOTGUN_SAVVY, "gilded_shotgun_savvy");
                     put(output, TccItems.GILDED_MARKSMAN, "gilded_marksman");
 
                     // ---- 裂罅 (1)
-                    put(output, TccItems.KIKAKU_ICHIJIN, "kikaku_ichijin");
                 })
                 .build();
     }
