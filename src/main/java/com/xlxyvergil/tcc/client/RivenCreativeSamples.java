@@ -49,11 +49,6 @@ final class RivenCreativeSamples {
             new Spec("gun_damage", "taa:bullet_gundamage", 0.06D),
             new Spec("crit_chance", "fusedcritical:crit_chance", 0.06D));
 
-    /** 通用池是原版属性，量级 0.005。 */
-    private static final List<Spec> GENERAL = List.of(
-            new Spec("max_health", "minecraft:max_health", 0.005D),
-            new Spec("armor", "minecraft:armor", 0.005D));
-
     private static final Map<RivenType, List<Spec>> TABLE = Map.of(
             RivenType.PISTOL, GUN,
             RivenType.RIFLE, GUN,
@@ -61,8 +56,7 @@ final class RivenCreativeSamples {
             RivenType.SMG, GUN,
             RivenType.MG, GUN,
             RivenType.SNIPER, SNIPER,
-            RivenType.RPG, RPG,
-            RivenType.GENERAL, GENERAL);
+            RivenType.RPG, RPG);
 
     private RivenCreativeSamples() {
     }

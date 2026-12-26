@@ -12,7 +12,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:chamber" }
+              "tag": {
+                "tcc_variant": "tcc:chamber"
+              }
             }
           ]
         },
@@ -23,7 +25,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:despicable_acceleration" }
+              "tag": {
+                "tcc_variant": "tcc:despicable_acceleration"
+              }
             }
           ]
         },
@@ -34,7 +38,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:blaze_storm" }
+              "tag": {
+                "tcc_variant": "tcc:blaze_storm"
+              }
             }
           ]
         },
@@ -45,7 +51,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:heavy_caliber_tag" }
+              "tag": {
+                "tcc_variant": "tcc:heavy_caliber_tag"
+              }
             }
           ]
         },
@@ -56,7 +64,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:alloy_drill" }
+              "tag": {
+                "tcc_variant": "tcc:alloy_drill"
+              }
             }
           ]
         },
@@ -67,7 +77,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:evil_accuracy" }
+              "tag": {
+                "tcc_variant": "tcc:evil_accuracy"
+              }
             }
           ]
         },
@@ -78,7 +90,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:heavy_firepower" }
+              "tag": {
+                "tcc_variant": "tcc:heavy_firepower"
+              }
             }
           ]
         },
@@ -89,7 +103,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:malignant_spread" }
+              "tag": {
+                "tcc_variant": "tcc:malignant_spread"
+              }
             }
           ]
         },
@@ -100,7 +116,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:corrupt_magazine" }
+              "tag": {
+                "tcc_variant": "tcc:corrupt_magazine"
+              }
             }
           ]
         },
@@ -111,7 +129,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:split_chamber" }
+              "tag": {
+                "tcc_variant": "tcc:split_chamber"
+              }
             }
           ]
         },
@@ -122,7 +142,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:overloaded_magazine" }
+              "tag": {
+                "tcc_variant": "tcc:overloaded_magazine"
+              }
             }
           ]
         },
@@ -133,7 +155,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:infernal_chamber" }
+              "tag": {
+                "tcc_variant": "tcc:infernal_chamber"
+              }
             }
           ]
         },
@@ -144,7 +168,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:infected_magazine" }
+              "tag": {
+                "tcc_variant": "tcc:infected_magazine"
+              }
             }
           ]
         },
@@ -155,7 +181,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:deadly_surge" }
+              "tag": {
+                "tcc_variant": "tcc:deadly_surge"
+              }
             }
           ]
         },
@@ -166,7 +194,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:bullet_spread" }
+              "tag": {
+                "tcc_variant": "tcc:bullet_spread"
+              }
             }
           ]
         },
@@ -177,7 +207,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:depleted_reload" }
+              "tag": {
+                "tcc_variant": "tcc:depleted_reload"
+              }
             }
           ]
         },
@@ -188,7 +220,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:critical_delay" }
+              "tag": {
+                "tcc_variant": "tcc:critical_delay"
+              }
             }
           ]
         },
@@ -199,7 +233,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:weakness_sense" }
+              "tag": {
+                "tcc_variant": "tcc:weakness_sense"
+              }
             }
           ]
         },
@@ -210,7 +246,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:destruction" }
+              "tag": {
+                "tcc_variant": "tcc:destruction"
+              }
             }
           ]
         },
@@ -221,7 +259,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:hollow_point" }
+              "tag": {
+                "tcc_variant": "tcc:hollow_point"
+              }
             }
           ]
         },
@@ -232,18 +272,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:argon_scope" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 2025,
-          "name": "tcc:condition_overload",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:condition_overload" }
+              "tag": {
+                "tcc_variant": "tcc:argon_scope"
+              }
             }
           ]
         },
@@ -254,7 +285,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:chamber_prime" }
+              "tag": {
+                "tcc_variant": "tcc:chamber_prime"
+              }
             }
           ]
         },
@@ -265,7 +298,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:blaze_storm_prime" }
+              "tag": {
+                "tcc_variant": "tcc:blaze_storm_prime"
+              }
             }
           ]
         },
@@ -276,7 +311,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:merged_rifling" }
+              "tag": {
+                "tcc_variant": "tcc:merged_rifling"
+              }
             }
           ]
         },
@@ -287,7 +324,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:ripping_prime" }
+              "tag": {
+                "tcc_variant": "tcc:ripping_prime"
+              }
             }
           ]
         },
@@ -298,7 +337,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:close_combat_prime" }
+              "tag": {
+                "tcc_variant": "tcc:close_combat_prime"
+              }
             }
           ]
         },
@@ -309,29 +350,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:careful_heart" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:oppression_point",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:oppression_point_prime" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:sword_wind",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:sword_wind_prime" }
+              "tag": {
+                "tcc_variant": "tcc:careful_heart"
+              }
             }
           ]
         },
@@ -342,7 +363,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:burst_reload_prime" }
+              "tag": {
+                "tcc_variant": "tcc:burst_reload_prime"
+              }
             }
           ]
         },
@@ -353,7 +376,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:tactical_reload_prime" }
+              "tag": {
+                "tcc_variant": "tcc:tactical_reload_prime"
+              }
             }
           ]
         },
@@ -364,7 +389,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:shotgun_expansion_prime" }
+              "tag": {
+                "tcc_variant": "tcc:shotgun_expansion_prime"
+              }
             }
           ]
         },
@@ -375,7 +402,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:magazine_boost_prime" }
+              "tag": {
+                "tcc_variant": "tcc:magazine_boost_prime"
+              }
             }
           ]
         },
@@ -386,7 +415,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:tandem_magazine_prime" }
+              "tag": {
+                "tcc_variant": "tcc:tandem_magazine_prime"
+              }
             }
           ]
         },
@@ -397,7 +428,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:destruction_prime" }
+              "tag": {
+                "tcc_variant": "tcc:destruction_prime"
+              }
             }
           ]
         },
@@ -408,7 +441,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:thunder_barrel_prime" }
+              "tag": {
+                "tcc_variant": "tcc:thunder_barrel_prime"
+              }
             }
           ]
         },
@@ -419,7 +454,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:weakness_mastery_prime" }
+              "tag": {
+                "tcc_variant": "tcc:weakness_mastery_prime"
+              }
             }
           ]
         },
@@ -430,29 +467,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:pistol_mastery_prime" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:sacrifice_oppression",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:sacrifice_oppression" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 198,
-          "name": "tcc:steel_slash",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:sacrifice_steel" }
+              "tag": {
+                "tcc_variant": "tcc:pistol_mastery_prime"
+              }
             }
           ]
         },
@@ -463,7 +480,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_argon_scope" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_argon_scope"
+              }
             }
           ]
         },
@@ -474,7 +493,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_split_chamber" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_split_chamber"
+              }
             }
           ]
         },
@@ -485,7 +506,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_infernal_chamber" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_infernal_chamber"
+              }
             }
           ]
         },
@@ -496,7 +519,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_hydraulic_crosshair" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_hydraulic_crosshair"
+              }
             }
           ]
         },
@@ -507,18 +532,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_bullet_spread" }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 110,
-          "name": "tcc:steel_slash",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_steel_slash" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_bullet_spread"
+              }
             }
           ]
         },
@@ -529,7 +545,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_rifle_aptitude" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_rifle_aptitude"
+              }
             }
           ]
         },
@@ -540,7 +558,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_shotgun_savvy" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_shotgun_savvy"
+              }
             }
           ]
         },
@@ -551,7 +571,9 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
-              "tag": { "tcc_variant": "tcc:gilded_marksman" }
+              "tag": {
+                "tcc_variant": "tcc:gilded_marksman"
+              }
             }
           ]
         }

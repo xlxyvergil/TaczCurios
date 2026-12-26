@@ -1,7 +1,0 @@
-{
-  "type": "tcclib:shop_entry",
-  "item": "tcc:oppression_point",
-  "variant": "tcc:oppression_point",
-  "currency": "minecraft:netherite_scrap",
-  "price": 2
-}
