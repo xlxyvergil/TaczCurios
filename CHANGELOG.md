@@ -13,6 +13,28 @@
 GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.21.1`），发布流程用它校验平台。
 
+## v2.0.1-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。需要 TCCLib 0.5.0、TaCZ 1.2.0 或更高、Tacz Attribute Add 1.4.10 或更高。
+
+- 氩晶瞄具、液压准心、雷射瞄具、碎裂射击、尖锐弹药、尖锐子弹的普通触发效果改由卡牌 JSON 的 `tcclib_triggered_effects` 声明：触发时机、Buff、持续时间、基础等级和每 Rank 增量均可配置；镀层与叠层逻辑保持原实现。
+- 裂罅碎银改用 TCCLib 的共享 `tcclib:rift_silver`，TCC 通过数据包贡献原有橙卡与枪械卡权重；旧碎银与战利品表不再保留，不迁移旧存档。
+- 裂罅池 JSON 必须声明 `result.item` 与 `result.variant`，工作台先抽池再生成对应枪械裂罅。
+- 12 个近战卡牌变体及近战裂罅迁至独立模组 XLCustom，其中 6 张近战卡牌的碎银权重由 XLCustom 数据包接回；TCC 保留枪械与其他改装内容。
+- 修复模组显示名中的弯引号编码，修正后为 `Xlvergil’s Combat Customization`。
+
+### English
+
+For NeoForge 1.21.1. Requires TCCLib 0.5.0, TaCZ 1.2.0 or later, and Tacz Attribute Add 1.4.10 or later.
+
+- Argon Scope, Hydraulic Crosshair, Laser Scope, Fragment Shot, Sharp Ammo, and Sharp Bullet now declare their ordinary triggered buffs in card JSON under `tcclib_triggered_effects`, including trigger, buff, duration, base level, and per-rank level gain. Gilded and stacking behavior stays on its specialized implementation.
+- Rift Silver now uses TCCLib's shared `tcclib:rift_silver`; TCC contributes its previous card weights through datapack entries. The legacy silver item and loot table are removed without save migration.
+- Riven pools must declare `result.item` and `result.variant`; the workbench reveals the outcome of the pool it rolled.
+- The 12 melee card variants and the melee Riven moved to the standalone XLCustom add-on. XLCustom contributes the six melee Rift Silver weights, while TCC keeps its guns and other modifications.
+- Fixed the curly apostrophe encoding in the mod display name to `Xlvergil’s Combat Customization`.
+
 ## v2.0.0-1.21.1
 
 ### 中文
