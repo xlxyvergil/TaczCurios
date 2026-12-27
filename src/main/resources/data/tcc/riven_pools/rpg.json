@@ -1,4 +1,5 @@
 {
+  "result": {"item": "tcc:riven", "variant": "tcc:riven_rpg"},
   "type_weights": 60,
   "affixes": [
     { "id": "gun_damage",   "attr": "taa:bullet_gundamage",      "compute": "multiply_base", "sign": "positive", "buff": [0.06, 0.24], "debuff": [-0.06, -0.24], "chance": 0.45 },

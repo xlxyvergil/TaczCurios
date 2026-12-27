@@ -53,10 +53,7 @@ public class ArgonScope extends TaczWeaponModItem {
     protected void onGunHeadshot(GunHeadshotContext ctx) {
         Player player = ctx.attacker();
         String variantId = ctx.profile().variantId();
-        if (VARIANT_ARGON_SCOPE.equals(variantId)) {
-            applyNonStackingBuff(player, LibMobEffects.ARGON_SCOPE, TccConfig.ARGON_SCOPE_DURATION.get(),
-                    TccConfig.ARGON_SCOPE_BUFF_LEVELS.amplifier(FusionData.from(ctx.modStack()).level()));
-        } else if (VARIANT_GILDED_ARGON_SCOPE.equals(variantId)) {
+        if (VARIANT_GILDED_ARGON_SCOPE.equals(variantId)) {
             applyGildedBuff(player, ctx.modStack(), LibMobEffects.GILDED_ARGON_SCOPE,
                     TccConfig.GILDED_ARGON_SCOPE_DURATION.get());
         }
@@ -73,11 +70,6 @@ public class ArgonScope extends TaczWeaponModItem {
     }
 
     // ---------------------------------------------------------------- 施加器
-
-    /** 非叠层 Buff：等级按配置，时长刷新（ambient=false, visible=false, showIcon=true）。 */
-    private static void applyNonStackingBuff(Player player, Holder<MobEffect> effect, int durationSeconds, int amplifier) {
-        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), amplifier, false, false, true));
-    }
 
     /** 镀层基础 Buff：amplifier 直接取融合等级。 */
     private static void applyGildedBuff(Player player, ItemStack modStack, Holder<MobEffect> effect, int durationSeconds) {
@@ -137,12 +129,8 @@ public class ArgonScope extends TaczWeaponModItem {
                     String.format("%+.0f", buffCrit), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));
         } else {
-            double baseCrit = LibEffectValues.value(LibEffectValues.KEY_ARGON_SCOPE)
-                    * TccConfig.ARGON_SCOPE_BUFF_LEVELS.level(data.level()) * 100;
-            int duration = TccConfig.ARGON_SCOPE_DURATION.get();
-            tooltip.add(Component.translatable("item.tcc.argon_scope.effect",
-                    String.format("%.1f", baseCrit), duration)
-                    .withStyle(ChatFormatting.GOLD));
+            TriggeredTooltip.append(stack, definition, tooltip, "tcclib:argon_scope",
+                    LibEffectValues.KEY_ARGON_SCOPE, "item.tcc.argon_scope.effect", ChatFormatting.GOLD);
         }
 
         tooltip.add(Component.literal(""));

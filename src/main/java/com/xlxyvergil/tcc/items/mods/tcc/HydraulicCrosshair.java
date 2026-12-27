@@ -57,11 +57,7 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
     protected void onGunHeadshot(GunHeadshotContext ctx) {
         Player player = ctx.attacker();
         String variantId = ctx.profile().variantId();
-        if (VARIANT_HYDRAULIC_CROSSHAIR.equals(variantId)) {
-            applyNonStackingBuff(player, LibMobEffects.HYDRAULIC_CROSSHAIR,
-                    TccConfig.HYDRAULIC_CROSSHAIR_DURATION.get(),
-                    TccConfig.HYDRAULIC_CROSSHAIR_BUFF_LEVELS.amplifier(FusionData.from(ctx.modStack()).level()));
-        } else if (VARIANT_GILDED_HYDRAULIC_CROSSHAIR.equals(variantId)) {
+        if (VARIANT_GILDED_HYDRAULIC_CROSSHAIR.equals(variantId)) {
             applyGildedBuff(player, ctx.modStack(), LibMobEffects.GILDED_HYDRAULIC_CROSSHAIR,
                     TccConfig.GILDED_HYDRAULIC_CROSSHAIR_DURATION.get());
         }
@@ -79,11 +75,6 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
     }
 
     // ---------------------------------------------------------------- 施加器
-
-    /** 非叠层 Buff：等级按配置，时长刷新（ambient=false, visible=false, showIcon=true）。 */
-    private static void applyNonStackingBuff(Player player, Holder<MobEffect> effect, int durationSeconds, int amplifier) {
-        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), amplifier, false, false, true));
-    }
 
     /** 镀层基础 Buff：amplifier 直接取融合等级。 */
     private static void applyGildedBuff(Player player, ItemStack modStack, Holder<MobEffect> effect, int durationSeconds) {
@@ -145,12 +136,8 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
                     String.format("%+.0f", buffCrit), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));
         } else {
-            double baseCrit = LibEffectValues.value(LibEffectValues.KEY_HYDRAULIC_CROSSHAIR)
-                    * TccConfig.HYDRAULIC_CROSSHAIR_BUFF_LEVELS.level(data.level()) * 100;
-            int duration = TccConfig.HYDRAULIC_CROSSHAIR_DURATION.get();
-            tooltip.add(Component.translatable("item.tcc.hydraulic_crosshair.effect",
-                    String.format("%.1f", baseCrit), duration)
-                    .withStyle(ChatFormatting.BLUE));
+            TriggeredTooltip.append(stack, definition, tooltip, "tcclib:hydraulic_crosshair",
+                    LibEffectValues.KEY_HYDRAULIC_CROSSHAIR, "item.tcc.hydraulic_crosshair.effect", ChatFormatting.BLUE);
         }
 
         tooltip.add(Component.literal(""));
