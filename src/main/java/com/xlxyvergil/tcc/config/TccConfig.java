@@ -50,16 +50,12 @@ public final class TccConfig {
     public static final ForgeConfigSpec.DoubleValue CHAMBER_SNIPER_DAMAGE_BOOST;
     public static final ForgeConfigSpec.DoubleValue CHAMBER_PRIME_SNIPER_DAMAGE_BOOST;
 
-    public static final ForgeConfigSpec.IntValue ARGON_SCOPE_DURATION;
-    public static final BuffLevels ARGON_SCOPE_BUFF_LEVELS;
     public static final ForgeConfigSpec.IntValue GILDED_ARGON_SCOPE_DURATION;
     public static final ForgeConfigSpec.IntValue GILDED_ARGON_SCOPE_MAX_STACKS;
 
     public static final ForgeConfigSpec.IntValue GILDED_BULLET_SPREAD_DURATION;
     public static final ForgeConfigSpec.IntValue GILDED_BULLET_SPREAD_MAX_STACKS;
 
-    public static final ForgeConfigSpec.IntValue HYDRAULIC_CROSSHAIR_DURATION;
-    public static final BuffLevels HYDRAULIC_CROSSHAIR_BUFF_LEVELS;
     public static final ForgeConfigSpec.IntValue GILDED_HYDRAULIC_CROSSHAIR_DURATION;
     public static final ForgeConfigSpec.IntValue GILDED_HYDRAULIC_CROSSHAIR_MAX_STACKS;
 
@@ -70,21 +66,13 @@ public final class TccConfig {
     public static final ForgeConfigSpec.IntValue GILDED_SPLIT_CHAMBER_MAX_STACKS;
 
 
-    public static final ForgeConfigSpec.IntValue SHARP_AMMO_DURATION;
-    public static final BuffLevels SHARP_AMMO_BUFF_LEVELS;
-    public static final ForgeConfigSpec.IntValue SHARP_BULLET_DURATION;
-    public static final BuffLevels SHARP_BULLET_BUFF_LEVELS;
 
-    public static final ForgeConfigSpec.IntValue FRAGMENT_SHOT_DURATION;
-    public static final BuffLevels FRAGMENT_SHOT_BUFF_LEVELS;
 
     public static final ForgeConfigSpec.DoubleValue GILDED_MARKSMAN_PER_HARMFUL;
     public static final ForgeConfigSpec.DoubleValue GILDED_RIFLE_APTITUDE_PER_HARMFUL;
     public static final ForgeConfigSpec.DoubleValue GILDED_SHOTGUN_SAVVY_PER_HARMFUL;
 
 
-    public static final ForgeConfigSpec.IntValue LASER_SCOPE_DURATION;
-    public static final BuffLevels LASER_SCOPE_BUFF_LEVELS;
 
 
     public static final ForgeConfigSpec.IntValue FUSION_VESSEL_LOOT_NETHER_MIN;
@@ -167,10 +155,6 @@ public final class TccConfig {
 
         builder.comment("ArgonScope 家族：暴击几率 Buff 的持续时长与叠加上限。");
         builder.push("argon_scope");
-        ARGON_SCOPE_DURATION = builder
-                .comment("argon_scope 变体爆头后暴击几率 Buff 的持续秒数 (默认: 9)")
-                .defineInRange("duration", 9, 1, 300);
-        ARGON_SCOPE_BUFF_LEVELS = defineBuffLevels(builder);
 
         builder.push("gilded_argon_scope");
         GILDED_ARGON_SCOPE_DURATION = builder
@@ -203,10 +187,6 @@ public final class TccConfig {
 
                 builder.comment("HydraulicCrosshair 家族：安装期间无常驻属性，只有爆头/击杀 Buff 的持续与叠层。");
         builder.push("hydraulic_crosshair");
-        HYDRAULIC_CROSSHAIR_DURATION = builder
-                .comment("hydraulic_crosshair 爆头后暴击几率 Buff 的持续秒数 (默认: 9)")
-                .defineInRange("duration", 9, 1, 300);
-        HYDRAULIC_CROSSHAIR_BUFF_LEVELS = defineBuffLevels(builder);
 
         builder.push("gilded_hydraulic_crosshair");
         GILDED_HYDRAULIC_CROSSHAIR_DURATION = builder
@@ -253,35 +233,8 @@ public final class TccConfig {
 
 
 
-        // ---------------------------------------------------------- sharp_ammo
 
-        builder.comment("SharpAmmo 家族：击杀后手枪暴击伤害 Buff 的持续秒数（数值由 tcclib:sharp_ammo 效果提供）。");
-        builder.push("sharp_ammo");
-        SHARP_AMMO_DURATION = builder
-                .comment("Buff持续时间(秒) (默认: 9)")
-                .defineInRange("duration", 9, 1, 300);
-        SHARP_AMMO_BUFF_LEVELS = defineBuffLevels(builder);
-        builder.pop();
 
-        // ---------------------------------------------------------- sharp_bullet
-
-        builder.comment("SharpBullet 家族：击杀后步枪暴击伤害 Buff 的持续秒数（数值由 tcclib:sharp_bullet 效果提供）。");
-        builder.push("sharp_bullet");
-        SHARP_BULLET_DURATION = builder
-                .comment("Buff持续时间(秒) (默认: 9)")
-                .defineInRange("duration", 9, 1, 300);
-        SHARP_BULLET_BUFF_LEVELS = defineBuffLevels(builder);
-        builder.pop();
-
-        // ---------------------------------------------------------- fragment_shot
-
-        builder.comment("FragmentShot 家族：击杀后暴击伤害 Buff 的持续时间。");
-        builder.push("fragment_shot");
-        FRAGMENT_SHOT_DURATION = builder
-                .comment("Buff持续时间(秒) (默认: 9)")
-                .defineInRange("duration", 9, 1, 300);
-        FRAGMENT_SHOT_BUFF_LEVELS = defineBuffLevels(builder);
-        builder.pop();
 
         // ---------------------------------------------------------- gilded_marksman
 
@@ -311,18 +264,6 @@ public final class TccConfig {
         builder.pop();
 
 
-
-        // ---------------------------------------------------------- laser_scope
-
-        builder.comment("LaserScope：爆头后获得的暴击几率 Buff 持续时间（每级数值走 tcclib 的 laser_scope 配置）。");
-        builder.push("laser_scope");
-
-        LASER_SCOPE_DURATION = builder
-                .comment("Buff 持续时间（刻）")
-                .defineInRange("duration", 9, 1, 300);
-        LASER_SCOPE_BUFF_LEVELS = defineBuffLevels(builder);
-
-        builder.pop();
 
 
 
@@ -436,28 +377,6 @@ public final class TccConfig {
         builder.pop();
 
         SPEC = builder.build();
-    }
-
-    private static BuffLevels defineBuffLevels(ForgeConfigSpec.Builder builder) {
-        return new BuffLevels(
-                builder.comment("卡牌 Rank 0 的 Buff 等级（1 对应 Buff I）。")
-                        .defineInRange("buffBaseLevel", 1, 1, BuffLevels.MAX_LEVEL),
-                builder.comment("卡牌每升 1 Rank 增加的 Buff 等级，0 表示不随卡牌升级变化。")
-                        .defineInRange("buffLevelsPerRank", 1, 0, BuffLevels.MAX_LEVEL - 1));
-    }
-
-    /** 普通非叠层 Buff 的显示等级和 Minecraft 放大等级使用同一条曲线。 */
-    public record BuffLevels(ForgeConfigSpec.IntValue baseLevel, ForgeConfigSpec.IntValue levelsPerRank) {
-        // 1.20.1 的存档 amplifier 是有符号字节；两版使用共同的安全上限。
-        private static final int MAX_LEVEL = 128;
-
-        public int level(int rank) {
-            return (int) Math.min(MAX_LEVEL, baseLevel.get() + (long) levelsPerRank.get() * Math.max(0, rank));
-        }
-
-        public int amplifier(int rank) {
-            return level(rank) - 1;
-        }
     }
 
     private TccConfig() {

@@ -50,8 +50,8 @@ public final class TccCreativeTab {
     /** 裂罅样品词条自检是否已经打过日志（只打一次）。 */
     private static volatile boolean SAMPLE_CHECKED;
 
-    /** 展示条目总数（材料 3：裂罅碎银 + 奥罗金催化剂 + Forma；另加 TCC 自有裂罅样品 8 + 未揭秘 1 + 普通变体 77 = 89）；基础父卡在 TCCLib 页签。 */
-    public static final int ENTRY_COUNT = 89;
+    /** 预计条目数：裂罅样品及未揭秘 9 + 其余变体 66；共享碎银在 TCCLib 页签。 */
+    public static final int ENTRY_COUNT = 75;
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Tcc.MODID, "tacz_curio_tab");
 
@@ -62,10 +62,10 @@ public final class TccCreativeTab {
     }
 
     /**
-     * 页签图标：裂罅碎银是 TCC 自己的普通材料物品，不依赖变体同步，始终能正确显示。
+     * 页签图标：裂罅碎银是 TCCLib 的共享材料物品，不依赖变体同步，始终能正确显示。
      */
     private static ItemStack iconStack() {
-        return new ItemStack(TccItems.RIFT_SILVER.get());
+        return new ItemStack(LibContent.RIFT_SILVER.get());
     }
 
     @SubscribeEvent
@@ -93,7 +93,6 @@ public final class TccCreativeTab {
                 .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
                     // ---- 材料 (3)；融合容器与两个工作台由 TCCLib 的创造页提供
-                    output.accept(TccItems.RIFT_SILVER.get());
 
                     // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
                     addRivenSamples(output);
