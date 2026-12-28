@@ -9,9 +9,23 @@
 同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 没有匹配的小节时，站点更新说明回退为按 git 提交生成的分组日志。
 
-发布产物文件名固定为 `tcc-<mod_version>.jar`（例如 `tcc-1.6.0.jar`）——1.6.0 起按游戏版本拆分支发布，MC 版本由分支决定，不再写进文件名。
-GitHub Release 附件、Modrinth 版本名称与 CurseForge 文件名统一使用这个名称。
-对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v1.6.0-1.21.1`），发布流程用它校验平台。
+发布产物文件名固定为 `<mod_archive_name>-<mod_version>-<minecraft_version>.jar`：`mod_archive_name` 取自 `gradle.properties`（当前为 `Xlvergil Combat Customization`），例如 `Xlvergil Combat Customization-2.0.1-1.21.1.jar`。该前缀只影响出货文件名，modid 仍为 `tcc`、资源命名空间不变。
+GitHub Release 附件、CurseForge 文件名统一使用这个名称。
+对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v2.0.1-1.21.1`），发布流程用它校验平台。
+
+## 未发布（Unreleased）
+
+### 中文
+
+- 出货 jar 文件名改为 `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar`（由 `gradle.properties` 的 `mod_archive_name` 控制）；modid 仍为 `tcc`，命名空间、物品 id 与存档不受影响。
+- CurseForge 项目 slug 改为 `xlvergilcombatcustomization`：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
+- 模组列表描述与 CurseForge 项目简介改写为当前「武器改装卡」定位：不再需要 Curios API，也没有饰品栏／饰品槽。
+
+### English
+
+- Released jar file name is now `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar` (controlled by `mod_archive_name` in `gradle.properties`); the mod id remains `tcc`, and resource namespaces, item ids and saves are unchanged.
+- CurseForge project slug is now `xlvergilcombatcustomization`: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
+- Mod-list description and CurseForge overview rewritten for the current weapon-mod-card version: no Curios API and no accessory slots are required.
 
 ## v2.0.1-1.21.1
 
@@ -207,7 +221,7 @@ Supported version: NeoForge 1.21.1.
 
 #### 变更
 
-- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles)，两者共用的基础代码抽成 [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)（`tcclib`）。三个 jar 需要一起安装。下载地址：[TaczCurios](https://www.curseforge.com/minecraft/mc-mods/taczcurios) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)。
+- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles)，两者共用的基础代码抽成 [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)（`tcclib`）。三个 jar 需要一起安装。下载地址：[Xlvergil’s Combat Customization](https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)。
 - 依赖结构调整：Fused Critical Core 改为内嵌在 TCC Lib 中，不再需要单独下载；本模组不再内嵌 TCC Lib，改为把 `tcclib` 声明为必需依赖。
 - **饰品改为数据包驱动的变体体系**：一个物品按变体定义出多个档位（88 个变体 / 58 个宿主物品），稀有度、栏位、贴图、属性全部由 `data/tcc/curio_variants/*.json` 决定，不再为每个档位单独注册物品。
 - 变体贴图改为双层：底层图标 + 稀有度边框（常见 / 罕见 / 稀有 / 史诗 / 裂罅五档），按变体定义的 `rarity` 自动上边框。
@@ -229,7 +243,7 @@ Supported version: NeoForge 1.21.1.
 
 #### Changes
 
-- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles), and the shared base code became [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib) (`tcclib`). All three jars must be installed together. Downloads: [TaczCurios](https://www.curseforge.com/minecraft/mc-mods/taczcurios) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib).
+- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles), and the shared base code became [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib) (`tcclib`). All three jars must be installed together. Downloads: [Xlvergil’s Combat Customization](https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib).
 - Dependency layout changed: Fused Critical Core is now bundled inside TCC Lib and no longer needs a separate download; this mod no longer bundles TCC Lib and instead declares `tcclib` as a required dependency.
 - **Curios are now a datapack-driven variant system**: one item defines multiple tiers through variant definitions (88 variants over 58 host items). Rarity, slot, texture and stats all come from `data/tcc/curio_variants/*.json`, so each tier no longer needs its own registered item.
 - Variant textures are now two-layered: base icon plus a rarity border (common / uncommon / rare / epic / rift), applied automatically from the variant's `rarity`.
