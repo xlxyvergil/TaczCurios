@@ -1,4 +1,4 @@
-# Xlvergil’s Combat Customization (XLCC) 2.0.1
+# Xlvergil’s Combat Customization (XLCC) 2.0.2
 
 Xlvergil’s Combat Customization（XLCC，显示名 **xl的战斗改装**，CurseForge slug `xlvergilcombatcustomization`）是面向 **TACZ（Timeless and Classics Zero）** 的武器改装件内容模组，运行于 **XLVLib 0.5.1**。XLCC 提供自己的卡牌宿主、裂罅卡与词条池、卡面资源、数值配置；通用改装引擎、卡牌基类、槽位、容量与极性、奥罗金催化剂和 Forma、安装事务、泰辛／裂罅工作台和客户端界面都在 **XLVLib**。项目页：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
 
@@ -103,7 +103,7 @@ XLCC 的卡牌在变体 JSON 中声明槽组归属，例如普通卡用 `["xlvli
 | 必需 | XLVLib 0.5.1、TACZ 1.2.0+、TAA 1.4.10+；共享前置由 XLVLib 声明与打包 |
 | 可选 | JEI |
 
-把 `Xlvergil Combat Customization-2.0.1-1.20.1.jar`、`xlvlib-0.5.1-1.20.1.jar`、TACZ、TAA 放入 `mods/`（不需要 Curios API）。玩家只装 XLVLib 就能使用其通用卡牌能力；XLCC 自己的所有卡牌需要 TACZ 环境。
+把 `Xlvergil Combat Customization-2.0.2-1.20.1.jar`、`xlvlib-0.5.1-1.20.1.jar`、TACZ、TAA 放入 `mods/`（不需要 Curios API）。玩家只装 XLVLib 就能使用其通用卡牌能力；XLCC 自己的所有卡牌需要 TACZ 环境。
 
 ## 构建与发布
 
@@ -114,7 +114,7 @@ gradlew.bat build     # Windows
 ./gradlew build       # macOS / Linux
 ```
 
-产物为 `build/libs/Xlvergil Combat Customization-2.0.1-1.20.1.jar`（出货文件名前缀取自 `gradle.properties` 的 `mod_archive_name`，与 modid `xlcc` 解耦）。本地联调可用 `-PxlccLocalXlvlibJar=<official 映射 dev jar>`（或 `-PlocalXlvlibJar=...`）显式覆盖；普通构建不需要本地 XLVLib 工程。推送 `v2.0.1-1.20.1` 这类标签会运行 `.github/workflows/build.yml`，构建并发布 GitHub Release、CurseForge。更新说明来自 [CHANGELOG.md](CHANGELOG.md)。
+产物为 `build/libs/Xlvergil Combat Customization-2.0.2-1.20.1.jar`（出货文件名前缀取自 `gradle.properties` 的 `mod_archive_name`，与 modid `xlcc` 解耦）。本地联调可用 `-PxlccLocalXlvlibJar=<official 映射 dev jar>`（或 `-PlocalXlvlibJar=...`）显式覆盖；普通构建不需要本地 XLVLib 工程。推送 `v2.0.2-1.20.1` 这类标签会运行 `.github/workflows/build.yml`，构建并发布 GitHub Release、CurseForge。更新说明来自 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 
@@ -124,6 +124,6 @@ GPL-3.0，见 [LICENSE.md](LICENSE.md)。
 
 ## English summary
 
-XLCC 2.0.1 is TACZ content for Minecraft 1.20.1 Forge on XLVLib 0.5.1. Xlvergil’s Combat Customization adds Warframe-inspired weapon mod cards for TaCZ; cards are installed into weapon mod slots, and Curios API / accessory slots are **not** used. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `xlvlib:orokin_catalyst`, `xlvlib:forma` and workbench UI live in XLVLib. XLCC's own host items directly extend `TaczWeaponModItem`; there is no `XlccWeaponModItem`. CurseForge: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
+XLCC 2.0.2 is TACZ content for Minecraft 1.20.1 Forge on XLVLib 0.5.1. Xlvergil’s Combat Customization adds Warframe-inspired weapon mod cards for TaCZ; cards are installed into weapon mod slots, and Curios API / accessory slots are **not** used. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `xlvlib:orokin_catalyst`, `xlvlib:forma` and workbench UI live in XLVLib. XLCC's own host items directly extend `TaczWeaponModItem`; there is no `XlccWeaponModItem`. CurseForge: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
 
 Third-party card authors depend on XLVLib only. Do not extend or import XLCC classes/config. Follow the [XLVLib card-author guide](https://github.com/xlxyvergil/xlvlib/blob/1.20.1/README_ADDON.md): your own `.stacksTo(1)` `WeaponModItem`/`TaczWeaponModItem`, JSON under your own namespace with non-empty `slotGroups` and optional `maxLevel`/`xlvlib_modding`, `ItemVariantStacks` for every issued stack, and resources under your own namespace. The old `xlcc_modding` key, `xlcc:special`/`xlcc:arcane` ids and datapack slot definitions are not current APIs.
