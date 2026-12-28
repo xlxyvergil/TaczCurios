@@ -18,9 +18,10 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib 0.4.0：提供完整武器改装引擎、动态槽组、货币/融合规则、双子工作台与商店/裂罅引擎，
-# 以及工作台/祭坛共用的自有 FX 运行时与自有 GUI 绘制；0.4.0 起不再需要任何第三方 VFX/GUI 前置。
-# 0.3.x 依赖的第三方 VFX/GUI 前置，与本版不兼容。
+# tcclib 0.5.0：独立必需模组，提供完整武器改装引擎、动态槽组、容量/极性与 Forma 极化、
+# 奥罗金催化剂、内融/赤毒货币、融合升级、泰辛/裂罅工作台与商店、通用物品变体层，
+# 以及工作台/祭坛共用的自有 FX 运行时与自有 GUI 绘制；
+# 不需要任何第三方 VFX/GUI 或 Curios 前置（共享前置由 tcclib 声明，fusedcrit-core 由其 jarJar 内嵌）。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 versionRange="[0.5.0,0.6.0)"
@@ -44,9 +45,8 @@ mandatory=true
 ordering="AFTER"
 side="BOTH"
 
-# Fused Critical Core（modId: fusedcritical）：自 tcclib 0.1.5 起不再 jarJar 内嵌，
-# 而是由 tcclib 在 mods.toml 里声明为 mandatory。加载器会顺着 tcclib 的依赖链检查它，
-# 因此本模组**不需要重复声明**（重复声明只会让玩家看到两条同样的提示）。
+# Fused Critical Core（modId: fusedcritical）：由 tcclib jarJar 内嵌并在其元数据中声明为必需依赖，
+# 加载器会顺着 tcclib 的依赖链检查它，因此本模组不需要重复声明（重复声明只会让玩家看到两条同样的提示）。
 
 # JEI：仅客户端展示用软依赖，缺它时模组照常运行，只是没有 JEI 页面
 [[dependencies.${mod_id}]]
