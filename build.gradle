@@ -90,6 +90,8 @@ repositories {
     }
 }
 
+apply from: 'gradle/xlvlib.gradle'
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
@@ -102,7 +104,7 @@ dependencies {
         }
         implementation files(resolvedXlvlibJar)
     } else {
-        implementation fg.deobf("curse.maven:xlvlib-1853695:${xlvlib_cf}")
+        implementation fg.deobf("curse.maven:xlvlib-1853695:${project.ext.resolveXlvlibFileId()}")
     }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
