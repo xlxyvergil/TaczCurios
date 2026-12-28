@@ -38,7 +38,7 @@ repositories {
     maven { url = "https://www.cursemaven.com" }
 }
 dependencies {
-    implementation "curse.maven:tcc-lib-1853695:10679711"
+    implementation "curse.maven:xlvlib-1853695:10679711"
 }
 ```
 
