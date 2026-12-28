@@ -102,7 +102,7 @@ dependencies {
         }
         implementation files(resolvedXlvlibJar)
     } else {
-        implementation fg.deobf("curse.maven:tcc-lib-1853695:${xlvlib_cf}")
+        implementation fg.deobf("curse.maven:xlvlib-1853695:${xlvlib_cf}")
     }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。

@@ -38,7 +38,7 @@ repositories {
     maven { url = "https://www.cursemaven.com" }
 }
 dependencies {
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:10679742")
+    implementation fg.deobf("curse.maven:xlvlib-1853695:10679742")
 }
 ```
 
