@@ -1,0 +1,42 @@
+{
+  "series": "heavy_caliber_tag",
+  "translationKey": "item.xlcc.heavy_caliber_tag",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/heavy_caliber_tag",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:heavy_caliber_tag/gun_damage",
+      "key": "gun_damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_value",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlcc:heavy_caliber_tag/inaccuracy",
+      "key": "inaccuracy",
+      "attribute": "taa:inaccuracy",
+      "operation": "add_value",
+      "base": 0.05,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

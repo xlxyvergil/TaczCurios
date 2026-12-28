@@ -1,7 +1,0 @@
-{
-  "type": "tcclib:shop_entry",
-  "item": "tcc:laser_scope",
-  "variant": "tcc:laser_scope",
-  "currency": "minecraft:netherite_scrap",
-  "price": 24
-}

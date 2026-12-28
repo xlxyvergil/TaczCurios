@@ -9,7 +9,7 @@
 同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 没有匹配的小节时，站点更新说明回退为按 git 提交生成的分组日志。
 
-发布产物文件名固定为 `<mod_archive_name>-<mod_version>-<minecraft_version>.jar`：`mod_archive_name` 取自 `gradle.properties`（当前为 `Xlvergil Combat Customization`），例如 `Xlvergil Combat Customization-2.0.1-1.21.1.jar`。该前缀只影响出货文件名，modid 仍为 `tcc`、资源命名空间不变。
+发布产物文件名固定为 `<mod_archive_name>-<mod_version>-<minecraft_version>.jar`：`mod_archive_name` 取自 `gradle.properties`（当前为 `Xlvergil Combat Customization`），例如 `Xlvergil Combat Customization-2.0.1-1.21.1.jar`。该前缀只影响出货文件名，与 modid / 资源命名空间解耦。
 GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v2.0.1-1.21.1`），发布流程用它校验平台。
 
@@ -17,54 +17,60 @@ GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 
 ### 中文
 
-- 出货 jar 文件名改为 `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar`（由 `gradle.properties` 的 `mod_archive_name` 控制）；modid 仍为 `tcc`，命名空间、物品 id 与存档不受影响。
+- 出货 jar 文件名改为 `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar`（由 `gradle.properties` 的 `mod_archive_name` 控制）。
+- modid 由 `tcc` 改为 `xlcc`：资源命名空间（`assets/xlcc`、`data/xlcc`、`xlcc:` 物品／配方／标签／属性 id）、翻译键前缀（`item.xlcc.*`、`tooltip.xlcc.*` 等）、配置文件（`xlcc-common.toml`）、mixin／refmap 名、数据包与 NBT 字段（`xlvlib_*`、`xlcc_*`）以及 Java 包／类（`com.xlxyvergil.xlcc`、`Xlcc*`）一并迁移。
+- 依赖库 modid 由 `tcclib` 改为 `xlvlib`，需搭配新版 XLVLib（0.5.1+）；新版本发布前 CurseMaven 坐标文件号仍指向旧库。
 - CurseForge 项目 slug 改为 `xlvergilcombatcustomization`：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
 - 模组列表描述与 CurseForge 项目简介改写为当前「武器改装卡」定位：不再需要 Curios API，也没有饰品栏／饰品槽。
+- 破坏性变更：旧的 `tcc:` 物品、旧数据包与旧配置不会自动迁移，请先备份存档。
 
 ### English
 
-- Released jar file name is now `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar` (controlled by `mod_archive_name` in `gradle.properties`); the mod id remains `tcc`, and resource namespaces, item ids and saves are unchanged.
+- Released jar file name is now `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar` (controlled by `mod_archive_name` in `gradle.properties`).
+- The mod id changed from `tcc` to `xlcc`: resource namespaces (`assets/xlcc`, `data/xlcc`, `xlcc:` item/recipe/tag/attribute ids), translation key prefixes (`item.xlcc.*`, `tooltip.xlcc.*`, ...), config file (`xlcc-common.toml`), mixin/refmap names, datapack and NBT fields (`xlvlib_*`, `xlcc_*`) and Java packages/classes (`com.xlxyvergil.xlcc`, `Xlcc*`) were migrated together.
+- The library mod id changed from `tcclib` to `xlvlib`; install the new XLVLib build (0.5.1+). Until it is published, the CurseMaven file id still points to the old library.
 - CurseForge project slug is now `xlvergilcombatcustomization`: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
 - Mod-list description and CurseForge overview rewritten for the current weapon-mod-card version: no Curios API and no accessory slots are required.
+- Breaking change: old `tcc:` items, datapacks and configs are not migrated automatically; back up saves first.
 
 ## v2.0.1-1.21.1
 
 ### 中文
 
-适用于 NeoForge 1.21.1。需要 TCCLib 0.5.0、TaCZ 1.2.0 或更高、Tacz Attribute Add 1.4.10 或更高。
+适用于 NeoForge 1.21.1。需要 XLVLib 0.5.0、TaCZ 1.2.0 或更高、Tacz Attribute Add 1.4.10 或更高。
 
-- 氩晶瞄具、液压准心、雷射瞄具、碎裂射击、尖锐弹药、尖锐子弹的普通触发效果改由卡牌 JSON 的 `tcclib_triggered_effects` 声明：触发时机、Buff、持续时间、基础等级和每 Rank 增量均可配置；镀层与叠层逻辑保持原实现。
-- 裂罅碎银改用 TCCLib 的共享 `tcclib:rift_silver`，TCC 通过数据包贡献原有橙卡与枪械卡权重；旧碎银与战利品表不再保留，不迁移旧存档。
+- 氩晶瞄具、液压准心、雷射瞄具、碎裂射击、尖锐弹药、尖锐子弹的普通触发效果改由卡牌 JSON 的 `xlvlib_triggered_effects` 声明：触发时机、Buff、持续时间、基础等级和每 Rank 增量均可配置；镀层与叠层逻辑保持原实现。
+- 裂罅碎银改用 XLVLib 的共享 `xlvlib:rift_silver`，XLCC 通过数据包贡献原有橙卡与枪械卡权重；旧碎银与战利品表不再保留，不迁移旧存档。
 - 裂罅池 JSON 必须声明 `result.item` 与 `result.variant`，工作台先抽池再生成对应枪械裂罅。
-- 12 个近战卡牌变体及近战裂罅迁至独立模组 XLCustom，其中 6 张近战卡牌的碎银权重由 XLCustom 数据包接回；TCC 保留枪械与其他改装内容。
+- 12 个近战卡牌变体及近战裂罅迁至独立模组 XLCustom，其中 6 张近战卡牌的碎银权重由 XLCustom 数据包接回；XLCC 保留枪械与其他改装内容。
 - 修复模组显示名中的弯引号编码，修正后为 `Xlvergil’s Combat Customization`。
 
 ### English
 
-For NeoForge 1.21.1. Requires TCCLib 0.5.0, TaCZ 1.2.0 or later, and Tacz Attribute Add 1.4.10 or later.
+For NeoForge 1.21.1. Requires XLVLib 0.5.0, TaCZ 1.2.0 or later, and Tacz Attribute Add 1.4.10 or later.
 
-- Argon Scope, Hydraulic Crosshair, Laser Scope, Fragment Shot, Sharp Ammo, and Sharp Bullet now declare their ordinary triggered buffs in card JSON under `tcclib_triggered_effects`, including trigger, buff, duration, base level, and per-rank level gain. Gilded and stacking behavior stays on its specialized implementation.
-- Rift Silver now uses TCCLib's shared `tcclib:rift_silver`; TCC contributes its previous card weights through datapack entries. The legacy silver item and loot table are removed without save migration.
+- Argon Scope, Hydraulic Crosshair, Laser Scope, Fragment Shot, Sharp Ammo, and Sharp Bullet now declare their ordinary triggered buffs in card JSON under `xlvlib_triggered_effects`, including trigger, buff, duration, base level, and per-rank level gain. Gilded and stacking behavior stays on its specialized implementation.
+- Rift Silver now uses XLVLib's shared `xlvlib:rift_silver`; XLCC contributes its previous card weights through datapack entries. The legacy silver item and loot table are removed without save migration.
 - Riven pools must declare `result.item` and `result.variant`; the workbench reveals the outcome of the pool it rolled.
-- The 12 melee card variants and the melee Riven moved to the standalone XLCustom add-on. XLCustom contributes the six melee Rift Silver weights, while TCC keeps its guns and other modifications.
+- The 12 melee card variants and the melee Riven moved to the standalone XLCustom add-on. XLCustom contributes the six melee Rift Silver weights, while XLCC keeps its guns and other modifications.
 - Fixed the curly apostrophe encoding in the mod display name to `Xlvergil’s Combat Customization`.
 
 ## v2.0.0-1.21.1
 
 ### 中文
 
-适用于 NeoForge 1.21.1。需要 TCCLib 0.4.0、TaCZ 1.2.0 或更高、Tacz Attribute Add 1.4.10 或更高。
+适用于 NeoForge 1.21.1。需要 XLVLib 0.4.0、TaCZ 1.2.0 或更高、Tacz Attribute Add 1.4.10 或更高。
 
 - 卡牌从 Curios 饰品迁为可安装到武器的改装件。泰辛工作台提供 8 个普通、1 个特殊、1 个赋能槽；改装属性和效果仅在主手生效。
-- TCC 继续提供卡牌、限制、数值和特殊效果；通用安装、槽位、容量与极性由 TCCLib 提供。普通卡牌宿主直接继承 TCCLib 的 TaCZ 改装件基类。
+- XLCC 继续提供卡牌、限制、数值和特殊效果；通用安装、槽位、容量与极性由 XLVLib 提供。普通卡牌宿主直接继承 XLVLib 的 TaCZ 改装件基类。
 - 破坏性升级：不迁移旧 Curios 饰品与数据包，或旧库级改装数据。请先备份存档。
 
 ### English
 
-For NeoForge 1.21.1. Requires TCCLib 0.4.0, TaCZ 1.2.0 or later, and Tacz Attribute Add 1.4.10 or later.
+For NeoForge 1.21.1. Requires XLVLib 0.4.0, TaCZ 1.2.0 or later, and Tacz Attribute Add 1.4.10 or later.
 
 - Cards are now installed as weapon mods instead of Curios accessories. The Teshin workbench provides eight normal, one special, and one exilus slot; mod effects apply in the main hand only.
-- TCC still provides cards, restrictions, stats, and special effects. Installation, slots, capacity, and polarity are provided by TCCLib. Standard card hosts extend its TaCZ item base directly.
+- XLCC still provides cards, restrictions, stats, and special effects. Installation, slots, capacity, and polarity are provided by XLVLib. Standard card hosts extend its TaCZ item base directly.
 - Breaking upgrade: old Curios items, datapacks, and legacy library-level modding data are not migrated. Back up your world first.
 
 ## v1.6.5-1.21.1
@@ -75,7 +81,7 @@ For NeoForge 1.21.1. Requires TCCLib 0.4.0, TaCZ 1.2.0 or later, and Tacz Attrib
 
 #### 修复
 
-- **拆除泰辛工作台会丢失池里的内融核心**：池只存在方块实体的 NBT（`tcc_fusion_pool`）里，拆掉时掉落的是不含 NBT 的默认方块物品，池随之销毁。现在与裂罅工作台同一套处理：掉落时把池写进方块物品，重新放置后数字原样回来。
+- **拆除泰辛工作台会丢失池里的内融核心**：池只存在方块实体的 NBT（`xlcc_fusion_pool`）里，拆掉时掉落的是不含 NBT 的默认方块物品，池随之销毁。现在与裂罅工作台同一套处理：掉落时把池写进方块物品，重新放置后数字原样回来。
 - **泰辛工作台的内融核心池在界面上最多只显示 65535**：池在服务端是 `int`（本身没有实际上的上限），但同步给客户端的数据槽只有 16 位，超过 65535 的部分客户端永远收不到。于是池里攒了几十万核心时界面仍停在 65535，而且「本次消耗」大于 65535 的升级（例如 EPIC 满级 163800）按钮一直是灰的、点了没反应。现在池按完整 32 位同步，读数与可升级判定都跟服务端真实余额一致。
 - **裂罅工作台的赤毒超过 42.9 亿后显示回绕**：赤毒在服务端是 `long`（无上限），但同步只用了 2 个 16 位通道（32 位）。赤毒到达 4,294,967,296 时客户端显示归零，洗练按钮随之误判余额不足。现在按完整 64 位同步。
 
@@ -91,7 +97,7 @@ Supported version: NeoForge 1.21.1. Synced with 1.20.1 v1.6.5.
 
 #### Fixed
 
-- **Breaking a Teshin Workbench destroyed the Core Fusion stored in its pool**: the pool lives only in the block entity's NBT (`tcc_fusion_pool`), and the default block drop carried none of it. It now follows the same rule as the Riven Workbench: the pool is written into the dropped block item and restored when the block is placed again.
+- **Breaking a Teshin Workbench destroyed the Core Fusion stored in its pool**: the pool lives only in the block entity's NBT (`xlcc_fusion_pool`), and the default block drop carried none of it. It now follows the same rule as the Riven Workbench: the pool is written into the dropped block item and restored when the block is placed again.
 - **The Teshin workbench Core Fusion pool read 65535 at most in the UI**: the pool is an `int` on the server (no practical cap), but only one 16-bit slot was synced to the client, so anything above 65535 never arrived. The readout stayed at 65535 and any upgrade costing more than that (e.g. EPIC max level, 163800) stayed greyed out and unclickable. The pool now syncs as a full 32-bit value, so both the readout and the affordability check match the server.
 - **Riven workbench Kuva wrapped around past 4,294,967,295**: Kuva is a `long` on the server (no cap), but only 2 of the 4 needed 16-bit slots were synced. At 4,294,967,296 the client showed 0 and the reroll button wrongly reported insufficient funds. It now syncs as a full 64-bit value.
 
@@ -109,9 +115,9 @@ Supported version: NeoForge 1.21.1. Synced with 1.20.1 v1.6.5.
 
 #### 变更
 
-- **内融核心改为纯数值**：删除物品 `tcc:core_fusion`，内融核心只作为数值存在（工作台池、融合容器内已存数量）。出售饰品获得的核心数、升级消耗、容器容量都照旧；旧存档背包中的核心物品会消失（原版对缺失物品的处理），数值本身不受影响。
+- **内融核心改为纯数值**：删除物品 `xlcc:core_fusion`，内融核心只作为数值存在（工作台池、融合容器内已存数量）。出售饰品获得的核心数、升级消耗、容器容量都照旧；旧存档背包中的核心物品会消失（原版对缺失物品的处理），数值本身不受影响。
 - **融合容器改为纯数值存取**：不再接受右击存入/取出核心，也没有自动吸收模式。存入改走「强化」页从工作台池灌入，取出改走「出售」页卖容器回池。容器合成配方移除，容器只通过战利品获得（下界要塞 / 堡垒遗迹、末地城）。
-- **商店购买页改为数据包驱动**：商品、货币、价格全部由 `data/<ns>/recipe/shop/*.json`（`type: tcc:shop_entry`）决定，默认仍是原来的 36 件商品。每条商品可各自指定 `currency` 与 `price`（不再有全局配置项 `teshin_shop.currencyItem`）；排序为「价格升序 → 同价按道具 id（modid 之后那段）」；购买请求按商品配方 id 发送，客户端与服务端读同一份数据。
+- **商店购买页改为数据包驱动**：商品、货币、价格全部由 `data/<ns>/recipe/shop/*.json`（`type: xlcc:shop_entry`）决定，默认仍是原来的 36 件商品。每条商品可各自指定 `currency` 与 `price`（不再有全局配置项 `teshin_shop.currencyItem`）；排序为「价格升序 → 同价按道具 id（modid 之后那段）」；购买请求按商品配方 id 发送，客户端与服务端读同一份数据。
 - **界面调整**：购买页与购买预览的单价列前增加货币图标，直接看出这一行付什么；移除底部「需要支付」文本。
 - 出售（饰品换内融核心）与强化页逻辑保持不变。
 
@@ -121,9 +127,9 @@ Supported version: NeoForge 1.21.1. Synced with 1.20.1 v1.6.4.
 
 #### Changed
 
-- **Core Fusion is now a plain number**: item `tcc:core_fusion` removed; Core Fusion exists only as a value (workbench pool, stored amount in the Fusion Vessel). Sell values, upgrade costs and vessel capacity stay the same. Core item stacks in old saves disappear (vanilla handling of removed items); the numeric value is unaffected.
+- **Core Fusion is now a plain number**: item `xlcc:core_fusion` removed; Core Fusion exists only as a value (workbench pool, stored amount in the Fusion Vessel). Sell values, upgrade costs and vessel capacity stay the same. Core item stacks in old saves disappear (vanilla handling of removed items); the numeric value is unaffected.
 - **Fusion Vessel now only stores/withdraws a number**: no more right-click deposit/extract and no auto-absorb mode. Deposit via the "Upgrade" tab (fill from the workbench pool); withdraw by selling the vessel on the "Sell" tab. The vessel crafting recipe is removed; vessels are loot-only (nether fortress / bastion, end city).
-- **Shop "Buy" page is datapack-driven**: items, currencies and prices all come from `data/<ns>/recipe/shop/*.json` (`type: tcc:shop_entry`), defaulting to the original 36 entries. Each entry carries its own `currency` and `price` (global `teshin_shop.currencyItem` config removed); ordering is price ascending, ties by item id (the part after the modid); purchases are sent by recipe id and the client reads the same data as the server.
+- **Shop "Buy" page is datapack-driven**: items, currencies and prices all come from `data/<ns>/recipe/shop/*.json` (`type: xlcc:shop_entry`), defaulting to the original 36 entries. Each entry carries its own `currency` and `price` (global `teshin_shop.currencyItem` config removed); ordering is price ascending, ties by item id (the part after the modid); purchases are sent by recipe id and the client reads the same data as the server.
 - **UI**: the unit-price column on both the shop list and the purchase preview now shows the currency icon; the bottom "Need to pay" text is removed.
 - Selling (curios to Core Fusion) and the upgrade logic are unchanged.
 
@@ -131,25 +137,25 @@ Supported version: NeoForge 1.21.1. Synced with 1.20.1 v1.6.4.
 
 ### 中文
 
-适用于 NeoForge 1.21.1。**强依赖 tcclib 0.1.7**（客户端另需 Photon 2.2.12 + LDLib2 2.2.49 + KilaGraph，经 tcclib 必需前置链带出）。与 1.20.1 v1.6.3 同步。
+适用于 NeoForge 1.21.1。**强依赖 xlvlib 0.1.7**（客户端另需 Photon 2.2.12 + LDLib2 2.2.49 + KilaGraph，经 xlvlib 必需前置链带出）。与 1.20.1 v1.6.3 同步。
 
 #### 变更
 
 - **工作台进阶特效（Photon 2）**：舍弃旧 dust 粒子与手绘光柱。四立柱(管线)→核心改**光束**（宽度脉动+UV 流动，裂罅更粗更浓稠）；核心上移+自旋+bob+环绕卫星立方体；光刃环改**几何细线环**、卫星沿轨道线环行动；裂罅中心**深色光柱**（仅工作态）+**间歇细拖尾盘旋入核心**；泰辛星火+细线环。参数外置 `.fx`（Photon2 序列化，改后重启生效）。
 - **GUI 主题重设计（LDLib2 增强）**：泰辛**奥罗金浅色圣所**+合身紧凑面板；裂罅**氧化红铁**+渐变进度条+工作态边缘脉动；浅底去文字投影（`EditBox.setTextShadow(false)`）；输入框内边距+垂直居中。交易逻辑/命中区不变。
-- **依赖**：tcclib 自有 maven 0.1.7 强依赖；Photon/LDLib2 编译期 compileOnly、运行期经 tcclib required 链、不内嵌。
-- 移除 `/tcc fx reload` 热重载命令（调参改重启生效）。
+- **依赖**：xlvlib 自有 maven 0.1.7 强依赖；Photon/LDLib2 编译期 compileOnly、运行期经 xlvlib required 链、不内嵌。
+- 移除 `/xlcc fx reload` 热重载命令（调参改重启生效）。
 
 ### English
 
-Supported version: NeoForge 1.21.1. **Requires tcclib 0.1.7** (client also needs Photon 2.2.12 + LDLib2 2.2.49 + KilaGraph via tcclib required chain). Synced with 1.20.1 v1.6.3.
+Supported version: NeoForge 1.21.1. **Requires xlvlib 0.1.7** (client also needs Photon 2.2.12 + LDLib2 2.2.49 + KilaGraph via xlvlib required chain). Synced with 1.20.1 v1.6.3.
 
 #### Changed
 
 - **Advanced workbench VFX (Photon 2)**: removed legacy dust and hand-drawn pillars. Four pillars/pipes→core now **beams** (pulsing width + UV flow; Kuva thicker/viscous); core raised + spin + bob + orbiting satellite cubes; blade-ring → **thin geometric line rings** with satellites riding the orbit; Kuva center **deep-colored beam** (working state only) + **intermittent thin trails spiraling into core**; Teshin sparks + line ring. Params externalized to `.fx` (Photon2 serialization; restart to apply).
 - **GUI theme redesign (LDLib2-enhanced)**: Teshin **Orokin light sanctum** + fit-size compact panel; Riven **oxblood iron** + gradient progress bars + working-state edge pulse; light-base text shadow removed (`EditBox.setTextShadow(false)`); edit-box padding + vertical centering. Transaction logic/hitboxes unchanged.
-- **Dependencies**: tcclib own-maven 0.1.7 required; Photon/LDLib2 compileOnly, runtime via tcclib required chain, not bundled.
-- Removed `/tcc fx reload` hot-reload command (tune via restart).
+- **Dependencies**: xlvlib own-maven 0.1.7 required; Photon/LDLib2 compileOnly, runtime via xlvlib required chain, not bundled.
+- Removed `/xlcc fx reload` hot-reload command (tune via restart).
 
 ## v1.6.2-1.21.1
 
@@ -185,16 +191,16 @@ Supported version: NeoForge 1.21.1.
 
 #### 变更
 
-- **适配 TCC Lib 0.1.5 的变体 id 改造**：变体 id 在库内已收口为 `ResourceLocation`——在 NBT 读取边界一次性 `tryParse`，解析失败即视为「无变体」，`VariantDatapackSource.get(String)` 与裸 path 支持（含跨命名空间按 path 兜底匹配）一并移除。
+- **适配 XLV Lib 0.1.5 的变体 id 改造**：变体 id 在库内已收口为 `ResourceLocation`——在 NBT 读取边界一次性 `tryParse`，解析失败即视为「无变体」，`VariantDatapackSource.get(String)` 与裸 path 支持（含跨命名空间按 path 兜底匹配）一并移除。
   - `RivenData.typeOfVariant` / `variantIdFor` 改为收发 `ResourceLocation`。
-  - `TccShopEntry`、`TccCreativeTab`、`TeshinJeiRecipes` 的 `VariantStacks.of` 调用改用 `ResourceLocation`。
+  - `XlccShopEntry`、`XlccCreativeTab`、`TeshinJeiRecipes` 的 `VariantStacks.of` 调用改用 `ResourceLocation`。
   - `CurioCombatBuffHandler` 与 `SteelSlash` 里那两个「归一化变体 id、去掉命名空间」的 `pathOf` 辅助已删除，改用 `ResourceLocation#getPath`。
-- Fused Critical Core 改为独立必需依赖（随 TCC Lib 0.1.5 一起改走 CurseForge 坐标），不再由 TCC Lib 以 jarJar 内嵌。
+- Fused Critical Core 改为独立必需依赖（随 XLV Lib 0.1.5 一起改走 CurseForge 坐标），不再由 XLV Lib 以 jarJar 内嵌。
 
 #### 注意
 
-- **必须同时把 TCC Lib 升到 0.1.5**：0.1.4 及更早的库没有本次使用的类型，混装会在启动时抛 `NoSuchMethodError`。
-- **需要新建存档**：旧存档里以裸 path 保存的 `tcc_variant` 值不再被解析，对应饰体会变成无效变体。
+- **必须同时把 XLV Lib 升到 0.1.5**：0.1.4 及更早的库没有本次使用的类型，混装会在启动时抛 `NoSuchMethodError`。
+- **需要新建存档**：旧存档里以裸 path 保存的 `xlcc_variant` 值不再被解析，对应饰体会变成无效变体。
 
 ### English
 
@@ -202,16 +208,16 @@ Supported version: NeoForge 1.21.1.
 
 #### Changed
 
-- **Adapted to the TCC Lib 0.1.5 variant-id rework**: variant ids are now narrowed to `ResourceLocation` — parsed once at the NBT read boundary, with a parse failure meaning "no variant". `VariantDatapackSource.get(String)` and bare-path support (including the cross-namespace path fallback) are gone.
+- **Adapted to the XLV Lib 0.1.5 variant-id rework**: variant ids are now narrowed to `ResourceLocation` — parsed once at the NBT read boundary, with a parse failure meaning "no variant". `VariantDatapackSource.get(String)` and bare-path support (including the cross-namespace path fallback) are gone.
   - `RivenData.typeOfVariant` / `variantIdFor` now take and return `ResourceLocation`.
-  - `VariantStacks.of` call sites in `TccShopEntry`, `TccCreativeTab` and `TeshinJeiRecipes` now pass a `ResourceLocation`.
+  - `VariantStacks.of` call sites in `XlccShopEntry`, `XlccCreativeTab` and `TeshinJeiRecipes` now pass a `ResourceLocation`.
   - The two `pathOf` helpers in `CurioCombatBuffHandler` and `SteelSlash` (which stripped the namespace off a variant id) were removed in favour of `ResourceLocation#getPath`.
-- Fused Critical Core is now a standalone required dependency (moved to CurseForge coordinates together with TCC Lib 0.1.5); it is no longer jarJar-embedded by the library.
+- Fused Critical Core is now a standalone required dependency (moved to CurseForge coordinates together with XLV Lib 0.1.5); it is no longer jarJar-embedded by the library.
 
 #### Note
 
-- **TCC Lib must be upgraded to 0.1.5**: 0.1.4 and earlier lack the types used here; mixing versions throws `NoSuchMethodError` at startup.
-- **A fresh world is required**: `tcc_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
+- **XLV Lib must be upgraded to 0.1.5**: 0.1.4 and earlier lack the types used here; mixing versions throws `NoSuchMethodError` at startup.
+- **A fresh world is required**: `xlcc_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
 
 ## v1.6.0-1.21.1
 
@@ -221,20 +227,20 @@ Supported version: NeoForge 1.21.1.
 
 #### 变更
 
-- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles)，两者共用的基础代码抽成 [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)（`tcclib`）。三个 jar 需要一起安装。下载地址：[Xlvergil’s Combat Customization](https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib)。
-- 依赖结构调整：Fused Critical Core 改为内嵌在 TCC Lib 中，不再需要单独下载；本模组不再内嵌 TCC Lib，改为把 `tcclib` 声明为必需依赖。
-- **饰品改为数据包驱动的变体体系**：一个物品按变体定义出多个档位（88 个变体 / 58 个宿主物品），稀有度、栏位、贴图、属性全部由 `data/tcc/curio_variants/*.json` 决定，不再为每个档位单独注册物品。
+- **拆分为三个模组**：本模组只保留枪械饰品线（TACZ Curios），神之键 / 崩坏结晶等饰品迁到 [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles)，两者共用的基础代码抽成 [XLV Lib](https://www.curseforge.com/minecraft/mc-mods/xlvlib)（`xlvlib`）。三个 jar 需要一起安装。下载地址：[Xlvergil’s Combat Customization](https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [XLV Lib](https://www.curseforge.com/minecraft/mc-mods/xlvlib)。
+- 依赖结构调整：Fused Critical Core 改为内嵌在 XLV Lib 中，不再需要单独下载；本模组不再内嵌 XLV Lib，改为把 `xlvlib` 声明为必需依赖。
+- **饰品改为数据包驱动的变体体系**：一个物品按变体定义出多个档位（88 个变体 / 58 个宿主物品），稀有度、栏位、贴图、属性全部由 `data/xlcc/curio_variants/*.json` 决定，不再为每个档位单独注册物品。
 - 变体贴图改为双层：底层图标 + 稀有度边框（常见 / 罕见 / 稀有 / 史诗 / 裂罅五档），按变体定义的 `rarity` 自动上边框。
 - 裂罅改为变体：通用与各枪型的裂罅是 `riven_*` 变体，裂罅类型不再存进 NBT。
 - 创造模式物品栏重整：工作方块 + 材料 + 裂罅 + 全部变体，共 94 条，变体条目自带完整 NBT，可直接取用。
 - JEI：新增赤毒转换、融合升级、融合容器合成三个配方页；变体注册为物品子类型，不再每个物品只显示一条。
 - 商店货币改为由服务端同步到客户端，避免两端显示不一致。
-- 新增饰品栏白名单标签 `tcc:common_curios` / `uncommon_curios` / `rare_curios` / `epic_curios` / `rift_curios`，供 L2Hostility 防封印与 GoetyRevelation 防窃取引用。
+- 新增饰品栏白名单标签 `xlcc:common_curios` / `uncommon_curios` / `rare_curios` / `epic_curios` / `rift_curios`，供 L2Hostility 防封印与 GoetyRevelation 防窃取引用。
 
 #### 注意
 
 - **数据格式不兼容**：1.5.7 及更早版本里的独立物品 id（如 `*_prime`）在 1.6.0 中已变成宿主的变体，存档中的旧物品会被视为未知物品；裂罅类型也改由变体 id 表达。建议新开存档，或自行把旧物品换成对应变体。
-- 必须同时安装 `tcclib` 0.1.0 及以上版本，缺失时游戏会提示缺少必需依赖。
+- 必须同时安装 `xlvlib` 0.1.0 及以上版本，缺失时游戏会提示缺少必需依赖。
 - 变体定义由客户端直接读取模组 jar 内的资源，服务端下发的数据包仅用于服务端逻辑。
 
 ### English
@@ -243,20 +249,20 @@ Supported version: NeoForge 1.21.1.
 
 #### Changes
 
-- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles), and the shared base code became [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib) (`tcclib`). All three jars must be installed together. Downloads: [Xlvergil’s Combat Customization](https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [TCC Lib](https://www.curseforge.com/minecraft/mc-mods/tcc-lib).
-- Dependency layout changed: Fused Critical Core is now bundled inside TCC Lib and no longer needs a separate download; this mod no longer bundles TCC Lib and instead declares `tcclib` as a required dependency.
-- **Curios are now a datapack-driven variant system**: one item defines multiple tiers through variant definitions (88 variants over 58 host items). Rarity, slot, texture and stats all come from `data/tcc/curio_variants/*.json`, so each tier no longer needs its own registered item.
+- **Split into three mods**: this mod keeps only the gun-accessory line (TACZ Curios); the Divine Key / Collapse Crystal curios moved to [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles), and the shared base code became [XLV Lib](https://www.curseforge.com/minecraft/mc-mods/xlvlib) (`xlvlib`). All three jars must be installed together. Downloads: [Xlvergil’s Combat Customization](https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization) / [XLVerGil Baubles](https://www.curseforge.com/minecraft/mc-mods/xlvergil-baubles) / [XLV Lib](https://www.curseforge.com/minecraft/mc-mods/xlvlib).
+- Dependency layout changed: Fused Critical Core is now bundled inside XLV Lib and no longer needs a separate download; this mod no longer bundles XLV Lib and instead declares `xlvlib` as a required dependency.
+- **Curios are now a datapack-driven variant system**: one item defines multiple tiers through variant definitions (88 variants over 58 host items). Rarity, slot, texture and stats all come from `data/xlcc/curio_variants/*.json`, so each tier no longer needs its own registered item.
 - Variant textures are now two-layered: base icon plus a rarity border (common / uncommon / rare / epic / rift), applied automatically from the variant's `rarity`.
 - Rivens are now variants: the generic and per-weapon-type rivens are `riven_*` variants, so the riven type is no longer stored in NBT.
 - Reworked the creative tab: workstations, materials, rivens and every variant, 94 entries in total, with each variant entry carrying its full NBT.
 - JEI: added Kuva conversion, fusion upgrade and fusion vessel combine categories; variants are registered as item subtypes instead of collapsing to one entry per item.
 - Shop currency is now synced from the server instead of being recomputed client-side.
-- Added the curio tag whitelists `tcc:common_curios` / `uncommon_curios` / `rare_curios` / `epic_curios` / `rift_curios`, used by L2Hostility's seal protection and GoetyRevelation's steal protection.
+- Added the curio tag whitelists `xlcc:common_curios` / `uncommon_curios` / `rare_curios` / `epic_curios` / `rift_curios`, used by L2Hostility's seal protection and GoetyRevelation's steal protection.
 
 #### Notes
 
 - **Incompatible data format**: standalone item ids from 1.5.7 and earlier (e.g. `*_prime`) are now variants of their host item, so old items in a world are seen as unknown items; the riven type is expressed by the variant id as well. Starting a fresh world is recommended, or convert the old items to the matching variants yourself.
-- `tcclib` 0.1.0 or newer is required; the loader blocks startup when it is missing.
+- `xlvlib` 0.1.0 or newer is required; the loader blocks startup when it is missing.
 - Variant definitions are read by the client straight out of the mod jar; server-sent datapacks only drive server-side logic.
 ## 1.5.7
 

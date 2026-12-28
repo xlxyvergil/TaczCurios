@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/hydraulic_crosshair",
+    "layer1": "xlcc:item/border_common"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "series": "argon_scope",
+  "translationKey": "item.xlcc.argon_scope",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/argon_scope",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 5,
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:argon_scope_buff",
+      "type": "on_headshot",
+      "effect": "xlvlib:argon_scope",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": { "durationSeconds": 9 }
+    }
+  ],
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
+}

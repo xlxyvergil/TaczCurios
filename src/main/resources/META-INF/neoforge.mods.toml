@@ -22,12 +22,12 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib 0.5.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
+# xlvlib 0.5.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
 # 容量/极性与 Forma 极化、奥罗金催化剂、内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店、
 # 通用物品变体层，以及工作台/祭坛共用的自有 FX 运行时与自有 GUI 绘制；
-# 不依赖任何第三方 VFX/GUI 或 Curios 前置。fusedcritical 由 tcclib 提供（jarJar 内嵌）。
+# 不依赖任何第三方 VFX/GUI 或 Curios 前置。fusedcritical 由 xlvlib 提供（jarJar 内嵌）。
 [[dependencies.${mod_id}]]
-modId="tcclib"
+modId="xlvlib"
 type="required"
 versionRange="[0.5.0,0.6.0)"
 ordering="AFTER"
@@ -41,7 +41,7 @@ versionRange="[1.2.0,)"
 ordering="AFTER"
 side="BOTH"
 
-# TAA（TaczAttributeAdd）：1.4.9 起暴击面板支持 Fused Critical；TCC 写入的暴击率 / 暴击伤害由 TAA 面板显示
+# TAA（TaczAttributeAdd）：1.4.9 起暴击面板支持 Fused Critical；XLCC 写入的暴击率 / 暴击伤害由 TAA 面板显示
 [[dependencies.${mod_id}]]
 modId="taa"
 type="required"
@@ -49,7 +49,7 @@ versionRange="[1.4.10,)"
 ordering="AFTER"
 side="BOTH"
 
-# Fused Critical Core（modId: fusedcritical）：由 tcclib 提供（jarJar 内嵌），这里声明版本范围供 FML 校验
+# Fused Critical Core（modId: fusedcritical）：由 xlvlib 提供（jarJar 内嵌），这里声明版本范围供 FML 校验
 [[dependencies.${mod_id}]]
 modId="fusedcritical"
 type="required"
@@ -57,7 +57,7 @@ versionRange="[1.0.3,2.0.0)"
 ordering="AFTER"
 side="BOTH"
 
-# TCC 不使用 Curios（没有饰品栏/饰品槽），也不声明 curios 依赖。
+# XLCC 不使用 Curios（没有饰品栏/饰品槽），也不声明 curios 依赖。
 
 # JEI：可选，仅客户端
 [[dependencies.${mod_id}]]

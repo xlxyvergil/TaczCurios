@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/thunder_barrel",
+    "layer1": "xlcc:item/border_common"
+  }
+}

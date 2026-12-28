@@ -3,14 +3,14 @@
 This guide is for anyone who wants to change riven (mod) affixes: which attributes can roll, how wide the magnitudes are, and how often each affix shows up.
 No code required — editing JSON is enough.
 
-Applies to: TCC 1.5.7 and later. Identical on Forge 1.20.1 and NeoForge 1.21.1.
+Applies to: XLCC 1.5.7 and later. Identical on Forge 1.20.1 and NeoForge 1.21.1.
 **Not compatible with files from 1.5.6 and earlier**: the `range` and `weight` fields have been removed; the new required fields are `buff` and `debuff`, and neither band may have a 0 endpoint.
 **The `bias` field is gone**: a `bias` left in a pool file is simply ignored — delete it.
 
 ## Where the files go
 
 ```
-data/tcc/riven_pools/xxx.json
+data/xlcc/riven_pools/xxx.json
 ```
 
 The mod ships 8 files, one per riven type:
@@ -257,7 +257,7 @@ Add it to `affixes`, then add its display name under `riven.affix.<id>` in the l
 | Old `range` / `weight` / `bias` still present | Ignored; `buff` / `debuff` are missing → that affix is skipped |
 
 A dropped pool does not crash the game, but that gun type can no longer drop rivens.
-Errors are written to `logs/latest.log` — search for `tcc-riven-pools`.
+Errors are written to `logs/latest.log` — search for `xlcc-riven-pools`.
 
 ## Things to keep in mind
 
@@ -269,7 +269,7 @@ Errors are written to `logs/latest.log` — search for `tcc-riven-pools`.
 
 ## Full example
 
-Replacing the pistol pool with a three-affix version (overwrites `data/tcc/riven_pools/pistol.json`):
+Replacing the pistol pool with a three-affix version (overwrites `data/xlcc/riven_pools/pistol.json`):
 
 ```json
 {

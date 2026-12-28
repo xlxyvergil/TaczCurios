@@ -1,0 +1,29 @@
+{
+  "series": "thunder_barrel",
+  "translationKey": "item.xlcc.thunder_barrel_prime",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/thunder_barrel_prime",
+  "modelPredicateValue": 2,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:thunder_barrel_prime/crit_chance",
+      "key": "crit_chance",
+      "attribute": "fusedcritical:crit_chance",
+      "operation": "add_multiplied_base",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

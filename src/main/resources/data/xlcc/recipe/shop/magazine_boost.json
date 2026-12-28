@@ -1,0 +1,7 @@
+{
+  "type": "xlvlib:shop_entry",
+  "item": "xlcc:magazine_boost",
+  "variant": "xlcc:magazine_boost",
+  "currency": "minecraft:netherite_scrap",
+  "price": 2
+}

@@ -1,0 +1,29 @@
+{
+  "series": "lethal_crit",
+  "translationKey": "item.xlcc.lethal_crit",
+  "rarity": "minecraft:common",
+  "icon": "xlcc:item/lethal_crit",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:lethal_crit/crit_chance",
+      "key": "crit_chance",
+      "attribute": "fusedcritical:crit_chance",
+      "operation": "add_multiplied_base",
+      "base": 0.25,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "blue",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "series": "destruction",
+  "translationKey": "item.xlcc.destruction",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/destruction",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:destruction/crit_damage",
+      "key": "crit_damage",
+      "attribute": "fusedcritical:crit_damage",
+      "operation": "add_multiplied_base",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

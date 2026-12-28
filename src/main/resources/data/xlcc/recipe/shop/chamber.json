@@ -1,0 +1,7 @@
+{
+  "type": "xlvlib:shop_entry",
+  "item": "xlcc:chamber",
+  "variant": "xlcc:chamber",
+  "currency": "minecraft:netherite_scrap",
+  "price": 48
+}

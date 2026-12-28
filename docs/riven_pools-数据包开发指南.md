@@ -3,7 +3,7 @@
 这份文档写给想改裂罅（紫卡）词条的人：能改什么属性、数值范围多大、哪条词条多常见。
 不需要写代码，改 json 就行。
 
-适用：TCC 1.5.7 以上，Forge 1.20.1 和 NeoForge 1.21.1 用法一模一样。
+适用：XLCC 1.5.7 以上，Forge 1.20.1 和 NeoForge 1.21.1 用法一模一样。
 **格式不兼容 1.5.6 及更早的旧文件**：`range`、`weight` 两个字段已经删除，新的必填字段是 `buff` 和 `debuff`；
 两条幅度区间都不许以 0 为端点。
 **`bias` 字段已删除**：池文件里写了 `bias` 也会被忽略，删掉即可。
@@ -11,7 +11,7 @@
 ## 文件放哪
 
 ```
-data/tcc/riven_pools/xxx.json
+data/xlcc/riven_pools/xxx.json
 ```
 
 游戏自带 8 个文件，对应 8 种裂罅：
@@ -259,7 +259,7 @@ fusedcritical:crit_damage  暴击伤害
 | 还写着旧的 `range` / `weight` / `bias` | 被忽略；`buff` / `debuff` 缺失 → 这条词条被跳过 |
 
 池作废不会崩游戏，但那种枪就**开不出裂罅**了。
-出错信息会写进 `logs/latest.log`，搜 `tcc-riven-pools` 就能看到。
+出错信息会写进 `logs/latest.log`，搜 `xlcc-riven-pools` 就能看到。
 
 ## 注意事项
 
@@ -272,7 +272,7 @@ fusedcritical:crit_damage  暴击伤害
 
 ## 完整例子
 
-把手枪池换成只有三条词条的版本（覆盖 `data/tcc/riven_pools/pistol.json`）：
+把手枪池换成只有三条词条的版本（覆盖 `data/xlcc/riven_pools/pistol.json`）：
 
 ```json
 {

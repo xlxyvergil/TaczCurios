@@ -1,7 +1,0 @@
-{
-  "type": "tcclib:shop_entry",
-  "item": "tcc:wasp_stinger",
-  "variant": "tcc:wasp_stinger",
-  "currency": "minecraft:netherite_scrap",
-  "price": 12
-}

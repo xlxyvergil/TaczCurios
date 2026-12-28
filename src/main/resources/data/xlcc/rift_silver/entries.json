@@ -1,0 +1,224 @@
+{
+  "entries": [
+    {
+      "item": "xlcc:chamber",
+      "variant": "xlcc:chamber",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:despicable_acceleration",
+      "variant": "xlcc:despicable_acceleration",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:blaze_storm",
+      "variant": "xlcc:blaze_storm",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:heavy_caliber_tag",
+      "variant": "xlcc:heavy_caliber_tag",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:alloy_drill",
+      "variant": "xlcc:alloy_drill",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:evil_accuracy",
+      "variant": "xlcc:evil_accuracy",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:heavy_firepower",
+      "variant": "xlcc:heavy_firepower",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:malignant_spread",
+      "variant": "xlcc:malignant_spread",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:corrupt_magazine",
+      "variant": "xlcc:corrupt_magazine",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:split_chamber",
+      "variant": "xlcc:split_chamber",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:overloaded_magazine",
+      "variant": "xlcc:overloaded_magazine",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:infernal_chamber",
+      "variant": "xlcc:infernal_chamber",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:infected_magazine",
+      "variant": "xlcc:infected_magazine",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:deadly_surge",
+      "variant": "xlcc:deadly_surge",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:bullet_spread",
+      "variant": "xlcc:bullet_spread",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:depleted_reload",
+      "variant": "xlcc:depleted_reload",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:critical_delay",
+      "variant": "xlcc:critical_delay",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:weakness_sense",
+      "variant": "xlcc:weakness_sense",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:destruction",
+      "variant": "xlcc:destruction",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:hollow_point",
+      "variant": "xlcc:hollow_point",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:argon_scope",
+      "variant": "xlcc:argon_scope",
+      "weight": 2025
+    },
+    {
+      "item": "xlcc:chamber",
+      "variant": "xlcc:chamber_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:blaze_storm",
+      "variant": "xlcc:blaze_storm_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:rifling",
+      "variant": "xlcc:merged_rifling",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:ripping_prime",
+      "variant": "xlcc:ripping_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:close_range_shot",
+      "variant": "xlcc:close_combat_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:careful_heart",
+      "variant": "xlcc:careful_heart",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:burst_reload",
+      "variant": "xlcc:burst_reload_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:tactical_reload",
+      "variant": "xlcc:tactical_reload_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:shotgun_expansion",
+      "variant": "xlcc:shotgun_expansion_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:magazine_boost",
+      "variant": "xlcc:magazine_boost_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:tandem_magazine",
+      "variant": "xlcc:tandem_magazine_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:destruction",
+      "variant": "xlcc:destruction_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:thunder_barrel",
+      "variant": "xlcc:thunder_barrel_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:weakness_mastery",
+      "variant": "xlcc:weakness_mastery_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:pistol_mastery",
+      "variant": "xlcc:pistol_mastery_prime",
+      "weight": 198
+    },
+    {
+      "item": "xlcc:argon_scope",
+      "variant": "xlcc:gilded_argon_scope",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:split_chamber",
+      "variant": "xlcc:gilded_split_chamber",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:infernal_chamber",
+      "variant": "xlcc:gilded_infernal_chamber",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:hydraulic_crosshair",
+      "variant": "xlcc:gilded_hydraulic_crosshair",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:bullet_spread",
+      "variant": "xlcc:gilded_bullet_spread",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:gilded_rifle_aptitude",
+      "variant": "xlcc:gilded_rifle_aptitude",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:gilded_shotgun_savvy",
+      "variant": "xlcc:gilded_shotgun_savvy",
+      "weight": 110
+    },
+    {
+      "item": "xlcc:gilded_marksman",
+      "variant": "xlcc:gilded_marksman",
+      "weight": 110
+    }
+  ]
+}
