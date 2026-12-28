@@ -1,0 +1,29 @@
+{
+  "series": "infernal_chamber",
+  "translationKey": "item.xlcc.infernal_chamber",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/infernal_chamber",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:infernal_chamber/bullet_count",
+      "key": "bullet_count",
+      "attribute": "taa:bullet_count",
+      "operation": "add_value",
+      "base": 0.2,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

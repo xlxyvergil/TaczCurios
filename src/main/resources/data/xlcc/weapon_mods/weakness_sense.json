@@ -1,0 +1,29 @@
+{
+  "series": "weakness_sense",
+  "translationKey": "item.xlcc.weakness_sense",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/weakness_sense",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:weakness_sense/crit_damage",
+      "key": "crit_damage",
+      "attribute": "fusedcritical:crit_damage",
+      "operation": "add_multiplied_base",
+      "base": 0.2,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

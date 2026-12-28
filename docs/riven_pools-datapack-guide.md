@@ -1,6 +1,6 @@
 # 裂罅词条池数据包指南
 
-> 适用：**TCC（modid `tcc`）0.1.0**，Minecraft 1.20.1 / Forge 47.4.0。
+> 适用：**XLCC（modid `xlcc`）0.1.0**，Minecraft 1.20.1 / Forge 47.4.0。
 >
 > 本文不是旧英文指南的翻译，而是按本工程当前实现重写的版本。文中的字段名、默认值、合法取值、错误行为都以
 > `RivenPoolManager`、`RivenAffixDef`、`RivenType`、`RivenData`、`RivenGenerator`、`RivenLayout` 的代码为准；
@@ -14,10 +14,10 @@
 data/<命名空间>/riven_pools/<类型>.json
 ```
 
-TCC 自带的池子在：
+XLCC 自带的池子在：
 
 ```text
-data/tcc/riven_pools/
+data/xlcc/riven_pools/
 ├── general.json    通用（GENERAL）
 ├── pistol.json     手枪（PISTOL）
 ├── rifle.json      步枪（RIFLE）
@@ -46,8 +46,8 @@ data/tcc/riven_pools/
 - **文件名就是类型**，而且必须是 `RivenType` 里存在的 id（`general`、`pistol`、`rifle`、`shotgun`、
   `sniper`、`smg`、`mg`、`rpg`）。写错名字（或放进子目录）会让**整个池子被丢弃**，不是「换个池子」。
 - 文件名只能用小写字母、数字、`_`、`-`、`.`（`ResourceLocation` 的合法字符）。大写文件名通常会在资源扫描阶段
-  就被跳过，不会进入 TCC 的解析，所以也不会有 TCC 的警告。
-- **同路径覆盖**：在你自己的数据包里放 `data/tcc/riven_pools/rifle.json`，就会覆盖内置的步枪池。
+  就被跳过，不会进入 XLCC 的解析，所以也不会有 XLCC 的警告。
+- **同路径覆盖**：在你自己的数据包里放 `data/xlcc/riven_pools/rifle.json`，就会覆盖内置的步枪池。
 - **不同命名空间是新增**，不是替换：`data/mypack/riven_pools/rifle.json` 会作为一个**额外的池**加载。
   但同一类型只会命中加载顺序里的第一个池（见第三章），所以两个池子同时支持一个类型时结果不可控，
   不建议这么做。
@@ -297,7 +297,7 @@ t = (D − 0.11) / 0.89
 不需要手动归一化，也不影响其它文件。
 
 **停用一个类型**：把该文件的 `type_weights` 设为 `0`（或删掉文件）。设为 `0` 时新裂罅不再抽到该类型，
-但池子仍在注册表里，已有裂罅按 `tcc_riven_pool` 刷新仍然可用；**删除文件**时才会连刷新也失败
+但池子仍在注册表里，已有裂罅按 `xlcc_riven_pool` 刷新仍然可用；**删除文件**时才会连刷新也失败
 （刷新返回 `false`、物品不变）。
 
 **整池替换**：在数据包里放同路径、同名的文件即可覆盖内置池。想追加而不是覆盖，不要用同名文件；
@@ -305,7 +305,7 @@ t = (D − 0.11) / 0.89
 
 ## 七、写错时会发生什么
 
-池子加载失败不会崩游戏，只会让相关类型不再产出新裂罅。所有日志的 logger 名都是 `tcc-riven-pools`，
+池子加载失败不会崩游戏，只会让相关类型不再产出新裂罅。所有日志的 logger 名都是 `xlcc-riven-pools`，
 在 `logs/latest.log` 里搜这个名字即可。
 
 ### 整池被丢弃
@@ -343,13 +343,13 @@ t = (D − 0.11) / 0.89
 | 词条出现在 tooltip 上，但属性不生效 | `attr` 拼错/属性不存在（占了槽位但没有修饰符） |
 | tooltip 显示原始 key | 资源包缺 `riven.affix.<id>` |
 | 两个同类型池子的表现不稳定 | `poolFor` 只取加载顺序里的第一个，后加载的同类型池可能永远不生效 |
-| 旧裂罅显示红名、不能装备 | 缺 `tcc_variant`（旧存档或裸 `/give`），见第八章 |
+| 旧裂罅显示红名、不能装备 | 缺 `xlcc_variant`（旧存档或裸 `/give`），见第八章 |
 
 ## 八、必须知道的几件事
 
 **只影响新生成的裂罅，但刷新会读当前池。**
 已生成裂罅的每条词条、数值、红绿标记都存在物品 NBT 里，改 JSON 不会改已存的值。
-但刷新（reroll）时会用 `tcc_riven_pool` 记录的池 id 重新取池子（取不到就回退到该类型的第一个可用池），
+但刷新（reroll）时会用 `xlcc_riven_pool` 记录的池 id 重新取池子（取不到就回退到该类型的第一个可用池），
 对**未锁定**槽位按当前词条定义重掷，并保留锁定槽位。因此：
 
 - 调大 `buff` 不会让旧裂罅当场变强；
@@ -357,25 +357,25 @@ t = (D − 0.11) / 0.89
 - 刷新也可能改变条数（例如只锁了第 1 槽的 4 条裂罅，刷新后可能只剩 2 条），锁定槽位始终保留。
 
 **旧存档不迁移。**
-1.5.x 及更早的裂罅没有 `tcc_variant`，`RivenData.from` 直接返回 `null`：物品不可装备、没有词条数据、
+1.5.x 及更早的裂罅没有 `xlcc_variant`，`RivenData.from` 直接返回 `null`：物品不可装备、没有词条数据、
 名字退回变体译名（通常表现为无效/红名），不是「全部读成红条」那么简单。没有转换器。
-即使有 `tcc_variant`，旧词条缺 `ben` 标记时仍默认按红条读取（`RivenAffix.load` 的布尔缺省值是 `false`）。
+即使有 `xlcc_variant`，旧词条缺 `ben` 标记时仍默认按红条读取（`RivenAffix.load` 的布尔缺省值是 `false`）。
 
 **裂罅 NBT 由两套键组成。**
 
 ```text
-tcc_variant       类型 + 系列（tcc:riven_pistol … tcc:riven_general，series = riven）
-tcc_riven_pool    生成时用的池 id
-tcc_riven_layout  布局 id（2_0/3_0/4_0/2_1/3_1/4_1）
-tcc_riven_neg     红条下标，-1 表示无
-tcc_riven_affixes 词条列表（每条含 id/attr/value/ben/compute_mode）
-tcc_riven_rolls   已刷新次数
-tcc_riven_lock    锁定掩码
-tcc_riven_seed    预留（当前不写入）
+xlcc_variant       类型 + 系列（xlcc:riven_pistol … xlcc:riven_general，series = riven）
+xlcc_riven_pool    生成时用的池 id
+xlcc_riven_layout  布局 id（2_0/3_0/4_0/2_1/3_1/4_1）
+xlcc_riven_neg     红条下标，-1 表示无
+xlcc_riven_affixes 词条列表（每条含 id/attr/value/ben/compute_mode）
+xlcc_riven_rolls   已刷新次数
+xlcc_riven_lock    锁定掩码
+xlcc_riven_seed    预留（当前不写入）
 ```
 
-类型**只由 `tcc_variant` 表达**，不在池文件里，也不在 `tcc_riven_*` 里。手改 NBT 换类型时要同时改
-`tcc_variant` 的 path；只改词条不会改类型，反过来只改变体则可能让旧词条按新类型的枪型门禁失效。
+类型**只由 `xlcc_variant` 表达**，不在池文件里，也不在 `xlcc_riven_*` 里。手改 NBT 换类型时要同时改
+`xlcc_variant` 的 path；只改词条不会改类型，反过来只改变体则可能让旧词条按新类型的枪型门禁失效。
 
 **多个数据包。**
 同路径由高优先级数据包覆盖；不同命名空间是「新增池」。新增池的文件名仍然必须是类型 id，
@@ -393,7 +393,7 @@ tcc_riven_seed    预留（当前不写入）
 
 ## 九、完整示例
 
-下面是一个覆盖 `data/tcc/riven_pools/rifle.json` 的完整池子（4 条词条，含两条 `sign: negative`）：
+下面是一个覆盖 `data/xlcc/riven_pools/rifle.json` 的完整池子（4 条词条，含两条 `sign: negative`）：
 
 ```json
 {
@@ -438,14 +438,14 @@ tcc_riven_seed    预留（当前不写入）
 
 | 类型 | 池文件 | 变体 id | 名称键 |
 | --- | --- | --- | --- |
-| `pistol` | `pistol.json` | `tcc:riven_pistol` | `item.tcc.riven.pistol` |
-| `rifle` | `rifle.json` | `tcc:riven_rifle` | `item.tcc.riven.rifle` |
-| `shotgun` | `shotgun.json` | `tcc:riven_shotgun` | `item.tcc.riven.shotgun` |
-| `sniper` | `sniper.json` | `tcc:riven_sniper` | `item.tcc.riven.sniper` |
-| `smg` | `smg.json` | `tcc:riven_smg` | `item.tcc.riven.smg` |
-| `mg` | `mg.json` | `tcc:riven_mg` | `item.tcc.riven.mg` |
-| `rpg` | `rpg.json` | `tcc:riven_rpg` | `item.tcc.riven.rpg` |
-| `general` | `general.json` | `tcc:riven_general` | `item.tcc.riven.general` |
+| `pistol` | `pistol.json` | `xlcc:riven_pistol` | `item.xlcc.riven.pistol` |
+| `rifle` | `rifle.json` | `xlcc:riven_rifle` | `item.xlcc.riven.rifle` |
+| `shotgun` | `shotgun.json` | `xlcc:riven_shotgun` | `item.xlcc.riven.shotgun` |
+| `sniper` | `sniper.json` | `xlcc:riven_sniper` | `item.xlcc.riven.sniper` |
+| `smg` | `smg.json` | `xlcc:riven_smg` | `item.xlcc.riven.smg` |
+| `mg` | `mg.json` | `xlcc:riven_mg` | `item.xlcc.riven.mg` |
+| `rpg` | `rpg.json` | `xlcc:riven_rpg` | `item.xlcc.riven.rpg` |
+| `general` | `general.json` | `xlcc:riven_general` | `item.xlcc.riven.general` |
 
 ## 十一、怎么新增一个裂罅类型
 
@@ -459,7 +459,7 @@ tcc_riven_seed    预留（当前不写入）
 
 ### ① 在 `RivenType` 里加一项
 
-文件：`src/main/java/com/xlxyvergil/tcc/items/curios/riven/RivenType.java`
+文件：`src/main/java/com/xlxyvergil/xlcc/items/curios/riven/RivenType.java`
 
 ```java
 public enum RivenType {
@@ -489,25 +489,25 @@ public enum RivenType {
 
 要点：
 
-- `id` 同时用于：池文件名、变体 id 后缀（`riven_<id>`）、`riven.type.<id>` 与 `item.tcc.riven.<id>` 语言键、
+- `id` 同时用于：池文件名、变体 id 后缀（`riven_<id>`）、`riven.type.<id>` 与 `item.xlcc.riven.<id>` 语言键、
   TACZ 枪型匹配。一旦发布就不要再改。
 - **`GENERAL` 是特例**：它不限制武器（`RivenItem.getWeaponTypeRestriction` 对 `GENERAL` 返回空表，
   `RivenData.matches` 对 `GENERAL` 恒为真），并且 `gunTypes()` **不包含**它。
-- `gunTypes()` 表示「真实枪型」集合，不含 `GENERAL`。它在当前 tcc 1.20.1 里没有调用点，但仍要保持语义正确：
+- `gunTypes()` 表示「真实枪型」集合，不含 `GENERAL`。它在当前 xlcc 1.20.1 里没有调用点，但仍要保持语义正确：
   新增真实枪型就加进去，像 `GENERAL` 这种伪类型不要加。
 - 新项建议加在 `GENERAL` 之前，保持「`GENERAL` 永远最后」的阅读习惯。
 
 ### ② 加变体定义
 
-文件：`src/main/resources/data/tcc/curio_variants/riven_carbine.json`
+文件：`src/main/resources/data/xlcc/curio_variants/riven_carbine.json`
 
 ```json
 {
   "series": "riven",
-  "slot": "tcc_slot",
-  "translationKey": "item.tcc.riven.carbine",
-  "rarity": "tcclib:rift",
-  "icon": "tcc:item/border_rift",
+  "slot": "xlcc_slot",
+  "translationKey": "item.xlcc.riven.carbine",
+  "rarity": "xlvlib:rift",
+  "icon": "xlcc:item/border_rift",
   "modelPredicateValue": 9.0
 }
 ```
@@ -517,18 +517,18 @@ public enum RivenType {
 | 字段 | 本类型应写 | 说明 |
 | --- | --- | --- |
 | `series` | `riven` | 必须与生成端 `RivenData.SERIES_ID` 一致 |
-| `slot` | `tcc_slot` | TCC 的 Curios 槽位 id |
-| `translationKey` | `item.tcc.riven.<type>` | 变体的显示名键 |
-| `rarity` | `tcclib:rift` | 裂罅稀有度；本类型固定 `tcclib:rift` |
-| `icon` | `tcc:item/border_rift` | 图标贴图（变体定义用），不是物品模型 |
+| `slot` | `xlcc_slot` | XLCC 的 Curios 槽位 id |
+| `translationKey` | `item.xlcc.riven.<type>` | 变体的显示名键 |
+| `rarity` | `xlvlib:rift` | 裂罅稀有度；本类型固定 `xlvlib:rift` |
+| `icon` | `xlcc:item/border_rift` | 图标贴图（变体定义用），不是物品模型 |
 | `modelPredicateValue` | 本宿主下一个未用的值 | `0.0` 保留给「无效变体」，真实变体从 `1.0` 起；现有 8 个是 1.0~8.0，新类型用 `9.0` |
 
-变体 id 由文件名决定：`riven_<type>.json` → 变体 id `tcc:riven_<type>`。类型解析只看这个前缀，
+变体 id 由文件名决定：`riven_<type>.json` → 变体 id `xlcc:riven_<type>`。类型解析只看这个前缀，
 所以文件名/变体 id 必须严格是 `riven_<type>`。
 
 ### ③ 加词条池
 
-文件：`src/main/resources/data/tcc/riven_pools/carbine.json`（文件名必须等于 type id）
+文件：`src/main/resources/data/xlcc/riven_pools/carbine.json`（文件名必须等于 type id）
 
 ```json
 {
@@ -548,59 +548,59 @@ public enum RivenType {
 
 ### ④ 补语言键（中英两份）
 
-文件：`src/main/resources/assets/tcc/lang/zh_cn.json`
+文件：`src/main/resources/assets/xlcc/lang/zh_cn.json`
 
 ```json
-"item.tcc.riven.carbine": "§d裂罅（卡宾枪）",
+"item.xlcc.riven.carbine": "§d裂罅（卡宾枪）",
 "riven.type.carbine": "卡宾枪",
 ```
 
-文件：`src/main/resources/assets/tcc/lang/en_us.json`
+文件：`src/main/resources/assets/xlcc/lang/en_us.json`
 
 ```json
-"item.tcc.riven.carbine": "§dRiven (Carbine)",
+"item.xlcc.riven.carbine": "§dRiven (Carbine)",
 "riven.type.carbine": "Carbine",
 ```
 
-- `item.tcc.riven.<type>`：变体名（物品在无词条数据时的名字）。
-- `riven.type.<type>`：裂罅物品显示名 `item.tcc.riven.name`（`%s Riven` / `%s裂罅`）里的 `%s`。
-- 缺 `item.tcc.riven.<type>` 会显示原始 key；缺 `riven.type.<type>` 会让带类型名的物品名里出现原始 key。
+- `item.xlcc.riven.<type>`：变体名（物品在无词条数据时的名字）。
+- `riven.type.<type>`：裂罅物品显示名 `item.xlcc.riven.name`（`%s Riven` / `%s裂罅`）里的 `%s`。
+- 缺 `item.xlcc.riven.<type>` 会显示原始 key；缺 `riven.type.<type>` 会让带类型名的物品名里出现原始 key。
 
 ### ⑤ 加模型 overrides
 
-文件：`src/main/resources/assets/tcc/models/item/riven.json`
+文件：`src/main/resources/assets/xlcc/models/item/riven.json`
 
 在 `overrides` 数组末尾追加（谓词值必须与 ② 的 `modelPredicateValue` 完全一致）：
 
 ```json
 {
   "predicate": {
-    "tcclib:variant": 9.0
+    "xlvlib:variant": 9.0
   },
-  "model": "tcc:item/riven_carbine"
+  "model": "xlcc:item/riven_carbine"
 }
 ```
 
-同时新增 `src/main/resources/assets/tcc/models/item/riven_carbine.json`：
+同时新增 `src/main/resources/assets/xlcc/models/item/riven_carbine.json`：
 
 ```json
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "tcc:item/carbine",
-    "layer1": "tcc:item/border_rift"
+    "layer0": "xlcc:item/carbine",
+    "layer1": "xlcc:item/border_rift"
   }
 }
 ```
 
-- 谓词名固定是 `tcclib:variant`，由 `VariantModelProperties.registerAll(TccItems.allItems())` 注册；
+- 谓词名固定是 `xlvlib:variant`，由 `VariantModelProperties.registerAll(XlccItems.allItems())` 注册；
   值来自变体定义的 `modelPredicateValue`（`0.0` 只用于无效变体）。
 - `layer0` 是你的枪型图标贴图，需要自己提供 PNG；`layer1` 用裂罅边框保持统一。
 - 漏建模型文件不会崩，会显示紫黑缺失贴图；谓词值写错会串到别的类型贴图。
 
 ### ⑥ 别漏：把变体 id 加进宿主白名单
 
-文件：`src/main/java/com/xlxyvergil/tcc/items/curios/riven/RivenItem.java`
+文件：`src/main/java/com/xlxyvergil/xlcc/items/curios/riven/RivenItem.java`
 
 ```java
 private static final String[] RIVEN_VARIANTS = {
@@ -616,27 +616,27 @@ private static final String[] RIVEN_VARIANTS = {
 };
 ```
 
-`TccVariantCurioItem` 在构造器里把这份名单固化成 `Set<String> variantIds`，`profileFor` 只认名单内的变体。
+`XlccVariantCurioItem` 在构造器里把这份名单固化成 `Set<String> variantIds`，`profileFor` 只认名单内的变体。
 **漏加这一处的表现是：池子能加载、变体 JSON 也合法，但物品被当成「无效变体」——红名、不可装备、
 不声明属性。** 顺序与 `RivenType` 声明顺序保持一致（`Set.of` 本身不关心顺序，但注释和可读性要求对齐）。
 
 ### 改完之后
 
 - `RivenPoolManager`、`RivenGenerator`、`RivenData` **不需要改**：类型枚举会自动进入 `rollType` 的遍历，
-  变体 id 由 `RivenData.variantIdFor(type)` 自动拼成 `tcc:riven_<type>`，池子按文件名自动匹配。
+  变体 id 由 `RivenData.variantIdFor(type)` 自动拼成 `xlcc:riven_<type>`，池子按文件名自动匹配。
 - 这是代码改动，必须重新编译/重启；`/reload` 只能刷新数据包，不会重新加载枚举。
 - 新类型不会追溯已有裂罅；只影响之后生成的裂罅。
-- 自检顺序：日志无 `tcc-riven-pools` 警告 → 用工作台揭示若干裂罅或触发几次裂罅掉落，
+- 自检顺序：日志无 `xlcc-riven-pools` 警告 → 用工作台揭示若干裂罅或触发几次裂罅掉落，
   确认能抽出新类型、名字正确、模型正确、词条属性生效。
 
 ## 十二、与旧指南的差异清单
 
-旧指南指 `riven_pools-datapack-guide.en.md`（TCC 1.5.7 版）。以下按「旧说法 → 本工程实际」列出，
+旧指南指 `riven_pools-datapack-guide.en.md`（XLCC 1.5.7 版）。以下按「旧说法 → 本工程实际」列出，
 每一条都能在对应类里找到依据。
 
 | # | 旧指南的说法 | 本工程的实际行为 |
 | --- | --- | --- |
-| 1 | 适用于 TCC 1.5.7+，Forge 1.20.1 与 NeoForge 1.21.1 完全相同 | 本工程是 `tcc` 0.1.0，只维护 Forge 1.20.1；1.21.1 不在本仓库范围内 |
+| 1 | 适用于 XLCC 1.5.7+，Forge 1.20.1 与 NeoForge 1.21.1 完全相同 | 本工程是 `xlcc` 0.1.0，只维护 Forge 1.20.1；1.21.1 不在本仓库范围内 |
 | 2 | 文件名写错「只是换了个池子」 | 文件名必须是 8 个 `RivenType` id 之一，否则整池丢弃（`file name does not match any riven type`）。旧指南另一处「否则加载失败」才是对的，两处自相矛盾 |
 | 3 | `affixes` 至少 1 条；「保留至少 2 条」即可 | 加载器接受 ≥1 条，但 `RivenPool.supports` 要求**该类型有效词条 ≥ 3**；少于 3 条的池子永远抽不到，条数也会被池子大小截断 |
 | 4 | 类型权重在「全部 8 个类型」之间比较 | 只在**有可用池**的类型之间比较：权重 `≤ 0` 或有效词条 < 3 的类型不参与，权重会被静默排除 |
@@ -646,13 +646,13 @@ private static final String[] RIVEN_VARIANTS = {
 | 8 | 属性不存在「只是词条空转、浪费槽位」 | 仍然不报错、不崩；但词条会照常显示、照常占位，属性不生效。数据包加载阶段不校验属性是否存在 |
 | 9 | `chance 0.4` 表示出现频率约为 `1.0` 的 40% | 是「按权重、不放回」抽样的权重；抽走一条后其余词条按剩余权重重新归一化，不是固定频率 |
 | 10 | 「只影响新生成的裂罅，改文件不会影响已有裂罅」 | 前半句对（已存数值不变）；但**刷新会读当前池**，未锁定槽位会按新池重掷，条数也可能变化 |
-| 11 | 旧存档不兼容是因为缺 `ben`，所有词条被读成红条 | 真正的第一道门槛是 `tcc_variant`：旧裂罅没有变体 → `RivenData.from` 返回 `null`，整件物品无效（不可装备、无词条），不只是「全红」。有变体但缺 `ben` 时仍默认红 |
+| 11 | 旧存档不兼容是因为缺 `ben`，所有词条被读成红条 | 真正的第一道门槛是 `xlcc_variant`：旧裂罅没有变体 → `RivenData.from` 返回 `null`，整件物品无效（不可装备、无词条），不只是「全红」。有变体但缺 `ben` 时仍默认红 |
 | 12 | 不同命名空间「新增一个池」，可以用来扩展 | 机制上确实新增，但同一类型只命中加载顺序中的第一个池（`poolFor` 遍历），同类型多池结果不可控；新增池的文件名仍必须是类型 id |
-| 13 | 类型只由文件名表达，池文件里不写类型 | 类型由 `tcc_variant` 的变体 id（`riven_<type>`）表达，池文件仍以文件名定类型；两者必须一致，否则类型解析与池选取会错位 |
+| 13 | 类型只由文件名表达，池文件里不写类型 | 类型由 `xlcc_variant` 的变体 id（`riven_<type>`）表达，池文件仍以文件名定类型；两者必须一致，否则类型解析与池选取会错位 |
 | 14 | `type_weights` 缺省按 1 处理 | 仍然是 `1.0`，没有变化 |
 | 15 | 8 个池、每个 14 条词条（general 19 条）；general 是通用兜底 | 数量与权重（60/110/120/100/90/100/90/60）对得上；但 `GENERAL` 不是兜底，它按权重 60 正常参与抽取，只是不限制武器 |
 | 16 | 8 个池的绿/红弱端都等于强端 × 0.25 | 大体是 1:4，个别文件四舍五入后为 0.247~0.257（如 `[0.018, 0.07]`、`[0.028, 0.11]`），不必强求精确相等 |
 | 17 | 改 `id` 后旧裂罅会显示原始 key | 仍然成立；另外旧 id 若已从池里删除，刷新时未锁槽位会换成新池里的 id |
-| 18 | 错误日志搜 `tcc-riven-pools` | 仍然成立（logger 名未变） |
+| 18 | 错误日志搜 `xlcc-riven-pools` | 仍然成立（logger 名未变） |
 | 19 | 语言文件属于资源包，不属于数据包 | 仍然成立 |
 | 20 | 池文件「只有两个字段」 | 池级仍然只有 `type_weights` 和 `affixes`；但词条级有 7 个字段，且未知字段会被忽略而不是报错 |

@@ -1,0 +1,29 @@
+{
+  "series": "shotgun_expansion",
+  "translationKey": "item.xlcc.shotgun_expansion",
+  "rarity": "minecraft:common",
+  "icon": "xlcc:item/shotgun_expansion",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:shotgun_expansion/magazine_capacity",
+      "key": "magazine_capacity",
+      "attribute": "taa:magazine_capacity",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "blue",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

@@ -246,7 +246,7 @@ jobs:
           relations='[
             {"slug": "timeless-and-classics-zero", "type": "requiredDependency"},
             {"slug": "taczattributeadd", "type": "requiredDependency"},
-            {"slug": "tcc-lib", "type": "requiredDependency"}
+            {"slug": "xlvlib", "type": "requiredDependency"}
           ]'
           meta=$(jq -n --arg cl "$changelog" --arg name "$name" --arg rt "$release_type" \
             --argjson rel "$relations" \

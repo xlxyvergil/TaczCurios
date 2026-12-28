@@ -1,0 +1,8 @@
+{
+  "type": "xlvlib:kuva_conversion",
+  "ingredient": {
+    "item": "minecraft:dragon_head"
+  },
+  "kuva": 4000,
+  "time": 60
+}

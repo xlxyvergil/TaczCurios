@@ -1,0 +1,50 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/invalid_variant"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 1
+      },
+      "model": "xlcc:item/riven_pistol"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 2
+      },
+      "model": "xlcc:item/riven_rifle"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 3
+      },
+      "model": "xlcc:item/riven_shotgun"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 4
+      },
+      "model": "xlcc:item/riven_sniper"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 5
+      },
+      "model": "xlcc:item/riven_smg"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 6
+      },
+      "model": "xlcc:item/riven_mg"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 7
+      },
+      "model": "xlcc:item/riven_rpg"
+    }
+  ]
+}

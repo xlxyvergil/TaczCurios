@@ -1,7 +1,0 @@
-{
-  "type": "tcclib:shop_entry",
-  "item": "tcc:sharp_ammo",
-  "variant": "tcc:sharp_ammo",
-  "currency": "minecraft:netherite_scrap",
-  "price": 24
-}

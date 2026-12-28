@@ -1,0 +1,29 @@
+{
+  "series": "bullet_spread",
+  "translationKey": "item.xlcc.gilded_bullet_spread",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/gilded_bullet_spread",
+  "modelPredicateValue": 2,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:gilded_bullet_spread/base_bullet_count",
+      "key": "base_bullet_count",
+      "attribute": "taa:bullet_count",
+      "operation": "add_multiplied_base",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

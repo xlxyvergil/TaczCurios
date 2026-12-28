@@ -1,0 +1,14 @@
+{
+  "series": "argon_scope",
+  "translationKey": "item.xlcc.gilded_argon_scope",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/gilded_argon_scope",
+  "modelPredicateValue": 2,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
+}

@@ -172,7 +172,7 @@
 ### 配置示例
 
 ```json
-"tcc:kill_100_mobs": {
+"xlcc:kill_100_mobs": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "百人斩", "en_us": "Centurion" },
@@ -181,7 +181,7 @@
     "frame": "goal",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "stat_polling",
   "criteria_count": 100,
   "conditions": {
@@ -191,13 +191,13 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:killer_ring",
+    "item": "xlcc:killer_ring",
     "overflowMode": "INVENTORY_THEN_DROP",
     "bindToPlayer": false
   }
 },
 
-"tcc:play_1_hour": {
+"xlcc:play_1_hour": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "初来乍到", "en_us": "Fresh Start" },
@@ -206,7 +206,7 @@
     "frame": "task",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "stat_polling",
   "criteria_count": 1,
   "conditions": {
@@ -216,11 +216,11 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:starter_amulet"
+    "item": "xlcc:starter_amulet"
   }
 },
 
-"tcc:trade_200_times": {
+"xlcc:trade_200_times": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "商业大亨", "en_us": "Tycoon" },
@@ -229,7 +229,7 @@
     "frame": "goal",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "stat_polling",
   "criteria_count": 200,
   "conditions": {
@@ -239,13 +239,13 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:merchant_charm",
+    "item": "xlcc:merchant_charm",
     "overflowMode": "INVENTORY_THEN_DROP",
     "bindToPlayer": false
   }
 },
 
-"tcc:walk_100km": {
+"xlcc:walk_100km": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "行者", "en_us": "Traveler" },
@@ -254,7 +254,7 @@
     "frame": "goal",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "stat_polling",
   "criteria_count": 1,
   "conditions": {
@@ -264,7 +264,7 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:walker_boots"
+    "item": "xlcc:walker_boots"
   }
 }
 ```
@@ -353,7 +353,7 @@
 ### 配置示例
 
 ```json
-"tcc:visit_desert": {
+"xlcc:visit_desert": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "沙漠旅人", "en_us": "Desert Traveler" },
@@ -362,7 +362,7 @@
     "frame": "task",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "biome_visit",
   "criteria_count": 1,
   "conditions": {
@@ -371,12 +371,12 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:desert_scarab",
+    "item": "xlcc:desert_scarab",
     "overflowMode": "INVENTORY_THEN_DROP"
   }
 },
 
-"tcc:enter_nether": {
+"xlcc:enter_nether": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "地狱行者", "en_us": "Hell Walker" },
@@ -385,7 +385,7 @@
     "frame": "task",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "biome_visit",
   "criteria_count": 1,
   "conditions": {
@@ -394,11 +394,11 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:nether_charm"
+    "item": "xlcc:nether_charm"
   }
 },
 
-"tcc:visit_warped_forest": {
+"xlcc:visit_warped_forest": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "诡异森林", "en_us": "Warped Forest" },
@@ -407,22 +407,22 @@
     "frame": "task",
     "hidden": false
   },
-  "parent": "tcc:enter_nether",
+  "parent": "xlcc:enter_nether",
   "trigger": "biome_visit",
   "criteria_count": 1,
   "conditions": {
     "biome": "minecraft:warped_forest",
-    "equippedCurios": ["tcc:nether_charm"]
+    "equippedCurios": ["xlcc:nether_charm"]
   },
-  "prerequisites": ["tcc:enter_nether"],
+  "prerequisites": ["xlcc:enter_nether"],
   "reward": {
     "type": "evolve",
-    "item": "tcc:nether_charm",
-    "to": "tcc:warped_charm"
+    "item": "xlcc:nether_charm",
+    "to": "xlcc:warped_charm"
   }
 },
 
-"tcc:visit_any_forest": {
+"xlcc:visit_any_forest": {
   "enabled": true,
   "display": {
     "title": { "zh_cn": "森林漫步", "en_us": "Forest Walker" },
@@ -431,7 +431,7 @@
     "frame": "task",
     "hidden": false
   },
-  "parent": "tcc:tcc_root",
+  "parent": "xlcc:xlcc_root",
   "trigger": "biome_visit",
   "criteria_count": 1,
   "conditions": {
@@ -440,7 +440,7 @@
   "prerequisites": [],
   "reward": {
     "type": "grant",
-    "item": "tcc:forest_ring"
+    "item": "xlcc:forest_ring"
   }
 }
 ```
@@ -458,9 +458,9 @@
 "conditions": {
   "stat": "minecraft:mob_kills",
   "statThreshold": 1000,
-  "equippedCurios": ["tcc:killer_ring"],
+  "equippedCurios": ["xlcc:killer_ring"],
   "attributes": [
-    { "attribute": "tcc:imaginary_damage_resistance", "comparator": "gte", "value": 40.0 }
+    { "attribute": "xlcc:imaginary_damage_resistance", "comparator": "gte", "value": 40.0 }
   ]
 }
 ```

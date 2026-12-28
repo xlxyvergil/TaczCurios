@@ -1,8 +1,0 @@
-{
-  "type": "tcclib:kuva_conversion",
-  "ingredient": {
-    "item": "minecraft:nether_star"
-  },
-  "kuva": 2000,
-  "time": 60
-}

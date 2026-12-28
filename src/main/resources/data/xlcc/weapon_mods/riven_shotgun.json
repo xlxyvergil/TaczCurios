@@ -1,0 +1,14 @@
+{
+  "series": "riven",
+  "translationKey": "item.xlcc.riven.shotgun",
+  "rarity": "xlvlib:rift",
+  "icon": "xlcc:item/border_rift",
+  "modelPredicateValue": 3,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 8,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  }
+}

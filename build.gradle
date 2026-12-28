@@ -12,7 +12,7 @@ plugins {
 }
 
 version = mod_version
-group = "com.xlxyvergil.tcc"
+group = "com.xlxyvergil.xlcc"
 // 出货文件名前缀由 gradle.properties 的 mod_archive_name 决定（与 modid 解耦）。
 archivesBaseName = mod_archive_name
 
@@ -94,22 +94,22 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // CI 与默认构建使用正式发布的 SRG jar。仅本地显式指定时才使用 official 映射 dev jar。
-    def tccLocalTcclibJar = project.findProperty('tccLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    if (tccLocalTcclibJar != null) {
-        def resolvedTcclibJar = project.file(tccLocalTcclibJar.toString())
-        if (!resolvedTcclibJar.isFile()) {
-            throw new GradleException("TCCLib official-mapped dev jar not found: ${resolvedTcclibJar}")
+    def xlccLocalXlvlibJar = project.findProperty('xlccLocalXlvlibJar') ?: project.findProperty('localXlvlibJar')
+    if (xlccLocalXlvlibJar != null) {
+        def resolvedXlvlibJar = project.file(xlccLocalXlvlibJar.toString())
+        if (!resolvedXlvlibJar.isFile()) {
+            throw new GradleException("XLVLib official-mapped dev jar not found: ${resolvedXlvlibJar}")
         }
-        implementation files(resolvedTcclibJar)
+        implementation files(resolvedXlvlibJar)
     } else {
-        implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_cf}")
+        implementation fg.deobf("curse.maven:tcc-lib-1853695:${xlvlib_cf}")
     }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，
     // 从不 import fusedcrit-core 的类，因此不需要它的编译期类型。
-    // 玩家侧的前置要求仍写在 mods.toml 的 mandatory 声明里（由 tcclib 统一提供）。
-    // 2.1.0 起不再声明、不再 runtimeOnly 装配 Curios；TCCLib 0.3.0 起已彻底移除 Curios。
+    // 玩家侧的前置要求仍写在 mods.toml 的 mandatory 声明里（由 xlvlib 统一提供）。
+    // 2.1.0 起不再声明、不再 runtimeOnly 装配 Curios；XLVLib 0.3.0 起已彻底移除 Curios。
     // 枪型判定与属性来源
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")
     // 官方 1.4.10（Forge 生产件需 fg.deobf），避免命中同名旧 1.4.9 二进制。
@@ -127,11 +127,11 @@ dependencies {
     // 这里显式补一条，让 FML 在 dev 类路径上能看到它。
     runtimeOnly fg.deobf("net.mezzdev.config:mezz_config-1.20.1-forge:0.7.1")
 
-    // Mixin 注解处理器：生成 tcc.refmap.json（official 名 → SRG 名映射表）。
+    // Mixin 注解处理器：生成 xlcc.refmap.json（official 名 → SRG 名映射表）。
     // dev 环境靠它把被混入方（Curios 等发布的）refmap 里的 SRG 名反查到 official 名。
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    // MixinExtras：当前 tcc 还没有自己的 mixin 类，先与 xlvergilbaubles 保持同一套接线，
+    // MixinExtras：当前 xlcc 还没有自己的 mixin 类，先与 xlvergilbaubles 保持同一套接线，
     // 避免将来加 @WrapOperation 等注解时缺类。坐标照 xlvb（0.5.3）。
     // 注意：implementation 只作用于 dev 类路径，发布 jar 不带它；真机由 Forge 自带的
     // MixinExtras 提供（版本较老）。所以真要用 MixinExtras API 时，必须 jarJar 内嵌
@@ -140,14 +140,14 @@ dependencies {
     implementation 'io.github.llamalad7:mixinextras-forge:0.5.3'
 }
 
-// Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致（都是 tcc）。
-// 本模组目前**没有任何 mixin 类**（tcc.mixins.json 的 mixins/client 均为空，且 package 指向
-// 不存在的 com.xlxyvergil.tcc.mixin）。此时若仍然注入 --mixin.config，ModLauncher 会在启动早期
+// Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致（都是 xlcc）。
+// 本模组目前**没有任何 mixin 类**（xlcc.mixins.json 的 mixins/client 均为空，且 package 指向
+// 不存在的 com.xlxyvergil.xlcc.mixin）。此时若仍然注入 --mixin.config，ModLauncher 会在启动早期
 // 加载该配置并直接失败（dev 实测：MixinInitialisationError / "invalid or could not be read"）。
 // 将来要加 mixin 时，把下面注释掉的 config 行加回来，并同步建出 mixin 包。
 mixin {
-    add sourceSets.main, 'tcc.refmap.json'
-    // config 'META-INF/tcc.mixins.json'
+    add sourceSets.main, 'xlcc.refmap.json'
+    // config 'META-INF/xlcc.mixins.json'
 }
 
 // 源码/注释含中文，统一 UTF-8（Windows 默认 GBK 会让 javac 报 unmappable character）
@@ -181,13 +181,13 @@ jar {
             "Specification-Title": mod_id,
             "Implementation-Version": project.version,
             // 与 mixin { config } 里的配置名逐字一致
-            "MixinConfigs": "META-INF/tcc.mixins.json",
+            "MixinConfigs": "META-INF/xlcc.mixins.json",
         ])
     }
     finalizedBy 'reobfJar'
 }
 
-// ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「tcclib 是独立必需模组」）────────────
+// ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「xlvlib 是独立必需模组」）────────────
 // jarJar 只能嵌一层（Forge 的 JarSelector / 依赖定位器只处理顶层 mod 的内嵌清单），
-// tcclib 自己还要内嵌 fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
+// xlvlib 自己还要内嵌 fusedcrit-core；若本模组再内嵌 xlvlib，内层永远不会被加载。
 // 因此这里没有 jarJar.enable()，jar 直接落在 build/libs，reobf 后就是唯一可发布产物。

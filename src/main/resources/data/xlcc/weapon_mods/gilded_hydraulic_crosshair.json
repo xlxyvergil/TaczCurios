@@ -1,0 +1,14 @@
+{
+  "series": "hydraulic_crosshair",
+  "translationKey": "item.xlcc.gilded_hydraulic_crosshair",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/gilded_hydraulic_crosshair",
+  "modelPredicateValue": 2,
+  "slotGroups": ["xlvlib:normal"],
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  }
+}

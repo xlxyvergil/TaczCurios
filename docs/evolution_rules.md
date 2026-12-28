@@ -4,8 +4,8 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 | 配置文件 | 运行时路径 | 默认模板 |
 |---|---|---|
-| `evolution_rules.json` | `config/tcc/evolution_rules.json` | [evolution_rules.json](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/resources/tcc_defaults/evolution_rules.json) |
-| `achievement_definitions.json` | `config/tcc/achievement_definitions.json` | [achievement_definitions.json](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/resources/tcc_defaults/achievement_definitions.json) |
+| `evolution_rules.json` | `config/xlcc/evolution_rules.json` | [evolution_rules.json](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/resources/xlcc_defaults/evolution_rules.json) |
+| `achievement_definitions.json` | `config/xlcc/achievement_definitions.json` | [achievement_definitions.json](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/resources/xlcc_defaults/achievement_definitions.json) |
 
 ## 架构概览
 
@@ -21,12 +21,12 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 | 触发器 | 事件处理器 | 来源 |
 |---|---|---|
-| `gun_headshot_kill` | [GunHeadshotEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/GunHeadshotEventHandler.java) | TACZ 爆头击杀 |
-| `gun_kill` | [GunKillEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/GunKillEventHandler.java) | TACZ 枪械击杀 |
-| `living_death` | [LivingDeathEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/LivingDeathEventHandler.java) | 通用死亡事件 |
+| `gun_headshot_kill` | [GunHeadshotEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/GunHeadshotEventHandler.java) | TACZ 爆头击杀 |
+| `gun_kill` | [GunKillEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/GunKillEventHandler.java) | TACZ 枪械击杀 |
+| `living_death` | [LivingDeathEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/LivingDeathEventHandler.java) | 通用死亡事件 |
 | `bleeding_settlement` | HeavenFireSettlementHandler | 天火流血结算事件 |
-| `stat_polling` | [StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/StatPollingEventHandler.java) | 统计数据轮询（每 3 tick） |
-| `biome_visit` | [StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/StatPollingEventHandler.java) | 群系访问检测（每 20 tick） |
+| `stat_polling` | [StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java) | 统计数据轮询（每 3 tick） |
+| `biome_visit` | [StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java) | 群系访问检测（每 20 tick） |
 
 - `gun_kill` 和 `living_death` 会同时触发 **achievement_definitions** 的 GRANT/EVOLVE 奖励 和 **evolution_rules** 的 ATTRIBUTE 规则。
 - `stat_polling` 和 `biome_visit` 也会同时触发 **achievement_definitions** 的 GRANT/EVOLVE 奖励 和 **evolution_rules** 的 ATTRIBUTE 规则。
@@ -45,11 +45,11 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 {
   "rules": {
-    "tcc_summer_beach_gain_imaginary_resistance": {
+    "xlcc_summer_beach_gain_imaginary_resistance": {
       "enabled": true,
       "trigger": "gun_kill",
       "type": "attribute",
-      "item": "tcc:summer_beach"
+      "item": "xlcc:summer_beach"
     }
   }
 }
@@ -61,7 +61,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 {
   "rules": [
     {
-      "ruleId": "tcc:example_rule",
+      "ruleId": "xlcc:example_rule",
       "enabled": true,
       "trigger": "gun_kill",
       "type": "attribute"
@@ -114,7 +114,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 }
 ```
 
-- `requiredEffects`：通过伤害前 Buff 快照缓存判断（解决攻击破隐类效果在击杀时已消失的问题），代码位置：[EffectCacheHelper](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/util/EffectCacheHelper.java)
+- `requiredEffects`：通过伤害前 Buff 快照缓存判断（解决攻击破隐类效果在击杀时已消失的问题），代码位置：[EffectCacheHelper](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/util/EffectCacheHelper.java)
 - `holdingGunTypes`：`gun_kill` 触发时用 GunId 匹配枪械类型；`living_death` 触发时检查玩家当前手持物品是否为配置的枪械类型
 - `minDistance`：使用 `player.distanceToSqr(killed)` 判定
 
@@ -146,7 +146,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ```json
 "progress": {
-  "attribute": "tcc:imaginary_damage_resistance",
+  "attribute": "xlcc:imaginary_damage_resistance",
   "operation": "ADDITION",
   "cap": 20.0,
   "nbtKey": "Progress_imaginary_damage_resistance",
@@ -162,7 +162,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 | `nbtKey` | string | 否 | 自动推导 | 写入饰品 NBT 的 key，缺省为 `Progress_<attributeId>` |
 | `capCounterKey` | string | 否 | 自动推导 | 写入饰品 NBT 的计数器 key，缺省为 `CapCounter_<attributeId>` |
 
-**operation 别名**（解析代码：[EvolutionRegistry.parseOperation](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/EvolutionRegistry.java#L409-L417)）：
+**operation 别名**（解析代码：[EvolutionRegistry.parseOperation](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/EvolutionRegistry.java#L409-L417)）：
 
 | 可接受的值 | 实际运算 |
 |---|---|
@@ -175,16 +175,16 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 {
   "rules": {
-    "tcc_summer_beach_gain_imaginary_resistance": {
+    "xlcc_summer_beach_gain_imaginary_resistance": {
       "enabled": true,
       "trigger": "gun_kill",
       "type": "attribute",
-      "item": "tcc:summer_beach",
+      "item": "xlcc:summer_beach",
       "requirements": {
         "holdingGunTypes": ["pistol"]
       },
       "progress": {
-        "attribute": "tcc:imaginary_damage_resistance",
+        "attribute": "xlcc:imaginary_damage_resistance",
         "operation": "ADDITION",
         "cap": 20.0
       },
@@ -206,19 +206,19 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 {
   "rules": {
-    "tcc_killer_ring_from_kills": {
+    "xlcc_killer_ring_from_kills": {
       "enabled": true,
       "trigger": "stat_polling",
       "type": "attribute",
-      "item": "tcc:killer_ring",
+      "item": "xlcc:killer_ring",
       "stat": "minecraft:mob_kills",
       "statThreshold": 100,
       "value": 5.0,
       "requirements": {
-        "equippedCurios": ["tcc:tracker_necklace"]
+        "equippedCurios": ["xlcc:tracker_necklace"]
       },
       "progress": {
-        "attribute": "tcc:imaginary_damage_resistance",
+        "attribute": "xlcc:imaginary_damage_resistance",
         "operation": "ADDITION",
         "cap": 20.0
       }
@@ -232,51 +232,51 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 {
   "rules": {
-    "tcc_griseo_imaginary_from_days": {
+    "xlcc_griseo_imaginary_from_days": {
       "enabled": true,
       "trigger": "stat_polling",
       "type": "attribute",
-      "item": "tcc:griseo",
+      "item": "xlcc:griseo",
       "stat": "minecraft:play_time",
       "statThreshold": 48000,
       "value": 1.0,
       "progress": {
-        "attribute": "tcc:imaginary_damage_resistance",
+        "attribute": "xlcc:imaginary_damage_resistance",
         "operation": "ADDITION",
         "cap": 20.0,
-        "nbtKey": "Progress_tcc_imaginary_damage_resistance",
+        "nbtKey": "Progress_xlcc_imaginary_damage_resistance",
         "capCounterKey": "CapCounter_griseo_imaginary"
       }
     },
-    "tcc_huishi_zhijuan_imaginary_from_days": {
+    "xlcc_huishi_zhijuan_imaginary_from_days": {
       "enabled": true,
       "trigger": "stat_polling",
       "type": "attribute",
-      "item": "tcc:huishi_zhijuan",
+      "item": "xlcc:huishi_zhijuan",
       "stat": "minecraft:play_time",
       "statThreshold": 48000,
       "value": 1.0,
       "progress": {
-        "attribute": "tcc:imaginary_damage_resistance",
+        "attribute": "xlcc:imaginary_damage_resistance",
         "operation": "ADDITION",
         "cap": 20.0,
-        "nbtKey": "Progress_tcc_imaginary_damage_resistance",
+        "nbtKey": "Progress_xlcc_imaginary_damage_resistance",
         "capCounterKey": "CapCounter_huishi_zhijuan_imaginary"
       }
     },
-    "tcc_fanxing_imaginary_from_days": {
+    "xlcc_fanxing_imaginary_from_days": {
       "enabled": true,
       "trigger": "stat_polling",
       "type": "attribute",
-      "item": "tcc:fanxing",
+      "item": "xlcc:fanxing",
       "stat": "minecraft:play_time",
       "statThreshold": 48000,
       "value": 1.0,
       "progress": {
-        "attribute": "tcc:imaginary_damage_resistance",
+        "attribute": "xlcc:imaginary_damage_resistance",
         "operation": "ADDITION",
         "cap": 20.0,
-        "nbtKey": "Progress_tcc_imaginary_damage_resistance",
+        "nbtKey": "Progress_xlcc_imaginary_damage_resistance",
         "capCounterKey": "CapCounter_fanxing_imaginary"
       }
     }
@@ -284,22 +284,22 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 }
 ```
 
-> **继承机制**：三件饰品共享同一个 `nbtKey`（`Progress_tcc_imaginary_damage_resistance`），但各有独立的 `capCounterKey`（`CapCounter_griseo_imaginary` / `CapCounter_huishi_zhijuan_imaginary` / `CapCounter_fanxing_imaginary`）。进化时 COPY_ALL 复制全部 NBT，后续规则通过独立 capCounterKey 继续累加。示例：griseo 基础21（来自 config）→ 40天到达 41 → 进化继承后 huishi_zhijuan 从 41 继续成长至 80天到达 61 → fanxing 同理至 120天到达 81。
+> **继承机制**：三件饰品共享同一个 `nbtKey`（`Progress_xlcc_imaginary_damage_resistance`），但各有独立的 `capCounterKey`（`CapCounter_griseo_imaginary` / `CapCounter_huishi_zhijuan_imaginary` / `CapCounter_fanxing_imaginary`）。进化时 COPY_ALL 复制全部 NBT，后续规则通过独立 capCounterKey 继续累加。示例：griseo 基础21（来自 config）→ 40天到达 41 → 进化继承后 huishi_zhijuan 从 41 继续成长至 80天到达 61 → fanxing 同理至 120天到达 81。
 
 ### biome_visit 示例
 
 ```json
 {
   "rules": {
-    "tcc_nether_charm_from_biome": {
+    "xlcc_nether_charm_from_biome": {
       "enabled": true,
       "trigger": "biome_visit",
       "type": "attribute",
-      "item": "tcc:nether_charm",
+      "item": "xlcc:nether_charm",
       "biome": "#minecraft:is_nether",
       "value": 10.0,
       "progress": {
-        "attribute": "tcc:imaginary_damage_resistance",
+        "attribute": "xlcc:imaginary_damage_resistance",
         "operation": "ADDITION",
         "cap": 30.0
       }
@@ -317,10 +317,10 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 {
   "achievements": {
-    "tcc:achievement_id": {
+    "xlcc:achievement_id": {
       "enabled": true,
       "display": { ... },
-      "parent": "tcc:parent_id",
+      "parent": "xlcc:parent_id",
       "trigger": "gun_kill",
       "playerKilled": false,
       "criteria_count": 10,
@@ -358,7 +358,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
     "zh_cn": "持有涤罪七雷，隐身状态下狙击爆头击杀{entity}（%d/%d）",
     "en_us": "Land sniper headshot kills on {entity} while invisible and holding Seven Thunders (%d/%d)"
   },
-  "icon": "tcc:xiora",
+  "icon": "xlcc:xiora",
   "frame": "goal",
   "hidden": false
 }
@@ -405,7 +405,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ```json
 "conditions": {
-  "equippedCurios": ["tcc:raven", "tcc:seven_thunders_thunder_seen"],
+  "equippedCurios": ["xlcc:raven", "xlcc:seven_thunders_thunder_seen"],
   "requiredEffects": ["minecraft:invisibility"],
   "holdingGunTypes": ["sniper"],
   "minDistance": 100.0,
@@ -413,7 +413,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
     { "entity": "minecraft:ender_dragon", "value": 1 }
   ],
   "attributes": [
-    { "attribute": "tcc:imaginary_damage_resistance", "comparator": "gt", "value": 60.0 }
+    { "attribute": "xlcc:imaginary_damage_resistance", "comparator": "gt", "value": 60.0 }
   ]
 }
 ```
@@ -424,9 +424,9 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 "conditions": {
   "stat": "minecraft:mob_kills",
   "statThreshold": 100,
-  "equippedCurios": ["tcc:killer_ring"],
+  "equippedCurios": ["xlcc:killer_ring"],
   "attributes": [
-    { "attribute": "tcc:imaginary_damage_resistance", "comparator": "gte", "value": 40.0 }
+    { "attribute": "xlcc:imaginary_damage_resistance", "comparator": "gte", "value": 40.0 }
   ]
 }
 ```
@@ -436,7 +436,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 "conditions": {
   "biome": "#minecraft:is_nether",
-  "equippedCurios": ["tcc:nether_charm"]
+  "equippedCurios": ["xlcc:nether_charm"]
 }
 ```
 
@@ -449,7 +449,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 "reward": {
   "type": "grant",
-  "item": "tcc:seven_thunders",
+  "item": "xlcc:seven_thunders",
   "overflowMode": "INVENTORY_THEN_DROP",
   "bindToPlayer": false
 }
@@ -466,13 +466,13 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 ```json
 "reward": {
   "type": "evolve",
-  "item": "tcc:seven_thunders",
-  "to": "tcc:seven_thunders_thunder_seen",
+  "item": "xlcc:seven_thunders",
+  "to": "xlcc:seven_thunders_thunder_seen",
   "bindToPlayer": true,
   "linkedEvolves": [
-    { "item": "tcc:seven_thunders_thunder_seen", "to": "tcc:judgement_key" }
+    { "item": "xlcc:seven_thunders_thunder_seen", "to": "xlcc:judgement_key" }
   ],
-  "autoAchievements": ["tcc:judgement_key"]
+  "autoAchievements": ["xlcc:judgement_key"]
 }
 ```
 
@@ -528,7 +528,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ## 击杀触发流程
 
-以 `gun_kill` 为例（[GunKillEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/GunKillEventHandler.java)）：
+以 `gun_kill` 为例（[GunKillEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/GunKillEventHandler.java)）：
 
 1. TACZ 枪械击杀 → `EntityKillByGunEvent`
 2. 遍历所有 `trigger=gun_kill` 的 **achievement_definitions**：
@@ -546,12 +546,12 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 `trigger: "auto"` 的成就不会被动触发。它们仅在被其他成就的 `autoAchievements` 引用时自动完成。
 
 主要用于"获得联动进化产物"类的展示成就，例如：
-- `tcc:raven_to_island` 进化完成后 `autoAchievements: ["tcc:judgement_key"]`
-- `tcc:brahma_to_salvation` 进化完成后 `autoAchievements: ["tcc:heaven_fire_apocalypse_endless"]`
+- `xlcc:raven_to_island` 进化完成后 `autoAchievements: ["xlcc:judgement_key"]`
+- `xlcc:brahma_to_salvation` 进化完成后 `autoAchievements: ["xlcc:heaven_fire_apocalypse_endless"]`
 
 ## `stat_polling` 轮询流程
 
-`stat_polling` 通过玩家 tick 事件轮询 MC 统计数据（[StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/StatPollingEventHandler.java)），**每 3 tick** 检查一次：
+`stat_polling` 通过玩家 tick 事件轮询 MC 统计数据（[StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java)），**每 3 tick** 检查一次：
 
 **achievement_definitions 流程**：
 1. 通过 `conditions.stat` 查找 `BuiltInRegistries.CUSTOM_STAT` 注册的统计项
@@ -571,7 +571,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ## `biome_visit` 检测流程
 
-`biome_visit` 通过玩家 tick 事件检测当前所处群系（[StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/tcc/evolution/StatPollingEventHandler.java)），**每 20 tick（1 秒）** 检查一次：
+`biome_visit` 通过玩家 tick 事件检测当前所处群系（[StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java)），**每 20 tick（1 秒）** 检查一次：
 
 **achievement_definitions 流程**：
 1. 获取玩家当前位置的群系：`player.level().getBiome(player.blockPosition())`

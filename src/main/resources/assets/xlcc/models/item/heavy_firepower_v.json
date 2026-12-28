@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/heavy_firepower",
+    "layer1": "xlcc:item/border_rare"
+  }
+}

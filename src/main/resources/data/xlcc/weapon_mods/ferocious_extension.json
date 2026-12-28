@@ -1,0 +1,29 @@
+{
+  "series": "ferocious_extension",
+  "translationKey": "item.xlcc.ferocious_extension",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/ferocious_extension",
+  "modelPredicateValue": 1,
+  "slotGroups": ["xlvlib:special"],
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:ferocious_extension/effective_range",
+      "key": "effective_range",
+      "attribute": "taa:effective_range",
+      "operation": "add_multiplied_base",
+      "base": 0.11,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

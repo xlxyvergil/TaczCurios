@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "tcclib:teshin_workbench",
-    "tcclib:riven_workbench"
+    "xlvlib:teshin_workbench",
+    "xlvlib:riven_workbench"
   ]
 }
