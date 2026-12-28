@@ -22,10 +22,10 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib 0.4.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
-# 内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店、通用物品变体层，以及工作台/祭坛共用的
-# 自有 FX 运行时与自有 GUI 绘制。0.4.0 不需要任何第三方 VFX/GUI 前置；0.3.x 依赖的这类前置，与本版不兼容。
-# fusedcritical 仍由 tcclib jarJar 内嵌。
+# tcclib 0.5.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
+# 容量/极性与 Forma 极化、奥罗金催化剂、内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店、
+# 通用物品变体层，以及工作台/祭坛共用的自有 FX 运行时与自有 GUI 绘制；
+# 不依赖任何第三方 VFX/GUI 或 Curios 前置。fusedcritical 由 tcclib 提供（jarJar 内嵌）。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
@@ -49,7 +49,7 @@ versionRange="[1.4.10,)"
 ordering="AFTER"
 side="BOTH"
 
-# Fused Critical Core（modId: fusedcritical）：由 tcclib 0.3.0 jarJar 内嵌提供，这里声明版本范围
+# Fused Critical Core（modId: fusedcritical）：由 tcclib 提供（jarJar 内嵌），这里声明版本范围供 FML 校验
 [[dependencies.${mod_id}]]
 modId="fusedcritical"
 type="required"
@@ -57,7 +57,7 @@ versionRange="[1.0.3,2.0.0)"
 ordering="AFTER"
 side="BOTH"
 
-# 2.1.0 起 TCC 与 TCCLib 0.3.0 均彻底无 Curios：不声明 curios 依赖。
+# TCC 不使用 Curios（没有饰品栏/饰品槽），也不声明 curios 依赖。
 
 # JEI：可选，仅客户端
 [[dependencies.${mod_id}]]
