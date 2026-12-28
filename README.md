@@ -1,6 +1,6 @@
 # Xlvergil’s Combat Customization (XLCC) 2.0.1
 
-Xlvergil’s Combat Customization（XLCC，显示名 **xl的战斗改装**，CurseForge slug `xlvergilcombatcustomization`）是面向 **TACZ（Timeless and Classics Zero）** 的武器改装件内容模组，运行于 **XLVLib 0.5.0**。XLCC 提供自己的卡牌宿主、裂罅卡与词条池、卡面资源、数值配置；通用改装引擎、卡牌基类、槽位、容量与极性、奥罗金催化剂和 Forma、安装事务、泰辛／裂罅工作台和客户端界面都在 **XLVLib**。项目页：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
+Xlvergil’s Combat Customization（XLCC，显示名 **xl的战斗改装**，CurseForge slug `xlvergilcombatcustomization`）是面向 **TACZ（Timeless and Classics Zero）** 的武器改装件内容模组，运行于 **XLVLib 0.5.1**。XLCC 提供自己的卡牌宿主、裂罅卡与词条池、卡面资源、数值配置；通用改装引擎、卡牌基类、槽位、容量与极性、奥罗金催化剂和 Forma、安装事务、泰辛／裂罅工作台和客户端界面都在 **XLVLib**。项目页：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
 
 当前目标为 **Minecraft 1.21.1 / NeoForge 21.1.x / Java 21**。2.0.0 不再使用 Curios 饰品模型，不兼容旧饰品存档与旧 `curio_variants` 数据包，也不自动迁移旧版 `xlcc:` 库级改装 NBT；升级前请先备份。
 
@@ -8,7 +8,7 @@ Xlvergil’s Combat Customization（XLCC，显示名 **xl的战斗改装**，Cur
 
 Xlvergil’s Combat Customization 为 **TACZ** 提供 Warframe 风格的武器改装卡：卡牌直接安装到武器的改装槽上，**不需要 Curios API，也没有饰品栏 / 饰品槽**；容量与极性、奥罗金催化剂和 Forma、泰辛／裂罅工作台等引擎均由 **XLVLib** 提供。
 
-- **前置**：XLVLib 0.5.0、TACZ 1.2.0+、Tacz Attribute Add 1.4.10+；可选 JEI。不需要 Curios API。
+- **前置**：XLVLib 0.5.1、TACZ 1.2.0+、Tacz Attribute Add 1.4.10+；可选 JEI。不需要 Curios API。
 - **内容**：48 个改装卡宿主 + 1 个裂罅宿主（共 49 个物品，覆盖枪械与特殊功能槽，含 Prime／镀层变体，共 73 个变体定义）、7 种枪型裂罅与 7 个裂罅词条池、裂罅碎银抽取；卡牌属性与触发效果由数据包驱动。
 - **系统**：30／60 容量、奥罗金催化剂、Forma 极化、融合升级（内融核心）、赤毒转换、泰辛商店与裂罅工作台、泰辛工作台与 JEI 展示。
 - **配置**：全局数值在 `xlcc-common.toml`；卡牌属性、词条池、商店与裂罅池由数据包定义。
@@ -17,11 +17,11 @@ Xlvergil’s Combat Customization 为 **TACZ** 提供 Warframe 风格的武器�
 
 ## 给其他模组作者：制作自己的卡牌
 
-**不要依赖 XLCC 来制作卡牌。** XLCC 是官方内容示例，不是基类库；第三方只依赖 XLVLib 0.5.0。通用卡不需要 XLCC、TaCZ 或 TAA。
+**不要依赖 XLCC 来制作卡牌。** XLCC 是官方内容示例，不是基类库；第三方只依赖 XLVLib 0.5.1。通用卡不需要 XLCC、TaCZ 或 TAA。
 
 完整、可复制的中英文教程见：
 
-- [XLVLib 0.5.0 卡牌开发指南（1.21.1 分支）](https://github.com/xlxyvergil/xlvlib/blob/1.21.1/README_ADDON.md)
+- [XLVLib 0.5.1 卡牌开发指南（1.21.1 分支）](https://github.com/xlxyvergil/xlvlib/blob/1.21.1/README_ADDON.md)
 
 最短流程：
 
@@ -31,14 +31,14 @@ Xlvergil’s Combat Customization 为 **TACZ** 提供 Warframe 风格的武器�
 4. **写变体 JSON。** `data/<你的命名空间>/weapon_mods/<path>.json` 至少提供 `series`、`translationKey`、`rarity`、`icon`、`modelPredicateValue`，武器卡必须显式写非空 `slotGroups`，例如 `["xlvlib:normal"]`。融合等级上限只来自顶层可选整数 `maxLevel`；要参与通用容量／极性计费时写 `xlvlib_modding`（不要再写 `xlcc_modding`），并在模组初始化时用 `ModdingRules.requireMetadataFor(你的MODID)` 做缺字段 fail-closed。XLCC 的 `xlcc-common.toml` 不是第三方卡牌的数值入口。
 5. **发放有效变体栈。** 用 `com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks.of(item, variantId)` 或 `.build(item, series)`；返回空栈／空表时跳过。不要发裸 `new ItemStack(item)`，否则会红名“数据缺失，此物品无效”且不能安装。模型谓词（多变体外观时才必需）、中英文语言键和贴图由你放置在 `assets/<你的命名空间>/`。
 
-XLVLib 的 CurseMaven 正式依赖（0.5.0，文件号 `10638477`）：
+XLVLib 的 CurseMaven 正式依赖（0.5.1，文件号 `10679711`）：
 
 ```groovy
 repositories {
     maven { url = "https://www.cursemaven.com" }
 }
 dependencies {
-    implementation "curse.maven:tcc-lib-1853695:10638477"
+    implementation "curse.maven:tcc-lib-1853695:10679711"
 }
 ```
 
@@ -61,7 +61,7 @@ XLCC 的数据位于 `src/main/resources/data/xlcc/`：
 - `riven_pools/*.json`：XLCC 的裂罅词条池。
 - 没有 `weapon_mod_slots/*.json`：槽组由 XLVLib 代码注册，不通过数据包定义。
 
-### `xlvlib_attribute_modifiers`（XLVLib 0.5.0 公共格式）
+### `xlvlib_attribute_modifiers`（XLVLib 0.5.1 公共格式）
 
 XLCC 的 38 个纯静态属性卡已合并为通用宿主 `XlccDataCardItem`，其常驻属性修饰符不再写死在 Java 里，而是由数据包 `weapon_mods/*.json` 顶层的可选数组 `xlvlib_attribute_modifiers` 决定。每条声明含：
 
@@ -81,7 +81,7 @@ XLCC 的 38 个纯静态属性卡已合并为通用宿主 `XlccDataCardItem`，�
 
 ## 槽位、容量与极性
 
-XLVLib 0.5.0 内置三组代码注册槽位，固定 **8 / 1 / 1**，两版相同：
+XLVLib 0.5.1 内置三组代码注册槽位，固定 **8 / 1 / 1**，两版相同：
 
 | 槽组 id | 数量 | 用途 |
 |---|---:|---|
@@ -100,14 +100,14 @@ XLCC 的卡牌在变体 JSON 中声明槽组归属，例如普通卡用 `["xlvli
 | Minecraft | 1.21.1 |
 | 加载器 | NeoForge 21.1.x |
 | Java | 21 |
-| 必需 | XLVLib 0.5.0、TACZ 1.2.0+、TAA 1.4.10+；共享前置由 XLVLib 声明与打包 |
+| 必需 | XLVLib 0.5.1、TACZ 1.2.0+、TAA 1.4.10+；共享前置由 XLVLib 声明与打包 |
 | 可选 | JEI |
 
-把 `Xlvergil Combat Customization-2.0.1-1.21.1.jar`、`xlvlib-0.5.0-1.21.1.jar`、TACZ、TAA 放入 `mods/`（不需要 Curios API）。玩家只装 XLVLib 就能使用其通用卡牌能力；XLCC 自己的所有卡牌需要 TACZ 环境。
+把 `Xlvergil Combat Customization-2.0.1-1.21.1.jar`、`xlvlib-0.5.1-1.21.1.jar`、TACZ、TAA 放入 `mods/`（不需要 Curios API）。玩家只装 XLVLib 就能使用其通用卡牌能力；XLCC 自己的所有卡牌需要 TACZ 环境。
 
 ## 构建与发布
 
-默认构建从 CurseMaven 解析已发布的 XLVLib 0.5.0（`xlvlib_cf=10638477`）：
+默认构建从 CurseMaven 解析已发布的 XLVLib 0.5.1（`xlvlib_cf=10679711`）：
 
 ```sh
 gradlew.bat build     # Windows
@@ -124,6 +124,6 @@ GPL-3.0，见 [LICENSE.md](LICENSE.md)。
 
 ## English summary
 
-XLCC 2.0.1 is TACZ content for Minecraft 1.21.1 NeoForge on XLVLib 0.5.0. Xlvergil’s Combat Customization adds Warframe-inspired weapon mod cards for TaCZ; cards are installed into weapon mod slots, and Curios API / accessory slots are **not** used. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `xlvlib:orokin_catalyst`, `xlvlib:forma` and workbench UI live in XLVLib. XLCC's own host items directly extend `TaczWeaponModItem`; there is no `XlccWeaponModItem`. CurseForge: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
+XLCC 2.0.1 is TACZ content for Minecraft 1.21.1 NeoForge on XLVLib 0.5.1. Xlvergil’s Combat Customization adds Warframe-inspired weapon mod cards for TaCZ; cards are installed into weapon mod slots, and Curios API / accessory slots are **not** used. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `xlvlib:orokin_catalyst`, `xlvlib:forma` and workbench UI live in XLVLib. XLCC's own host items directly extend `TaczWeaponModItem`; there is no `XlccWeaponModItem`. CurseForge: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
 
 Third-party card authors depend on XLVLib only. Do not extend or import XLCC classes/config. Follow the [XLVLib card-author guide](https://github.com/xlxyvergil/xlvlib/blob/1.21.1/README_ADDON.md): your own `.stacksTo(1)` `WeaponModItem`/`TaczWeaponModItem`, JSON under your own namespace with non-empty `slotGroups` and optional `maxLevel`/`xlvlib_modding`, `ItemVariantStacks` for every issued stack, and resources under your own namespace. The old `xlcc_modding` key, `xlcc:special`/`xlcc:arcane` ids and datapack slot definitions are not current APIs.

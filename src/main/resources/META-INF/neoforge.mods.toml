@@ -22,14 +22,14 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# xlvlib 0.5.0（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
+# xlvlib 0.5.1（本模组与 xlvergilbaubles 共用的库）：独立必需模组，提供武器改装核心、动态槽组、
 # 容量/极性与 Forma 极化、奥罗金催化剂、内融/赤毒货币、融合升级、裂罅引擎、泰辛/裂罅工作台、商店、
 # 通用物品变体层，以及工作台/祭坛共用的自有 FX 运行时与自有 GUI 绘制；
 # 不依赖任何第三方 VFX/GUI 或 Curios 前置。fusedcritical 由 xlvlib 提供（jarJar 内嵌）。
 [[dependencies.${mod_id}]]
 modId="xlvlib"
 type="required"
-versionRange="[0.5.0,0.6.0)"
+versionRange="[0.5.1,0.6.0)"
 ordering="AFTER"
 side="BOTH"
 
