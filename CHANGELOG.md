@@ -1,12 +1,12 @@
 # 更新日志
 
-发布到 Modrinth / CurseForge 时优先使用本文件中的版本小节，匹配顺序：
+发布到 CurseForge 时优先使用本文件中的版本小节，匹配顺序：
 
 1. tag 全名，例如 `## v1.5.6-1.21.1`
 2. 去掉前导 `v` 的 tag，例如 `## 1.5.6-1.21.1`
 3. gradle.properties 里的 `mod_version`，例如 `## 1.5.6`
 
-同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
+同一段落同时用于 GitHub Release 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 没有匹配的小节时，站点更新说明回退为按 git 提交生成的分组日志。
 
 发布产物文件名固定为 `<mod_archive_name>-<mod_version>-<minecraft_version>.jar`：`mod_archive_name` 取自 `gradle.properties`（当前为 `Xlvergil Combat Customization`），例如 `Xlvergil Combat Customization-2.0.1-1.21.1.jar`。该前缀只影响出货文件名，与 modid / 资源命名空间解耦。
