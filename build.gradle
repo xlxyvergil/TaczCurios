@@ -106,6 +106,8 @@ neoForge {
 //   3. 本模组 jar 体积少约 433 KB（xlvlib 由玩家/整合包单独安装）。
 // neoforge.mods.toml 里已把 xlvlib 声明为 required，缺了在加载器层面就报错，不会静默降级。
 // ---------------------------------------------------------------------------
+apply from: 'gradle/xlvlib.gradle'
+
 dependencies {
     // CI 与默认构建使用正式发布的 Mojmap jar；本地联调可显式指定 jar。
     def xlccLocalXlvlibJar = project.findProperty('xlccLocalXlvlibJar') ?: project.findProperty('localXlvlibJar')
@@ -116,7 +118,7 @@ dependencies {
         }
         implementation files(resolvedXlvlibJar)
     } else {
-        implementation "curse.maven:xlvlib-1853695:${xlvlib_cf}"
+        implementation "curse.maven:xlvlib-1853695:${project.ext.resolveXlvlibFileId()}"
     }
 
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
