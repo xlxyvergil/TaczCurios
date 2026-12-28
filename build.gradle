@@ -13,9 +13,11 @@ plugins {
 
 version = mod_version
 group = "com.xlxyvergil.tcc"
-archivesBaseName = "tcc"
+// 出货文件名前缀由 gradle.properties 的 mod_archive_name 决定（与 modid 解耦）。
+archivesBaseName = mod_archive_name
 
-// 产物名带 MC 版本：tcc-1.6.0-1.20.1.jar。
+// 产物名带 MC 版本：<mod_archive_name>-<mod_version>-<minecraft_version>.jar，
+// 例如 Xlvergil Combat Customization-2.0.1-1.20.1.jar。
 // 只改 jar 的 archiveVersion，不动 project.version —— mods.toml 里 version="${version}"
 // 要的是纯语义版本 1.6.0，带上 MC 号会让模组版本显示成 "1.6.0-1.20.1"。
 tasks.named('jar', Jar) {

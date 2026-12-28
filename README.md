@@ -1,16 +1,27 @@
-# Xlvergil’s Combat Customization (TCC) 2.0.0
+# Xlvergil’s Combat Customization (TCC) 2.0.1
 
-Xlvergil’s Combat Customization（TCC，显示名 **xl的战斗改装**）是面向 **TACZ（Timeless and Classics Zero）** 的武器改装件内容模组，运行于 **TCCLib 0.4.0**。TCC 提供自己的卡牌宿主、裂罅卡与词条池、卡面资源、数值配置；通用改装引擎、卡牌基类、槽位、容量与极性、奥罗金催化剂和 Forma、安装事务、泰辛／裂罅工作台和客户端界面都在 **TCCLib**。
+Xlvergil’s Combat Customization（TCC，显示名 **xl的战斗改装**，CurseForge slug `xlvergilcombatcustomization`）是面向 **TACZ（Timeless and Classics Zero）** 的武器改装件内容模组，运行于 **TCCLib 0.5.0**。TCC 提供自己的卡牌宿主、裂罅卡与词条池、卡面资源、数值配置；通用改装引擎、卡牌基类、槽位、容量与极性、奥罗金催化剂和 Forma、安装事务、泰辛／裂罅工作台和客户端界面都在 **TCCLib**。项目页：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
 
 当前目标为 **Minecraft 1.20.1 / Forge 47.x / Java 17**。2.0.0 不再使用 Curios 饰品模型，不兼容旧饰品存档与旧 `curio_variants` 数据包，也不自动迁移旧版 `tcc:` 库级改装 NBT；升级前请先备份。
 
+## 玩家概览（对应 CurseForge 项目页）
+
+Xlvergil’s Combat Customization 为 **TACZ** 提供 Warframe 风格的武器改装卡：卡牌直接安装到武器的改装槽上，**不需要 Curios API，也没有饰品栏 / 饰品槽**；容量与极性、奥罗金催化剂和 Forma、泰辛／裂罅工作台等引擎均由 **TCCLib** 提供。
+
+- **前置**：TCCLib 0.5.0、TACZ 1.2.0+、Tacz Attribute Add 1.4.10+；可选 JEI。不需要 Curios API。
+- **内容**：48 个改装卡宿主 + 1 个裂罅宿主（共 49 个物品，覆盖枪械与特殊功能槽，含 Prime／镀层变体，共 73 个变体定义）、7 种枪型裂罅与 7 个裂罅词条池、裂罅碎银抽取；卡牌属性与触发效果由数据包驱动。
+- **系统**：30／60 容量、奥罗金催化剂、Forma 极化、融合升级（内融核心）、赤毒转换、泰辛商店与裂罅工作台、泰辛工作台与 JEI 展示。
+- **配置**：全局数值在 `tcc-common.toml`；卡牌属性、词条池、商店与裂罅池由数据包定义。
+
+完整文案见 [CURSEFORGE_DESCRIPTION.md](CURSEFORGE_DESCRIPTION.md)。
+
 ## 给其他模组作者：制作自己的卡牌
 
-**不要依赖 TCC 来制作卡牌。** TCC 是官方内容示例，不是基类库；第三方只依赖 TCCLib 0.4.0。通用卡不需要 TCC、TaCZ 或 TAA。
+**不要依赖 TCC 来制作卡牌。** TCC 是官方内容示例，不是基类库；第三方只依赖 TCCLib 0.5.0。通用卡不需要 TCC、TaCZ 或 TAA。
 
 完整、可复制的中英文教程见：
 
-- [TCCLib 0.4.0 卡牌开发指南（1.20.1 分支）](https://github.com/xlxyvergil/tcclib/blob/1.20.1/README_ADDON.md)
+- [TCCLib 0.5.0 卡牌开发指南（1.20.1 分支）](https://github.com/xlxyvergil/tcclib/blob/1.20.1/README_ADDON.md)
 
 最短流程：
 
@@ -20,14 +31,14 @@ Xlvergil’s Combat Customization（TCC，显示名 **xl的战斗改装**）是�
 4. **写变体 JSON。** `data/<你的命名空间>/weapon_mods/<path>.json` 至少提供 `series`、`translationKey`、`rarity`、`icon`、`modelPredicateValue`，武器卡必须显式写非空 `slotGroups`，例如 `["tcclib:normal"]`。融合等级上限只来自顶层可选整数 `maxLevel`；要参与通用容量／极性计费时写 `tcclib_modding`（不要再写 `tcc_modding`），并在模组初始化时用 `ModdingRules.requireMetadataFor(你的MODID)` 做缺字段 fail-closed。TCC 的 `tcc-common.toml` 不是第三方卡牌的数值入口。
 5. **发放有效变体栈。** 用 `com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks.of(item, variantId)` 或 `.build(item, series)`；返回空栈／空表时跳过。不要发裸 `new ItemStack(item)`，否则会红名“数据缺失，此物品无效”且不能安装。模型谓词（多变体外观时才必需）、中英文语言键和贴图由你放置在 `assets/<你的命名空间>/`。
 
-TCCLib 的 CurseMaven 正式依赖（0.4.0，文件号 `10559219`）：
+TCCLib 的 CurseMaven 正式依赖（0.5.0，文件号 `10638494`）：
 
 ```groovy
 repositories {
     maven { url = "https://www.cursemaven.com" }
 }
 dependencies {
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:10559219")
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:10638494")
 }
 ```
 
@@ -70,7 +81,7 @@ TCC 的 38 个纯静态属性卡已合并为通用宿主 `TccDataCardItem`，其
 
 ## 槽位、容量与极性
 
-TCCLib 0.4.0 内置三组代码注册槽位，固定 **8 / 1 / 1**，两版相同：
+TCCLib 0.5.0 内置三组代码注册槽位，固定 **8 / 1 / 1**，两版相同：
 
 | 槽组 id | 数量 | 用途 |
 |---|---:|---|
@@ -89,21 +100,21 @@ TCC 的卡牌在变体 JSON 中声明槽组归属，例如普通卡用 `["tcclib
 | Minecraft | 1.20.1 |
 | 加载器 | Forge 47.x |
 | Java | 17 |
-| 必需 | TCCLib 0.4.0、TACZ 1.2.0+、TAA 1.4.10+；共享前置由 TCCLib 声明与打包 |
+| 必需 | TCCLib 0.5.0、TACZ 1.2.0+、TAA 1.4.10+；共享前置由 TCCLib 声明与打包 |
 | 可选 | JEI |
 
-把 `tcc-2.0.0-1.20.1.jar`、`tcclib-0.4.0-1.20.1.jar`、TACZ、TAA 放入 `mods/`。玩家只装 TCCLib 就能使用其通用卡牌能力；TCC 自己的所有卡牌需要 TACZ 环境。
+把 `Xlvergil Combat Customization-2.0.1-1.20.1.jar`、`tcclib-0.5.0-1.20.1.jar`、TACZ、TAA 放入 `mods/`（不需要 Curios API）。玩家只装 TCCLib 就能使用其通用卡牌能力；TCC 自己的所有卡牌需要 TACZ 环境。
 
 ## 构建与发布
 
-默认构建从 CurseMaven 解析已发布的 TCCLib 0.4.0（`tcclib_cf=10559219`）：
+默认构建从 CurseMaven 解析已发布的 TCCLib 0.5.0（`tcclib_cf=10638494`）：
 
 ```sh
 gradlew.bat build     # Windows
 ./gradlew build       # macOS / Linux
 ```
 
-产物为 `build/libs/tcc-2.0.0-1.20.1.jar`。本地联调可用 `-PtccLocalTcclibJar=<official 映射 dev jar>`（或 `-PlocalTcclibJar=...`）显式覆盖；普通构建不需要本地 TCCLib 工程。推送 `v2.0.0-1.20.1` 这类标签会运行 `.github/workflows/build.yml`，构建并发布 GitHub Release、CurseForge。更新说明来自 [CHANGELOG.md](CHANGELOG.md)。
+产物为 `build/libs/Xlvergil Combat Customization-2.0.1-1.20.1.jar`（出货文件名前缀取自 `gradle.properties` 的 `mod_archive_name`，与 modid `tcc` 解耦）。本地联调可用 `-PtccLocalTcclibJar=<official 映射 dev jar>`（或 `-PlocalTcclibJar=...`）显式覆盖；普通构建不需要本地 TCCLib 工程。推送 `v2.0.1-1.20.1` 这类标签会运行 `.github/workflows/build.yml`，构建并发布 GitHub Release、CurseForge。更新说明来自 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 
@@ -113,6 +124,6 @@ GPL-3.0，见 [LICENSE.md](LICENSE.md)。
 
 ## English summary
 
-TCC 2.0.0 is TACZ content for Minecraft 1.20.1 Forge on TCCLib 0.4.0. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `tcclib:orokin_catalyst`, `tcclib:forma` and workbench UI live in TCCLib. TCC's own host items directly extend `TaczWeaponModItem`; there is no `TccWeaponModItem`.
+TCC 2.0.1 is TACZ content for Minecraft 1.20.1 Forge on TCCLib 0.5.0. Xlvergil’s Combat Customization adds Warframe-inspired weapon mod cards for TaCZ; cards are installed into weapon mod slots, and Curios API / accessory slots are **not** used. The engine, generic `WeaponModItem`, TaCZ-capable `TaczWeaponModItem`, slot groups, capacity/polarity rules, `tcclib:orokin_catalyst`, `tcclib:forma` and workbench UI live in TCCLib. TCC's own host items directly extend `TaczWeaponModItem`; there is no `TccWeaponModItem`. CurseForge: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
 
 Third-party card authors depend on TCCLib only. Do not extend or import TCC classes/config. Follow the [TCCLib card-author guide](https://github.com/xlxyvergil/tcclib/blob/1.20.1/README_ADDON.md): your own `.stacksTo(1)` `WeaponModItem`/`TaczWeaponModItem`, JSON under your own namespace with non-empty `slotGroups` and optional `maxLevel`/`tcclib_modding`, `ItemVariantStacks` for every issued stack, and resources under your own namespace. The old `tcc_modding` key, `tcc:special`/`tcc:arcane` ids and datapack slot definitions are not current APIs.
