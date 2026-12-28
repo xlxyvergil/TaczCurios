@@ -13,13 +13,14 @@
 GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v2.0.1-1.21.1`），发布流程用它校验平台。
 
-## 未发布（Unreleased）
+## v2.0.2-1.21.1
 
 ### 中文
 
 - 出货 jar 文件名改为 `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar`（由 `gradle.properties` 的 `mod_archive_name` 控制）。
 - modid 由 `tcc` 改为 `xlcc`：资源命名空间（`assets/xlcc`、`data/xlcc`、`xlcc:` 物品／配方／标签／属性 id）、翻译键前缀（`item.xlcc.*`、`tooltip.xlcc.*` 等）、配置文件（`xlcc-common.toml`）、mixin／refmap 名、数据包与 NBT 字段（`xlvlib_*`、`xlcc_*`）以及 Java 包／类（`com.xlxyvergil.xlcc`、`Xlcc*`）一并迁移。
 - 依赖库 modid 由 `tcclib` 改为 `xlvlib`，需搭配新版 XLVLib（0.5.1+）。
+- 依赖更新为已发布的 XLVLib 0.5.1（CurseMaven 坐标 `curse.maven:xlvlib-1853695`）；随库获得泰辛工作台极性更换改进：更换极性不再要求槽位为空，改后容量不足时只自动卸下被改极性槽位的卡牌。
 - CurseForge 项目 slug 改为 `xlvergilcombatcustomization`：<https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>。
 - 模组列表描述与 CurseForge 项目简介改写为当前「武器改装卡」定位：不再需要 Curios API，也没有饰品栏／饰品槽。
 - 破坏性变更：旧的 `tcc:` 物品、旧数据包与旧配置不会自动迁移，请先备份存档。
@@ -28,7 +29,8 @@ GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 
 - Released jar file name is now `Xlvergil Combat Customization-<mod_version>-<minecraft_version>.jar` (controlled by `mod_archive_name` in `gradle.properties`).
 - The mod id changed from `tcc` to `xlcc`: resource namespaces (`assets/xlcc`, `data/xlcc`, `xlcc:` item/recipe/tag/attribute ids), translation key prefixes (`item.xlcc.*`, `tooltip.xlcc.*`, ...), config file (`xlcc-common.toml`), mixin/refmap names, datapack and NBT fields (`xlvlib_*`, `xlcc_*`) and Java packages/classes (`com.xlxyvergil.xlcc`, `Xlcc*`) were migrated together.
-- The library mod id changed from `tcclib` to `xlvlib`; install the new XLVLib build (0.5.1+)..
+- The library mod id changed from `tcclib` to `xlvlib`; install the new XLVLib build (0.5.1+).
+- Dependency updated to the published XLVLib 0.5.1 (CurseMaven coordinate `curse.maven:xlvlib-1853695`); includes the library's Teshin workbench polarity change: polarizing no longer requires an empty slot, and when capacity is exceeded only the card in the changed slot is uninstalled automatically.
 - CurseForge project slug is now `xlvergilcombatcustomization`: <https://www.curseforge.com/minecraft/mc-mods/xlvergilcombatcustomization>.
 - Mod-list description and CurseForge overview rewritten for the current weapon-mod-card version: no Curios API and no accessory slots are required.
 - Breaking change: old `tcc:` items, datapacks and configs are not migrated automatically; back up saves first.
