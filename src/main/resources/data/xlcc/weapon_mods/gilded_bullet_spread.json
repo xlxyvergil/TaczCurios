@@ -26,16 +26,13 @@
       }
     }
   ],
-  "xlvlib_triggered_effects": [
+  "xlvlib_stack_effects": [
     {
-      "id": "xlcc:gilded_bullet_spread_kill_buff",
-      "type": "on_gun_kill",
+      "trigger": "on_gun_kill",
       "effect": "xlcc:gilded_bullet_spread",
-      "baseLevel": 1,
-      "levelsPerRank": 4,
-      "params": {
-        "durationSeconds": 20
-      }
+      "duration_seconds": 20,
+      "max_stacks": 4,
+      "per_rank": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     }
   ]
 }

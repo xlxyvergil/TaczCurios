@@ -20,8 +20,9 @@ import java.util.Map;
  * 宿主物品 {@code hydraulic_crosshair}。
  * 变体：{@code hydraulic_crosshair} / {@code gilded_hydraulic_crosshair}。
  * 暴击几率来自 XLCC 自有状态效果（{@code xlcc:hydraulic_crosshair} 与镀层系列）；
- * 普通与镀层变体的爆头/爆头击杀 Buff 均由变体 JSON 的 {@code xlvlib_triggered_effects}
- * 经 XLVLib 施加，tooltip 也由同一份定义驱动。
+ * 普通变体与镀层变体的基础爆头 Buff 由变体 JSON 的 {@code xlvlib_triggered_effects}
+ * 经 XLVLib 施加；镀层变体的爆头击杀叠层 Buff 由 {@code xlvlib_stack_effects} 施加，
+ * tooltip 也由同一份数据驱动。
  */
 public class HydraulicCrosshair extends TaczWeaponModItem {
 
@@ -46,10 +47,10 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
             TriggeredTooltip.append(stack, definition, tooltip, ChatFormatting.WHITE, Map.of(
                     "xlcc:gilded_hydraulic_crosshair", new TriggeredTooltip.Line(
                             GildedHydraulicCrosshairEffect.DEFAULT_VALUE_PER_LEVEL,
-                            "item.xlcc.gilded_hydraulic_crosshair.effect_base"),
-                    "xlcc:gilded_hydraulic_crosshair_kill", new TriggeredTooltip.Line(
-                            GildedHydraulicCrosshairKillEffect.DEFAULT_VALUE_PER_LEVEL,
-                            "item.xlcc.gilded_hydraulic_crosshair.effect_kill")));
+                            "item.xlcc.gilded_hydraulic_crosshair.effect_base")));
+            TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_hydraulic_crosshair_kill",
+                    GildedHydraulicCrosshairKillEffect.DEFAULT_VALUE_PER_LEVEL,
+                    "item.xlcc.gilded_hydraulic_crosshair.effect_kill", ChatFormatting.WHITE);
         } else {
             TriggeredTooltip.append(stack, definition, tooltip, "xlcc:hydraulic_crosshair",
                     HydraulicCrosshairEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.hydraulic_crosshair.effect", ChatFormatting.BLUE);

@@ -28,8 +28,8 @@ import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
  * </ul>
  *
  * <p><b>属性</b>：弹丸数量（{@code BULLET_COUNT}）。两个变体的运算方式不同，因此各自一套 UUID/名字。
- * 静态条目由 {@code xlvlib_attribute_modifiers} 数据驱动；镀层变体的击杀 Buff 由变体 JSON 的
- * {@code xlvlib_triggered_effects} 经 XLVLib 施加，tooltip 也由同一份定义驱动。</p>
+ * 静态条目由 {@code xlvlib_attribute_modifiers} 数据驱动；镀层变体的击杀叠层 Buff 由变体 JSON 的
+ * {@code xlvlib_stack_effects} 经 XLVLib 施加，tooltip 也由同一份定义驱动。</p>
  */
 public class BulletSpread extends TaczWeaponModItem {
 
@@ -59,7 +59,7 @@ public class BulletSpread extends TaczWeaponModItem {
         XlccStaticModifiers.appendStaticLines(definition.id(), data, tooltip);
 
         if (isGilded) {
-            TriggeredTooltip.append(stack, definition, tooltip, "xlcc:gilded_bullet_spread",
+            TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_bullet_spread",
                     GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_bullet_spread.effect_kill",
                     ChatFormatting.WHITE);
         }
