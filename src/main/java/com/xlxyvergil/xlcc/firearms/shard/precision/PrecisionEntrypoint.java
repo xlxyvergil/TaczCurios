@@ -29,13 +29,16 @@ import java.util.WeakHashMap;
 /**
  * precision 分片：敏锐系列的弱点伤害（静态 taa:headshot_multiplier）、
  * 仅爆头生效的暴击率加成（方案 C：当前暴击率 + 基础暴击率 × 敏锐加成），
- * 以及安装敏锐时把 taa:bullet_count 属性倍率强制归 1 的外部乘法修饰符。
+ * 以及安装敏锐时给 taa:bullet_count 挂上的 ADD_MULTIPLIED_TOTAL = -1（总倍率 ×0）修饰符：
+ * 其余多重射击属性修饰符无论加多少，都会被这一步乘成 0 而失效。
  */
 public final class PrecisionEntrypoint implements PrecisionService {
 
     private static final Set<String> ACUITY = Set.of("primary_acuity", "pistol_acuity");
     private static final double ACUITY_PER_RANK = 0.318D;
-    private static final ResourceLocation NORMALIZE_ID = ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, "firearms/acuity_bullet_count_normalize");
+    /** ADD_MULTIPLIED_TOTAL 的乘数为 (1 + amount)：-1 即 ×0，把其余属性修饰符全部清零。 */
+    private static final double ZERO_TOTAL_MULTIPLIER = -1.0D;
+    private static final ResourceLocation ZERO_TOTAL_ID = ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, "firearms/acuity_bullet_count_zero");
 
     private record PendingHeadshot(long gameTime, double bonus) {
     }
@@ -94,7 +97,7 @@ public final class PrecisionEntrypoint implements PrecisionService {
         return player.getAttributes().hasAttribute(holder) ? player.getAttribute(holder) : null;
     }
 
-    /** 每 tick 末按当前 taa:bullet_count 实际值重算归 1 所需的 ADD_MULTIPLIED_TOTAL 修饰符。 */
+    /** 每 tick 末按主手枪械是否安装敏锐，挂上/摘下 taa:bullet_count 的 ×0 总乘修饰符。 */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
@@ -107,27 +110,20 @@ public final class PrecisionEntrypoint implements PrecisionService {
         ItemStack gun = player.getMainHandItem();
         boolean active = CardsEntrypoint.installedLevel(gun, "primary_acuity") >= 0
                 || CardsEntrypoint.installedLevel(gun, "pistol_acuity") >= 0;
-        AttributeModifier ours = instance.getModifier(NORMALIZE_ID);
+        AttributeModifier ours = instance.getModifier(ZERO_TOTAL_ID);
         if (!active) {
             if (ours != null) {
-                instance.removeModifier(NORMALIZE_ID);
+                instance.removeModifier(ZERO_TOTAL_ID);
             }
             return;
         }
-        double full = instance.getValue();
-        double partial = ours == null ? full : full / (1.0D + ours.amount());
-        if (!Double.isFinite(partial) || partial <= 1.0E-6D) {
+        if (ours == null || ours.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                || ours.amount() != ZERO_TOTAL_MULTIPLIER) {
             if (ours != null) {
-                instance.removeModifier(NORMALIZE_ID);
+                instance.removeModifier(ZERO_TOTAL_ID);
             }
-            return;
-        }
-        double desired = 1.0D / partial - 1.0D;
-        if (ours == null || Math.abs(ours.amount() - desired) > 1.0E-9D) {
-            if (ours != null) {
-                instance.removeModifier(NORMALIZE_ID);
-            }
-            instance.addTransientModifier(new AttributeModifier(NORMALIZE_ID, desired, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            instance.addTransientModifier(new AttributeModifier(ZERO_TOTAL_ID, ZERO_TOTAL_MULTIPLIER,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 }
