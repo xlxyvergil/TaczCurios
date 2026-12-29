@@ -1,0 +1,7 @@
+{
+  "type": "xlvlib:shop_entry",
+  "item": "xlcc:maximum_capacity",
+  "variant": "xlcc:maximum_capacity",
+  "currency": "minecraft:netherite_scrap",
+  "price": 2
+}

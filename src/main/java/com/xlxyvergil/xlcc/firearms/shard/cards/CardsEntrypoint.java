@@ -5,14 +5,12 @@ import com.xlxyvergil.xlcc.card.XlccDataCardItem;
 import com.xlxyvergil.xlcc.firearms.CardsService;
 import com.xlxyvergil.xlcc.registries.XlccItems;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
-import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
 import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
@@ -74,23 +72,6 @@ public final class CardsEntrypoint implements CardsService {
         HOLDERS.clear();
         HOLDERS.addAll(all.subList(all.size() - IDS.length, all.size()));
         WeaponModRules.registerNamespacedRestrictionResolver(90, Xlcc.MODID, JsonWeaponRestrictions::find);
-    }
-
-    public static void addCreativeItems(CreativeModeTab.Output output) {
-        if (HOLDERS.size() != IDS.length) {
-            return;
-        }
-        for (int i = 0; i < IDS.length; i++) {
-            ItemStack stack = ItemVariantStacks.of(HOLDERS.get(i).get(),
-                    ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, IDS[i]));
-            if (stack.isEmpty()) {
-                continue;
-            }
-            if (stack.getCount() != 1) {
-                stack.setCount(1);
-            }
-            output.accept(stack);
-        }
     }
 
     /** @return 该卡在武器上的融合等级（0..maxLevel）；未安装返回 -1。 */

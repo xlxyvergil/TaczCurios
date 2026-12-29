@@ -2,10 +2,12 @@ package com.xlxyvergil.xlcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.xlcc.Xlcc;
-import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
 import com.xlxyvergil.xlvlib.riven.RivenData;
 import com.xlxyvergil.xlvlib.registry.LibContent;
 import com.xlxyvergil.xlcc.registries.XlccItems;
+import com.xlxyvergil.xlvlib.riven.RivenItem;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -19,9 +21,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import org.slf4j.Logger;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -32,8 +35,7 @@ import java.util.List;
  * 会得到没有任何 NBT 的物品（模型走 {@code xlcc:item/invalid_variant} 贴图，即「变体未设置」），
  * 所以每个条目一律用 {@link ItemVariantStacks#of(Item, ResourceLocation)} 造带 {@code xlcc_variant} 的栈。</p>
  *
- * <p>分段与排布：材料 → 裂罅 → 普通 →
- * 罕见 → 稀有 → 史诗 → 镀层 → 裂罅改装件。材料段是普通物品 / 材料（裂罅碎银、奥罗金催化剂、Forma），
+ * <p>分段与排布：裂罅样品 → 全部武器改装卡（普通 → 罕见 → 稀有 → 史诗，同稀有度按变体 id 字典序）。材料段是普通物品 / 材料（裂罅碎银、奥罗金催化剂、Forma），
  * 直接 {@code output.accept} 注册表项，不能走变体栈助手；融合容器与两个工作台由 XLVLib 的创造页提供，
  * 崩坏结晶等其它材料不由本模组注册。</p>
  *
@@ -54,8 +56,8 @@ public final class XlccCreativeTab {
     /** 裂罅样品词条自检是否已经打过日志（只打一次）。 */
     private static volatile boolean SAMPLE_CHECKED;
 
-    /** 预计条目数：裂罅样品及未揭秘 9 + 其余变体 66；共享碎银在 XLVLib 页签。 */
-    public static final int ENTRY_COUNT = 75;
+    /** 预计条目数：裂罅样品及未揭秘 9 + 旧卡 66 + 新增枪械卡 60。 */
+    public static final int ENTRY_COUNT = 135;
 
     public static final ResourceLocation TAB_ID = ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, "tacz_curio_tab");
 
@@ -96,91 +98,11 @@ public final class XlccCreativeTab {
                 .withTabsBefore(CreativeModeTabs.COMBAT)
                 .withTabsAfter(CreativeModeTabs.FOOD_AND_DRINKS)
                 .displayItems((parameters, output) -> {
-                    // ---- 材料 (3)；融合容器与两个工作台由 XLVLib 的创造页提供
-
-                    // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
+                    // ---- 裂罅样品 (9)：八条带 NBT 的类型样品 + 未揭秘
                     addRivenSamples(output);
 
-                    // ---- 枪械数据卡（60）
-                    CardsEntrypoint.addCreativeItems(output);
-
-                    // ---- 普通 (15)
-                    put(output, XlccItems.PROPHECY_PACT, "prophecy_pact");
-                    put(output, XlccItems.BURST_RELOAD, "burst_reload");
-                    put(output, XlccItems.SUSTAINED_FIRE, "sustained_fire");
-                    put(output, XlccItems.SHOTGUN_EXPANSION, "shotgun_expansion");
-                    put(output, XlccItems.MAGAZINE_BOOST, "magazine_boost");
-                    put(output, XlccItems.TANDEM_MAGAZINE, "tandem_magazine");
-                    put(output, XlccItems.LETHAL_CRIT, "lethal_crit");
-                    put(output, XlccItems.THUNDER_BARREL, "thunder_barrel");
-                    put(output, XlccItems.PISTOL_MASTERY, "pistol_mastery");
-                    put(output, XlccItems.FRAGMENT_SHOT, "fragment_shot");
-                    put(output, XlccItems.HYDRAULIC_CROSSHAIR, "hydraulic_crosshair");
-
-                    // ---- 罕见 (12)
-                    put(output, XlccItems.URAL_WOLF_TAG, "ural_wolf_tag");
-                    put(output, XlccItems.LIMIT_SPEED, "limit_speed");
-                    put(output, XlccItems.FEROCIOUS_EXTENSION, "ferocious_extension");
-                    put(output, XlccItems.RIFLING, "rifling");
-                    put(output, XlccItems.CLOSE_RANGE_SHOT, "close_range_shot");
-                    put(output, XlccItems.WASP_STINGER, "wasp_stinger");
-                    put(output, XlccItems.TACTICAL_RELOAD, "tactical_reload");
-                    put(output, XlccItems.WEAKNESS_MASTERY, "weakness_mastery");
-                    put(output, XlccItems.SHARP_BULLET, "sharp_bullet");
-                    put(output, XlccItems.LASER_SCOPE, "laser_scope");
-                    put(output, XlccItems.SHARP_AMMO, "sharp_ammo");
-
-                    // ---- 稀有 (22)
-                    put(output, XlccItems.HEAVY_CALIBER_TAG, "heavy_caliber_tag");
-                    put(output, XlccItems.DESPICABLE_ACCELERATION, "despicable_acceleration");
-                    put(output, XlccItems.ALLOY_DRILL, "alloy_drill");
-                    put(output, XlccItems.BLAZE_STORM, "blaze_storm");
-                    put(output, XlccItems.EVIL_ACCURACY, "evil_accuracy");
-                    put(output, XlccItems.HEAVY_FIREPOWER, "heavy_firepower");
-                    put(output, XlccItems.MALIGNANT_SPREAD, "malignant_spread");
-                    put(output, XlccItems.CHAMBER, "chamber");
-                    put(output, XlccItems.CORRUPT_MAGAZINE, "corrupt_magazine");
-                    put(output, XlccItems.SPLIT_CHAMBER, "split_chamber");
-                    put(output, XlccItems.OVERLOADED_MAGAZINE, "overloaded_magazine");
-                    put(output, XlccItems.INFERNAL_CHAMBER, "infernal_chamber");
-                    put(output, XlccItems.INFECTED_MAGAZINE, "infected_magazine");
-                    put(output, XlccItems.DEADLY_SURGE, "deadly_surge");
-                    put(output, XlccItems.BULLET_SPREAD, "bullet_spread");
-                    put(output, XlccItems.DEPLETED_RELOAD, "depleted_reload");
-                    put(output, XlccItems.CRITICAL_DELAY, "critical_delay");
-                    put(output, XlccItems.WEAKNESS_SENSE, "weakness_sense");
-                    put(output, XlccItems.DESTRUCTION, "destruction");
-                    put(output, XlccItems.HOLLOW_POINT, "hollow_point");
-                    put(output, XlccItems.ARGON_SCOPE, "argon_scope");
-
-                    // ---- 史诗 (20)
-                    put(output, XlccItems.RIFLING, "merged_rifling");
-                    put(output, XlccItems.CAREFUL_HEART, "careful_heart");
-                    put(output, XlccItems.BLAZE_STORM, "blaze_storm_prime");
-                    put(output, XlccItems.RIPPING_PRIME, "ripping_prime");
-                    put(output, XlccItems.CLOSE_RANGE_SHOT, "close_combat_prime");
-                    put(output, XlccItems.CHAMBER, "chamber_prime");
-                    put(output, XlccItems.BURST_RELOAD, "burst_reload_prime");
-                    put(output, XlccItems.TACTICAL_RELOAD, "tactical_reload_prime");
-                    put(output, XlccItems.SHOTGUN_EXPANSION, "shotgun_expansion_prime");
-                    put(output, XlccItems.MAGAZINE_BOOST, "magazine_boost_prime");
-                    put(output, XlccItems.TANDEM_MAGAZINE, "tandem_magazine_prime");
-                    put(output, XlccItems.DESTRUCTION, "destruction_prime");
-                    put(output, XlccItems.THUNDER_BARREL, "thunder_barrel_prime");
-                    put(output, XlccItems.WEAKNESS_MASTERY, "weakness_mastery_prime");
-                    put(output, XlccItems.PISTOL_MASTERY, "pistol_mastery_prime");
-
-                    // ---- 镀层 (9)
-                    put(output, XlccItems.ARGON_SCOPE, "gilded_argon_scope");
-                    put(output, XlccItems.SPLIT_CHAMBER, "gilded_split_chamber");
-                    put(output, XlccItems.INFERNAL_CHAMBER, "gilded_infernal_chamber");
-                    put(output, XlccItems.HYDRAULIC_CROSSHAIR, "gilded_hydraulic_crosshair");
-                    put(output, XlccItems.BULLET_SPREAD, "gilded_bullet_spread");
-                    put(output, XlccItems.GILDED_RIFLE_APTITUDE, "gilded_rifle_aptitude");
-                    put(output, XlccItems.GILDED_SHOTGUN_SAVVY, "gilded_shotgun_savvy");
-                    put(output, XlccItems.GILDED_MARKSMAN, "gilded_marksman");
-
-                    // ---- 裂罅 (1)
+                    // ---- 全部武器改装卡统一按稀有度排序（普通 → 罕见 → 稀有 → 史诗）
+                    addAllWeaponModCardsByRarity(output);
                 })
                 .build();
     }
@@ -243,21 +165,54 @@ public final class XlccCreativeTab {
         }
     }
 
-    private static void put(CreativeModeTab.Output output, DeferredHolder<Item, Item> host, String variantId) {
-        ItemStack stack = ItemVariantStacks.of(host.get(), ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, variantId));
-        // 变体定义还没到达客户端时，ItemVariantStacks.of 返回 ItemStack.EMPTY。
-        // 1.20.1 Forge 的创造模式标签页只接受数量为 1 的栈（ForgeHooks 会抛
-        // IllegalArgumentException: The stack count must be 1），而 EMPTY 是全局单例，
-        // 对它 setCount(1) 会把「空栈」污染成数量 1，后果比崩溃更严重 —— 只能跳过，不能改数量。
-        if (stack.isEmpty()) {
-            warnMissingVariantOnce(variantId);
-            return;
+    private record CardEntry(int rarityOrder, String variantId, ItemStack stack) {
+    }
+
+    private static int rarityOrder(ResourceLocation rarityId) {
+        if (rarityId == null) {
+            return Integer.MAX_VALUE;
         }
-        // 非空但数量 > 1 的变体栈同样会被 ForgeHooks 拒绝（The stack count must be 1），
-        // 这里裁到 1 —— 只动非空栈，不会污染 ItemStack.EMPTY 单例。
-        if (stack.getCount() != 1) {
-            stack.setCount(1);
+        return switch (rarityId.toString()) {
+            case "minecraft:common" -> 0;
+            case "minecraft:uncommon" -> 1;
+            case "minecraft:rare" -> 2;
+            case "minecraft:epic" -> 3;
+            default -> Integer.MAX_VALUE;
+        };
+    }
+
+    /**
+     * 全部普通武器改装卡（旧卡 + 新增 60 张）统一按稀有度排序：
+     * 普通 → 罕见 → 稀有 → 史诗，同稀有度按变体 id 字典序。
+     * 裂罅由 {@link #addRivenSamples} 单独展示，不进入本排序。
+     */
+    private static void addAllWeaponModCardsByRarity(CreativeModeTab.Output output) {
+        List<CardEntry> entries = new ArrayList<>();
+        for (Item host : XlccItems.allItems()) {
+            if (!(host instanceof WeaponModItem weaponMod) || host instanceof RivenItem) {
+                continue;
+            }
+            for (String variantId : weaponMod.variantIds()) {
+                ItemStack stack = ItemVariantStacks.of(host, ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, variantId));
+                if (stack.isEmpty()) {
+                    warnMissingVariantOnce(variantId);
+                    continue;
+                }
+                ItemVariantDefinition def = WeaponModItem.definitionOf(stack);
+                if (def == null) {
+                    warnMissingVariantOnce(variantId);
+                    continue;
+                }
+                entries.add(new CardEntry(rarityOrder(def.rarityId()), variantId, stack));
+            }
         }
-        output.accept(stack);
+        entries.sort(Comparator.comparingInt(CardEntry::rarityOrder).thenComparing(CardEntry::variantId));
+        for (CardEntry entry : entries) {
+            ItemStack stack = entry.stack();
+            if (stack.getCount() != 1) {
+                stack.setCount(1);
+            }
+            output.accept(stack);
+        }
     }
 }
