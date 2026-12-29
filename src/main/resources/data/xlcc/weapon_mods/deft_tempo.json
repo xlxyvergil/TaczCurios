@@ -20,5 +20,15 @@
     "capacityCost": 10,
     "capacityPerLevel": 1
   },
-  "xlvlib_attribute_modifiers": []
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {
+    "tempo_speed": {
+      "base": 0.025,
+      "per_rank": 0.025
+    },
+    "tempo_duration_seconds": {
+      "base": 1.0,
+      "per_rank": 1.0
+    }
+  }
 }

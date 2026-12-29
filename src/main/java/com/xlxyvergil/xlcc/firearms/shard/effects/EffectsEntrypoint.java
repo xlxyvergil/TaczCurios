@@ -2,6 +2,7 @@ package com.xlxyvergil.xlcc.firearms.shard.effects;
 
 import com.tacz.guns.api.item.IGun;
 import com.xlxyvergil.xlcc.firearms.EffectsService;
+import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
 import com.xlxyvergil.xlcc.firearms.shard.cards.FirearmCardItem;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.weapon.api.GunFireContext;
@@ -41,7 +42,7 @@ public final class EffectsEntrypoint implements EffectsService {
     private static final int GALVANIZED_MAX_STACKS = 2;
     private static final int LAST_BULLET_TTL_TICKS = 200;
 
-    private record PendingLastBullet(long expiresAt, int rank) {
+    private record PendingLastBullet(long expiresAt, double bonus) {
     }
 
     private static final Map<Player, PendingLastBullet> LAST_BULLET =
@@ -71,8 +72,12 @@ public final class EffectsEntrypoint implements EffectsService {
         for (InstalledWeaponMod inst : InstalledWeaponMods.installedOn(gun)) {
             ItemStack modStack = inst.stack();
             if (modStack.getItem() instanceof FirearmCardItem card && EQUIP_CARDS.contains(card.cardId())) {
-                int rank = Math.max(0, FusionData.from(modStack).level());
-                FirearmBuffs.equip(player, rank + 1);
+                FusionData fusion = FusionData.from(modStack);
+                double pct = CardsEntrypoint.dynamicValue(card.cardId(), fusion, "equip_percent", 0.10D);
+                int durationTicks = Math.max(1, (int) Math.round(
+                        CardsEntrypoint.dynamicValue(card.cardId(), fusion, "equip_duration_seconds", 8.0D) * 20.0D));
+                int steps = Math.max(1, (int) Math.round(pct / FirearmBuffs.EQUIP_PERCENT_PER_STEP));
+                FirearmBuffs.equip(player, durationTicks, steps);
             }
         }
     }
@@ -87,8 +92,10 @@ public final class EffectsEntrypoint implements EffectsService {
             LAST_BULLET.remove(player);
             return;
         }
-        int rank = Math.max(0, ctx.fusion().level());
-        LAST_BULLET.put(player, new PendingLastBullet(player.level().getGameTime() + LAST_BULLET_TTL_TICKS, rank));
+        int ttl = Math.max(1, (int) Math.round(
+                CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_ttl_ticks", 200.0D)));
+        double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_bonus", 0.50D);
+        LAST_BULLET.put(player, new PendingLastBullet(player.level().getGameTime() + ttl, bonus));
     }
 
     public static void onGunHeadshot(String id, GunHeadshotContext ctx) {
@@ -96,8 +103,11 @@ public final class EffectsEntrypoint implements EffectsService {
         if (!"deft_tempo".equals(id) || player == null || player.level().isClientSide) {
             return;
         }
-        int rank = Math.max(0, ctx.fusion().level());
-        FirearmBuffs.mobility(player, (rank + 1) * 20, rank + 1);
+        double speed = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "tempo_speed", 0.025D);
+        int durationTicks = Math.max(1, (int) Math.round(
+                CardsEntrypoint.dynamicValue(id, ctx.fusion(), "tempo_duration_seconds", 1.0D) * 20.0D));
+        int steps = Math.max(1, (int) Math.round(speed / FirearmBuffs.MOBILITY_PERCENT_PER_STEP));
+        FirearmBuffs.mobility(player, durationTicks, steps);
     }
 
     public static void onGunKill(String id, GunKillContext ctx) {
@@ -105,16 +115,22 @@ public final class EffectsEntrypoint implements EffectsService {
         if (player == null || player.level().isClientSide) {
             return;
         }
-        int rank = Math.max(0, ctx.fusion().level());
         if (RELOAD_KILL_CARDS.contains(id)) {
-            double[] seconds = "secondary_wind".equals(id) ? SECONDARY_WIND_SECONDS : KILL_SWITCH_SECONDS;
-            int ticks = (int) Math.round(seconds[Math.min(rank, seconds.length - 1)] * 20.0D);
-            FirearmBuffs.reload(player, Math.max(1, ticks), rank + 1);
+            double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "reload_bonus", 0.125D);
+            int ticks = Math.max(1, (int) Math.round(
+                    CardsEntrypoint.dynamicValue(id, ctx.fusion(), "reload_duration_seconds", 1.0D) * 20.0D));
+            int steps = Math.max(1, (int) Math.round(bonus / FirearmBuffs.RELOAD_PERCENT_PER_STEP));
+            FirearmBuffs.reload(player, ticks, steps);
         } else if ("galvanized_acceleration".equals(id)) {
-            int perStack = rank + 1;
+            double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "acceleration_bonus", 0.027D);
+            int durationTicks = Math.max(1, (int) Math.round(
+                    CardsEntrypoint.dynamicValue(id, ctx.fusion(), "acceleration_duration_seconds", 10.0D) * 20.0D));
+            int maxStacks = Math.max(1, (int) Math.round(
+                    CardsEntrypoint.dynamicValue(id, ctx.fusion(), "acceleration_max_stacks", 2.0D)));
+            int perStack = Math.max(1, (int) Math.round(bonus / FirearmBuffs.EXPANSION_PERCENT_PER_STEP));
             int existingUnits = FirearmBuffs.stacks(player, FirearmBuffs.EXPANSION);
-            int units = existingUnits <= 0 ? perStack : Math.min(perStack * GALVANIZED_MAX_STACKS, existingUnits + perStack);
-            FirearmBuffs.expansion(player, GALVANIZED_TICKS, units);
+            int units = existingUnits <= 0 ? perStack : Math.min(perStack * maxStacks, existingUnits + perStack);
+            FirearmBuffs.expansion(player, durationTicks, units);
         }
     }
 
@@ -123,22 +139,22 @@ public final class EffectsEntrypoint implements EffectsService {
         if (player == null || ctx.victim() == null || player.level().isClientSide) {
             return;
         }
-        int rank = Math.max(0, ctx.fusion().level());
         if ("spectral_serration".equals(id)) {
             if (player.isInvisible() || player.hasEffect(MobEffects.INVISIBILITY)) {
-                ctx.multiplyBaseAmount(1.0D + 0.30D * (rank + 1));
+                ctx.multiplyBaseAmount(1.0D + CardsEntrypoint.dynamicValue(id, ctx.fusion(), "spectral_bonus", 0.30D));
             }
         } else if (ELEMENTALIST_CARDS.contains(id)) {
             long harmful = ctx.victim().getActiveEffects().stream()
                     .filter(instance -> instance.getEffect().getCategory() == MobEffectCategory.HARMFUL)
                     .count();
             if (harmful > 0) {
-                ctx.multiplyBaseAmount(1.0D + harmful * (0.15D * (rank + 1)));
+                double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "harmful_bonus", 0.15D);
+                ctx.multiplyBaseAmount(1.0D + harmful * bonus);
             }
         } else if ("synth_charge".equals(id)) {
             PendingLastBullet pending = LAST_BULLET.get(player);
             if (pending != null && pending.expiresAt() >= player.level().getGameTime()) {
-                ctx.multiplyBaseAmount(1.0D + 0.50D * (pending.rank() + 1));
+                ctx.multiplyBaseAmount(1.0D + pending.bonus());
                 LAST_BULLET.remove(player);
             }
         }

@@ -18,5 +18,14 @@
     "capacityCost": 6,
     "capacityPerLevel": 1
   },
-  "xlvlib_attribute_modifiers": []
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {
+    "last_bullet_bonus": {
+      "base": 0.5,
+      "per_rank": 0.5
+    },
+    "last_bullet_ttl_ticks": {
+      "base": 200
+    }
+  }
 }

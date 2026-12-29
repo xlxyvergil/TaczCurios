@@ -68,6 +68,10 @@ public final class FirearmBuffs {
     public static final int MAX_EQUIP_STEPS = 20;
     public static final int MAX_RELOAD_STEPS = 20;
     public static final int MAX_MOBILITY_STEPS = 20;
+    public static final double EQUIP_PERCENT_PER_STEP = 0.10D;
+    public static final double RELOAD_PERCENT_PER_STEP = 0.125D;
+    public static final double MOBILITY_PERCENT_PER_STEP = 0.025D;
+    public static final double EXPANSION_PERCENT_PER_STEP = 0.027D;
 
     private static final String UUID_EQUIP_RECOIL = "c2f08d4e-5b9f-4a8e-9d0a-2f1f8e4c0001";
     private static final String UUID_EQUIP_INACCURACY = "c2f08d4e-5b9f-4a8e-9d0a-2f1f8e4c0002";
@@ -133,12 +137,12 @@ public final class FirearmBuffs {
                 GildedInfernalChamberEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.MULTIPLY_BASE);
         GILDED_BULLET_SPREAD.get().addAttributeModifier(bulletCount, GildedBulletSpreadEffect.MODIFIER_UUID,
                 GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.MULTIPLY_BASE);
-        EQUIP.get().addAttributeModifier(recoil, UUID_EQUIP_RECOIL, -0.10D, AttributeModifier.Operation.ADDITION);
-        EQUIP.get().addAttributeModifier(inaccuracy, UUID_EQUIP_INACCURACY, -0.10D, AttributeModifier.Operation.ADDITION);
-        RELOAD.get().addAttributeModifier(reload, UUID_RELOAD, -0.125D, AttributeModifier.Operation.ADDITION);
-        MOBILITY.get().addAttributeModifier(moveSpeed, UUID_MOBILITY, 0.025D, AttributeModifier.Operation.MULTIPLY_BASE);
-        EXPANSION.get().addAttributeModifier(ammoSpeed, UUID_EXPANSION_SPEED, 0.027D, AttributeModifier.Operation.MULTIPLY_BASE);
-        EXPANSION.get().addAttributeModifier(range, UUID_EXPANSION_RANGE, 0.027D, AttributeModifier.Operation.MULTIPLY_BASE);
+        EQUIP.get().addAttributeModifier(recoil, UUID_EQUIP_RECOIL, -EQUIP_PERCENT_PER_STEP, AttributeModifier.Operation.ADDITION);
+        EQUIP.get().addAttributeModifier(inaccuracy, UUID_EQUIP_INACCURACY, -EQUIP_PERCENT_PER_STEP, AttributeModifier.Operation.ADDITION);
+        RELOAD.get().addAttributeModifier(reload, UUID_RELOAD, -RELOAD_PERCENT_PER_STEP, AttributeModifier.Operation.ADDITION);
+        MOBILITY.get().addAttributeModifier(moveSpeed, UUID_MOBILITY, MOBILITY_PERCENT_PER_STEP, AttributeModifier.Operation.MULTIPLY_BASE);
+        EXPANSION.get().addAttributeModifier(ammoSpeed, UUID_EXPANSION_SPEED, EXPANSION_PERCENT_PER_STEP, AttributeModifier.Operation.MULTIPLY_BASE);
+        EXPANSION.get().addAttributeModifier(range, UUID_EXPANSION_RANGE, EXPANSION_PERCENT_PER_STEP, AttributeModifier.Operation.MULTIPLY_BASE);
         bound = true;
         return true;
     }
@@ -152,14 +156,14 @@ public final class FirearmBuffs {
     }
 
     /** 装备时：允许与身上已有装备增益叠加，每层 10%，上限 20 层；持续时间刷新为最长剩余。 */
-    public static void equip(Player player, int steps) {
+    public static void equip(Player player, int durationTicks, int steps) {
         if (!bind()) {
             return;
         }
         MobEffect effect = EQUIP.get();
         MobEffectInstance old = player.getEffect(effect);
         int total = steps + (old == null ? 0 : old.getAmplifier() + 1);
-        put(player, EQUIP, 160, Math.min(MAX_EQUIP_STEPS, total) - 1);
+        put(player, EQUIP, Math.max(1, durationTicks), Math.min(MAX_EQUIP_STEPS, total) - 1);
     }
 
     /** 击杀时：按最高层数刷新，不无限叠层。 */
