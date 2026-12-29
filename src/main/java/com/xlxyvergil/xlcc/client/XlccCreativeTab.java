@@ -2,12 +2,10 @@ package com.xlxyvergil.xlcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.xlcc.Xlcc;
+import com.xlxyvergil.xlvlib.client.CreativeTabWeaponMods;
 import com.xlxyvergil.xlvlib.registry.LibContent;
 import com.xlxyvergil.xlvlib.riven.RivenData;
 import com.xlxyvergil.xlcc.registries.XlccItems;
-import com.xlxyvergil.xlvlib.riven.RivenItem;
-import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -22,8 +20,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -99,7 +95,7 @@ public final class XlccCreativeTab {
                     addRivenSamples(output);
 
                     // ---- 全部武器改装卡统一按稀有度排序（普通 → 罕见 → 稀有 → 史诗）
-                    addAllWeaponModCardsByRarity(output);
+                    CreativeTabWeaponMods.addSorted(output, XlccItems.allItems());
                 })
                 .build();
     }
@@ -159,57 +155,6 @@ public final class XlccCreativeTab {
     private static void warnMissingVariantOnce(String variantId) {
         if (WARNED_VARIANTS.add(variantId)) {
             LOGGER.warn("创造页跳过变体 {}：本地变体定义里找不到它（检查 data/xlcc/weapon_mods 是否被打包或数据包删除）", variantId);
-        }
-    }
-
-    private record CardEntry(int rarityOrder, String variantId, ItemStack stack) {
-    }
-
-    private static int rarityOrder(ResourceLocation rarityId) {
-        if (rarityId == null) {
-            return Integer.MAX_VALUE;
-        }
-        return switch (rarityId.toString()) {
-            case "minecraft:common" -> 0;
-            case "minecraft:uncommon" -> 1;
-            case "minecraft:rare" -> 2;
-            case "minecraft:epic" -> 3;
-            default -> Integer.MAX_VALUE;
-        };
-    }
-
-    /**
-     * 全部普通武器改装卡（旧卡 + 新增 60 张）统一按稀有度排序：
-     * 普通 → 罕见 → 稀有 → 史诗，同稀有度按变体 id 字典序。
-     * 裂罅由 {@link #addRivenSamples} 单独展示，不进入本排序。
-     */
-    private static void addAllWeaponModCardsByRarity(CreativeModeTab.Output output) {
-        List<CardEntry> entries = new ArrayList<>();
-        for (Item host : XlccItems.allItems()) {
-            if (!(host instanceof WeaponModItem weaponMod) || host instanceof RivenItem) {
-                continue;
-            }
-            for (String variantId : weaponMod.variantIds()) {
-                ItemStack stack = ItemVariantStacks.of(host, new ResourceLocation(Xlcc.MODID, variantId));
-                if (stack.isEmpty()) {
-                    warnMissingVariantOnce(variantId);
-                    continue;
-                }
-                ItemVariantDefinition def = WeaponModItem.definitionOf(stack);
-                if (def == null) {
-                    warnMissingVariantOnce(variantId);
-                    continue;
-                }
-                entries.add(new CardEntry(rarityOrder(def.rarityId()), variantId, stack));
-            }
-        }
-        entries.sort(Comparator.comparingInt(CardEntry::rarityOrder).thenComparing(CardEntry::variantId));
-        for (CardEntry entry : entries) {
-            ItemStack stack = entry.stack();
-            if (stack.getCount() != 1) {
-                stack.setCount(1);
-            }
-            output.accept(stack);
         }
     }
 }
