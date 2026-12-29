@@ -1,12 +1,15 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
+import com.xlxyvergil.xlcc.effect.SharpBulletEffect;
+import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
-import com.xlxyvergil.xlvlib.effect.TriggeredEffects;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
-import com.xlxyvergil.xlvlib.util.LibEffectValues;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.GunKillContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -15,35 +18,32 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** SharpBullet 的触发效果由变体数据和 XLVLib 处理。 */
+/** 尖刃弹头：枪械击杀后获得暴击伤害提升（XLCC 自有状态效果 {@code xlcc:sharp_bullet}）。 */
 public class SharpBullet extends TaczWeaponModItem {
+
+    private static final int DURATION_SECONDS = 9;
+
     public SharpBullet(Item.Properties properties) {
         super(properties, "sharp_bullet");
     }
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
-                                        List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
-        TriggeredEffects.Parsed parsed = TriggeredEffects.resolve(definition.id());
-        if (parsed.status() == TriggeredEffects.Status.INVALID) {
-            tooltip.add(Component.translatable("item.xlcc.triggered_effect.invalid").withStyle(ChatFormatting.RED));
+    protected void onGunKill(GunKillContext ctx) {
+        Player player = ctx.attacker();
+        if (player == null || player.level().isClientSide || !FirearmBuffs.bind()) {
             return;
         }
-        int rank = FusionData.from(stack).level();
-        for (TriggeredEffects.Definition effect : parsed.definitions()) {
-            int displayLevel = TriggeredEffects.displayLevel(effect, rank);
-            if (effect.type() == TriggeredEffects.Type.ON_GUN_KILL
-                    && effect.effectId().toString().equals("xlvlib:sharp_bullet")) {
-                double value = LibEffectValues.value(LibEffectValues.KEY_SHARP_BULLET) * displayLevel * 100;
-                tooltip.add(Component.translatable("item.xlcc.sharp_bullet.effect",
-                        String.format("%.1f", value), effect.durationSeconds()).withStyle(ChatFormatting.AQUA));
-            } else {
-                tooltip.add(Component.translatable("item.xlcc.triggered_effect.generic",
-                        Component.translatable(effect.effect().getDescriptionId()), displayLevel,
-                        effect.durationSeconds(), Component.translatable("item.xlcc.triggered_effect."
-                                + effect.type().name().toLowerCase(java.util.Locale.ROOT)))
-                        .withStyle(ChatFormatting.AQUA));
-            }
-        }
+        int level = Math.max(0, ctx.fusion().level());
+        player.addEffect(new MobEffectInstance(FirearmBuffs.SHARP_BULLET.get(),
+                DURATION_SECONDS * 20, level, false, false, true));
+    }
+
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+                                        List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
+        int rank = Math.max(0, FusionData.from(stack).level());
+        double value = SharpBulletEffect.DEFAULT_VALUE_PER_LEVEL * (rank + 1) * 100;
+        tooltip.add(Component.translatable("item.xlcc.sharp_bullet.effect",
+                String.format("%.1f", value), DURATION_SECONDS).withStyle(ChatFormatting.AQUA));
     }
 }

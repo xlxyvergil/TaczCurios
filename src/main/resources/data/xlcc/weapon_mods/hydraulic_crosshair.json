@@ -6,16 +6,6 @@
   "modelPredicateValue": 1,
   "slotGroups": ["xlvlib:normal"],
   "maxLevel": 5,
-  "xlvlib_triggered_effects": [
-    {
-      "id": "xlcc:hydraulic_crosshair_buff",
-      "type": "on_headshot",
-      "effect": "xlvlib:hydraulic_crosshair",
-      "baseLevel": 1,
-      "levelsPerRank": 1,
-      "params": { "durationSeconds": 9 }
-    }
-  ],
   "xlvlib_modding": {
     "polarity": "madurai",
     "capacityCost": 2,

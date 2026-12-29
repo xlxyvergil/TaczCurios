@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/semi_pistol_cannonade",
+    "layer1": "xlcc:item/border_uncommon"
+  }
+}

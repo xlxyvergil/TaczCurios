@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/primed_quickdraw",
+    "layer1": "xlcc:item/border_epic"
+  }
+}

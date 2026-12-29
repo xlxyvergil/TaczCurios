@@ -1,20 +1,19 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.xlxyvergil.xlcc.config.XlccConfig;
+import com.xlxyvergil.xlcc.effect.ArgonScopeEffect;
+import com.xlxyvergil.xlcc.effect.GildedArgonScopeEffect;
+import com.xlxyvergil.xlcc.effect.GildedArgonScopeKillEffect;
+import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
-import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvlib.weapon.api.GunHeadshotContext;
 import com.xlxyvergil.xlvlib.weapon.api.GunKillContext;
-import com.xlxyvergil.xlvlib.util.AttributeHelper;
-import com.xlxyvergil.xlvlib.util.LibEffectValues;
-import com.xlxyvergil.xlvlib.registry.LibMobEffects;
-import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,20 +22,11 @@ import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
-import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 
 /**
  * 宿主物品 {@code argon_scope}。
- *
- * <p>变体（id / 稀有度 / 枪型限制）：</p>
- * <ul>
- *   <li>{@code argon_scope} / minecraft:rare / FIVE</li>
- *   <li>{@code gilded_argon_scope} / minecraft:epic / FIVE</li>
- * </ul>
- *
- * <p><b>属性</b>：无安装常驻属性，暴击几率全部来自爆头 Buff（{@code xlvlib} 的效果类）。
- * 效果钩子：{@link #onGunHeadshot} 刷新氩晶/镀层氩晶 Buff；{@link #onGunKill} 在镀层爆头击杀时叠加击杀 Buff。</p>
+ * 暴击几率来自 XLCC 自有状态效果（{@code xlcc:argon_scope} 与镀层系列），
+ * 爆头时刷新氩晶/镀层氩晶 Buff，镀层爆头击杀时叠加击杀 Buff。
  */
 public class ArgonScope extends TaczWeaponModItem {
 
@@ -46,15 +36,25 @@ public class ArgonScope extends TaczWeaponModItem {
 
     private static final String VARIANT_ARGON_SCOPE = "argon_scope";
     private static final String VARIANT_GILDED_ARGON_SCOPE = "gilded_argon_scope";
+    private static final int ARGON_SCOPE_DURATION_SECONDS = 9;
 
-    /** 爆头（含爆头击杀）：普通氩晶非叠层，等级按配置；镀层氩晶 amp = 融合等级。 */
+    /** 爆头（含爆头击杀）：普通氩晶非叠层，镀层氩晶 amp = 融合等级。 */
     @Override
     protected void onGunHeadshot(GunHeadshotContext ctx) {
         Player player = ctx.attacker();
+        if (player == null) {
+            return;
+        }
         String variantId = ctx.profile().variantId();
+        if (!FirearmBuffs.bind()) {
+            return;
+        }
+        int level = Math.max(0, FusionData.from(ctx.modStack()).level());
         if (VARIANT_GILDED_ARGON_SCOPE.equals(variantId)) {
-            applyGildedBuff(player, ctx.modStack(), LibMobEffects.GILDED_ARGON_SCOPE.get(),
-                    XlccConfig.GILDED_ARGON_SCOPE_DURATION.get());
+            applyBuff(player, FirearmBuffs.GILDED_ARGON_SCOPE.get(),
+                    XlccConfig.GILDED_ARGON_SCOPE_DURATION.get(), level);
+        } else if (VARIANT_ARGON_SCOPE.equals(variantId)) {
+            applyBuff(player, FirearmBuffs.ARGON_SCOPE.get(), ARGON_SCOPE_DURATION_SECONDS, level);
         }
     }
 
@@ -64,16 +64,15 @@ public class ArgonScope extends TaczWeaponModItem {
         if (!VARIANT_GILDED_ARGON_SCOPE.equals(ctx.profile().variantId()) || !ctx.headshot()) {
             return;
         }
-        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), LibMobEffects.GILDED_ARGON_SCOPE_KILL.get(),
+        if (!FirearmBuffs.bind()) {
+            return;
+        }
+        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), FirearmBuffs.GILDED_ARGON_SCOPE_KILL.get(),
                 XlccConfig.GILDED_ARGON_SCOPE_DURATION.get(), XlccConfig.GILDED_ARGON_SCOPE_MAX_STACKS.get());
     }
 
-    // ---------------------------------------------------------------- 施加器
-
-    /** 镀层基础 Buff：amplifier 直接取融合等级。 */
-    private static void applyGildedBuff(Player player, ItemStack modStack, MobEffect effect, int durationSeconds) {
-        int level = FusionData.from(modStack).level();
-        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), level, false, false, true));
+    private static void applyBuff(Player player, MobEffect effect, int durationSeconds, int amplifier) {
+        player.addEffect(new MobEffectInstance(effect, ticksOf(durationSeconds), amplifier, false, false, true));
     }
 
     /** 叠层 Buff：已有实例时 min(旧 amp + addAmount, maxStackCount * addAmount)，否则 addAmount。 */
@@ -89,10 +88,6 @@ public class ArgonScope extends TaczWeaponModItem {
         }
     }
 
-    /**
-     * 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限按该卡变体 JSON 的 maxLevel 折算
-     * （maxLevel &gt; 0 ? maxStacks / maxLevel : maxStacks，含除零守卫）。
-     */
     private static void applyGildedStackingBuff(Player player, ItemStack modStack, MobEffect effect,
                                                 int durationSeconds, int maxStacks) {
         int level = Math.max(1, FusionData.from(modStack).level());
@@ -101,7 +96,6 @@ public class ArgonScope extends TaczWeaponModItem {
         applyStackingBuff(player, effect, durationSeconds, maxStackCount, level);
     }
 
-    /** 配置值单位是秒，MobEffectInstance 单位是 tick。 */
     private static int ticksOf(int durationSeconds) {
         return durationSeconds * 20;
     }
@@ -114,11 +108,10 @@ public class ArgonScope extends TaczWeaponModItem {
 
         tooltip.add(Component.literal(""));
 
-        if ("gilded_argon_scope".equals(variantId)) {
-            double baseCrit = LibEffectValues.value(LibEffectValues.KEY_GILDED_ARGON_SCOPE) * 100 * (data.level() + 1);
-            double buffCrit = LibEffectValues.value(LibEffectValues.KEY_GILDED_ARGON_SCOPE_KILL) * 100 * (data.level() + 1);
+        if (VARIANT_GILDED_ARGON_SCOPE.equals(variantId)) {
+            double baseCrit = GildedArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL * 100 * (data.level() + 1);
+            double buffCrit = GildedArgonScopeKillEffect.DEFAULT_VALUE_PER_LEVEL * 100 * (data.level() + 1);
             int duration = XlccConfig.GILDED_ARGON_SCOPE_DURATION.get();
-            // 按该卡变体 maxLevel 折算；无等级（0）时退回原始叠层数，避免除零
             int maxStacks = XlccConfig.GILDED_ARGON_SCOPE_MAX_STACKS.get()
                     / Math.max(1, data.maxLevel());
             tooltip.add(Component.translatable("item.xlcc.gilded_argon_scope.effect_base",
@@ -128,8 +121,9 @@ public class ArgonScope extends TaczWeaponModItem {
                     String.format("%+.0f", buffCrit), maxStacks, duration)
                     .withStyle(ChatFormatting.WHITE));
         } else {
-            TriggeredTooltip.append(stack, definition, tooltip, "xlvlib:argon_scope",
-                    LibEffectValues.KEY_ARGON_SCOPE, "item.xlcc.argon_scope.effect", ChatFormatting.GOLD);
+            double value = ArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL * (data.level() + 1) * 100;
+            tooltip.add(Component.translatable("item.xlcc.argon_scope.effect",
+                    String.format("%.1f", value), ARGON_SCOPE_DURATION_SECONDS).withStyle(ChatFormatting.GOLD));
         }
 
         tooltip.add(Component.literal(""));

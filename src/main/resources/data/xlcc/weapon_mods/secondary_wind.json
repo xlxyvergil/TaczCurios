@@ -1,0 +1,22 @@
+{
+  "series": "secondary_wind",
+  "translationKey": "item.xlcc.secondary_wind",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/secondary_wind",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "pistol"
+    ]
+  },
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": []
+}

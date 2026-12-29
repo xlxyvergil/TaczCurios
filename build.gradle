@@ -91,6 +91,7 @@ repositories {
 }
 
 apply from: 'gradle/xlvlib.gradle'
+apply from: 'gradle/fusedcrit.gradle'
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
@@ -107,10 +108,15 @@ dependencies {
         implementation fg.deobf("curse.maven:xlvlib-1853695:${project.ext.resolveXlvlibFileId()}")
     }
 
-    // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
-    // 本模组只在 NBT / tooltip 里拼属性注册名 "fusedcritical:crit_chance" 这个字符串，
-    // 从不 import fusedcrit-core 的类，因此不需要它的编译期类型。
-    // 玩家侧的前置要求仍写在 mods.toml 的 mandatory 声明里（由 xlvlib 统一提供）。
+    // 已发布核心仅用于编译；本模组不内嵌核心。显式属性用于本地 official-mapped 联调。
+    def localFusedCore = project.findProperty('xlccLocalFusedCoreJar')
+    if (localFusedCore != null) {
+        def coreJar = project.file(localFusedCore.toString())
+        if (!coreJar.isFile()) throw new GradleException("Fused Core dev jar not found: ${coreJar}")
+        compileOnly files(coreJar)
+    } else {
+        compileOnly fg.deobf("curse.maven:fused-critical-1859610:${project.ext.resolveFusedCritFileId('1.0.5', '2.0.0', providers.gradleProperty('fusedcrit_pending_fallback').orNull)}")
+    }
     // 2.1.0 起不再声明、不再 runtimeOnly 装配 Curios；XLVLib 0.3.0 起已彻底移除 Curios。
     // 枪型判定与属性来源
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${tacz_file}")

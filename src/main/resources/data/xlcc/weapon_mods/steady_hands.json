@@ -1,0 +1,36 @@
+{
+  "series": "steady_hands",
+  "translationKey": "item.xlcc.steady_hands",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/steady_hands",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "pistol"
+    ]
+  },
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:steady_hands/recoil",
+      "key": "recoil",
+      "attribute": "taa:recoil",
+      "operation": "add_value",
+      "base": -0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

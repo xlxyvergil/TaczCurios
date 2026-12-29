@@ -1,0 +1,36 @@
+{
+  "series": "amalgam_shotgun_barrage",
+  "translationKey": "item.xlcc.amalgam_shotgun_barrage",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/amalgam_shotgun_barrage",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "shotgun"
+    ]
+  },
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:amalgam_shotgun_barrage/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": 0.141,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

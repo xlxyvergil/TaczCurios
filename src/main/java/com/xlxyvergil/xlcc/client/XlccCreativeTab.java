@@ -2,6 +2,7 @@ package com.xlxyvergil.xlcc.client;
 
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.xlcc.Xlcc;
+import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
 import com.xlxyvergil.xlvlib.registry.LibContent;
 import com.xlxyvergil.xlvlib.riven.RivenData;
 import com.xlxyvergil.xlcc.registries.XlccItems;
@@ -96,6 +97,9 @@ public final class XlccCreativeTab {
 
                     // ---- 裂罅 (9)：八条带 NBT 的类型样品 + 未揭秘（未揭秘没有 NBT，保持裸栈）
                     addRivenSamples(output);
+
+                    // ---- 枪械数据卡（60）
+                    CardsEntrypoint.addCreativeItems(output);
 
                     // ---- 普通 (15)
                     put(output, XlccItems.PROPHECY_PACT, "prophecy_pact");

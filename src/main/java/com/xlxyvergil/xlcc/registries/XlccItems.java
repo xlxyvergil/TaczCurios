@@ -43,6 +43,11 @@ public final class XlccItems {
         return object;
     }
 
+    /** Register a shard card before the item registry event; includes creative and model ordering. */
+    public static void registerFirearmCard(String id, Supplier<Item> supplier) {
+        register(id, supplier);
+    }
+
     /**
      * 注册但不进入 {@link #ORDERED}：材料 / 方块物品不是「变体宿主」，
      * 不能拿到创造页与 {@code xlcc:weapon_mod_variant} 模型谓词上（它们没有 {@code xlcc_variant}）。

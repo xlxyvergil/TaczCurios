@@ -1,6 +1,8 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.xlxyvergil.xlcc.config.XlccConfig;
+import com.xlxyvergil.xlcc.effect.GildedSplitChamberEffect;
+import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
@@ -61,7 +63,10 @@ public class SplitChamber extends TaczWeaponModItem {
         if (!gilded(ctx.profile().variantId())) {
             return;
         }
-        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), LibMobEffects.GILDED_SPLIT_CHAMBER.get(),
+        if (!FirearmBuffs.bind()) {
+            return;
+        }
+        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), FirearmBuffs.GILDED_SPLIT_CHAMBER.get(),
                 XlccConfig.GILDED_SPLIT_CHAMBER_DURATION.get(), XlccConfig.GILDED_SPLIT_CHAMBER_MAX_STACKS.get());
     }
 
@@ -102,7 +107,7 @@ public class SplitChamber extends TaczWeaponModItem {
         XlccStaticModifiers.appendStaticLines(definition.id(), data, tooltip);
 
         if (isGilded) {
-            double buffBulletCount = LibEffectValues.value(LibEffectValues.KEY_GILDED_SPLIT_CHAMBER)
+            double buffBulletCount = GildedSplitChamberEffect.DEFAULT_VALUE_PER_LEVEL
                     * 100 * (data.level() + 1);
             int duration = XlccConfig.GILDED_SPLIT_CHAMBER_DURATION.get();
             int maxStacks = XlccConfig.GILDED_SPLIT_CHAMBER_MAX_STACKS.get()

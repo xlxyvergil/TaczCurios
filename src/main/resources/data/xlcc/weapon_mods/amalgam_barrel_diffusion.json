@@ -1,0 +1,36 @@
+{
+  "series": "amalgam_barrel_diffusion",
+  "translationKey": "item.xlcc.amalgam_barrel_diffusion",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/amalgam_barrel_diffusion",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "pistol"
+    ]
+  },
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:amalgam_barrel_diffusion/bullet_count",
+      "key": "bullet_count",
+      "attribute": "taa:bullet_count",
+      "operation": "add_value",
+      "base": 0.1825,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

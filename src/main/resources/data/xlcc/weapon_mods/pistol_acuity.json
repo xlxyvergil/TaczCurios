@@ -1,0 +1,36 @@
+{
+  "series": "pistol_acuity",
+  "translationKey": "item.xlcc.pistol_acuity",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/pistol_acuity",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "pistol"
+    ]
+  },
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:pistol_acuity/headshot_multiplier",
+      "key": "headshot_multiplier",
+      "attribute": "taa:headshot_multiplier",
+      "operation": "add_value",
+      "base": 0.318,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

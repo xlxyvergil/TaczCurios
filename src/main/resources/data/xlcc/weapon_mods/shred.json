@@ -1,0 +1,51 @@
+{
+  "series": "shred",
+  "translationKey": "item.xlcc.shred",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/shred",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "rifle",
+      "smg",
+      "sniper"
+    ]
+  },
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:shred/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": 0.05,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlcc:shred/pierce",
+      "key": "pierce",
+      "attribute": "taa:pierce",
+      "operation": "add_value",
+      "base": 0.2,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 1,
+        "format": "%.1f"
+      }
+    }
+  ]
+}
