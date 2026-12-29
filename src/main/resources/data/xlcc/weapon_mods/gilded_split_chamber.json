@@ -25,5 +25,17 @@
         "format": "%.0f%%"
       }
     }
+  ],
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:gilded_split_chamber_kill_buff",
+      "type": "on_gun_kill",
+      "effect": "xlcc:gilded_split_chamber",
+      "baseLevel": 1,
+      "levelsPerRank": 6,
+      "params": {
+        "durationSeconds": 20
+      }
+    }
   ]
 }

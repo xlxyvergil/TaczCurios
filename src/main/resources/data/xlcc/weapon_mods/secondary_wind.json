@@ -19,14 +19,17 @@
     "capacityPerLevel": 1
   },
   "xlvlib_attribute_modifiers": [],
-  "xlvlib_dynamic_values": {
-    "reload_bonus": {
-      "base": 0.125,
-      "per_rank": 0.125
-    },
-    "reload_duration_seconds": {
-      "base": 1.0,
-      "per_rank": 1.0
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:secondary_wind_firearm_reload",
+      "type": "on_gun_kill",
+      "effect": "xlcc:firearm_reload_rush",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 4
+      }
     }
-  }
+  ]
 }

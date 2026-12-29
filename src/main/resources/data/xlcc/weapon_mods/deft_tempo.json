@@ -21,14 +21,17 @@
     "capacityPerLevel": 1
   },
   "xlvlib_attribute_modifiers": [],
-  "xlvlib_dynamic_values": {
-    "tempo_speed": {
-      "base": 0.025,
-      "per_rank": 0.025
-    },
-    "tempo_duration_seconds": {
-      "base": 1.0,
-      "per_rank": 1.0
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:deft_tempo_firearm_tempo",
+      "type": "on_headshot",
+      "effect": "xlcc:firearm_deft_tempo",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 4
+      }
     }
-  }
+  ]
 }

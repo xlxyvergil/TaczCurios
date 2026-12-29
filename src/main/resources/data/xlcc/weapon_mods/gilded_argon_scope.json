@@ -10,5 +10,27 @@
     "polarity": "madurai",
     "capacityCost": 2,
     "capacityPerLevel": 1
-  }
+  },
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:gilded_argon_scope_buff",
+      "type": "on_headshot",
+      "effect": "xlcc:gilded_argon_scope",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 12
+      }
+    },
+    {
+      "id": "xlcc:gilded_argon_scope_kill_buff",
+      "type": "on_headshot_kill",
+      "effect": "xlcc:gilded_argon_scope_kill",
+      "baseLevel": 1,
+      "levelsPerRank": 6,
+      "params": {
+        "durationSeconds": 12
+      }
+    }
+  ]
 }

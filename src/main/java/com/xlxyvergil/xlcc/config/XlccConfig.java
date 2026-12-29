@@ -50,21 +50,6 @@ public final class XlccConfig {
     public static final ForgeConfigSpec.DoubleValue CHAMBER_SNIPER_DAMAGE_BOOST;
     public static final ForgeConfigSpec.DoubleValue CHAMBER_PRIME_SNIPER_DAMAGE_BOOST;
 
-    public static final ForgeConfigSpec.IntValue GILDED_ARGON_SCOPE_DURATION;
-    public static final ForgeConfigSpec.IntValue GILDED_ARGON_SCOPE_MAX_STACKS;
-
-    public static final ForgeConfigSpec.IntValue GILDED_BULLET_SPREAD_DURATION;
-    public static final ForgeConfigSpec.IntValue GILDED_BULLET_SPREAD_MAX_STACKS;
-
-    public static final ForgeConfigSpec.IntValue GILDED_HYDRAULIC_CROSSHAIR_DURATION;
-    public static final ForgeConfigSpec.IntValue GILDED_HYDRAULIC_CROSSHAIR_MAX_STACKS;
-
-    public static final ForgeConfigSpec.IntValue GILDED_INFERNAL_CHAMBER_DURATION;
-    public static final ForgeConfigSpec.IntValue GILDED_INFERNAL_CHAMBER_MAX_STACKS;
-
-    public static final ForgeConfigSpec.IntValue GILDED_SPLIT_CHAMBER_DURATION;
-    public static final ForgeConfigSpec.IntValue GILDED_SPLIT_CHAMBER_MAX_STACKS;
-
 
 
 
@@ -150,91 +135,6 @@ public final class XlccConfig {
         builder.pop();
 
         builder.pop();
-
-        // ---------------------------------------------------------- argon_scope
-
-        builder.comment("ArgonScope 家族：暴击几率 Buff 的持续时长与叠加上限。");
-        builder.push("argon_scope");
-
-        builder.push("gilded_argon_scope");
-        GILDED_ARGON_SCOPE_DURATION = builder
-                .comment("gilded_argon_scope 变体 Buff 的持续秒数 (默认: 12)")
-                .defineInRange("duration", 12, 1, 300);
-        GILDED_ARGON_SCOPE_MAX_STACKS = builder
-                .comment("gilded_argon_scope 变体 Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
-                .defineInRange("maxStacks", 60, 1, 200);
-        builder.pop();
-
-        builder.pop();
-
-        // ---------------------------------------------------------- bullet_spread
-
-        builder.comment("BulletSpread 家族：弹丸数量加成。");
-        builder.push("bullet_spread");
-
-        builder.push("gilded_bullet_spread");
-        GILDED_BULLET_SPREAD_DURATION = builder
-                .comment("gilded_bullet_spread 击杀后弹丸数量 Buff 的持续秒数 (默认: 20)")
-                .defineInRange("duration", 20, 1, 300);
-        GILDED_BULLET_SPREAD_MAX_STACKS = builder
-                .comment("gilded_bullet_spread Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 48)")
-                .defineInRange("maxStacks", 48, 1, 200);
-        builder.pop();
-
-        builder.pop();
-
-        // ---------------------------------------------------------- hydraulic_crosshair
-
-                builder.comment("HydraulicCrosshair 家族：安装期间无常驻属性，只有爆头/击杀 Buff 的持续与叠层。");
-        builder.push("hydraulic_crosshair");
-
-        builder.push("gilded_hydraulic_crosshair");
-        GILDED_HYDRAULIC_CROSSHAIR_DURATION = builder
-                .comment("gilded_hydraulic_crosshair 爆头/击杀 Buff 的持续秒数 (默认: 12)")
-                .defineInRange("duration", 12, 1, 300);
-        GILDED_HYDRAULIC_CROSSHAIR_MAX_STACKS = builder
-                .comment("gilded_hydraulic_crosshair 击杀 Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
-                .defineInRange("maxStacks", 60, 1, 200);
-        builder.pop();
-
-        builder.pop();
-
-        // ---------------------------------------------------------- infernal_chamber
-
-        builder.comment("InfernalChamber 家族：霰弹枪弹头数量加成（随融合等级缩放）。");
-        builder.push("infernal_chamber");
-
-        builder.push("gilded_infernal_chamber");
-        GILDED_INFERNAL_CHAMBER_DURATION = builder
-                .comment("gilded_infernal_chamber 击杀后弹头数量 Buff 的持续秒数 (默认: 20)")
-                .defineInRange("duration", 20, 1, 300);
-        GILDED_INFERNAL_CHAMBER_MAX_STACKS = builder
-                .comment("gilded_infernal_chamber Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
-                .defineInRange("maxStacks", 60, 1, 200);
-        builder.pop();
-
-        builder.pop();
-
-        // ---------------------------------------------------------- split_chamber
-
-        builder.comment("SplitChamber 家族：弹头数量加成（base 档 ADDITION / 镀层档 MULTIPLY_BASE，随融合等级缩放）。");
-        builder.push("split_chamber");
-
-        builder.push("gilded_split_chamber");
-        GILDED_SPLIT_CHAMBER_DURATION = builder
-                .comment("gilded_split_chamber 击杀后弹头数量 Buff 的持续秒数 (默认: 20)")
-                .defineInRange("duration", 20, 1, 300);
-        GILDED_SPLIT_CHAMBER_MAX_STACKS = builder
-                .comment("gilded_split_chamber Buff 的最大总叠层数，按该卡变体 JSON 的 maxLevel 换算成每级层数 (默认: 60)")
-                .defineInRange("maxStacks", 60, 1, 200);
-        builder.pop();
-
-        builder.pop();
-
-
-
-
-
 
         // ---------------------------------------------------------- gilded_marksman
 

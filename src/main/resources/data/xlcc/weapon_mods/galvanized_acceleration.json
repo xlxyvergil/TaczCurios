@@ -46,16 +46,17 @@
       }
     }
   ],
-  "xlvlib_dynamic_values": {
-    "acceleration_bonus": {
-      "base": 0.027,
-      "per_rank": 0.027
-    },
-    "acceleration_duration_seconds": {
-      "base": 10
-    },
-    "acceleration_max_stacks": {
-      "base": 2
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:galvanized_acceleration_firearm_expansion",
+      "type": "on_gun_kill",
+      "effect": "xlcc:firearm_galvanized_acceleration",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 10
+      }
     }
-  }
+  ]
 }

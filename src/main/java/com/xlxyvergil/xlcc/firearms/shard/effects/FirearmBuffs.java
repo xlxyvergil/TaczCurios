@@ -4,10 +4,8 @@ import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.effect.*;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -16,6 +14,8 @@ import net.minecraftforge.registries.RegistryObject;
  * XLCC 枪械触发增益（隐藏状态效果，属性修饰符驱动）。
  * 由 {@link EffectsEntrypoint#register} 注册到 mod 总线（TAA 为 XLCC 硬依赖）。
  * 放大器按 (amplifier + 1) 放大模板数值：每级步长 = 0.1（后坐力/精准度），0.125（装填），0.025（移动），0.027（镀层）。
+ * 触发时机、等级与时长全部由卡牌 JSON 的 {@code xlvlib_triggered_effects} 定义，经 XLVLib 的
+ * {@code TriggeredEffects.apply} 直接施加；本类只保留状态效果注册与属性修饰符模板绑定。
  */
 public final class FirearmBuffs {
 
@@ -31,7 +31,7 @@ public final class FirearmBuffs {
     /** 爆头后：玩家移动速度 +2.5% × 层数。 */
     public static final RegistryObject<MobEffect> MOBILITY =
             EFFECTS.register("firearm_deft_tempo", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8EE8A1) {});
-    /** 击杀时：投射物速度与有效射程 +2.7% × 层数，最多 2 层。 */
+    /** 击杀时：投射物速度与有效射程 +2.7% × 层数。 */
     public static final RegistryObject<MobEffect> EXPANSION =
             EFFECTS.register("firearm_galvanized_acceleration", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xC6A8FF) {});
 
@@ -65,9 +65,6 @@ public final class FirearmBuffs {
     public static final RegistryObject<MobEffect> LASER_SCOPE =
             EFFECTS.register("laser_scope", LaserScopeEffect::new);
 
-    public static final int MAX_EQUIP_STEPS = 20;
-    public static final int MAX_RELOAD_STEPS = 20;
-    public static final int MAX_MOBILITY_STEPS = 20;
     public static final double EQUIP_PERCENT_PER_STEP = 0.10D;
     public static final double RELOAD_PERCENT_PER_STEP = 0.125D;
     public static final double MOBILITY_PERCENT_PER_STEP = 0.025D;
@@ -94,7 +91,7 @@ public final class FirearmBuffs {
     }
 
     /** 所有需要的 TAA 属性已就绪才绑定；否则下次触发再试。 */
-    public static boolean bind() {
+    public static synchronized boolean bind() {
         if (bound) {
             return true;
         }
@@ -145,54 +142,5 @@ public final class FirearmBuffs {
         EXPANSION.get().addAttributeModifier(range, UUID_EXPANSION_RANGE, EXPANSION_PERCENT_PER_STEP, AttributeModifier.Operation.MULTIPLY_BASE);
         bound = true;
         return true;
-    }
-
-    private static void put(Player player, RegistryObject<MobEffect> holder, int durationTicks, int amplifier) {
-        MobEffect effect = holder.get();
-        MobEffectInstance old = player.getEffect(effect);
-        int duration = old == null ? durationTicks : Math.max(old.getDuration(), durationTicks);
-        int amp = old == null ? amplifier : Math.max(old.getAmplifier(), amplifier);
-        player.addEffect(new MobEffectInstance(effect, Math.max(1, duration), Math.max(0, amp), false, false, true));
-    }
-
-    /** 装备时：允许与身上已有装备增益叠加，每层 10%，上限 20 层；持续时间刷新为最长剩余。 */
-    public static void equip(Player player, int durationTicks, int steps) {
-        if (!bind()) {
-            return;
-        }
-        MobEffect effect = EQUIP.get();
-        MobEffectInstance old = player.getEffect(effect);
-        int total = steps + (old == null ? 0 : old.getAmplifier() + 1);
-        put(player, EQUIP, Math.max(1, durationTicks), Math.min(MAX_EQUIP_STEPS, total) - 1);
-    }
-
-    /** 击杀时：按最高层数刷新，不无限叠层。 */
-    public static void reload(Player player, int durationTicks, int steps) {
-        if (!bind()) {
-            return;
-        }
-        put(player, RELOAD, durationTicks, Math.min(MAX_RELOAD_STEPS, steps) - 1);
-    }
-
-    /** 爆头后：移动速度增益。 */
-    public static void mobility(Player player, int durationTicks, int steps) {
-        if (!bind()) {
-            return;
-        }
-        put(player, MOBILITY, durationTicks, Math.min(MAX_MOBILITY_STEPS, steps) - 1);
-    }
-
-    /** 镀层致死加速击杀层：units = (rank + 1) × 层数（1..22）。 */
-    public static void expansion(Player player, int durationTicks, int units) {
-        if (!bind()) {
-            return;
-        }
-        put(player, EXPANSION, durationTicks, Math.max(1, units) - 1);
-    }
-
-    /** 读取当前增益层数（未生效返回 0）。 */
-    public static int stacks(Player player, RegistryObject<MobEffect> holder) {
-        MobEffectInstance old = player.getEffect(holder.get());
-        return old == null ? 0 : old.getAmplifier() + 1;
     }
 }
