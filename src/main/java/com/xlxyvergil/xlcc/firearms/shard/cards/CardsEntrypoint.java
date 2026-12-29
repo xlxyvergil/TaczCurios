@@ -4,6 +4,7 @@ import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.card.XlccDataCardItem;
 import com.xlxyvergil.xlcc.firearms.CardsService;
 import com.xlxyvergil.xlcc.registries.XlccItems;
+import com.xlxyvergil.xlvlib.card.DynamicCardValues;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
 import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
@@ -88,36 +89,39 @@ public final class CardsEntrypoint implements CardsService {
         return -1;
     }
 
-    /** 动态/条件部分的可翻译效果行，按当前融合等级传入真实计算值；纯静态卡不追加。 */
+    public static double dynamicValue(String id, FusionData fusion, String key, double fallback) {
+        return DynamicCardValues.resolve(ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, id)).value(key, fusion, fallback);
+    }
+
+    /** 动态/条件部分的可翻译效果行，数值来自卡牌 JSON 的 xlvlib_dynamic_values。 */
     public static void appendEffectTooltip(String id, FusionData data, List<Component> tooltip) {
-        int rank = Math.max(0, data.level());
         String key = "item.xlcc." + id + ".effect";
         switch (id) {
             case "twitch", "soft_hands", "reflex_draw" -> {
-                String pct = Integer.toString(10 * (rank + 1));
-                tooltip.add(Component.translatable(key, pct, pct, "8").withStyle(ChatFormatting.WHITE));
+                double pct = dynamicValue(id, data, "equip_percent", 0.10D);
+                String p = Integer.toString((int) Math.round(pct * 100.0D));
+                tooltip.add(Component.translatable(key, p, p,
+                        fmt1(dynamicValue(id, data, "equip_duration_seconds", 8.0D))).withStyle(ChatFormatting.WHITE));
             }
-            case "kill_switch", "emergent_aftermath", "secondary_wind" -> {
-                double[] seconds = "secondary_wind".equals(id)
-                        ? new double[]{1.0D, 2.0D, 3.0D, 4.0D}
-                        : new double[]{0.75D, 2.0D, 2.0D, 3.0D};
-                tooltip.add(Component.translatable(key, fmt1(12.5D * (rank + 1)), fmt2(seconds[Math.min(rank, 3)]))
-                        .withStyle(ChatFormatting.WHITE));
-            }
-            case "deft_tempo" -> tooltip.add(Component.translatable(key, fmt1(2.5D * (rank + 1)), Integer.toString(rank + 1))
-                    .withStyle(ChatFormatting.WHITE));
-            case "spectral_serration" -> tooltip.add(Component.translatable(key, Integer.toString(30 * (rank + 1)))
-                    .withStyle(ChatFormatting.WHITE));
-            case "synth_charge" -> tooltip.add(Component.translatable(key, Integer.toString(50 * (rank + 1)))
-                    .withStyle(ChatFormatting.WHITE));
+            case "kill_switch", "emergent_aftermath", "secondary_wind" ->
+                    tooltip.add(Component.translatable(key,
+                            fmt1(dynamicValue(id, data, "reload_bonus", 0.125D) * 100.0D),
+                            fmt2(dynamicValue(id, data, "reload_duration_seconds", 1.0D))).withStyle(ChatFormatting.WHITE));
+            case "deft_tempo" -> tooltip.add(Component.translatable(key,
+                    fmt1(dynamicValue(id, data, "tempo_speed", 0.025D) * 100.0D),
+                    fmt1(dynamicValue(id, data, "tempo_duration_seconds", 1.0D))).withStyle(ChatFormatting.WHITE));
+            case "spectral_serration" -> tooltip.add(Component.translatable(key,
+                    Integer.toString((int) Math.round(dynamicValue(id, data, "spectral_bonus", 0.30D) * 100.0D))).withStyle(ChatFormatting.WHITE));
+            case "synth_charge" -> tooltip.add(Component.translatable(key,
+                    Integer.toString((int) Math.round(dynamicValue(id, data, "last_bullet_bonus", 0.50D) * 100.0D))).withStyle(ChatFormatting.WHITE));
             case "rifle_elementalist", "shotgun_elementalist", "pistol_elementalist" ->
-                    tooltip.add(Component.translatable(key, Integer.toString(15 * (rank + 1)))
-                            .withStyle(ChatFormatting.WHITE));
+                    tooltip.add(Component.translatable(key,
+                            Integer.toString((int) Math.round(dynamicValue(id, data, "harmful_bonus", 0.15D) * 100.0D))).withStyle(ChatFormatting.WHITE));
             case "galvanized_acceleration" -> tooltip.add(Component.translatable("item.xlcc.galvanized_acceleration.effect_kill",
-                    fmt1(0.027D * 100.0D * (rank + 1))).withStyle(ChatFormatting.WHITE));
+                    fmt1(dynamicValue(id, data, "acceleration_bonus", 0.027D) * 100.0D)).withStyle(ChatFormatting.WHITE));
             case "primary_acuity", "pistol_acuity" -> {
-                tooltip.add(Component.translatable(key, fmt1(0.318D * 100.0D * (rank + 1)))
-                        .withStyle(ChatFormatting.WHITE));
+                tooltip.add(Component.translatable(key,
+                        fmt1(dynamicValue(id, data, "primary_crit_bonus", 0.318D) * 100.0D)).withStyle(ChatFormatting.WHITE));
                 tooltip.add(Component.translatable("item.xlcc." + id + ".effect_note").withStyle(ChatFormatting.GRAY));
             }
             default -> {

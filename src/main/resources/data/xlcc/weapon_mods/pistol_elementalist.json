@@ -32,5 +32,11 @@
         "format": "%.0f%%"
       }
     }
-  ]
+  ],
+  "xlvlib_dynamic_values": {
+    "harmful_bonus": {
+      "base": 0.15,
+      "per_rank": 0.15
+    }
+  }
 }

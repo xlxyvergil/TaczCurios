@@ -20,5 +20,11 @@
     "capacityCost": 6,
     "capacityPerLevel": 1
   },
-  "xlvlib_attribute_modifiers": []
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {
+    "spectral_bonus": {
+      "base": 0.3,
+      "per_rank": 0.3
+    }
+  }
 }

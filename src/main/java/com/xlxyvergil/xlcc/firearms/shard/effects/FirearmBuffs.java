@@ -72,6 +72,10 @@ public final class FirearmBuffs {
     public static final int MAX_EQUIP_STEPS = 20;
     public static final int MAX_RELOAD_STEPS = 20;
     public static final int MAX_MOBILITY_STEPS = 20;
+    public static final double EQUIP_PERCENT_PER_STEP = 0.10D;
+    public static final double RELOAD_PERCENT_PER_STEP = 0.125D;
+    public static final double MOBILITY_PERCENT_PER_STEP = 0.025D;
+    public static final double EXPANSION_PERCENT_PER_STEP = 0.027D;
 
     private static boolean bound;
 
@@ -153,13 +157,13 @@ public final class FirearmBuffs {
     }
 
     /** 装备时：允许与身上已有装备增益叠加，每层 10%，上限 20 层；持续时间刷新为最长剩余。 */
-    public static void equip(Player player, int steps) {
+    public static void equip(Player player, int durationTicks, int steps) {
         if (!bind()) {
             return;
         }
         MobEffectInstance old = player.getEffect(EQUIP);
         int total = steps + (old == null ? 0 : old.getAmplifier() + 1);
-        put(player, EQUIP, 160, Math.min(MAX_EQUIP_STEPS, total) - 1);
+        put(player, EQUIP, Math.max(1, durationTicks), Math.min(MAX_EQUIP_STEPS, total) - 1);
     }
 
     /** 击杀时：按最高层数刷新，不无限叠层。 */

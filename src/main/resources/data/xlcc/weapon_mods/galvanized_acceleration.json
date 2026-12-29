@@ -45,5 +45,17 @@
         "format": "%.0f%%"
       }
     }
-  ]
+  ],
+  "xlvlib_dynamic_values": {
+    "acceleration_bonus": {
+      "base": 0.027,
+      "per_rank": 0.027
+    },
+    "acceleration_duration_seconds": {
+      "base": 10
+    },
+    "acceleration_max_stacks": {
+      "base": 2
+    }
+  }
 }

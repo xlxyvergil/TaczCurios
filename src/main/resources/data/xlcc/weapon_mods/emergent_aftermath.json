@@ -18,5 +18,15 @@
     "capacityCost": 10,
     "capacityPerLevel": 1
   },
-  "xlvlib_attribute_modifiers": []
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {
+    "reload_bonus": {
+      "base": 0.125,
+      "per_rank": 0.125
+    },
+    "reload_duration_seconds": {
+      "base": 0.75,
+      "per_rank": 0.75
+    }
+  }
 }

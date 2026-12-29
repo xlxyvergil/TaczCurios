@@ -34,5 +34,11 @@
         "format": "%.0f%%"
       }
     }
-  ]
+  ],
+  "xlvlib_dynamic_values": {
+    "primary_crit_bonus": {
+      "base": 0.318,
+      "per_rank": 0.318
+    }
+  }
 }

@@ -66,8 +66,8 @@ public final class PrecisionEntrypoint implements PrecisionService {
         if (!ACUITY.contains(id) || !ctx.headshot() || player == null || player.level().isClientSide) {
             return;
         }
-        int rank = Math.max(0, ctx.fusion().level());
-        PENDING.put(player, new PendingHeadshot(player.level().getGameTime(), ACUITY_PER_RANK * (rank + 1)));
+        double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "primary_crit_bonus", ACUITY_PER_RANK);
+        PENDING.put(player, new PendingHeadshot(player.level().getGameTime(), bonus));
     }
 
     /** 暴击核心前置事件：仅在本次枪械伤害被判定为爆头时，往本次暴击率上追加基础值×敏锐加成。 */
