@@ -3,8 +3,10 @@ package com.xlxyvergil.xlcc.firearms.shard.cards;
 import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.card.XlccDataCardItem;
 import com.xlxyvergil.xlcc.firearms.CardsService;
+import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
 import com.xlxyvergil.xlcc.registries.XlccItems;
 import com.xlxyvergil.xlvlib.card.DynamicCardValues;
+import com.xlxyvergil.xlvlib.effect.TriggeredEffects;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
 import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
@@ -93,23 +95,22 @@ public final class CardsEntrypoint implements CardsService {
         return DynamicCardValues.resolve(ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, id)).value(key, fusion, fallback);
     }
 
-    /** 动态/条件部分的可翻译效果行，数值来自卡牌 JSON 的 xlvlib_dynamic_values。 */
+    private static final String EQUIP_EFFECT = "xlcc:firearm_equip_rush";
+    private static final String RELOAD_EFFECT = "xlcc:firearm_reload_rush";
+    private static final String TEMPO_EFFECT = "xlcc:firearm_deft_tempo";
+    private static final String EXPANSION_EFFECT = "xlcc:firearm_galvanized_acceleration";
+
+    /**
+     * 动态/条件部分的可翻译效果行。药水类触发的等级与固定时长来自卡牌 JSON 的
+     * {@code xlvlib_triggered_effects}（与 XLVLib 实际施加同一份定义）；其余非药水动态值仍读
+     * {@code xlvlib_dynamic_values}。
+     */
     public static void appendEffectTooltip(String id, FusionData data, List<Component> tooltip) {
         String key = "item.xlcc." + id + ".effect";
         switch (id) {
-            case "twitch", "soft_hands", "reflex_draw" -> {
-                double pct = dynamicValue(id, data, "equip_percent", 0.10D);
-                String p = Integer.toString((int) Math.round(pct * 100.0D));
-                tooltip.add(Component.translatable(key, p, p,
-                        fmt1(dynamicValue(id, data, "equip_duration_seconds", 8.0D))).withStyle(ChatFormatting.WHITE));
-            }
-            case "kill_switch", "emergent_aftermath", "secondary_wind" ->
-                    tooltip.add(Component.translatable(key,
-                            fmt1(dynamicValue(id, data, "reload_bonus", 0.125D) * 100.0D),
-                            fmt2(dynamicValue(id, data, "reload_duration_seconds", 1.0D))).withStyle(ChatFormatting.WHITE));
-            case "deft_tempo" -> tooltip.add(Component.translatable(key,
-                    fmt1(dynamicValue(id, data, "tempo_speed", 0.025D) * 100.0D),
-                    fmt1(dynamicValue(id, data, "tempo_duration_seconds", 1.0D))).withStyle(ChatFormatting.WHITE));
+            case "twitch", "soft_hands", "reflex_draw" -> appendEquipTooltip(id, key, data, tooltip);
+            case "kill_switch", "emergent_aftermath", "secondary_wind" -> appendReloadTooltip(id, key, data, tooltip);
+            case "deft_tempo" -> appendTempoTooltip(id, key, data, tooltip);
             case "spectral_serration" -> tooltip.add(Component.translatable(key,
                     Integer.toString((int) Math.round(dynamicValue(id, data, "spectral_bonus", 0.30D) * 100.0D))).withStyle(ChatFormatting.WHITE));
             case "synth_charge" -> tooltip.add(Component.translatable(key,
@@ -117,8 +118,7 @@ public final class CardsEntrypoint implements CardsService {
             case "rifle_elementalist", "shotgun_elementalist", "pistol_elementalist" ->
                     tooltip.add(Component.translatable(key,
                             Integer.toString((int) Math.round(dynamicValue(id, data, "harmful_bonus", 0.15D) * 100.0D))).withStyle(ChatFormatting.WHITE));
-            case "galvanized_acceleration" -> tooltip.add(Component.translatable("item.xlcc.galvanized_acceleration.effect_kill",
-                    fmt1(dynamicValue(id, data, "acceleration_bonus", 0.027D) * 100.0D)).withStyle(ChatFormatting.WHITE));
+            case "galvanized_acceleration" -> appendExpansionTooltip(id, data, tooltip);
             case "primary_acuity", "pistol_acuity" -> {
                 tooltip.add(Component.translatable(key,
                         fmt1(dynamicValue(id, data, "primary_crit_bonus", 0.318D) * 100.0D)).withStyle(ChatFormatting.WHITE));
@@ -127,6 +127,56 @@ public final class CardsEntrypoint implements CardsService {
             default -> {
             }
         }
+    }
+
+    /** 返回与 effectId 匹配的已校验定义；数据无效时输出一次红色 fail-closed 提示并返回 null。 */
+    private static TriggeredEffects.Definition triggeredDefinition(String id, String effectId, List<Component> tooltip) {
+        TriggeredEffects.Parsed parsed = TriggeredEffects.resolve(ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, id));
+        if (parsed.status() == TriggeredEffects.Status.INVALID) {
+            tooltip.add(Component.translatable("item.xlcc.triggered_effect.invalid").withStyle(ChatFormatting.RED));
+            return null;
+        }
+        for (TriggeredEffects.Definition definition : parsed.definitions()) {
+            if (definition.effectId().toString().equals(effectId)) {
+                return definition;
+            }
+        }
+        return null;
+    }
+
+    private static void appendEquipTooltip(String id, String key, FusionData data, List<Component> tooltip) {
+        TriggeredEffects.Definition definition = triggeredDefinition(id, EQUIP_EFFECT, tooltip);
+        if (definition == null) return;
+        int level = TriggeredEffects.displayLevel(definition, data.level());
+        String p = Integer.toString((int) Math.round(FirearmBuffs.EQUIP_PERCENT_PER_STEP * level * 100.0D));
+        tooltip.add(Component.translatable(key, p, p, fmt1(definition.durationSeconds())).withStyle(ChatFormatting.WHITE));
+    }
+
+    private static void appendReloadTooltip(String id, String key, FusionData data, List<Component> tooltip) {
+        TriggeredEffects.Definition definition = triggeredDefinition(id, RELOAD_EFFECT, tooltip);
+        if (definition == null) return;
+        int level = TriggeredEffects.displayLevel(definition, data.level());
+        tooltip.add(Component.translatable(key,
+                fmt1(FirearmBuffs.RELOAD_PERCENT_PER_STEP * level * 100.0D),
+                fmt2(definition.durationSeconds())).withStyle(ChatFormatting.WHITE));
+    }
+
+    private static void appendTempoTooltip(String id, String key, FusionData data, List<Component> tooltip) {
+        TriggeredEffects.Definition definition = triggeredDefinition(id, TEMPO_EFFECT, tooltip);
+        if (definition == null) return;
+        int level = TriggeredEffects.displayLevel(definition, data.level());
+        tooltip.add(Component.translatable(key,
+                fmt1(FirearmBuffs.MOBILITY_PERCENT_PER_STEP * level * 100.0D),
+                fmt1(definition.durationSeconds())).withStyle(ChatFormatting.WHITE));
+    }
+
+    private static void appendExpansionTooltip(String id, FusionData data, List<Component> tooltip) {
+        TriggeredEffects.Definition definition = triggeredDefinition(id, EXPANSION_EFFECT, tooltip);
+        if (definition == null) return;
+        int level = TriggeredEffects.displayLevel(definition, data.level());
+        tooltip.add(Component.translatable("item.xlcc.galvanized_acceleration.effect_kill",
+                fmt1(FirearmBuffs.EXPANSION_PERCENT_PER_STEP * level * 100.0D),
+                fmt1(definition.durationSeconds())).withStyle(ChatFormatting.WHITE));
     }
 
     private static String fmt1(double value) {

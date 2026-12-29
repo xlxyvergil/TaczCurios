@@ -7,9 +7,7 @@ import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvlib.weapon.api.GunFireContext;
-import com.xlxyvergil.xlvlib.weapon.api.GunHeadshotContext;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
-import com.xlxyvergil.xlvlib.weapon.api.GunKillContext;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
@@ -67,15 +65,7 @@ public final class FirearmCardItem extends TaczWeaponModItem {
         EffectsEntrypoint.onGunFire(cardId, ctx);
     }
 
-    @Override
-    protected void onGunHeadshot(GunHeadshotContext ctx) {
-        EffectsEntrypoint.onGunHeadshot(cardId, ctx);
-    }
-
-    @Override
-    protected void onGunKill(GunKillContext ctx) {
-        EffectsEntrypoint.onGunKill(cardId, ctx);
-    }
+    // 药水类触发（on_headshot / on_gun_kill 等）由 XLVLib 的 TaczWeaponModItem 桥直接按卡牌 JSON 施加。
 
     @Override
     protected void onGunHurtPre(GunHurtContext ctx) {

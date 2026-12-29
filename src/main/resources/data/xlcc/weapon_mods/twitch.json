@@ -21,13 +21,17 @@
     "capacityPerLevel": 1
   },
   "xlvlib_attribute_modifiers": [],
-  "xlvlib_dynamic_values": {
-    "equip_percent": {
-      "base": 0.1,
-      "per_rank": 0.1
-    },
-    "equip_duration_seconds": {
-      "base": 8
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:twitch_firearm_equip",
+      "type": "on_equip",
+      "effect": "xlcc:firearm_equip_rush",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 8
+      }
     }
-  }
+  ]
 }

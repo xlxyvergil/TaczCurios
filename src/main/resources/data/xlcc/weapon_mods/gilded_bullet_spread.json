@@ -25,5 +25,17 @@
         "format": "%.0f%%"
       }
     }
+  ],
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:gilded_bullet_spread_kill_buff",
+      "type": "on_gun_kill",
+      "effect": "xlcc:gilded_bullet_spread",
+      "baseLevel": 1,
+      "levelsPerRank": 4,
+      "params": {
+        "durationSeconds": 20
+      }
+    }
   ]
 }

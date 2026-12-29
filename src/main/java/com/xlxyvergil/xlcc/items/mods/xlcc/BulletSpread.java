@@ -1,22 +1,13 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
-import com.xlxyvergil.xlcc.config.XlccConfig;
 import com.xlxyvergil.xlcc.effect.GildedBulletSpreadEffect;
-import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
-import com.xlxyvergil.xlvlib.weapon.api.GunKillContext;
-import com.xlxyvergil.xlvlib.util.LibEffectValues;
-import com.xlxyvergil.xlvlib.registry.LibMobEffects;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -37,7 +28,8 @@ import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
  * </ul>
  *
  * <p><b>属性</b>：弹丸数量（{@code BULLET_COUNT}）。两个变体的运算方式不同，因此各自一套 UUID/名字。
- * 静态条目由 {@code xlvlib_attribute_modifiers} 数据驱动；镀层击杀叠层 Buff 仍走 Java。</p>
+ * 静态条目由 {@code xlvlib_attribute_modifiers} 数据驱动；镀层变体的击杀 Buff 由变体 JSON 的
+ * {@code xlvlib_triggered_effects} 经 XLVLib 施加，tooltip 也由同一份定义驱动。</p>
  */
 public class BulletSpread extends TaczWeaponModItem {
 
@@ -55,47 +47,6 @@ public class BulletSpread extends TaczWeaponModItem {
         XlccStaticModifiers.emit(definition.id(), FusionData.from(stack), sink);
     }
 
-    /**
-     * 任意枪械击杀：镀层变体叠 {@code GILDED_BULLET_SPREAD}（每次叠 max(1, 融合等级) 层，
-     * 上限按史诗等级表折算，含除零守卫）。
-     */
-    @Override
-    protected void onGunKill(GunKillContext ctx) {
-        if (!gilded(ctx.profile().variantId())) {
-            return;
-        }
-        if (!FirearmBuffs.bind()) {
-            return;
-        }
-        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), FirearmBuffs.GILDED_BULLET_SPREAD,
-                XlccConfig.GILDED_BULLET_SPREAD_DURATION.get(), XlccConfig.GILDED_BULLET_SPREAD_MAX_STACKS.get());
-    }
-
-    // ---------------------------------------------------------------- 叠层施加器
-
-    /** 叠层 Buff：已有实例时 min(旧 amp + addAmount, maxStackCount * addAmount)，否则 addAmount。 */
-    private static void applyStackingBuff(Player player, Holder<MobEffect> effect, int durationSeconds,
-                                          int maxStackCount, int addAmount) {
-        int ticks = durationSeconds * 20;
-        MobEffectInstance existing = player.getEffect(effect);
-        if (existing != null) {
-            int maxAmplifier = maxStackCount * addAmount;
-            int newAmplifier = Math.min(existing.getAmplifier() + addAmount, maxAmplifier);
-            player.addEffect(new MobEffectInstance(effect, ticks, newAmplifier, false, false, true));
-        } else {
-            player.addEffect(new MobEffectInstance(effect, ticks, addAmount, false, false, true));
-        }
-    }
-
-    /** 镀层叠层 Buff：每次叠 max(1, 融合等级) 层，上限 maxLevel（该卡变体 JSON）&gt; 0 ? maxStacks / maxLevel : maxStacks。 */
-    private static void applyGildedStackingBuff(Player player, ItemStack modStack, Holder<MobEffect> effect,
-                                                int durationSeconds, int maxStacks) {
-        int level = Math.max(1, FusionData.from(modStack).level());
-        int maxLevel = FusionData.from(modStack).maxLevel();
-        int maxStackCount = maxLevel > 0 ? maxStacks / maxLevel : maxStacks;
-        applyStackingBuff(player, effect, durationSeconds, maxStackCount, level);
-    }
-
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
                                          List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
@@ -108,14 +59,9 @@ public class BulletSpread extends TaczWeaponModItem {
         XlccStaticModifiers.appendStaticLines(definition.id(), data, tooltip);
 
         if (isGilded) {
-            double buffBulletCount = GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL
-                    * 100 * (data.level() + 1);
-            int duration = XlccConfig.GILDED_BULLET_SPREAD_DURATION.get();
-            int maxStacks = XlccConfig.GILDED_BULLET_SPREAD_MAX_STACKS.get()
-                    / Math.max(1, data.maxLevel());
-            tooltip.add(Component.translatable("item.xlcc.gilded_bullet_spread.effect_kill",
-                    String.format("%+.0f", buffBulletCount), maxStacks, duration)
-                    .withStyle(ChatFormatting.WHITE));
+            TriggeredTooltip.append(stack, definition, tooltip, "xlcc:gilded_bullet_spread",
+                    GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_bullet_spread.effect_kill",
+                    ChatFormatting.WHITE);
         }
 
         tooltip.add(Component.literal(""));

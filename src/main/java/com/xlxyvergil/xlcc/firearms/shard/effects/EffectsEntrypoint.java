@@ -3,24 +3,14 @@ package com.xlxyvergil.xlcc.firearms.shard.effects;
 import com.tacz.guns.api.item.IGun;
 import com.xlxyvergil.xlcc.firearms.EffectsService;
 import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
-import com.xlxyvergil.xlcc.firearms.shard.cards.FirearmCardItem;
-import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.weapon.api.GunFireContext;
-import com.xlxyvergil.xlvlib.weapon.api.GunHeadshotContext;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
-import com.xlxyvergil.xlvlib.weapon.api.GunKillContext;
-import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 import java.util.Collections;
 import java.util.Map;
@@ -28,19 +18,14 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * effects 分片：装备时、击杀时、爆头时、隐身增伤、元素师减益计数增伤、合成充能最后一发。
- * 药水效果由 {@link FirearmBuffs} 在 XLCC 内注册（TAA 为硬依赖），本类负责触发时机、层数/时长计算与施加。
+ * effects 分片：只保留无法由固定时长触发 Buff 表达的非药水状态——合成充能最后一发、
+ * 隐身/负面效果增伤。药水增益由 {@link FirearmBuffs} 注册，其触发类型、等级与时长全部来自
+ * 卡牌 JSON 的 {@code xlvlib_triggered_effects}，由 XLVLib 的 {@code TriggeredEffects} 统一施加
+ * （通用主手装备触发 {@code on_equip} 由 XLVLib 分发，枪械爆头/击杀为库内置触发）。
  */
 public final class EffectsEntrypoint implements EffectsService {
 
-    private static final Set<String> EQUIP_CARDS = Set.of("twitch", "soft_hands", "reflex_draw");
-    private static final Set<String> RELOAD_KILL_CARDS = Set.of("kill_switch", "emergent_aftermath", "secondary_wind");
     private static final Set<String> ELEMENTALIST_CARDS = Set.of("rifle_elementalist", "shotgun_elementalist", "pistol_elementalist");
-    private static final double[] KILL_SWITCH_SECONDS = {0.75D, 2.0D, 2.0D, 3.0D};
-    private static final double[] SECONDARY_WIND_SECONDS = {1.0D, 2.0D, 3.0D, 4.0D};
-    private static final int GALVANIZED_TICKS = 200;
-    private static final int GALVANIZED_MAX_STACKS = 2;
-    private static final int LAST_BULLET_TTL_TICKS = 200;
 
     private record PendingLastBullet(long expiresAt, double bonus) {
     }
@@ -51,35 +36,10 @@ public final class EffectsEntrypoint implements EffectsService {
     private EffectsEntrypoint() {
     }
 
-    /** 由 Xlcc 主类调用：注册 XLCC 枪械状态效果与装备变化监听。 */
+    /** 由 Xlcc 主类调用：注册 XLCC 枪械状态效果，并在通用设置阶段绑定其属性修饰符模板。 */
     public static void register(IEventBus modBus) {
         FirearmBuffs.EFFECTS.register(modBus);
-        NeoForge.EVENT_BUS.register(EffectsEntrypoint.class);
-    }
-
-    @SubscribeEvent
-    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        if (event.getSlot() != EquipmentSlot.MAINHAND) {
-            return;
-        }
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
-            return;
-        }
-        ItemStack gun = event.getTo();
-        if (gun.isEmpty() || IGun.getIGunOrNull(gun) == null) {
-            return;
-        }
-        for (InstalledWeaponMod inst : InstalledWeaponMods.installedOn(gun)) {
-            ItemStack modStack = inst.stack();
-            if (modStack.getItem() instanceof FirearmCardItem card && EQUIP_CARDS.contains(card.cardId())) {
-                FusionData fusion = FusionData.from(modStack);
-                double pct = CardsEntrypoint.dynamicValue(card.cardId(), fusion, "equip_percent", 0.10D);
-                int durationTicks = Math.max(1, (int) Math.round(
-                        CardsEntrypoint.dynamicValue(card.cardId(), fusion, "equip_duration_seconds", 8.0D) * 20.0D));
-                int steps = Math.max(1, (int) Math.round(pct / FirearmBuffs.EQUIP_PERCENT_PER_STEP));
-                FirearmBuffs.equip(player, durationTicks, steps);
-            }
-        }
+        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(FirearmBuffs::bind));
     }
 
     public static void onGunFire(String id, GunFireContext ctx) {
@@ -96,42 +56,6 @@ public final class EffectsEntrypoint implements EffectsService {
                 CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_ttl_ticks", 200.0D)));
         double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_bonus", 0.50D);
         LAST_BULLET.put(player, new PendingLastBullet(player.level().getGameTime() + ttl, bonus));
-    }
-
-    public static void onGunHeadshot(String id, GunHeadshotContext ctx) {
-        Player player = ctx.attacker();
-        if (!"deft_tempo".equals(id) || player == null || player.level().isClientSide) {
-            return;
-        }
-        double speed = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "tempo_speed", 0.025D);
-        int durationTicks = Math.max(1, (int) Math.round(
-                CardsEntrypoint.dynamicValue(id, ctx.fusion(), "tempo_duration_seconds", 1.0D) * 20.0D));
-        int steps = Math.max(1, (int) Math.round(speed / FirearmBuffs.MOBILITY_PERCENT_PER_STEP));
-        FirearmBuffs.mobility(player, durationTicks, steps);
-    }
-
-    public static void onGunKill(String id, GunKillContext ctx) {
-        Player player = ctx.attacker();
-        if (player == null || player.level().isClientSide) {
-            return;
-        }
-        if (RELOAD_KILL_CARDS.contains(id)) {
-            double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "reload_bonus", 0.125D);
-            int ticks = Math.max(1, (int) Math.round(
-                    CardsEntrypoint.dynamicValue(id, ctx.fusion(), "reload_duration_seconds", 1.0D) * 20.0D));
-            int steps = Math.max(1, (int) Math.round(bonus / FirearmBuffs.RELOAD_PERCENT_PER_STEP));
-            FirearmBuffs.reload(player, ticks, steps);
-        } else if ("galvanized_acceleration".equals(id)) {
-            double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "acceleration_bonus", 0.027D);
-            int durationTicks = Math.max(1, (int) Math.round(
-                    CardsEntrypoint.dynamicValue(id, ctx.fusion(), "acceleration_duration_seconds", 10.0D) * 20.0D));
-            int maxStacks = Math.max(1, (int) Math.round(
-                    CardsEntrypoint.dynamicValue(id, ctx.fusion(), "acceleration_max_stacks", 2.0D)));
-            int perStack = Math.max(1, (int) Math.round(bonus / FirearmBuffs.EXPANSION_PERCENT_PER_STEP));
-            int existingUnits = FirearmBuffs.stacks(player, FirearmBuffs.EXPANSION);
-            int units = existingUnits <= 0 ? perStack : Math.min(perStack * maxStacks, existingUnits + perStack);
-            FirearmBuffs.expansion(player, durationTicks, units);
-        }
     }
 
     public static void onGunHurtPre(String id, GunHurtContext ctx) {
