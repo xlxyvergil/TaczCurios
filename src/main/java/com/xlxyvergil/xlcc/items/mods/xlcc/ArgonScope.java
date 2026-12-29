@@ -19,8 +19,9 @@ import java.util.Map;
 /**
  * 宿主物品 {@code argon_scope}。
  * 暴击几率来自 XLCC 自有状态效果（{@code xlcc:argon_scope} 与镀层系列）；
- * 普通与镀层变体的爆头/爆头击杀 Buff 均由变体 JSON 的 {@code xlvlib_triggered_effects}
- * 经 XLVLib 施加，tooltip 也由同一份定义驱动。
+ * 普通变体与镀层变体的基础爆头 Buff 由变体 JSON 的 {@code xlvlib_triggered_effects}
+ * 经 XLVLib 施加；镀层变体的爆头击杀叠层 Buff 由 {@code xlvlib_stack_effects} 施加，
+ * tooltip 也由同一份数据驱动。
  */
 public class ArgonScope extends TaczWeaponModItem {
 
@@ -40,9 +41,10 @@ public class ArgonScope extends TaczWeaponModItem {
         if (VARIANT_GILDED_ARGON_SCOPE.equals(variantId)) {
             TriggeredTooltip.append(stack, definition, tooltip, ChatFormatting.WHITE, Map.of(
                     "xlcc:gilded_argon_scope", new TriggeredTooltip.Line(
-                            GildedArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_argon_scope.effect_base"),
-                    "xlcc:gilded_argon_scope_kill", new TriggeredTooltip.Line(
-                            GildedArgonScopeKillEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_argon_scope.effect_kill")));
+                            GildedArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_argon_scope.effect_base")));
+            TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_argon_scope_kill",
+                    GildedArgonScopeKillEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_argon_scope.effect_kill",
+                    ChatFormatting.WHITE);
         } else {
             TriggeredTooltip.append(stack, definition, tooltip, "xlcc:argon_scope",
                     ArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.argon_scope.effect", ChatFormatting.GOLD);

@@ -21,16 +21,15 @@
       "params": {
         "durationSeconds": 12
       }
-    },
+    }
+  ],
+  "xlvlib_stack_effects": [
     {
-      "id": "xlcc:gilded_argon_scope_kill_buff",
-      "type": "on_headshot_kill",
+      "trigger": "on_headshot_kill",
       "effect": "xlcc:gilded_argon_scope_kill",
-      "baseLevel": 1,
-      "levelsPerRank": 6,
-      "params": {
-        "durationSeconds": 12
-      }
+      "duration_seconds": 12,
+      "max_stacks": 6,
+      "per_rank": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     }
   ]
 }
