@@ -16,3 +16,4 @@ crash-reports/
 # CI 从 CHANGELOG.md 生成的发布说明
 release-notes.md
 /.mcdev
+/src/test

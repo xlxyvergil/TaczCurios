@@ -1,0 +1,24 @@
+{
+  "series": "spectral_serration",
+  "translationKey": "item.xlcc.spectral_serration",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/spectral_serration",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "rifle",
+      "smg",
+      "sniper"
+    ]
+  },
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": []
+}

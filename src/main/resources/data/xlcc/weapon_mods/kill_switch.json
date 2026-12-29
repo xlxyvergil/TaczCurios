@@ -1,0 +1,22 @@
+{
+  "series": "kill_switch",
+  "translationKey": "item.xlcc.kill_switch",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/kill_switch",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "shotgun"
+    ]
+  },
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": []
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlcc:item/soft_hands",
+    "layer1": "xlcc:item/border_uncommon"
+  }
+}

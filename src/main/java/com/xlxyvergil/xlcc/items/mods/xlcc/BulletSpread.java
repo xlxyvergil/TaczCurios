@@ -1,6 +1,8 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.xlxyvergil.xlcc.config.XlccConfig;
+import com.xlxyvergil.xlcc.effect.GildedBulletSpreadEffect;
+import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
@@ -62,7 +64,10 @@ public class BulletSpread extends TaczWeaponModItem {
         if (!gilded(ctx.profile().variantId())) {
             return;
         }
-        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), LibMobEffects.GILDED_BULLET_SPREAD,
+        if (!FirearmBuffs.bind()) {
+            return;
+        }
+        applyGildedStackingBuff(ctx.attacker(), ctx.modStack(), FirearmBuffs.GILDED_BULLET_SPREAD,
                 XlccConfig.GILDED_BULLET_SPREAD_DURATION.get(), XlccConfig.GILDED_BULLET_SPREAD_MAX_STACKS.get());
     }
 
@@ -103,7 +108,7 @@ public class BulletSpread extends TaczWeaponModItem {
         XlccStaticModifiers.appendStaticLines(definition.id(), data, tooltip);
 
         if (isGilded) {
-            double buffBulletCount = LibEffectValues.value(LibEffectValues.KEY_GILDED_BULLET_SPREAD)
+            double buffBulletCount = GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL
                     * 100 * (data.level() + 1);
             int duration = XlccConfig.GILDED_BULLET_SPREAD_DURATION.get();
             int maxStacks = XlccConfig.GILDED_BULLET_SPREAD_MAX_STACKS.get()

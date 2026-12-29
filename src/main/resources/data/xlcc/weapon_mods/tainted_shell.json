@@ -1,0 +1,49 @@
+{
+  "series": "tainted_shell",
+  "translationKey": "item.xlcc.tainted_shell",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/tainted_shell",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "shotgun"
+    ]
+  },
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlcc:tainted_shell/inaccuracy",
+      "key": "inaccuracy",
+      "attribute": "taa:inaccuracy",
+      "operation": "add_value",
+      "base": -0.07,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlcc:tainted_shell/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": -0.05,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

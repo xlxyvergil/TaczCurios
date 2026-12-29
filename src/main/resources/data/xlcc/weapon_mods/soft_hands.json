@@ -1,0 +1,22 @@
+{
+  "series": "soft_hands",
+  "translationKey": "item.xlcc.soft_hands",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/soft_hands",
+  "modelPredicateValue": 1,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
+  "xlcc_weapon_types": {
+    "gun_types": [
+      "shotgun"
+    ]
+  },
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "xlvlib_attribute_modifiers": []
+}

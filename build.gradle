@@ -107,6 +107,7 @@ neoForge {
 // neoforge.mods.toml 里已把 xlvlib 声明为 required，缺了在加载器层面就报错，不会静默降级。
 // ---------------------------------------------------------------------------
 apply from: 'gradle/xlvlib.gradle'
+apply from: 'gradle/fusedcrit.gradle'
 
 dependencies {
     // CI 与默认构建使用正式发布的 Mojmap jar；本地联调可显式指定 jar。
@@ -121,10 +122,15 @@ dependencies {
         implementation "curse.maven:xlvlib-1853695:${project.ext.resolveXlvlibFileId()}"
     }
 
-    // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
-    // 本模组只用字符串 "fusedcritical:crit_chance"（属性注册名），从不 import 它的类，
-    // 因此不需要它的编译期类型。玩家侧前置仍由 neoforge.mods.toml 的 required
-    // 声明 + xlvlib 负责。
+    // 已发布核心仅用于编译；本模组不内嵌核心。显式属性用于本地 Mojmap 联调。
+    def localFusedCore = project.findProperty('xlccLocalFusedCoreJar')
+    if (localFusedCore != null) {
+        def coreJar = project.file(localFusedCore.toString())
+        if (!coreJar.isFile()) throw new GradleException("Fused Core dev jar not found: ${coreJar}")
+        compileOnly files(coreJar)
+    } else {
+        compileOnly "curse.maven:fused-critical-1859610:${project.ext.resolveFusedCritFileId()}"
+    }
 
     // 2.1.0 起彻底无 Curios：XLCC 与 XLVLib 0.3.0 均不声明、不装配、不引用任何 Curios 依赖。
     // TACZ：IGun / 枪械事件与数据

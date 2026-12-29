@@ -1,6 +1,9 @@
 package com.xlxyvergil.xlcc;
 
 import com.xlxyvergil.xlcc.config.XlccConfig;
+import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
+import com.xlxyvergil.xlcc.firearms.shard.effects.EffectsEntrypoint;
+import com.xlxyvergil.xlcc.firearms.shard.precision.PrecisionEntrypoint;
 import com.xlxyvergil.xlcc.config.XlccEngineSettings;
 import com.xlxyvergil.xlcc.items.mods.WeaponModRestrictions;
 import com.xlxyvergil.xlcc.registries.XlccItems;
@@ -14,6 +17,7 @@ import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 
 /**
@@ -53,7 +57,14 @@ public class Xlcc {
         RivenHosts.register(ResourceLocation.fromNamespaceAndPath(MODID, "riven"), 100);
         LibContent.registerHost(() -> XlccItems.RIVEN);
 
-        // ④ 内容物品：56 个宿主（55 个改装宿主 + 裂罅宿主）+ 3 个材料（裂罅碎银 / 奥罗金催化剂 / Forma）
+        // ④ 枪械改装件：XLCC 硬依赖 TAA，直接注册状态效果；数据卡与精准事件涉及 TaCZ 类
+        EffectsEntrypoint.register(modEventBus);
+        if (ModList.get().isLoaded("tacz")) {
+            CardsEntrypoint.register();
+            PrecisionEntrypoint.register();
+        }
+
+        // ⑤ 内容物品：既有宿主 + 裂罅宿主 + 60 张枪械数据卡
         XlccItems.ITEMS.register(modEventBus);
     }
 }
