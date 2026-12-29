@@ -5,7 +5,7 @@
   "icon": "xlcc:item/fatal_acceleration",
   "modelPredicateValue": 1,
   "slotGroups": [
-    "xlvlib:normal"
+    "xlvlib:special"
   ],
   "xlcc_weapon_types": {
     "gun_types": [
