@@ -71,7 +71,7 @@ public final class PrecisionEntrypoint implements PrecisionService {
         PENDING.put(player, new PendingHeadshot(player.level().getGameTime(), bonus));
     }
 
-    /** 暴击核心前置事件：仅在本次枪械伤害被判定为爆头时，往本次暴击率上追加基础值×敏锐加成。 */
+    /** 暴击核心前置事件：仅在本次枪械伤害被判定为爆头时，直接往本次暴击率上追加敏锐加成（绝对暴击率，不乘基础值）。 */
     @SubscribeEvent
     public static void onCritParameters(CritParametersEvent event) {
         LivingEntity attacker = event.getAttacker();
@@ -86,7 +86,7 @@ public final class PrecisionEntrypoint implements PrecisionService {
             PENDING.remove(attacker);
             return;
         }
-        event.setCritChance(event.getCritChance() + event.getBaseCritChance() * pending.bonus());
+        event.setCritChance(event.getCritChance() + pending.bonus());
     }
 
     /** 每 tick 末按主手枪械是否安装敏锐，挂上/摘下 taa:bullet_count 的 ×0 总乘修饰符。 */
