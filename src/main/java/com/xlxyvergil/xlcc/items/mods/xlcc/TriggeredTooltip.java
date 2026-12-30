@@ -75,7 +75,7 @@ final class TriggeredTooltip {
      * invalid line instead of throwing.
      */
     static void appendStack(ItemStack stack, ItemVariantDefinition variant, List<Component> tooltip,
-                            String legacyEffectId, String translationKey, ChatFormatting color) {
+                            String familyEffectId, String translationKey, ChatFormatting color) {
         JsonObject raw = variant == null ? null : ItemVariantDatapackSource.findRawJson(variant.id());
         FusionData fusion = FusionData.from(stack);
         int rank = fusion.level();
@@ -83,8 +83,8 @@ final class TriggeredTooltip {
             StackEffectDefinitions.Definition match = null;
             for (StackEffectDefinitions.Definition definition
                     : StackEffectDefinitions.parse(raw, fusion.maxLevel(), STACK_TRIGGERS::contains)) {
-                if (definition.legacyEffects().contains(legacyEffectId)
-                        || definition.effectsByRank().containsValue(legacyEffectId)) {
+                if (definition.effectsByRank().values().stream()
+                        .anyMatch(value -> value.startsWith(familyEffectId + "_r"))) {
                     match = definition;
                     break;
                 }

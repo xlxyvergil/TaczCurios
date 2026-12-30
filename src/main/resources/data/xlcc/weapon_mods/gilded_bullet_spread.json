@@ -44,8 +44,7 @@
       },
       "max_stacks": 4,
       "duration_seconds": 20,
-      "hidden": false,
-      "legacy_effects": ["xlcc:gilded_bullet_spread"]
+      "hidden": false
     }
   ]
 }

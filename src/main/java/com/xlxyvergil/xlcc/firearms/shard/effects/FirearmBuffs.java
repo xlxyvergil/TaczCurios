@@ -44,12 +44,6 @@ public final class FirearmBuffs {
             EFFECTS.register("firearm_galvanized_acceleration", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xC6A8FF) {});
 
     // 从 xlvlib 迁入的枪械属性型状态效果（随 XLCC 效果统一注册）
-    public static final DeferredHolder<MobEffect, MobEffect> GILDED_SPLIT_CHAMBER =
-            EFFECTS.register("gilded_split_chamber", GildedSplitChamberEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> GILDED_INFERNAL_CHAMBER =
-            EFFECTS.register("gilded_infernal_chamber", GildedInfernalChamberEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> GILDED_BULLET_SPREAD =
-            EFFECTS.register("gilded_bullet_spread", GildedBulletSpreadEffect::new);
 
     // 从 xlvlib 迁入的枪械暴击类状态效果（随 XLCC 效果统一注册）
     public static final DeferredHolder<MobEffect, MobEffect> ARGON_SCOPE =
@@ -58,16 +52,12 @@ public final class FirearmBuffs {
             EFFECTS.register("fragment_shot", FragmentShotEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> GILDED_ARGON_SCOPE =
             EFFECTS.register("gilded_argon_scope", GildedArgonScopeEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> GILDED_ARGON_SCOPE_KILL =
-            EFFECTS.register("gilded_argon_scope_kill", GildedArgonScopeKillEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> SHARP_AMMO =
             EFFECTS.register("sharp_ammo", SharpAmmoEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> SHARP_BULLET =
             EFFECTS.register("sharp_bullet", SharpBulletEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> GILDED_HYDRAULIC_CROSSHAIR =
             EFFECTS.register("gilded_hydraulic_crosshair", GildedHydraulicCrosshairEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> GILDED_HYDRAULIC_CROSSHAIR_KILL =
-            EFFECTS.register("gilded_hydraulic_crosshair_kill", GildedHydraulicCrosshairKillEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> HYDRAULIC_CROSSHAIR =
             EFFECTS.register("hydraulic_crosshair", HydraulicCrosshairEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> LASER_SCOPE =
@@ -118,12 +108,8 @@ public final class FirearmBuffs {
                 ArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         GILDED_ARGON_SCOPE.get().addAttributeModifier(critChance, id("gilded_argon_scope"),
                 GildedArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        GILDED_ARGON_SCOPE_KILL.get().addAttributeModifier(critChance, id("gilded_argon_scope_kill"),
-                GildedArgonScopeKillEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         GILDED_HYDRAULIC_CROSSHAIR.get().addAttributeModifier(critChance, id("gilded_hydraulic_crosshair"),
                 GildedHydraulicCrosshairEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        GILDED_HYDRAULIC_CROSSHAIR_KILL.get().addAttributeModifier(critChance, id("gilded_hydraulic_crosshair_kill"),
-                GildedHydraulicCrosshairKillEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         HYDRAULIC_CROSSHAIR.get().addAttributeModifier(critChance, id("hydraulic_crosshair"),
                 HydraulicCrosshairEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         LASER_SCOPE.get().addAttributeModifier(critChance, id("laser_scope"),
@@ -134,12 +120,6 @@ public final class FirearmBuffs {
                 SharpAmmoEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         SHARP_BULLET.get().addAttributeModifier(critDamage, id("sharp_bullet"),
                 SharpBulletEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        GILDED_SPLIT_CHAMBER.get().addAttributeModifier(bulletCount, id("gilded_split_chamber"),
-                GildedSplitChamberEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        GILDED_INFERNAL_CHAMBER.get().addAttributeModifier(bulletCount, id("gilded_infernal_chamber"),
-                GildedInfernalChamberEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        GILDED_BULLET_SPREAD.get().addAttributeModifier(bulletCount, id("gilded_bullet_spread"),
-                GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         EQUIP.get().addAttributeModifier(recoil, id("firearm_equip_recoil"), -0.10D, AttributeModifier.Operation.ADD_VALUE);
         EQUIP.get().addAttributeModifier(inaccuracy, id("firearm_equip_inaccuracy"), -0.10D, AttributeModifier.Operation.ADD_VALUE);
         RELOAD.get().addAttributeModifier(reload, id("firearm_reload_rush"), -0.125D, AttributeModifier.Operation.ADD_VALUE);

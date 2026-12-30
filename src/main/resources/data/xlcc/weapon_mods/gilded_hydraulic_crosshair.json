@@ -41,8 +41,7 @@
       },
       "max_stacks": 6,
       "duration_seconds": 12,
-      "hidden": false,
-      "legacy_effects": ["xlcc:gilded_hydraulic_crosshair_kill"]
+      "hidden": false
     }
   ]
 }
