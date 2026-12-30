@@ -70,7 +70,7 @@ public final class PrecisionEntrypoint implements PrecisionService {
         PENDING.put(player, new PendingHeadshot(player.level().getGameTime(), bonus));
     }
 
-    /** 暴击核心前置事件：仅在本次枪械伤害被判定为爆头时，往本次暴击率上追加基础值×敏锐加成。 */
+    /** 暴击核心前置事件：仅在本次枪械伤害被判定为爆头时，直接往本次暴击率上追加敏锐加成（绝对暴击率，不乘基础值）。 */
     @SubscribeEvent
     public static void onCritParameters(CritParametersEvent event) {
         LivingEntity attacker = event.getAttacker();
@@ -85,7 +85,7 @@ public final class PrecisionEntrypoint implements PrecisionService {
             PENDING.remove(attacker);
             return;
         }
-        event.setCritChance(event.getCritChance() + event.getBaseCritChance() * pending.bonus());
+        event.setCritChance(event.getCritChance() + pending.bonus());
     }
 
     private static AttributeInstance bulletCount(Player player) {
