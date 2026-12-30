@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
-import com.xlxyvergil.xlcc.effect.GildedInfernalChamberEffect;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
@@ -61,8 +60,7 @@ public class InfernalChamber extends TaczWeaponModItem {
 
         if (isGilded) {
             TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_infernal_chamber",
-                    GildedInfernalChamberEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_infernal_chamber.effect_kill",
-                    ChatFormatting.WHITE);
+                    "item.xlcc.gilded_infernal_chamber.effect_kill", ChatFormatting.WHITE);
         }
 
         tooltip.add(Component.literal(""));

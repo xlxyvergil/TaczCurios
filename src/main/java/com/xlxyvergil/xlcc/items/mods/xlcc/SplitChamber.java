@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
-import com.xlxyvergil.xlcc.effect.GildedSplitChamberEffect;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
@@ -60,8 +59,7 @@ public class SplitChamber extends TaczWeaponModItem {
 
         if (isGilded) {
             TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_split_chamber",
-                    GildedSplitChamberEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_split_chamber.effect_kill",
-                    ChatFormatting.WHITE);
+                    "item.xlcc.gilded_split_chamber.effect_kill", ChatFormatting.WHITE);
         }
 
         tooltip.add(Component.literal(""));

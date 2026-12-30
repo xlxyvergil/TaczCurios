@@ -26,6 +26,10 @@ public final class FirearmBuffs {
     public static final DeferredRegister<MobEffect> EFFECTS =
             DeferredRegister.create(Registries.MOB_EFFECT, Xlcc.MODID);
 
+    static {
+        RankStackEffects.register(EFFECTS);
+    }
+
     /** 装备时：后坐力 -10% × 层数，精准度 +10% × 层数（taa:inaccuracy 取反）。 */
     public static final DeferredHolder<MobEffect, MobEffect> EQUIP =
             EFFECTS.register("firearm_equip_rush", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x59C7E8) {});
@@ -142,6 +146,9 @@ public final class FirearmBuffs {
         MOBILITY.get().addAttributeModifier(moveSpeed, id("firearm_deft_tempo"), 0.025D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         EXPANSION.get().addAttributeModifier(ammoSpeed, id("firearm_galvanized_speed"), 0.027D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         EXPANSION.get().addAttributeModifier(range, id("firearm_galvanized_range"), 0.027D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        if (!RankStackEffects.bind()) {
+            return false;
+        }
         bound = true;
         return true;
     }

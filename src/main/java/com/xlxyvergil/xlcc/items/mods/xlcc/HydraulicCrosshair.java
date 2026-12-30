@@ -1,7 +1,6 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.xlxyvergil.xlcc.effect.GildedHydraulicCrosshairEffect;
-import com.xlxyvergil.xlcc.effect.GildedHydraulicCrosshairKillEffect;
 import com.xlxyvergil.xlcc.effect.HydraulicCrosshairEffect;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
@@ -49,7 +48,6 @@ public class HydraulicCrosshair extends TaczWeaponModItem {
                             GildedHydraulicCrosshairEffect.DEFAULT_VALUE_PER_LEVEL,
                             "item.xlcc.gilded_hydraulic_crosshair.effect_base")));
             TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_hydraulic_crosshair_kill",
-                    GildedHydraulicCrosshairKillEffect.DEFAULT_VALUE_PER_LEVEL,
                     "item.xlcc.gilded_hydraulic_crosshair.effect_kill", ChatFormatting.WHITE);
         } else {
             TriggeredTooltip.append(stack, definition, tooltip, "xlcc:hydraulic_crosshair",
