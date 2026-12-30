@@ -44,8 +44,7 @@
       },
       "max_stacks": 6,
       "duration_seconds": 20,
-      "hidden": false,
-      "legacy_effects": ["xlcc:gilded_infernal_chamber"]
+      "hidden": false
     }
   ]
 }
