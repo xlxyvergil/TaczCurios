@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.xlxyvergil.xlcc.firearms.shard.effects.RankStackEffects;
+import com.xlxyvergil.xlvlib.effect.StackEffectDefinitions;
 import com.xlxyvergil.xlvlib.effect.TriggeredEffects;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDatapackSource;
@@ -12,9 +12,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 final class TriggeredTooltip {
     private TriggeredTooltip() {}
+
+    private static final Set<String> STACK_TRIGGERS = Set.of("owner_kill", "melee_kill", "owner_hurt", "melee_hurt",
+            "on_headshot", "on_gun_kill", "on_headshot_kill");
 
     /**
      * One tooltip line: {@code valuePerLevel} is multiplied by the entry's displayed level and
@@ -65,66 +69,45 @@ final class TriggeredTooltip {
 
     /**
      * Renders the stacking buff line from the card's {@code xlvlib_stack_effects} definition:
-     * locates the entry whose {@code effect} equals {@code effectId}, reads its per-rank amplifier
-     * units at this card's fusion rank, and renders the per-stack value, the maximum stack count and
-     * the fixed duration. Malformed or missing data renders the shared invalid line instead of throwing.
+     * resolves the mapped native effect id at this card's fusion rank, reads its per-layer amount
+     * from the content-owned rank registration ({@link RankStackEffects}), and shows the layer
+     * value, maximum stack count and fixed duration. Malformed or unknown data renders the shared
+     * invalid line instead of throwing.
      */
     static void appendStack(ItemStack stack, ItemVariantDefinition variant, List<Component> tooltip,
-                            String effectId, double valuePerLevel, String translationKey, ChatFormatting color) {
+                            String legacyEffectId, String translationKey, ChatFormatting color) {
         JsonObject raw = variant == null ? null : ItemVariantDatapackSource.findRawJson(variant.id());
-        if (raw == null || !raw.has("xlvlib_stack_effects") || !raw.get("xlvlib_stack_effects").isJsonArray()) {
-            tooltip.add(Component.translatable("item.xlcc.triggered_effect.invalid").withStyle(ChatFormatting.RED));
-            return;
-        }
-        JsonObject entry = null;
-        for (JsonElement element : raw.getAsJsonArray("xlvlib_stack_effects")) {
-            if (element == null || !element.isJsonObject()) continue;
-            JsonObject candidate = element.getAsJsonObject();
-            if (effectId.equals(text(candidate.get("effect")))) {
-                entry = candidate;
-                break;
-            }
-        }
         FusionData fusion = FusionData.from(stack);
         int rank = fusion.level();
-        int maxLevel = fusion.maxLevel();
-        int units = entry == null ? 0 : unitsAt(entry.get("per_rank"), rank, maxLevel);
-        int maxStacks = entry == null ? 0 : positiveInt(entry.get("max_stacks"));
-        int seconds = entry == null ? 0 : positiveInt(entry.get("duration_seconds"));
-        if (seconds > Integer.MAX_VALUE / 20) seconds = 0;
-        if (units <= 0 || maxStacks <= 0 || seconds <= 0) {
-            tooltip.add(Component.translatable("item.xlcc.triggered_effect.invalid").withStyle(ChatFormatting.RED));
-            return;
+        try {
+            StackEffectDefinitions.Definition match = null;
+            for (StackEffectDefinitions.Definition definition
+                    : StackEffectDefinitions.parse(raw, fusion.maxLevel(), STACK_TRIGGERS::contains)) {
+                if (definition.legacyEffects().contains(legacyEffectId)
+                        || definition.effectsByRank().containsValue(legacyEffectId)) {
+                    match = definition;
+                    break;
+                }
+            }
+            if (match == null || rank < 0 || rank >= match.effectsByRank().size()) {
+                invalid(tooltip);
+                return;
+            }
+            Double perLayer = RankStackEffects.perLayerValue(match.effectsByRank().get(rank));
+            int seconds = match.durationTicks() / 20;
+            if (perLayer == null || perLayer <= 0 || match.durationTicks() % 20 != 0 || seconds <= 0) {
+                invalid(tooltip);
+                return;
+            }
+            double value = perLayer * 100.0D;
+            tooltip.add(Component.translatable(translationKey, String.format("%.1f", value),
+                    Integer.toString(match.maxStacks()), Integer.toString(seconds)).withStyle(color));
+        } catch (IllegalArgumentException ex) {
+            invalid(tooltip);
         }
-        double value = valuePerLevel * units * 100.0D;
-        tooltip.add(Component.translatable(translationKey, String.format("%.1f", value),
-                Integer.toString(maxStacks), Integer.toString(seconds)).withStyle(color));
     }
 
-    private static int unitsAt(JsonElement element, int rank, int maxLevel) {
-        if (element == null || !element.isJsonArray()) return 0;
-        JsonArray array = element.getAsJsonArray();
-        if (maxLevel < 0 || rank < 0 || array.size() != (long) maxLevel + 1 || rank >= array.size()) return 0;
-        for (JsonElement value : array) if (!validNumber(value)) return 0;
-        double units = array.get(rank).getAsDouble();
-        if (!(units >= 1 && units == Math.floor(units) && units <= 1_000_000)) return 0;
-        return (int) units;
-    }
-
-    private static int positiveInt(JsonElement element) {
-        if (!validNumber(element)) return 0;
-        double value = element.getAsDouble();
-        if (!(value >= 1 && value == Math.floor(value) && value <= Integer.MAX_VALUE)) return 0;
-        return (int) value;
-    }
-
-    private static boolean validNumber(JsonElement value) {
-        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
-                && Double.isFinite(value.getAsDouble()) && value.getAsDouble() >= 0;
-    }
-
-    private static String text(JsonElement value) {
-        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
-                ? value.getAsString() : null;
+    private static void invalid(List<Component> tooltip) {
+        tooltip.add(Component.translatable("item.xlcc.triggered_effect.invalid").withStyle(ChatFormatting.RED));
     }
 }

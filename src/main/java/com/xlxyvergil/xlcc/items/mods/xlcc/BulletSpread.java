@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
-import com.xlxyvergil.xlcc.effect.GildedBulletSpreadEffect;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
@@ -60,8 +59,7 @@ public class BulletSpread extends TaczWeaponModItem {
 
         if (isGilded) {
             TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_bullet_spread",
-                    GildedBulletSpreadEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_bullet_spread.effect_kill",
-                    ChatFormatting.WHITE);
+                    "item.xlcc.gilded_bullet_spread.effect_kill", ChatFormatting.WHITE);
         }
 
         tooltip.add(Component.literal(""));

@@ -2,7 +2,6 @@ package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.xlxyvergil.xlcc.effect.ArgonScopeEffect;
 import com.xlxyvergil.xlcc.effect.GildedArgonScopeEffect;
-import com.xlxyvergil.xlcc.effect.GildedArgonScopeKillEffect;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import net.minecraft.ChatFormatting;
@@ -43,8 +42,7 @@ public class ArgonScope extends TaczWeaponModItem {
                     "xlcc:gilded_argon_scope", new TriggeredTooltip.Line(
                             GildedArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_argon_scope.effect_base")));
             TriggeredTooltip.appendStack(stack, definition, tooltip, "xlcc:gilded_argon_scope_kill",
-                    GildedArgonScopeKillEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.gilded_argon_scope.effect_kill",
-                    ChatFormatting.WHITE);
+                    "item.xlcc.gilded_argon_scope.effect_kill", ChatFormatting.WHITE);
         } else {
             TriggeredTooltip.append(stack, definition, tooltip, "xlcc:argon_scope",
                     ArgonScopeEffect.DEFAULT_VALUE_PER_LEVEL, "item.xlcc.argon_scope.effect", ChatFormatting.GOLD);

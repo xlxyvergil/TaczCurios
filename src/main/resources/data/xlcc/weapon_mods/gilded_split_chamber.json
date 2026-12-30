@@ -29,10 +29,23 @@
   "xlvlib_stack_effects": [
     {
       "trigger": "on_gun_kill",
-      "effect": "xlcc:gilded_split_chamber",
-      "duration_seconds": 20,
+      "effects_by_rank": {
+        "0": "xlcc:gilded_split_chamber_r0",
+        "1": "xlcc:gilded_split_chamber_r1",
+        "2": "xlcc:gilded_split_chamber_r2",
+        "3": "xlcc:gilded_split_chamber_r3",
+        "4": "xlcc:gilded_split_chamber_r4",
+        "5": "xlcc:gilded_split_chamber_r5",
+        "6": "xlcc:gilded_split_chamber_r6",
+        "7": "xlcc:gilded_split_chamber_r7",
+        "8": "xlcc:gilded_split_chamber_r8",
+        "9": "xlcc:gilded_split_chamber_r9",
+        "10": "xlcc:gilded_split_chamber_r10"
+      },
       "max_stacks": 6,
-      "per_rank": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      "duration_seconds": 20,
+      "hidden": false,
+      "legacy_effects": ["xlcc:gilded_split_chamber"]
     }
   ]
 }

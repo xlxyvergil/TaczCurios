@@ -1,0 +1,279 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r0"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r2"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r3"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r4"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r5"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r7"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r9"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_argon_scope_kill",
+      "sprite": "xlcc:gilded_argon_scope_kill_r10"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r0"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r2"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r3"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r4"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r5"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r7"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r9"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_hydraulic_crosshair_kill",
+      "sprite": "xlcc:gilded_hydraulic_crosshair_kill_r10"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r0"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r2"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r3"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r4"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r5"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r7"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r9"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_split_chamber",
+      "sprite": "xlcc:gilded_split_chamber_r10"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r0"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r2"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r3"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r4"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r5"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r7"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r9"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_infernal_chamber",
+      "sprite": "xlcc:gilded_infernal_chamber_r10"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r0"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r2"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r3"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r4"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r5"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r6"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r7"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r8"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r9"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "xlcc:mob_effect/gilded_bullet_spread",
+      "sprite": "xlcc:gilded_bullet_spread_r10"
+    }
+  ]
+}
