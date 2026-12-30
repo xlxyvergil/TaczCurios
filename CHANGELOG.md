@@ -17,7 +17,7 @@ GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 
 ### 中文
 
-适用于 Forge 1.20.1 (Java 17)。建议搭配 XLVLib 0.5.4。
+适用于 Forge 1.20.1 (Java 17)。建议搭配 XLVLib 0.5.3。
 
 - 新增 60 张枪械改装卡，扩充商店卡池和特殊槽组（Exilus）。商店和创造模式物品栏按 XLVLib 的稀有度顺序排列。
 - 常见、罕见品质的商店卡不再进入裂罅碎银掉落池。
@@ -26,7 +26,7 @@ GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 
 ### English
 
-For Forge 1.20.1 (Java 17). Recommended with XLVLib 0.5.4.
+For Forge 1.20.1 (Java 17). Recommended with XLVLib 0.5.3.
 
 - Added 60 firearm mods, expanded the shop selection and introduced Exilus slot groups. The shop and creative tab now use XLVLib rarity ordering.
 - Common and uncommon shop cards no longer drop from Rift Silver.
