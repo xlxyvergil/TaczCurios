@@ -26,7 +26,7 @@
     {
       "id": "xlcc:twitch_firearm_equip",
       "type": "on_equip",
-      "effect": "xlcc:firearm_equip_rush",
+      "effect": "xlcc:firearm_equip_rush_twitch",
       "baseLevel": 1,
       "levelsPerRank": 1,
       "params": {

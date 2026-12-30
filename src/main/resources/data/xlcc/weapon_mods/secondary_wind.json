@@ -24,7 +24,7 @@
     {
       "id": "xlcc:secondary_wind_firearm_reload",
       "type": "on_gun_kill",
-      "effect": "xlcc:firearm_reload_rush",
+      "effect": "xlcc:firearm_reload_rush_secondary_wind",
       "baseLevel": 1,
       "levelsPerRank": 1,
       "params": {
