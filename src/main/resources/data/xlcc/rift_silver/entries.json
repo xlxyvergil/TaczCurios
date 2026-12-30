@@ -221,28 +221,8 @@
       "weight": 110
     },
     {
-      "item": "xlcc:vigilante_armaments",
-      "variant": "xlcc:vigilante_armaments",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:vigilante_fervor",
-      "variant": "xlcc:vigilante_fervor",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:vigilante_offense",
       "variant": "xlcc:vigilante_offense",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:semi_rifle_cannonade",
-      "variant": "xlcc:semi_rifle_cannonade",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:lucky_shot",
-      "variant": "xlcc:lucky_shot",
       "weight": 2025
     },
     {
@@ -261,21 +241,6 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:rifle_elementalist",
-      "variant": "xlcc:rifle_elementalist",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:hush",
-      "variant": "xlcc:hush",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:speed_trigger",
-      "variant": "xlcc:speed_trigger",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:stabilizer",
       "variant": "xlcc:stabilizer",
       "weight": 2025
@@ -284,21 +249,6 @@
       "item": "xlcc:primed_stabilizer",
       "variant": "xlcc:primed_stabilizer",
       "weight": 198
-    },
-    {
-      "item": "xlcc:twitch",
-      "variant": "xlcc:twitch",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:loose_hatch",
-      "variant": "xlcc:loose_hatch",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:maximum_capacity",
-      "variant": "xlcc:maximum_capacity",
-      "weight": 2025
     },
     {
       "item": "xlcc:hydraulic_gauge",
@@ -321,21 +271,6 @@
       "weight": 198
     },
     {
-      "item": "xlcc:loaded_capacity",
-      "variant": "xlcc:loaded_capacity",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:semi_shotgun_cannonade",
-      "variant": "xlcc:semi_shotgun_cannonade",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:silent_battery",
-      "variant": "xlcc:silent_battery",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:kill_switch",
       "variant": "xlcc:kill_switch",
       "weight": 2025
@@ -344,11 +279,6 @@
       "item": "xlcc:amalgam_shotgun_barrage",
       "variant": "xlcc:amalgam_shotgun_barrage",
       "weight": 198
-    },
-    {
-      "item": "xlcc:loose_chamber",
-      "variant": "xlcc:loose_chamber",
-      "weight": 2025
     },
     {
       "item": "xlcc:tainted_shell",
@@ -371,16 +301,6 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:soft_hands",
-      "variant": "xlcc:soft_hands",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:fatal_acceleration",
-      "variant": "xlcc:fatal_acceleration",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:frail_momentum",
       "variant": "xlcc:frail_momentum",
       "weight": 2025
@@ -391,16 +311,6 @@
       "weight": 110
     },
     {
-      "item": "xlcc:shotgun_barrage",
-      "variant": "xlcc:shotgun_barrage",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:shotgun_elementalist",
-      "variant": "xlcc:shotgun_elementalist",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:emergent_aftermath",
       "variant": "xlcc:emergent_aftermath",
       "weight": 2025
@@ -408,21 +318,6 @@
     {
       "item": "xlcc:anemic_agility",
       "variant": "xlcc:anemic_agility",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:full_capacity",
-      "variant": "xlcc:full_capacity",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:semi_pistol_cannonade",
-      "variant": "xlcc:semi_pistol_cannonade",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:reflex_draw",
-      "variant": "xlcc:reflex_draw",
       "weight": 2025
     },
     {
@@ -446,11 +341,6 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:pistol_elementalist",
-      "variant": "xlcc:pistol_elementalist",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:primed_quickdraw",
       "variant": "xlcc:primed_quickdraw",
       "weight": 198
@@ -463,16 +353,6 @@
     {
       "item": "xlcc:merciless_gunfight",
       "variant": "xlcc:merciless_gunfight",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:loose_magazine",
-      "variant": "xlcc:loose_magazine",
-      "weight": 2025
-    },
-    {
-      "item": "xlcc:suppress",
-      "variant": "xlcc:suppress",
       "weight": 2025
     },
     {
@@ -496,11 +376,6 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:gunslinger",
-      "variant": "xlcc:gunslinger",
-      "weight": 2025
-    },
-    {
       "item": "xlcc:steady_hands",
       "variant": "xlcc:steady_hands",
       "weight": 2025
@@ -509,11 +384,6 @@
       "item": "xlcc:primed_steady_hands",
       "variant": "xlcc:primed_steady_hands",
       "weight": 198
-    },
-    {
-      "item": "xlcc:lethal_momentum",
-      "variant": "xlcc:lethal_momentum",
-      "weight": 2025
     },
     {
       "item": "xlcc:heavy_warhead",
