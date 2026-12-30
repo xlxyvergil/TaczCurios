@@ -24,7 +24,7 @@
     {
       "id": "xlcc:soft_hands_firearm_equip",
       "type": "on_equip",
-      "effect": "xlcc:firearm_equip_rush",
+      "effect": "xlcc:firearm_equip_rush_soft_hands",
       "baseLevel": 1,
       "levelsPerRank": 1,
       "params": {

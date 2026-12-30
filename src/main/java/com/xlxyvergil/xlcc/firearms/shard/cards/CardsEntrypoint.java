@@ -95,8 +95,6 @@ public final class CardsEntrypoint implements CardsService {
         return DynamicCardValues.resolve(ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, id)).value(key, fusion, fallback);
     }
 
-    private static final String EQUIP_EFFECT = "xlcc:firearm_equip_rush";
-    private static final String RELOAD_EFFECT = "xlcc:firearm_reload_rush";
     private static final String TEMPO_EFFECT = "xlcc:firearm_deft_tempo";
     private static final String EXPANSION_EFFECT = "xlcc:firearm_galvanized_acceleration";
 
@@ -145,7 +143,7 @@ public final class CardsEntrypoint implements CardsService {
     }
 
     private static void appendEquipTooltip(String id, String key, FusionData data, List<Component> tooltip) {
-        TriggeredEffects.Definition definition = triggeredDefinition(id, EQUIP_EFFECT, tooltip);
+        TriggeredEffects.Definition definition = triggeredDefinition(id, "xlcc:firearm_equip_rush_" + id, tooltip);
         if (definition == null) return;
         int level = TriggeredEffects.displayLevel(definition, data.level());
         String p = Integer.toString((int) Math.round(FirearmBuffs.EQUIP_PERCENT_PER_STEP * level * 100.0D));
@@ -153,7 +151,7 @@ public final class CardsEntrypoint implements CardsService {
     }
 
     private static void appendReloadTooltip(String id, String key, FusionData data, List<Component> tooltip) {
-        TriggeredEffects.Definition definition = triggeredDefinition(id, RELOAD_EFFECT, tooltip);
+        TriggeredEffects.Definition definition = triggeredDefinition(id, "xlcc:firearm_reload_rush_" + id, tooltip);
         if (definition == null) return;
         int level = TriggeredEffects.displayLevel(definition, data.level());
         tooltip.add(Component.translatable(key,

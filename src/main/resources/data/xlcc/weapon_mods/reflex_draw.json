@@ -24,7 +24,7 @@
     {
       "id": "xlcc:reflex_draw_firearm_equip",
       "type": "on_equip",
-      "effect": "xlcc:firearm_equip_rush",
+      "effect": "xlcc:firearm_equip_rush_reflex_draw",
       "baseLevel": 1,
       "levelsPerRank": 1,
       "params": {

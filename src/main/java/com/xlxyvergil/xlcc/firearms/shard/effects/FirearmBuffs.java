@@ -30,12 +30,24 @@ public final class FirearmBuffs {
         RankStackEffects.register(EFFECTS);
     }
 
-    /** 装备时：后坐力 -10% × 层数，精准度 +10% × 层数（taa:inaccuracy 取反）。 */
-    public static final DeferredHolder<MobEffect, MobEffect> EQUIP =
-            EFFECTS.register("firearm_equip_rush", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x59C7E8) {});
-    /** 击杀时：装填时间属性按 -12.5% × 层数缩短。 */
-    public static final DeferredHolder<MobEffect, MobEffect> RELOAD =
-            EFFECTS.register("firearm_reload_rush", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xE8C569) {});
+    /** 装备时（反射拔枪）：后坐力 -10% × 层数，精准度 +10% × 层数（taa:inaccuracy 取反）。 */
+    public static final DeferredHolder<MobEffect, MobEffect> EQUIP_REFLEX_DRAW =
+            EFFECTS.register("firearm_equip_rush_reflex_draw", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x59C7E8) {});
+    /** 装备时（柔和手法）：后坐力 -10% × 层数，精准度 +10% × 层数。 */
+    public static final DeferredHolder<MobEffect, MobEffect> EQUIP_SOFT_HANDS =
+            EFFECTS.register("firearm_equip_rush_soft_hands", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x59C7E8) {});
+    /** 装备时（抽搐）：后坐力 -10% × 层数，精准度 +10% × 层数。 */
+    public static final DeferredHolder<MobEffect, MobEffect> EQUIP_TWITCH =
+            EFFECTS.register("firearm_equip_rush_twitch", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x59C7E8) {});
+    /** 击杀时（紧急后果）：装填时间属性按 -12.5% × 层数缩短。 */
+    public static final DeferredHolder<MobEffect, MobEffect> RELOAD_EMERGENT_AFTERMATH =
+            EFFECTS.register("firearm_reload_rush_emergent_aftermath", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xE8C569) {});
+    /** 击杀时（击杀开关）：装填时间属性按 -12.5% × 层数缩短。 */
+    public static final DeferredHolder<MobEffect, MobEffect> RELOAD_KILL_SWITCH =
+            EFFECTS.register("firearm_reload_rush_kill_switch", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xE8C569) {});
+    /** 击杀时（次级风）：装填时间属性按 -12.5% × 层数缩短。 */
+    public static final DeferredHolder<MobEffect, MobEffect> RELOAD_SECONDARY_WIND =
+            EFFECTS.register("firearm_reload_rush_secondary_wind", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xE8C569) {});
     /** 爆头后：玩家移动速度 +2.5% × 层数。 */
     public static final DeferredHolder<MobEffect, MobEffect> MOBILITY =
             EFFECTS.register("firearm_deft_tempo", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8EE8A1) {});
@@ -120,9 +132,17 @@ public final class FirearmBuffs {
                 SharpAmmoEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         SHARP_BULLET.get().addAttributeModifier(critDamage, id("sharp_bullet"),
                 SharpBulletEffect.DEFAULT_VALUE_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        EQUIP.get().addAttributeModifier(recoil, id("firearm_equip_recoil"), -0.10D, AttributeModifier.Operation.ADD_VALUE);
-        EQUIP.get().addAttributeModifier(inaccuracy, id("firearm_equip_inaccuracy"), -0.10D, AttributeModifier.Operation.ADD_VALUE);
-        RELOAD.get().addAttributeModifier(reload, id("firearm_reload_rush"), -0.125D, AttributeModifier.Operation.ADD_VALUE);
+        for (DeferredHolder<MobEffect, MobEffect> effect : java.util.List.of(EQUIP_REFLEX_DRAW, EQUIP_SOFT_HANDS, EQUIP_TWITCH)) {
+            String path = effect.getId().getPath();
+            effect.get().addAttributeModifier(recoil, id(path + "_recoil"),
+                    -EQUIP_PERCENT_PER_STEP, AttributeModifier.Operation.ADD_VALUE);
+            effect.get().addAttributeModifier(inaccuracy, id(path + "_inaccuracy"),
+                    -EQUIP_PERCENT_PER_STEP, AttributeModifier.Operation.ADD_VALUE);
+        }
+        for (DeferredHolder<MobEffect, MobEffect> effect : java.util.List.of(RELOAD_EMERGENT_AFTERMATH, RELOAD_KILL_SWITCH, RELOAD_SECONDARY_WIND)) {
+            effect.get().addAttributeModifier(reload, id(effect.getId().getPath() + "_reload"),
+                    -RELOAD_PERCENT_PER_STEP, AttributeModifier.Operation.ADD_VALUE);
+        }
         MOBILITY.get().addAttributeModifier(moveSpeed, id("firearm_deft_tempo"), 0.025D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         EXPANSION.get().addAttributeModifier(ammoSpeed, id("firearm_galvanized_speed"), 0.027D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         EXPANSION.get().addAttributeModifier(range, id("firearm_galvanized_range"), 0.027D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
