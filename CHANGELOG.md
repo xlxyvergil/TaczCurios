@@ -13,6 +13,26 @@
 GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v2.0.1-1.21.1`），发布流程用它校验平台。
 
+## v2.0.3-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1 (Java 21)。建议搭配 XLVLib 0.5.4。
+
+- 新增 60 张枪械改装卡，扩充商店卡池和特殊槽组（Exilus）。商店和创造模式物品栏按 XLVLib 的稀有度顺序排列。
+- 常见、罕见品质的商店卡不再进入裂罅碎银掉落池。
+- 修正「敏锐手枪」和「敏锐主武」的爆头暴击率加成及说明，更新卡牌贴图。增益图标现在显示触发该效果的卡牌。
+- 枪械卡的动态数值和触发效果改由 JSON 定义。五张镀层卡恢复叠层，每个强化等级对应独立的状态效果。
+
+### English
+
+For NeoForge 1.21.1 (Java 21). Recommended with XLVLib 0.5.4.
+
+- Added 60 firearm mods, expanded the shop selection and introduced Exilus slot groups. The shop and creative tab now use XLVLib rarity ordering.
+- Common and uncommon shop cards no longer drop from Rift Silver.
+- Corrected the headshot critical chance bonuses and tooltips for Pistol Acuity and Primary Acuity. Updated card textures and made buff icons match their source cards.
+- Firearm cards now define dynamic values and triggered effects in JSON. Five gilded cards stack again, with a separate status effect for each upgrade rank.
+
 ## v2.0.2-1.21.1
 
 ### 中文
