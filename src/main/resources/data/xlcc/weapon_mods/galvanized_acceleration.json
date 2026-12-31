@@ -1,9 +1,9 @@
 {
-  "series": "galvanized_acceleration",
+  "series": "fatal_acceleration",
   "translationKey": "item.xlcc.galvanized_acceleration",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/galvanized_acceleration",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:special"
   ],

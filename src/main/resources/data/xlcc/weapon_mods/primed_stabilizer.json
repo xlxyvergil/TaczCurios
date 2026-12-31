@@ -1,9 +1,9 @@
 {
-  "series": "primed_stabilizer",
+  "series": "stabilizer",
   "translationKey": "item.xlcc.primed_stabilizer",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/primed_stabilizer",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:special"
   ],

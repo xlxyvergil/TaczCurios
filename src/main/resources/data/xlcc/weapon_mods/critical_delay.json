@@ -1,10 +1,12 @@
 {
-  "series": "critical_delay",
+  "series": "lethal_crit",
   "translationKey": "item.xlcc.critical_delay",
   "rarity": "minecraft:rare",
   "icon": "xlcc:item/critical_delay",
-  "modelPredicateValue": 1,
-  "slotGroups": ["xlvlib:normal"],
+  "modelPredicateValue": 2,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
   "maxLevel": 5,
   "xlvlib_modding": {
     "polarity": "naramon",

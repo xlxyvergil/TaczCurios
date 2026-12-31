@@ -1,6 +1,6 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:loose_magazine",
+  "item": "xlcc:full_capacity",
   "variant": "xlcc:loose_magazine",
   "currency": "minecraft:netherite_scrap",
   "price": 2

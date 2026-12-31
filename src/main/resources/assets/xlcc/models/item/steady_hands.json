@@ -9,6 +9,12 @@
         "xlcc:weapon_mod_variant": 1
       },
       "model": "xlcc:item/steady_hands_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 2
+      },
+      "model": "xlcc:item/primed_steady_hands_v"
     }
   ]
 }

@@ -3,6 +3,7 @@ package com.xlxyvergil.xlcc.registries;
 import com.xlxyvergil.xlvlib.registry.LibRarities;
 import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.card.XlccDataCardItem;
+import com.xlxyvergil.xlcc.firearms.shard.cards.FirearmCardItem;
 import com.xlxyvergil.xlcc.items.mods.riven.XlccRivenItem;
 import com.xlxyvergil.xlcc.items.mods.xlcc.*;
 import net.minecraft.world.item.Item;
@@ -15,12 +16,14 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * XLCC 物品注册表：57 个宿主物品，共 62 个注册项。
+ * XLCC 物品注册表：47 个现有宿主物品 + 裂罅宿主 {@code xlcc:riven}（共 48 项，进入 {@link #ORDERED}）；
+ * 枪械数据卡宿主由 {@code CardsEntrypoint} 通过 {@link #registerFirearmCard} 在本类静态初始化之后追加注册。
  *
  * <p>物品 id 使用「基础变体」的 id，lang 键与贴图保持同名。
- * 每个宿主只保留一个注册项，组内其它变体靠 NBT {@code xlcc_variant} 区分。
- * 38 个纯静态宿主已合并为通用 {@link XlccDataCardItem}，但每个宿主仍保留各自独立的
- * 注册 id 与独立 Item 实例（同物品判重依赖 Item 身份），变体白名单与原宿主构造器一致。</p>
+ * 每个宿主只保留一个注册项，组内其它变体靠 NBT {@code xlcc_variant} 区分；同一 Warframe 冲突组的变体
+ * 共用一个物品 id，同本体互斥按物品身份阻断组内同时安装。
+ * 纯静态宿主使用通用 {@link XlccDataCardItem}，每个宿主仍保留各自独立的
+ * 注册 id 与独立 Item 实例（同物品判重依赖 Item 身份），变体白名单与变体定义一一对应。</p>
  */
 public final class XlccItems {
 
@@ -65,7 +68,6 @@ public final class XlccItems {
     public static final RegistryObject<Item> CHAMBER = register("chamber", () -> new Chamber(props()));
     public static final RegistryObject<Item> CLOSE_RANGE_SHOT = register("close_range_shot", () -> new XlccDataCardItem(props(), "close_range_shot", "close_combat_prime"));
     public static final RegistryObject<Item> CORRUPT_MAGAZINE = register("corrupt_magazine", () -> new XlccDataCardItem(props(), "corrupt_magazine"));
-    public static final RegistryObject<Item> CRITICAL_DELAY = register("critical_delay", () -> new XlccDataCardItem(props(), "critical_delay"));
     public static final RegistryObject<Item> DEADLY_SURGE = register("deadly_surge", () -> new XlccDataCardItem(props(), "deadly_surge"));
     public static final RegistryObject<Item> DEPLETED_RELOAD = register("depleted_reload", () -> new XlccDataCardItem(props(), "depleted_reload"));
     public static final RegistryObject<Item> DESPICABLE_ACCELERATION = register("despicable_acceleration", () -> new XlccDataCardItem(props(), "despicable_acceleration"));
@@ -83,20 +85,20 @@ public final class XlccItems {
     public static final RegistryObject<Item> INFECTED_MAGAZINE = register("infected_magazine", () -> new XlccDataCardItem(props(), "infected_magazine"));
     public static final RegistryObject<Item> INFERNAL_CHAMBER = register("infernal_chamber", () -> new InfernalChamber(props()));
     public static final RegistryObject<Item> LASER_SCOPE = register("laser_scope", () -> new LaserScope(props()));
-    public static final RegistryObject<Item> LETHAL_CRIT = register("lethal_crit", () -> new XlccDataCardItem(props(), "lethal_crit"));
+    public static final RegistryObject<Item> LETHAL_CRIT = register("lethal_crit", () -> new XlccDataCardItem(props(), "lethal_crit", "critical_delay"));
     public static final RegistryObject<Item> LIMIT_SPEED = register("limit_speed", () -> new XlccDataCardItem(props(), "limit_speed"));
     public static final RegistryObject<Item> MAGAZINE_BOOST = register("magazine_boost", () -> new XlccDataCardItem(props(), "magazine_boost", "magazine_boost_prime"));
     public static final RegistryObject<Item> MALIGNANT_SPREAD = register("malignant_spread", () -> new XlccDataCardItem(props(), "malignant_spread"));
     public static final RegistryObject<Item> OVERLOADED_MAGAZINE = register("overloaded_magazine", () -> new XlccDataCardItem(props(), "overloaded_magazine"));
     public static final RegistryObject<Item> PISTOL_MASTERY = register("pistol_mastery", () -> new XlccDataCardItem(props(), "pistol_mastery", "pistol_mastery_prime"));
     public static final RegistryObject<Item> PROPHECY_PACT = register("prophecy_pact", () -> new XlccDataCardItem(props(), "prophecy_pact"));
-    public static final RegistryObject<Item> RIFLING = register("rifling", () -> new XlccDataCardItem(props(), "rifling", "merged_rifling"));
-    public static final RegistryObject<Item> RIPPING_PRIME = register("ripping_prime", () -> new XlccDataCardItem(props(), "ripping_prime"));
+    public static final RegistryObject<Item> RIFLING = register("rifling", () -> new FirearmCardItem(props(), "rifling", "merged_rifling", "spectral_serration"));
     public static final RegistryObject<Item> SHARP_AMMO = register("sharp_ammo", () -> new SharpAmmo(props()));
     public static final RegistryObject<Item> SHARP_BULLET = register("sharp_bullet", () -> new SharpBullet(props()));
     public static final RegistryObject<Item> SHOTGUN_EXPANSION = register("shotgun_expansion", () -> new XlccDataCardItem(props(), "shotgun_expansion", "shotgun_expansion_prime"));
+    public static final RegistryObject<Item> SHRED = register("shred", () -> new XlccDataCardItem(props(), "shred", "ripping_prime"));
     public static final RegistryObject<Item> SPLIT_CHAMBER = register("split_chamber", () -> new SplitChamber(props()));
-    public static final RegistryObject<Item> SUSTAINED_FIRE = register("sustained_fire", () -> new XlccDataCardItem(props(), "sustained_fire"));
+    public static final RegistryObject<Item> SUSTAINED_FIRE = register("sustained_fire", () -> new XlccDataCardItem(props(), "sustained_fire", "primed_quickdraw"));
     public static final RegistryObject<Item> TACTICAL_RELOAD = register("tactical_reload", () -> new XlccDataCardItem(props(), "tactical_reload", "tactical_reload_prime"));
     public static final RegistryObject<Item> TANDEM_MAGAZINE = register("tandem_magazine", () -> new XlccDataCardItem(props(), "tandem_magazine", "tandem_magazine_prime"));
     public static final RegistryObject<Item> THUNDER_BARREL = register("thunder_barrel", () -> new XlccDataCardItem(props(), "thunder_barrel", "thunder_barrel_prime"));

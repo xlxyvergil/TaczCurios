@@ -1,9 +1,9 @@
 {
-  "series": "primed_counterbalance",
+  "series": "counterbalance",
   "translationKey": "item.xlcc.primed_counterbalance",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/primed_counterbalance",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:special"
   ],

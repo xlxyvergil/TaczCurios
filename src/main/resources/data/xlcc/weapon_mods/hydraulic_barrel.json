@@ -1,9 +1,9 @@
 {
-  "series": "hydraulic_barrel",
+  "series": "full_capacity",
   "translationKey": "item.xlcc.hydraulic_barrel",
   "rarity": "minecraft:rare",
   "icon": "xlcc:item/hydraulic_barrel",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:normal"
   ],

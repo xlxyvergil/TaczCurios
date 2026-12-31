@@ -1,9 +1,9 @@
 {
-  "series": "loose_magazine",
+  "series": "full_capacity",
   "translationKey": "item.xlcc.loose_magazine",
   "rarity": "minecraft:common",
   "icon": "xlcc:item/loose_magazine",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 3,
   "slotGroups": [
     "xlvlib:normal"
   ],

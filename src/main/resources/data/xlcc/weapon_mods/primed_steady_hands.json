@@ -1,9 +1,9 @@
 {
-  "series": "primed_steady_hands",
+  "series": "steady_hands",
   "translationKey": "item.xlcc.primed_steady_hands",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/primed_steady_hands",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:special"
   ],
