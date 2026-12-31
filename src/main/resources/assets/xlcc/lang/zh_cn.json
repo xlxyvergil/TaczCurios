@@ -429,5 +429,8 @@
   "effect.xlcc.gilded_split_chamber_r7.description": "卡牌等级 7：每层使弹丸数量提高 20.0%。",
   "effect.xlcc.gilded_split_chamber_r8.description": "卡牌等级 8：每层使弹丸数量提高 22.5%。",
   "effect.xlcc.gilded_split_chamber_r9.description": "卡牌等级 9：每层使弹丸数量提高 25.0%。",
-  "effect.xlcc.gilded_split_chamber_r10.description": "卡牌等级 10：每层使弹丸数量提高 27.5%。"
+  "effect.xlcc.gilded_split_chamber_r10.description": "卡牌等级 10：每层使弹丸数量提高 27.5%。",
+  "item.xlcc.semi_rifle_cannonade.effect": "半自动扳机开火命中时：+%1$s%% 伤害（仅半自动扳机生效，其他扳机不生效）",
+  "item.xlcc.semi_pistol_cannonade.effect": "半自动扳机开火命中时：+%1$s%% 伤害（仅半自动扳机生效，其他扳机不生效）",
+  "item.xlcc.semi_shotgun_cannonade.effect": "半自动扳机开火命中时：+%1$s%% 伤害（仅半自动扳机生效，其他扳机不生效）"
 }

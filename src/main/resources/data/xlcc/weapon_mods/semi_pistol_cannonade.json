@@ -23,19 +23,6 @@
   },
   "xlvlib_attribute_modifiers": [
     {
-      "id": "xlcc:semi_pistol_cannonade/gun_damage",
-      "key": "gun_damage",
-      "attribute": "taa:bullet_gundamage",
-      "operation": "add_value",
-      "base": 0.5,
-      "scaling": "fusion_rank",
-      "display": {
-        "color": "aqua",
-        "scale": 100,
-        "format": "%.0f%%"
-      }
-    },
-    {
       "id": "xlcc:semi_pistol_cannonade/pierce",
       "key": "pierce",
       "attribute": "taa:pierce",
@@ -48,5 +35,11 @@
         "format": "%.1f"
       }
     }
-  ]
+  ],
+  "xlvlib_dynamic_values": {
+    "cannonade_damage": {
+      "base": 0.5,
+      "per_rank": 0.5
+    }
+  }
 }

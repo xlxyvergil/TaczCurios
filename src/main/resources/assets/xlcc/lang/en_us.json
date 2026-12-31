@@ -429,5 +429,8 @@
   "effect.xlcc.gilded_split_chamber_r7.description": "Card rank 7: each stack increases projectile count by 20.0%.",
   "effect.xlcc.gilded_split_chamber_r8.description": "Card rank 8: each stack increases projectile count by 22.5%.",
   "effect.xlcc.gilded_split_chamber_r9.description": "Card rank 9: each stack increases projectile count by 25.0%.",
-  "effect.xlcc.gilded_split_chamber_r10.description": "Card rank 10: each stack increases projectile count by 27.5%."
+  "effect.xlcc.gilded_split_chamber_r10.description": "Card rank 10: each stack increases projectile count by 27.5%.",
+  "item.xlcc.semi_rifle_cannonade.effect": "When firing in Semi-Auto: +%1$s%% Damage on hit (Semi-Auto trigger only; does not apply in other fire modes)",
+  "item.xlcc.semi_pistol_cannonade.effect": "When firing in Semi-Auto: +%1$s%% Damage on hit (Semi-Auto trigger only; does not apply in other fire modes)",
+  "item.xlcc.semi_shotgun_cannonade.effect": "When firing in Semi-Auto: +%1$s%% Damage on hit (Semi-Auto trigger only; does not apply in other fire modes)"
 }

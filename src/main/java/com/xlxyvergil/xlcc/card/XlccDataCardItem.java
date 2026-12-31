@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlcc.card;
 
+import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
 import com.xlxyvergil.xlcc.firearms.shard.cards.JsonWeaponRestrictions;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
@@ -35,7 +36,9 @@ public class XlccDataCardItem extends TaczWeaponModItem {
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition def) {
-        XlccStaticModifiers.appendLines(def.id(), FusionData.from(stack), tooltip);
+        FusionData data = FusionData.from(stack);
+        XlccStaticModifiers.appendLines(def.id(), data, tooltip);
+        CardsEntrypoint.appendEffectTooltip(def.id().getPath(), data, tooltip);
     }
 
     /** 读取变体 JSON 的 {@code xlcc_weapon_types.fire_modes} 做扳机准入；未声明的旧卡直接放行。 */

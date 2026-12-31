@@ -34,9 +34,9 @@ import java.util.Set;
  * </pre>
  * gun_types 必填，限定 TaCZ 枪型（pistol/rifle/shotgun/sniper/smg/mg/rpg）；
  * fire_modes 可选，支持 auto / semi / burst 任意多个；不写表示不限制扳机。
- * 写了 fire_modes 时，要求枪械当前可用的全部扳机都在允许列表内（子集判定），
- * 例如 ["semi"] 只接受纯半自动枪，["auto","semi"] 接受纯自动、纯半自动及可切换枪，
- * 但拒绝含 burst 的枪。任何字段非法都 fail-closed（不允许安装）。
+ * 写了 fire_modes 时，要求枪械可用扳机集合与允许列表至少有一个交集（包含判定），
+ * 例如 ["semi"] 接受纯半自动枪以及带半自动档的可切换枪（不要求纯半自动）；
+ * 是否实际增幅由开火时的当前扳机决定。任何字段非法都 fail-closed（不允许安装）。
  */
 public final class JsonWeaponRestrictions {
 
@@ -103,11 +103,11 @@ public final class JsonWeaponRestrictions {
             return false;
         }
         for (FireMode mode : actual) {
-            if (mode == null || mode == FireMode.UNKNOWN || !spec.fireModes().contains(mode)) {
-                return false;
+            if (mode != null && mode != FireMode.UNKNOWN && spec.fireModes().contains(mode)) {
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     @Nullable
