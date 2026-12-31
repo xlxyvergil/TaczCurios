@@ -31,6 +31,17 @@
         "scale": 100,
         "format": "%.0f%%"
       }
+    },
+    {
+      "id": "xlcc:pistol_acuity/bullet_count",
+      "key": "bullet_count",
+      "attribute": "taa:bullet_count",
+      "operation": "add_multiplied_total",
+      "base": -1.0,
+      "scaling": "flat",
+      "display": {
+        "hidden": true
+      }
     }
   ],
   "xlvlib_dynamic_values": {

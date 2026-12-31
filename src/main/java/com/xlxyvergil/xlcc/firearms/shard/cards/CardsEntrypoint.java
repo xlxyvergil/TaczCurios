@@ -9,13 +9,10 @@ import com.xlxyvergil.xlvlib.card.DynamicCardValues;
 import com.xlxyvergil.xlvlib.effect.TriggeredEffects;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
-import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -75,20 +72,6 @@ public final class CardsEntrypoint implements CardsService {
         HOLDERS.clear();
         HOLDERS.addAll(all.subList(all.size() - IDS.length, all.size()));
         WeaponModRules.registerNamespacedRestrictionResolver(90, Xlcc.MODID, JsonWeaponRestrictions::find);
-    }
-
-    /** @return 该卡在武器上的融合等级（0..maxLevel）；未安装返回 -1。 */
-    public static int installedLevel(ItemStack weapon, String id) {
-        if (weapon == null || weapon.isEmpty()) {
-            return -1;
-        }
-        for (InstalledWeaponMod inst : InstalledWeaponMods.installedOn(weapon)) {
-            ItemStack modStack = inst.stack();
-            if (modStack.getItem() instanceof FirearmCardItem card && id.equals(card.cardId())) {
-                return Math.max(0, FusionData.from(modStack).level());
-            }
-        }
-        return -1;
     }
 
     public static double dynamicValue(String id, FusionData fusion, String key, double fallback) {
