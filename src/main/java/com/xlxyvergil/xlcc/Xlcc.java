@@ -10,6 +10,7 @@ import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
 import com.xlxyvergil.xlcc.config.XlccConfig;
 import com.xlxyvergil.xlcc.config.XlccEngineSettings;
 import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
+import com.xlxyvergil.xlcc.firearms.shard.effects.CannonadeHandler;
 import com.xlxyvergil.xlcc.firearms.shard.effects.EffectsEntrypoint;
 import com.xlxyvergil.xlcc.firearms.shard.precision.PrecisionEntrypoint;
 import com.xlxyvergil.xlcc.items.mods.WeaponModRestrictions;
@@ -58,6 +59,7 @@ public class Xlcc {
         if (ModList.get().isLoaded("tacz")) {
             CardsEntrypoint.register();
             PrecisionEntrypoint.register();
+            CannonadeHandler.register();
         }
 
         // ⑤ 内容物品：既有宿主 + 裂罅宿主 + 60 张枪械数据卡
