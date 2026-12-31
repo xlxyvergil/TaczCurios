@@ -13,6 +13,20 @@
 GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v2.0.1-1.20.1`），发布流程用它校验平台。
 
+## v2.0.4-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1 (Java 17)。建议搭配 XLVLib 0.5.3。
+
+- 修正「敏锐主武」和「敏锐手枪」的“多重射击无法变动”实现：改由卡牌数据声明 `taa:bullet_count` 的 ×0 总乘属性修饰符，随卡牌安装挂到武器属性上，不再每 tick 轮询玩家属性。
+
+### English
+
+For Forge 1.20.1 (Java 17). Recommended with XLVLib 0.5.3.
+
+- Fixed the "Multishot cannot be modified" effect on Primary Acuity and Pistol Acuity: it is now a data-driven `taa:bullet_count` multiply-total (×0) weapon attribute modifier attached through the card's attribute modifiers, instead of a per-tick player attribute modifier.
+
 ## v2.0.3-1.20.1
 
 ### 中文
