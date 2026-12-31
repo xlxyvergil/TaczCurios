@@ -1,9 +1,9 @@
 {
-  "series": "loose_hatch",
+  "series": "hydraulic_gauge",
   "translationKey": "item.xlcc.loose_hatch",
   "rarity": "minecraft:common",
   "icon": "xlcc:item/loose_hatch",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:normal"
   ],

@@ -24,16 +24,19 @@ import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
  * <ul>
  *   <li>{@code bullet_spread} / minecraft:rare / PISTOL —— {@code ADDITION}</li>
  *   <li>{@code gilded_bullet_spread} / minecraft:epic / PISTOL —— {@code MULTIPLY_BASE}</li>
+ *   <li>{@code amalgam_barrel_diffusion} / minecraft:epic / PISTOL —— 并合 弹头扩散（与弹头扩散、镀层弹头扩散
+ *       同属 Warframe 冲突组，共用一个物品 id 以阻断同时安装）</li>
  * </ul>
  *
- * <p><b>属性</b>：弹丸数量（{@code BULLET_COUNT}）。两个变体的运算方式不同，因此各自一套 UUID/名字。
+ * <p><b>属性</b>：弹丸数量（{@code BULLET_COUNT}）。各变体的静态属性条目都走 {@code xlvlib_attribute_modifiers}
+ * 数据驱动，变体的运算方式不同因此各自一套修饰符键。
  * 静态条目由 {@code xlvlib_attribute_modifiers} 数据驱动；镀层变体的击杀叠层 Buff 由变体 JSON 的
  * {@code xlvlib_stack_effects} 经 XLVLib 施加，tooltip 也由同一份定义驱动。</p>
  */
 public class BulletSpread extends TaczWeaponModItem {
 
     public BulletSpread(Item.Properties properties) {
-        super(properties, "bullet_spread", "gilded_bullet_spread");
+        super(properties, "bullet_spread", "gilded_bullet_spread", "amalgam_barrel_diffusion");
     }
 
     private static boolean gilded(String variantId) {

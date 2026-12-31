@@ -15,6 +15,12 @@
         "xlcc:weapon_mod_variant": 2
       },
       "model": "xlcc:item/merged_rifling_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 3
+      },
+      "model": "xlcc:item/spectral_serration_v"
     }
   ]
 }

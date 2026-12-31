@@ -1,9 +1,9 @@
 {
-  "series": "maximum_capacity",
+  "series": "hydraulic_gauge",
   "translationKey": "item.xlcc.maximum_capacity",
   "rarity": "minecraft:common",
   "icon": "xlcc:item/maximum_capacity",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 3,
   "slotGroups": [
     "xlvlib:normal"
   ],

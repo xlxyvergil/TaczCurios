@@ -15,6 +15,12 @@
         "xlcc:weapon_mod_variant": 2
       },
       "model": "xlcc:item/gilded_bullet_spread_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 3
+      },
+      "model": "xlcc:item/amalgam_barrel_diffusion_v"
     }
   ]
 }

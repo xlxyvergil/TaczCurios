@@ -81,7 +81,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:critical_delay",
+      "item": "xlcc:lethal_crit",
       "variant": "xlcc:critical_delay",
       "weight": 2025
     },
@@ -121,7 +121,7 @@
       "weight": 198
     },
     {
-      "item": "xlcc:ripping_prime",
+      "item": "xlcc:shred",
       "variant": "xlcc:ripping_prime",
       "weight": 198
     },
@@ -226,7 +226,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:spectral_serration",
+      "item": "xlcc:rifling",
       "variant": "xlcc:spectral_serration",
       "weight": 2025
     },
@@ -246,7 +246,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:primed_stabilizer",
+      "item": "xlcc:stabilizer",
       "variant": "xlcc:primed_stabilizer",
       "weight": 198
     },
@@ -266,7 +266,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:primed_counterbalance",
+      "item": "xlcc:counterbalance",
       "variant": "xlcc:primed_counterbalance",
       "weight": 198
     },
@@ -276,7 +276,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:amalgam_shotgun_barrage",
+      "item": "xlcc:shotgun_barrage",
       "variant": "xlcc:amalgam_shotgun_barrage",
       "weight": 198
     },
@@ -286,7 +286,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:hydraulic_chamber",
+      "item": "xlcc:loaded_capacity",
       "variant": "xlcc:hydraulic_chamber",
       "weight": 2025
     },
@@ -306,7 +306,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:galvanized_acceleration",
+      "item": "xlcc:fatal_acceleration",
       "variant": "xlcc:galvanized_acceleration",
       "weight": 110
     },
@@ -331,7 +331,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:amalgam_barrel_diffusion",
+      "item": "xlcc:bullet_spread",
       "variant": "xlcc:amalgam_barrel_diffusion",
       "weight": 198
     },
@@ -341,7 +341,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:primed_quickdraw",
+      "item": "xlcc:sustained_fire",
       "variant": "xlcc:primed_quickdraw",
       "weight": 198
     },
@@ -356,7 +356,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:hydraulic_barrel",
+      "item": "xlcc:full_capacity",
       "variant": "xlcc:hydraulic_barrel",
       "weight": 2025
     },
@@ -366,7 +366,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:primed_fulmination",
+      "item": "xlcc:fulmination",
       "variant": "xlcc:primed_fulmination",
       "weight": 198
     },
@@ -381,7 +381,7 @@
       "weight": 2025
     },
     {
-      "item": "xlcc:primed_steady_hands",
+      "item": "xlcc:steady_hands",
       "variant": "xlcc:primed_steady_hands",
       "weight": 198
     },

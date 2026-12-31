@@ -1,9 +1,9 @@
 {
-  "series": "primed_fulmination",
+  "series": "fulmination",
   "translationKey": "item.xlcc.primed_fulmination",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/primed_fulmination",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:normal"
   ],

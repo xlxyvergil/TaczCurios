@@ -9,6 +9,18 @@
         "xlcc:weapon_mod_variant": 1
       },
       "model": "xlcc:item/hydraulic_gauge_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 2
+      },
+      "model": "xlcc:item/loose_hatch_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 3
+      },
+      "model": "xlcc:item/maximum_capacity_v"
     }
   ]
 }

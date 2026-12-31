@@ -1,9 +1,9 @@
 {
-  "series": "primed_quickdraw",
+  "series": "sustained_fire",
   "translationKey": "item.xlcc.primed_quickdraw",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/primed_quickdraw",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:normal"
   ],

@@ -1,9 +1,9 @@
 {
-  "series": "loose_chamber",
+  "series": "loaded_capacity",
   "translationKey": "item.xlcc.loose_chamber",
   "rarity": "minecraft:common",
   "icon": "xlcc:item/loose_chamber",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 3,
   "slotGroups": [
     "xlvlib:normal"
   ],

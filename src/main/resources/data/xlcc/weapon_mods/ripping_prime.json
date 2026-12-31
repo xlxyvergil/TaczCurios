@@ -1,10 +1,12 @@
 {
-  "series": "ripping_prime",
+  "series": "shred",
   "translationKey": "item.xlcc.ripping_prime",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/ripping_prime",
-  "modelPredicateValue": 1,
-  "slotGroups": ["xlvlib:normal"],
+  "modelPredicateValue": 2,
+  "slotGroups": [
+    "xlvlib:normal"
+  ],
   "maxLevel": 10,
   "xlvlib_modding": {
     "polarity": "madurai",

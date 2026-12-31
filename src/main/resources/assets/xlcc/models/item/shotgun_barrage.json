@@ -9,6 +9,12 @@
         "xlcc:weapon_mod_variant": 1
       },
       "model": "xlcc:item/shotgun_barrage_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 2
+      },
+      "model": "xlcc:item/amalgam_shotgun_barrage_v"
     }
   ]
 }

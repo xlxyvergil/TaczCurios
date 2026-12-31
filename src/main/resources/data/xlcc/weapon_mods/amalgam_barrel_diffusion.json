@@ -1,9 +1,9 @@
 {
-  "series": "amalgam_barrel_diffusion",
+  "series": "bullet_spread",
   "translationKey": "item.xlcc.amalgam_barrel_diffusion",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/amalgam_barrel_diffusion",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 3,
   "slotGroups": [
     "xlvlib:normal"
   ],

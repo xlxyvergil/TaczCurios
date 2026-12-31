@@ -1,9 +1,9 @@
 {
-  "series": "hydraulic_chamber",
+  "series": "loaded_capacity",
   "translationKey": "item.xlcc.hydraulic_chamber",
   "rarity": "minecraft:rare",
   "icon": "xlcc:item/hydraulic_chamber",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:normal"
   ],

@@ -1,9 +1,9 @@
 {
-  "series": "spectral_serration",
+  "series": "rifling",
   "translationKey": "item.xlcc.spectral_serration",
   "rarity": "minecraft:rare",
   "icon": "xlcc:item/spectral_serration",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 3,
   "slotGroups": [
     "xlvlib:normal"
   ],

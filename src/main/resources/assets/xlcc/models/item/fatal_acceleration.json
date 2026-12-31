@@ -9,6 +9,12 @@
         "xlcc:weapon_mod_variant": 1
       },
       "model": "xlcc:item/fatal_acceleration_v"
+    },
+    {
+      "predicate": {
+        "xlcc:weapon_mod_variant": 2
+      },
+      "model": "xlcc:item/galvanized_acceleration_v"
     }
   ]
 }

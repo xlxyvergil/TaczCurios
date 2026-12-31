@@ -1,9 +1,9 @@
 {
-  "series": "amalgam_shotgun_barrage",
+  "series": "shotgun_barrage",
   "translationKey": "item.xlcc.amalgam_shotgun_barrage",
   "rarity": "minecraft:epic",
   "icon": "xlcc:item/amalgam_shotgun_barrage",
-  "modelPredicateValue": 1,
+  "modelPredicateValue": 2,
   "slotGroups": [
     "xlvlib:normal"
   ],

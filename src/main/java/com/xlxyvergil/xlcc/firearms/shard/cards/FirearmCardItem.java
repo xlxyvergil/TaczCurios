@@ -21,22 +21,17 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 带动态/条件机制的枪械数据卡（15 张），沿用 SplitChamber / ArgonScope 的实现方式：
+ * 带动态/条件机制的枪械数据卡宿主（可承载多个变体），沿用 SplitChamber / ArgonScope 的实现方式：
  * 静态部分由 {@code xlvlib_attribute_modifiers} 数据驱动（collectModifiers → XlccStaticModifiers.emit，
  * tooltip → appendStaticLines），动态部分在事件钩子与自定义 translatable 行中实现。
- * 枪型与扳机准入由卡牌 JSON 的 {@code xlcc_weapon_types} 声明。
+ * 枪型与扳机准入由卡牌 JSON 的 {@code xlcc_weapon_types} 与 WeaponModRules 限制表声明；
+ * 动态效果一律按变体 id 分派，不按物品 id。
  */
 public final class FirearmCardItem extends TaczWeaponModItem {
 
-    private final String cardId;
-
-    public FirearmCardItem(Item.Properties properties, String cardId) {
-        super(properties, cardId);
-        this.cardId = cardId;
-    }
-
-    public String cardId() {
-        return cardId;
+    /** 宿主可承载多个变体（同一 Warframe 冲突组共用一个物品 id）。 */
+    public FirearmCardItem(Item.Properties properties, String... variantIds) {
+        super(properties, variantIds);
     }
 
     @Override
@@ -62,14 +57,15 @@ public final class FirearmCardItem extends TaczWeaponModItem {
 
     @Override
     protected void onGunFire(GunFireContext ctx) {
-        EffectsEntrypoint.onGunFire(cardId, ctx);
+        EffectsEntrypoint.onGunFire(ctx.profile().variantId(), ctx);
     }
 
     // 药水类触发（on_headshot / on_gun_kill 等）由 XLVLib 的 TaczWeaponModItem 桥直接按卡牌 JSON 施加。
 
     @Override
     protected void onGunHurtPre(GunHurtContext ctx) {
-        EffectsEntrypoint.onGunHurtPre(cardId, ctx);
-        PrecisionEntrypoint.onGunHurtPre(cardId, ctx);
+        String variantId = ctx.profile().variantId();
+        EffectsEntrypoint.onGunHurtPre(variantId, ctx);
+        PrecisionEntrypoint.onGunHurtPre(variantId, ctx);
     }
 }

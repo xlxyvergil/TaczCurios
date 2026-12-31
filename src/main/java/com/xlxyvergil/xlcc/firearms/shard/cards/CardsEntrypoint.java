@@ -20,35 +20,49 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * cards 分片入口：沿用现有 XLCC 卡牌实现方式注册 60 张枪械改装件。
+ * cards 分片入口：沿用现有 XLCC 卡牌实现方式注册 44 个枪械改装件宿主
+ * （原 60 张枪械卡中，同一 Warframe 冲突组的变体已合并为「同一物品 id + {@code xlcc_variant} 变体」，
+ * 多变体宿主的白名单见 {@link #VARIANTS}）。
  * <ul>
- *   <li>45 张纯静态卡：与既有卡一致使用 {@link XlccDataCardItem}，属性与 tooltip 全部由数据 JSON 驱动；</li>
- *   <li>15 张含动态/条件机制的卡：使用 {@link FirearmCardItem}，静态部分仍走
- *       {@code XlccStaticModifiers.emit / appendStaticLines}，动态部分追加可翻译效果行。</li>
+ *   <li>纯静态宿主：与既有卡一致使用 {@link XlccDataCardItem}，属性与 tooltip 全部由数据 JSON 驱动；</li>
+ *   <li>含动态/条件机制的宿主（{@link #DYNAMIC}）：使用 {@link FirearmCardItem}，静态部分仍走
+ *       {@code XlccStaticModifiers.emit / appendStaticLines}，动态部分按变体 id 追加可翻译效果行。</li>
  * </ul>
  */
 public final class CardsEntrypoint implements CardsService {
 
     private static final String[] IDS = {
-            "vigilante_armaments", "vigilante_fervor", "vigilante_offense", "semi_rifle_cannonade", "lucky_shot", "spectral_serration",
-            "shred", "primary_acuity", "rifle_elementalist", "hush", "speed_trigger", "stabilizer",
-            "primed_stabilizer", "twitch", "loose_hatch", "maximum_capacity", "hydraulic_gauge", "deft_tempo",
-            "counterbalance", "primed_counterbalance", "loaded_capacity", "semi_shotgun_cannonade", "silent_battery", "kill_switch",
-            "amalgam_shotgun_barrage", "loose_chamber", "tainted_shell", "hydraulic_chamber", "seeking_fury", "seeking_force",
-            "soft_hands", "fatal_acceleration", "frail_momentum", "galvanized_acceleration", "shotgun_barrage", "shotgun_elementalist",
-            "emergent_aftermath", "anemic_agility", "full_capacity", "semi_pistol_cannonade", "reflex_draw", "synth_charge",
-            "secondary_wind", "amalgam_barrel_diffusion", "seeker", "pistol_elementalist", "primed_quickdraw", "pistol_acuity",
-            "merciless_gunfight", "loose_magazine", "suppress", "hydraulic_barrel", "fulmination", "primed_fulmination",
-            "blind_shot", "gunslinger", "steady_hands", "primed_steady_hands", "lethal_momentum", "heavy_warhead"
+            "vigilante_armaments", "vigilante_fervor", "vigilante_offense", "semi_rifle_cannonade", "lucky_shot", "primary_acuity",
+            "rifle_elementalist", "hush", "speed_trigger", "stabilizer", "twitch", "hydraulic_gauge",
+            "deft_tempo", "counterbalance", "loaded_capacity", "semi_shotgun_cannonade", "silent_battery", "kill_switch",
+            "tainted_shell", "seeking_fury", "seeking_force", "soft_hands", "fatal_acceleration", "frail_momentum",
+            "shotgun_barrage", "shotgun_elementalist", "emergent_aftermath", "anemic_agility", "full_capacity",
+            "semi_pistol_cannonade", "reflex_draw", "synth_charge", "secondary_wind", "seeker", "pistol_elementalist",
+            "pistol_acuity", "merciless_gunfight", "suppress", "fulmination", "blind_shot", "gunslinger",
+            "steady_hands", "lethal_momentum", "heavy_warhead"
     };
 
-    /** 含动态或条件机制的 15 张卡；其余 45 张为纯静态数据卡。 */
+    /** 各宿主物品 id → 该宿主承载的变体 id 白名单；同组（Warframe 冲突组）变体共用一个物品 id。 */
+    private static final Map<String, String[]> VARIANTS = Map.of(
+            "counterbalance", new String[]{"counterbalance", "primed_counterbalance"},
+            "fatal_acceleration", new String[]{"fatal_acceleration", "galvanized_acceleration"},
+            "fulmination", new String[]{"fulmination", "primed_fulmination"},
+            "stabilizer", new String[]{"stabilizer", "primed_stabilizer"},
+            "steady_hands", new String[]{"steady_hands", "primed_steady_hands"},
+            "shotgun_barrage", new String[]{"shotgun_barrage", "amalgam_shotgun_barrage"},
+            "full_capacity", new String[]{"full_capacity", "hydraulic_barrel", "loose_magazine"},
+            "loaded_capacity", new String[]{"loaded_capacity", "hydraulic_chamber", "loose_chamber"},
+            "hydraulic_gauge", new String[]{"hydraulic_gauge", "loose_hatch", "maximum_capacity"}
+    );
+
+    /** 含动态或条件机制的宿主；其余宿主为纯静态数据卡。 */
     private static final Set<String> DYNAMIC = Set.of(
-            "spectral_serration", "primary_acuity", "rifle_elementalist", "twitch", "deft_tempo", "kill_switch",
-            "soft_hands", "galvanized_acceleration", "shotgun_elementalist", "emergent_aftermath", "reflex_draw",
+            "primary_acuity", "rifle_elementalist", "twitch", "deft_tempo", "kill_switch",
+            "soft_hands", "fatal_acceleration", "shotgun_elementalist", "emergent_aftermath", "reflex_draw",
             "synth_charge", "secondary_wind", "pistol_elementalist", "pistol_acuity");
 
     private static final List<DeferredHolder<Item, Item>> HOLDERS = new ArrayList<>();
@@ -62,10 +76,11 @@ public final class CardsEntrypoint implements CardsService {
             return;
         }
         for (String id : IDS) {
+            String[] variantIds = VARIANTS.getOrDefault(id, new String[]{id});
             if (DYNAMIC.contains(id)) {
-                XlccItems.registerFirearmCard(id, () -> new FirearmCardItem(new Item.Properties().stacksTo(1), id));
+                XlccItems.registerFirearmCard(id, () -> new FirearmCardItem(new Item.Properties().stacksTo(1), variantIds));
             } else {
-                XlccItems.registerFirearmCard(id, () -> new XlccDataCardItem(new Item.Properties().stacksTo(1), id));
+                XlccItems.registerFirearmCard(id, () -> new XlccDataCardItem(new Item.Properties().stacksTo(1), variantIds));
             }
         }
         List<DeferredHolder<Item, Item>> all = XlccItems.ordered();
