@@ -6,40 +6,28 @@ import com.xlxyvergil.fusedcritcore.event.CritParametersEvent;
 import com.xlxyvergil.xlcc.firearms.PrecisionService;
 import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
  * precision 分片：敏锐系列的弱点伤害（静态 taa:headshot_multiplier）、
- * 仅爆头生效的暴击率加成（方案 C：当前暴击率 + 基础暴击率 × 敏锐加成），
- * 以及安装敏锐时给 taa:bullet_count 挂上的 MULTIPLY_TOTAL = -1（总倍率 ×0）修饰符：
- * 其余多重射击属性修饰符无论加多少，都会被这一步乘成 0 而失效。
+ * 仅爆头生效的暴击率加成（方案 C：当前暴击率 + 基础暴击率 × 敏锐加成）。
+ * 多重射击锁定（taa:bullet_count 总乘算 -1 → ×0）由卡牌 JSON 的
+ * {@code xlvlib_attribute_modifiers} 数据驱动，随卡牌安装由 XLVLib 挂到武器属性上，不在此处手写。
  */
 public final class PrecisionEntrypoint implements PrecisionService {
 
     private static final Set<String> ACUITY = Set.of("primary_acuity", "pistol_acuity");
     /** 与静态 headshot_multiplier 同源的每级加成：0.318 × (rank + 1)。 */
     private static final double ACUITY_PER_RANK = 0.318D;
-    /** MULTIPLY_TOTAL 的乘数为 (1 + amount)：-1 即 ×0，把其余属性修饰符全部清零。 */
-    private static final double ZERO_TOTAL_MULTIPLIER = -1.0D;
-    private static final UUID ZERO_TOTAL_UUID = UUID.fromString("c2f08d4e-5b9f-4a8e-9d0a-2f1f8e4c0007");
 
     private record PendingHeadshot(long gameTime, double bonus) {
     }
@@ -87,41 +75,5 @@ public final class PrecisionEntrypoint implements PrecisionService {
             return;
         }
         event.setCritChance(event.getCritChance() + pending.bonus());
-    }
-
-    /** 每 tick 末按主手枪械是否安装敏锐，挂上/摘下 taa:bullet_count 的 ×0 总乘修饰符。 */
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
-            return;
-        }
-        Player player = event.player;
-        Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("taa", "bullet_count"));
-        if (attribute == null) {
-            return;
-        }
-        AttributeInstance instance = player.getAttribute(attribute);
-        if (instance == null) {
-            return;
-        }
-        ItemStack gun = player.getMainHandItem();
-        boolean active = CardsEntrypoint.installedLevel(gun, "primary_acuity") >= 0
-                || CardsEntrypoint.installedLevel(gun, "pistol_acuity") >= 0;
-        AttributeModifier ours = instance.getModifier(ZERO_TOTAL_UUID);
-        if (!active) {
-            if (ours != null) {
-                instance.removeModifier(ZERO_TOTAL_UUID);
-            }
-            return;
-        }
-        if (ours == null || ours.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL
-                || ours.getAmount() != ZERO_TOTAL_MULTIPLIER) {
-            if (ours != null) {
-                instance.removeModifier(ZERO_TOTAL_UUID);
-            }
-            instance.addTransientModifier(new AttributeModifier(ZERO_TOTAL_UUID,
-                    "xlcc.firearms.acuity_bullet_count_zero", ZERO_TOTAL_MULTIPLIER,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL));
-        }
     }
 }
