@@ -71,8 +71,11 @@ public final class CardsEntrypoint implements CardsService {
                     tooltip.add(Component.translatable(key,
                             Integer.toString((int) Math.round(dynamicValue(id, data, "harmful_bonus", 0.15D) * 100.0D))).withStyle(ChatFormatting.WHITE));
             case "galvanized_acceleration" -> appendExpansionTooltip(id, data, tooltip);
-            case "semi_rifle_cannonade", "semi_pistol_cannonade", "semi_shotgun_cannonade" -> tooltip.add(Component.translatable(key,
-                    Integer.toString((int) Math.round(dynamicValue(id, data, "cannonade_damage", 0.40D) * 100.0D))).withStyle(ChatFormatting.WHITE));
+            case "semi_rifle_cannonade", "semi_pistol_cannonade", "semi_shotgun_cannonade" -> {
+                tooltip.add(Component.translatable(key,
+                        Integer.toString((int) Math.round(dynamicValue(id, data, "cannonade_damage", 0.40D) * 100.0D))).withStyle(ChatFormatting.WHITE));
+                tooltip.add(Component.translatable("item.xlcc.semi_auto.trigger_note").withStyle(ChatFormatting.GRAY));
+            }
             case "primary_acuity", "pistol_acuity" -> {
                 tooltip.add(Component.translatable(key,
                         fmt1(dynamicValue(id, data, "primary_crit_bonus", 0.318D) * 100.0D)).withStyle(ChatFormatting.WHITE));
