@@ -1,0 +1,31 @@
+{
+  "group": "xlcc/fragment_shot",
+  "series": "fragment_shot",
+  "translationKey": "item.xlcc.fragment_shot",
+  "rarity": "minecraft:common",
+  "icon": "xlcc:item/fragment_shot",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:fragment_shot_buff",
+      "type": "on_gun_kill",
+      "effect": "xlcc:fragment_shot",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "group": "xlcc/depleted_reload",
+  "series": "depleted_reload",
+  "translationKey": "item.xlcc.depleted_reload",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/depleted_reload",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/depleted_reload/magazine_capacity",
+      "key": "magazine_capacity",
+      "attribute": "taa:magazine_capacity",
+      "operation": "add_value",
+      "base": -0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%",
+        "absolute": true
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/depleted_reload/reload",
+      "key": "reload",
+      "attribute": "taa:reload_time",
+      "operation": "add_value",
+      "base": -0.08,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "group": "xlcc/heavy_warhead",
+  "series": "heavy_warhead",
+  "translationKey": "item.xlcc.heavy_warhead",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/heavy_warhead",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/heavy_warhead/explosion_radius",
+      "key": "explosion_radius",
+      "attribute": "taa:explosion_radius",
+      "operation": "add_multiplied_base",
+      "base": 0.25,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/heavy_warhead/ammo_speed",
+      "key": "ammo_speed",
+      "attribute": "taa:ammo_speed",
+      "operation": "add_multiplied_base",
+      "base": -0.125,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

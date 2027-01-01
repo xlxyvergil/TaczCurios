@@ -1,0 +1,39 @@
+{
+  "group": "xlcc/vigilante_fervor",
+  "series": "vigilante_fervor",
+  "translationKey": "item.xlcc.vigilante_fervor",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/vigilante_fervor",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:shotgun",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/vigilante_fervor/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": 0.075,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

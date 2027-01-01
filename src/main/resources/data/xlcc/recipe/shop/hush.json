@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:hush",
-  "variant": "xlcc:hush",
+  "item": "xlvlib:special",
+  "variant": "xlvlib:xlcc/hush",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

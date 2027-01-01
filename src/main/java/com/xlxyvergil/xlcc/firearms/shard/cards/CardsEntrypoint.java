@@ -1,14 +1,11 @@
 package com.xlxyvergil.xlcc.firearms.shard.cards;
 
 import com.xlxyvergil.xlcc.Xlcc;
-import com.xlxyvergil.xlcc.card.XlccDataCardItem;
 import com.xlxyvergil.xlcc.firearms.CardsService;
 import com.xlxyvergil.xlcc.firearms.shard.effects.FirearmBuffs;
-import com.xlxyvergil.xlcc.registries.XlccItems;
 import com.xlxyvergil.xlvlib.card.DynamicCardValues;
 import com.xlxyvergil.xlvlib.effect.TriggeredEffects;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
-import com.xlxyvergil.xlvlib.weapon.WeaponModRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -35,62 +32,21 @@ import java.util.Set;
  */
 public final class CardsEntrypoint implements CardsService {
 
-    private static final String[] IDS = {
-            "vigilante_armaments", "vigilante_fervor", "vigilante_offense", "semi_rifle_cannonade", "lucky_shot", "primary_acuity",
-            "rifle_elementalist", "hush", "speed_trigger", "stabilizer", "twitch", "hydraulic_gauge",
-            "deft_tempo", "counterbalance", "loaded_capacity", "semi_shotgun_cannonade", "silent_battery", "kill_switch",
-            "tainted_shell", "seeking_fury", "seeking_force", "soft_hands", "fatal_acceleration", "frail_momentum",
-            "shotgun_barrage", "shotgun_elementalist", "emergent_aftermath", "anemic_agility", "full_capacity",
-            "semi_pistol_cannonade", "reflex_draw", "synth_charge", "secondary_wind", "seeker", "pistol_elementalist",
-            "pistol_acuity", "merciless_gunfight", "suppress", "fulmination", "blind_shot", "gunslinger",
-            "steady_hands", "lethal_momentum", "heavy_warhead"
-    };
-
-    /** 各宿主物品 id → 该宿主承载的变体 id 白名单；同组（Warframe 冲突组）变体共用一个物品 id。 */
-    private static final Map<String, String[]> VARIANTS = Map.of(
-            "counterbalance", new String[]{"counterbalance", "primed_counterbalance"},
-            "fatal_acceleration", new String[]{"fatal_acceleration", "galvanized_acceleration"},
-            "fulmination", new String[]{"fulmination", "primed_fulmination"},
-            "stabilizer", new String[]{"stabilizer", "primed_stabilizer"},
-            "steady_hands", new String[]{"steady_hands", "primed_steady_hands"},
-            "shotgun_barrage", new String[]{"shotgun_barrage", "amalgam_shotgun_barrage"},
-            "full_capacity", new String[]{"full_capacity", "hydraulic_barrel", "loose_magazine"},
-            "loaded_capacity", new String[]{"loaded_capacity", "hydraulic_chamber", "loose_chamber"},
-            "hydraulic_gauge", new String[]{"hydraulic_gauge", "loose_hatch", "maximum_capacity"}
-    );
-
-    /** 含动态或条件机制的宿主；其余宿主为纯静态数据卡。 */
-    private static final Set<String> DYNAMIC = Set.of(
-            "primary_acuity", "rifle_elementalist", "twitch", "deft_tempo", "kill_switch",
-            "soft_hands", "fatal_acceleration", "shotgun_elementalist", "emergent_aftermath", "reflex_draw",
-            "synth_charge", "secondary_wind", "pistol_elementalist", "pistol_acuity");
-
-    private static final List<DeferredHolder<Item, Item>> HOLDERS = new ArrayList<>();
-
     private CardsEntrypoint() {
     }
 
-    /** 必须在 XlccItems.ITEMS.register(modBus) 之前调用；未安装 TaCZ 时不注册任何枪械卡。 */
+    /** 注册 XLCC 普通卡行为：命名空间默认行为 + 逐完整定义 ID 的特化行为。 */
     public static void register() {
-        if (!ModList.get().isLoaded("tacz")) {
-            return;
-        }
-        for (String id : IDS) {
-            String[] variantIds = VARIANTS.getOrDefault(id, new String[]{id});
-            if (DYNAMIC.contains(id)) {
-                XlccItems.registerFirearmCard(id, () -> new FirearmCardItem(new Item.Properties().stacksTo(1), variantIds));
-            } else {
-                XlccItems.registerFirearmCard(id, () -> new XlccDataCardItem(new Item.Properties().stacksTo(1), variantIds));
-            }
-        }
-        List<DeferredHolder<Item, Item>> all = XlccItems.ordered();
-        HOLDERS.clear();
-        HOLDERS.addAll(all.subList(all.size() - IDS.length, all.size()));
-        WeaponModRules.registerNamespacedRestrictionResolver(90, Xlcc.MODID, JsonWeaponRestrictions::find);
+        com.xlxyvergil.xlcc.card.XlccCardBehaviors.register();
     }
 
     public static double dynamicValue(String id, FusionData fusion, String key, double fallback) {
-        return DynamicCardValues.resolve(ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, id)).value(key, fusion, fallback);
+        ResourceLocation definitionId = Xlcc.definitionId(id);
+        if (definitionId == null) {
+            return fallback;
+        }
+        return DynamicCardValues.resolveFromJson(definitionId,
+                com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().rawJson(definitionId)).value(key, fusion, fallback);
     }
 
     private static final String TEMPO_EFFECT = "xlcc:firearm_deft_tempo";
@@ -129,7 +85,7 @@ public final class CardsEntrypoint implements CardsService {
 
     /** 返回与 effectId 匹配的已校验定义；数据无效时输出一次红色 fail-closed 提示并返回 null。 */
     private static TriggeredEffects.Definition triggeredDefinition(String id, String effectId, List<Component> tooltip) {
-        TriggeredEffects.Parsed parsed = TriggeredEffects.resolve(ResourceLocation.fromNamespaceAndPath(Xlcc.MODID, id));
+        TriggeredEffects.Parsed parsed = TriggeredEffects.resolve(Xlcc.definitionId(id));
         if (parsed.status() == TriggeredEffects.Status.INVALID) {
             tooltip.add(Component.translatable("item.xlcc.triggered_effect.invalid").withStyle(ChatFormatting.RED));
             return null;

@@ -1,0 +1,60 @@
+{
+  "group": "xlcc/fatal_acceleration",
+  "series": "fatal_acceleration",
+  "translationKey": "item.xlcc.galvanized_acceleration",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/galvanized_acceleration",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/galvanized_acceleration/ammo_speed",
+      "key": "ammo_speed",
+      "attribute": "taa:ammo_speed",
+      "operation": "add_multiplied_base",
+      "base": 0.027,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/galvanized_acceleration/effective_range",
+      "key": "effective_range",
+      "attribute": "taa:effective_range",
+      "operation": "add_multiplied_base",
+      "base": 0.027,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:galvanized_acceleration_firearm_expansion",
+      "type": "on_gun_kill",
+      "effect": "xlcc:firearm_galvanized_acceleration",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 10
+      }
+    }
+  ]
+}

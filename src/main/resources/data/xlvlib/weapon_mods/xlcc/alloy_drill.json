@@ -1,0 +1,40 @@
+{
+  "group": "xlcc/alloy_drill",
+  "series": "alloy_drill",
+  "translationKey": "item.xlcc.alloy_drill",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/alloy_drill",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol",
+      "xlvlib:rifle",
+      "xlvlib:shotgun",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/alloy_drill/armor_ignore",
+      "key": "armor_ignore",
+      "attribute": "taa:armor_ignore",
+      "operation": "add_multiplied_base",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

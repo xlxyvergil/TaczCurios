@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:speed_trigger",
-  "variant": "xlcc:speed_trigger",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/speed_trigger",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

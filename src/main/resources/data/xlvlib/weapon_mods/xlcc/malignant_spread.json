@@ -1,0 +1,47 @@
+{
+  "group": "xlcc/malignant_spread",
+  "series": "malignant_spread",
+  "translationKey": "item.xlcc.malignant_spread",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/malignant_spread",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/malignant_spread/damage",
+      "key": "damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_value",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/malignant_spread/inaccuracy",
+      "key": "inaccuracy",
+      "attribute": "taa:inaccuracy",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

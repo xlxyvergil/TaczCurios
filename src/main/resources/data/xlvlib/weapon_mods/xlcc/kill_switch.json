@@ -1,0 +1,33 @@
+{
+  "group": "xlcc/kill_switch",
+  "series": "kill_switch",
+  "translationKey": "item.xlcc.kill_switch",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/kill_switch",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:kill_switch_firearm_reload",
+      "type": "on_gun_kill",
+      "effect": "xlcc:firearm_reload_rush_kill_switch",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "group": "xlcc/frail_momentum",
+  "series": "frail_momentum",
+  "translationKey": "item.xlcc.frail_momentum",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/frail_momentum",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/frail_momentum/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/frail_momentum/gun_damage",
+      "key": "gun_damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_value",
+      "base": -0.025,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

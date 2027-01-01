@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:shotgun_barrage",
-  "variant": "xlcc:shotgun_barrage",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/shotgun_barrage",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:sustained_fire",
-  "variant": "xlcc:sustained_fire",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/sustained_fire",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

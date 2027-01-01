@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:lucky_shot",
-  "variant": "xlcc:lucky_shot",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/lucky_shot",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

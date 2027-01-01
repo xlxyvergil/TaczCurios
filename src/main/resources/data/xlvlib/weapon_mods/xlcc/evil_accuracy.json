@@ -1,0 +1,53 @@
+{
+  "group": "xlcc/evil_accuracy",
+  "series": "evil_accuracy",
+  "translationKey": "item.xlcc.evil_accuracy",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/evil_accuracy",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol",
+      "xlvlib:rifle",
+      "xlvlib:shotgun",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/evil_accuracy/recoil",
+      "key": "recoil",
+      "attribute": "taa:recoil",
+      "operation": "add_value",
+      "base": -0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/evil_accuracy/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": -0.06,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

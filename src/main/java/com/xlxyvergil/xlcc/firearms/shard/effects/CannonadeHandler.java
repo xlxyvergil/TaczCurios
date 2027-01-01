@@ -3,6 +3,7 @@ package com.xlxyvergil.xlcc.firearms.shard.effects;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
@@ -63,10 +64,14 @@ public final class CannonadeHandler {
         for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(gun)) {
             ItemStack modStack = installed.stack();
             ItemVariantDefinition definition = WeaponModItem.definitionOf(modStack);
-            if (definition == null || !CARDS.contains(definition.id().getPath())) {
+            if (definition == null) {
                 continue;
             }
-            double value = CardsEntrypoint.dynamicValue(definition.id().getPath(), FusionData.from(modStack),
+            String cardId = Xlcc.barePath(definition.id());
+            if (!CARDS.contains(cardId)) {
+                continue;
+            }
+            double value = CardsEntrypoint.dynamicValue(cardId, FusionData.from(modStack),
                     VALUE_KEY, 0.0D);
             if (value > 0.0D) {
                 boost += value;

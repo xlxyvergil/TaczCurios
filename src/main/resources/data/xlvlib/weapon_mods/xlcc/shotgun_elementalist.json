@@ -1,0 +1,40 @@
+{
+  "group": "xlcc/shotgun_elementalist",
+  "series": "shotgun_elementalist",
+  "translationKey": "item.xlcc.shotgun_elementalist",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/shotgun_elementalist",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/shotgun_elementalist/magazine_capacity",
+      "key": "magazine_capacity",
+      "attribute": "taa:magazine_capacity",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ],
+  "xlvlib_dynamic_values": {
+    "harmful_bonus": {
+      "base": 0.15,
+      "per_rank": 0.15
+    }
+  }
+}

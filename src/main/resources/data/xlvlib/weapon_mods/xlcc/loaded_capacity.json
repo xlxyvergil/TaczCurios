@@ -1,0 +1,47 @@
+{
+  "group": "xlcc/loaded_capacity",
+  "series": "loaded_capacity",
+  "translationKey": "item.xlcc.loaded_capacity",
+  "rarity": "minecraft:common",
+  "icon": "xlcc:item/loaded_capacity",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/loaded_capacity/magazine_capacity",
+      "key": "magazine_capacity",
+      "attribute": "taa:magazine_capacity",
+      "operation": "add_value",
+      "base": 0.05,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "blue",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/loaded_capacity/reload",
+      "key": "reload",
+      "attribute": "taa:reload_time",
+      "operation": "add_value",
+      "base": 0.025,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "blue",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

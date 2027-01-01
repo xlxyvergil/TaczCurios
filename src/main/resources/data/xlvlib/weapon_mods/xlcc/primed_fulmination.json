@@ -1,0 +1,34 @@
+{
+  "group": "xlcc/fulmination",
+  "series": "fulmination",
+  "translationKey": "item.xlcc.primed_fulmination",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/primed_fulmination",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/primed_fulmination/explosion_radius",
+      "key": "explosion_radius",
+      "attribute": "taa:explosion_radius",
+      "operation": "add_multiplied_base",
+      "base": 0.04,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

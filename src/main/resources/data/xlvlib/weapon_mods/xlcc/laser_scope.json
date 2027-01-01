@@ -1,0 +1,31 @@
+{
+  "group": "xlcc/laser_scope",
+  "series": "laser_scope",
+  "translationKey": "item.xlcc.laser_scope",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/laser_scope",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:laser_scope_buff",
+      "type": "on_headshot",
+      "effect": "xlcc:laser_scope",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 9
+      }
+    }
+  ]
+}

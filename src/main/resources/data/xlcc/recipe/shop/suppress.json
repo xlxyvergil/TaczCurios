@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:suppress",
-  "variant": "xlcc:suppress",
+  "item": "xlvlib:special",
+  "variant": "xlvlib:xlcc/suppress",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

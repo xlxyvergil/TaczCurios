@@ -1,0 +1,36 @@
+{
+  "group": "xlcc/stabilizer",
+  "series": "stabilizer",
+  "translationKey": "item.xlcc.primed_stabilizer",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/primed_stabilizer",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:smg",
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/primed_stabilizer/recoil",
+      "key": "recoil",
+      "attribute": "taa:recoil",
+      "operation": "add_value",
+      "base": -0.07727,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

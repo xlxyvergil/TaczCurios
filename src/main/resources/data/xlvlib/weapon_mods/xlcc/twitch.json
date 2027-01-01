@@ -1,0 +1,35 @@
+{
+  "group": "xlcc/twitch",
+  "series": "twitch",
+  "translationKey": "item.xlcc.twitch",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/twitch",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:smg",
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:twitch_firearm_equip",
+      "type": "on_equip",
+      "effect": "xlcc:firearm_equip_rush_twitch",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 8
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:shotgun_elementalist",
-  "variant": "xlcc:shotgun_elementalist",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/shotgun_elementalist",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

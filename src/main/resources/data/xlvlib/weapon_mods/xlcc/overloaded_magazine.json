@@ -1,0 +1,47 @@
+{
+  "group": "xlcc/overloaded_magazine",
+  "series": "overloaded_magazine",
+  "translationKey": "item.xlcc.overloaded_magazine",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/overloaded_magazine",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/overloaded_magazine/magazine_capacity",
+      "key": "magazine_capacity",
+      "attribute": "taa:magazine_capacity",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/overloaded_magazine/reload",
+      "key": "reload",
+      "attribute": "taa:reload_time",
+      "operation": "add_value",
+      "base": 0.03,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

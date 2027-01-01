@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:lethal_momentum",
-  "variant": "xlcc:lethal_momentum",
+  "item": "xlvlib:special",
+  "variant": "xlvlib:xlcc/lethal_momentum",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

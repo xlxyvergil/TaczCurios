@@ -1,0 +1,34 @@
+{
+  "group": "xlcc/seeker",
+  "series": "seeker",
+  "translationKey": "item.xlcc.seeker",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/seeker",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/seeker/pierce",
+      "key": "pierce",
+      "attribute": "taa:pierce",
+      "operation": "add_value",
+      "base": 0.35,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 1,
+        "format": "%.1f"
+      }
+    }
+  ]
+}

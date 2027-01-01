@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.xlxyvergil.xlcc.config.XlccConfig;
-import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
+import com.xlxyvergil.xlvlib.compat.tacz.TaczVariantBehavior;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.weapon.api.OwnerHurtContext;
@@ -39,17 +39,14 @@ import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
  * <p><b>tooltip</b>：使用 {@code item.xlcc.gilded_marksman.effect} 键（没有可命名的常驻属性），
  * 参数为 0 级融合后的 {@code perHarmful * 100}，配色 WHITE，与 {@code ConditionOverload} 的写法一致。</p>
  */
-public class GildedMarksman extends TaczWeaponModItem {
+public class GildedMarksman implements TaczVariantBehavior {
 
-    public GildedMarksman(Item.Properties properties) {
-        super(properties, "gilded_marksman");
-    }
 
     /**
      * 持有者为玩家且目标身上有负面效果：{@code multiplier = round4(1 + n * perHarmful)}，乘到本次伤害上。
      */
     @Override
-    protected void onHurt(OwnerHurtContext ctx) {
+    public void onHurt(OwnerHurtContext ctx) {
         if (!(ctx.attacker() instanceof Player)) {
             return;
         }
@@ -66,7 +63,7 @@ public class GildedMarksman extends TaczWeaponModItem {
     }
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+    public void appendTooltip(ItemStack stack, @Nullable Level level,
                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
         double perHarmful = FusionData.from(stack).getActualValue(XlccConfig.GILDED_MARKSMAN_PER_HARMFUL.get()) * 100;
 

@@ -1,0 +1,19 @@
+{
+  "group": "xlcc/chamber",
+  "series": "chamber",
+  "translationKey": "item.xlcc.chamber_prime",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/chamber_prime",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  }
+}

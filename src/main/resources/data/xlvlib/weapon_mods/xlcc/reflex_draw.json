@@ -1,0 +1,33 @@
+{
+  "group": "xlcc/reflex_draw",
+  "series": "reflex_draw",
+  "translationKey": "item.xlcc.reflex_draw",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/reflex_draw",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:reflex_draw_firearm_equip",
+      "type": "on_equip",
+      "effect": "xlcc:firearm_equip_rush_reflex_draw",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 8
+      }
+    }
+  ]
+}

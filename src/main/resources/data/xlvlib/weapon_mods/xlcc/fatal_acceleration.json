@@ -1,0 +1,34 @@
+{
+  "group": "xlcc/fatal_acceleration",
+  "series": "fatal_acceleration",
+  "translationKey": "item.xlcc.fatal_acceleration",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/fatal_acceleration",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/fatal_acceleration/ammo_speed",
+      "key": "ammo_speed",
+      "attribute": "taa:ammo_speed",
+      "operation": "add_multiplied_base",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:full_capacity",
-  "variant": "xlcc:full_capacity",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/full_capacity",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }
