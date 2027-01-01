@@ -13,6 +13,24 @@
 GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 对应的 tag 仍写成 `v<mod_version>-<minecraft_version>`（例如 `v2.0.1-1.21.1`），发布流程用它校验平台。
 
+## v2.0.5-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1 (Java 21)。建议搭配 XLVLib 0.5.5。
+
+- 冲突组变体合并：14 组 Warframe 互斥改装件改为「同一物品 id + 不同 `xlcc_variant` 变体」，例如 `primed_counterbalance` 并入 `counterbalance`、`galvanized_acceleration` 并入 `fatal_acceleration`、`spectral_serration` 并入 `rifling`、`ripping_prime` 并入 `shred`、`critical_delay` 并入 `lethal_crit`、`amalgam_barrel_diffusion` 并入 `bullet_spread`、`amalgam_shotgun_barrage` 并入 `shotgun_barrage`、`primed_quickdraw` 并入 `sustained_fire`，以及 `full_capacity` / `loaded_capacity` / `hydraulic_gauge` 各自吸收液压、松弛、极限容量系列变体；同组变体不再能同时安装（17 个独立物品 id 被移除）。
+- 半自动炮轰系列（Semi-Rifle / Semi-Pistol / Semi-Shotgun Cannonade）：伤害增幅改为命中结算前（`EntityHurtByGunEvent.Pre`）当场判定——攻击者主手为本次命中的枪、当前扳机为半自动、枪上装有炮轰卡时，按当前融合等级乘算基础伤害；取消 `+伤害` 属性修饰符（`+穿透` 仍为常驻属性修饰符）。安装限制放宽为「枪械可用扳机集合含半自动」（原枪型限制不变），卡面说明更新为「仅半自动扳机生效，其他扳机不生效」。
+- Chamber（蓄力装填 / 膛室Prime）与 Synth Charge（合成充能）改为命中 `Pre` 当场判定，不再保留开火快照：Chamber 按主手狙击枪命中时弹匣缺弹 1~2（对应开火前缺弹 ≤ 1）乘算；Synth Charge 按主手手枪命中时弹匣余弹 1 发乘算。
+
+### English
+
+For NeoForge 1.21.1 (Java 21). Recommended with XLVLib 0.5.5.
+
+- Conflict-group variant merge: 14 Warframe conflict groups now share one item id with different `xlcc_variant` NBT (e.g. `primed_counterbalance` -> `counterbalance`, `galvanized_acceleration` -> `fatal_acceleration`, `spectral_serration` -> `rifling`, `ripping_prime` -> `shred`, `critical_delay` -> `lethal_crit`, `amalgam_barrel_diffusion` -> `bullet_spread`, `amalgam_shotgun_barrage` -> `shotgun_barrage`, `primed_quickdraw` -> `sustained_fire`; `full_capacity` / `loaded_capacity` / `hydraulic_gauge` absorb the hydraulic / loose / maximum capacity series). Same-group variants can no longer be installed together (17 standalone item ids removed).
+- Semi-auto Cannonade series (Semi-Rifle / Semi-Pistol / Semi-Shotgun Cannonade): the damage bonus is now evaluated directly in `EntityHurtByGunEvent.Pre` when the attacker's main-hand gun matches the hit, the current fire mode is Semi-Auto and the card is installed, scaling base damage by the current fusion rank. The `+Damage` attribute modifier is removed (`+Punch Through` remains a permanent attribute modifier). Installation is relaxed to any weapon whose fire mode set contains Semi-Auto (gun-type restriction unchanged); tooltips now state the bonus applies in Semi-Auto only.
+- Chamber and Synth Charge are evaluated directly in the hurt `Pre` event without any fire-time snapshot: Chamber applies when the main-hand sniper's magazine is missing 1 or 2 rounds at hit time (equivalent to <= 1 missing before firing); Synth Charge applies when the main-hand pistol's magazine holds 1 round at hit time.
+
 ## v2.0.4-1.21.1
 
 ### 中文
