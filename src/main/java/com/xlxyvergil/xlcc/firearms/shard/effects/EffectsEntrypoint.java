@@ -3,8 +3,8 @@ package com.xlxyvergil.xlcc.firearms.shard.effects;
 import com.tacz.guns.api.item.IGun;
 import com.xlxyvergil.xlcc.firearms.EffectsService;
 import com.xlxyvergil.xlcc.firearms.shard.cards.CardsEntrypoint;
-import com.xlxyvergil.xlvlib.weapon.api.GunFireContext;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -12,10 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
-import java.util.Collections;
-import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 
 /**
  * effects 分片：只保留无法由固定时长触发 Buff 表达的非药水状态——合成充能最后一发、
@@ -27,12 +24,6 @@ public final class EffectsEntrypoint implements EffectsService {
 
     private static final Set<String> ELEMENTALIST_CARDS = Set.of("rifle_elementalist", "shotgun_elementalist", "pistol_elementalist");
 
-    private record PendingLastBullet(long expiresAt, double bonus) {
-    }
-
-    private static final Map<Player, PendingLastBullet> LAST_BULLET =
-            Collections.synchronizedMap(new WeakHashMap<>());
-
     private EffectsEntrypoint() {
     }
 
@@ -40,22 +31,6 @@ public final class EffectsEntrypoint implements EffectsService {
     public static void register(IEventBus modBus) {
         FirearmBuffs.EFFECTS.register(modBus);
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(FirearmBuffs::bind));
-    }
-
-    public static void onGunFire(String id, GunFireContext ctx) {
-        if (!"synth_charge".equals(id) || !(ctx.shooter() instanceof Player player) || player.level().isClientSide) {
-            return;
-        }
-        ItemStack gunStack = ctx.gunStack();
-        IGun gun = IGun.getIGunOrNull(gunStack);
-        if (gun == null || gun.getCurrentAmmoCount(gunStack) != 1) {
-            LAST_BULLET.remove(player);
-            return;
-        }
-        int ttl = Math.max(1, (int) Math.round(
-                CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_ttl_ticks", 200.0D)));
-        double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_bonus", 0.50D);
-        LAST_BULLET.put(player, new PendingLastBullet(player.level().getGameTime() + ttl, bonus));
     }
 
     public static void onGunHurtPre(String id, GunHurtContext ctx) {
@@ -76,10 +51,23 @@ public final class EffectsEntrypoint implements EffectsService {
                 ctx.multiplyBaseAmount(1.0D + harmful * bonus);
             }
         } else if ("synth_charge".equals(id)) {
-            PendingLastBullet pending = LAST_BULLET.get(player);
-            if (pending != null && pending.expiresAt() >= player.level().getGameTime()) {
-                ctx.multiplyBaseAmount(1.0D + pending.bonus());
-                LAST_BULLET.remove(player);
+            // 弹匣余弹 (0, 2) 即 1 发时生效。
+            ItemStack gun = player.getMainHandItem();
+            IGun iGun = IGun.getIGunOrNull(gun);
+            if (iGun == null) {
+                return;
+            }
+            ResourceLocation gunId = iGun.getGunId(gun);
+            if (gunId == null || !gunId.equals(ctx.gunId())) {
+                return;
+            }
+            int ammo = iGun.getCurrentAmmoCount(gun);
+            if (ammo <= 0 || ammo >= 2) {
+                return;
+            }
+            double bonus = CardsEntrypoint.dynamicValue(id, ctx.fusion(), "last_bullet_bonus", 0.50D);
+            if (bonus > 0.0D) {
+                ctx.multiplyBaseAmount(1.0D + bonus);
             }
         }
     }

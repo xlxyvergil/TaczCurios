@@ -6,7 +6,6 @@ import com.xlxyvergil.xlcc.firearms.shard.precision.PrecisionEntrypoint;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.xlvlib.weapon.api.GunFireContext;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
@@ -53,11 +52,6 @@ public final class FirearmCardItem extends TaczWeaponModItem {
     @Override
     public boolean canBeInstalledOn(ItemStack self, ItemStack weapon) {
         return JsonWeaponRestrictions.acceptsTrigger(self, weapon);
-    }
-
-    @Override
-    protected void onGunFire(GunFireContext ctx) {
-        EffectsEntrypoint.onGunFire(ctx.profile().variantId(), ctx);
     }
 
     // 药水类触发（on_headshot / on_gun_kill 等）由 XLVLib 的 TaczWeaponModItem 桥直接按卡牌 JSON 施加。
