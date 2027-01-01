@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:tactical_reload",
-  "variant": "xlcc:tactical_reload",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/tactical_reload",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

@@ -1,0 +1,70 @@
+{
+  "group": "xlcc/blaze_storm",
+  "series": "blaze_storm",
+  "translationKey": "item.xlcc.blaze_storm_prime",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/blaze_storm_prime",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol",
+      "xlvlib:rifle",
+      "xlvlib:shotgun",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/blaze_storm_prime/explosion_radius",
+      "key": "explosion_radius",
+      "attribute": "taa:explosion_radius",
+      "operation": "add_multiplied_base",
+      "base": 0.04,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/blaze_storm_prime/explosion_damage",
+      "key": "explosion_damage",
+      "attribute": "taa:explosion_damage",
+      "operation": "add_multiplied_base",
+      "base": 0.05,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/blaze_storm_prime/explosion_enabled",
+      "key": "explosion_enabled",
+      "attribute": "taa:explosion_enabled",
+      "operation": "add_multiplied_base",
+      "base": 2,
+      "scaling": "flat",
+      "display": {
+        "hidden": true
+      }
+    }
+  ],
+  "xlcc_static_hints": [
+    {
+      "translate": "item.xlcc.blaze_storm_prime.note",
+      "color": "gray"
+    }
+  ]
+}

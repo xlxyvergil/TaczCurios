@@ -1,0 +1,28 @@
+{
+  "group": "xlcc/rifling",
+  "series": "rifling",
+  "translationKey": "item.xlcc.spectral_serration",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/spectral_serration",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:smg",
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {
+    "spectral_bonus": {
+      "base": 0.3,
+      "per_rank": 0.3
+    }
+  }
+}

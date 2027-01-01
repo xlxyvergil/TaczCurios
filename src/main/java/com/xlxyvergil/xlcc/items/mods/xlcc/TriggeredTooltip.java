@@ -5,7 +5,7 @@ import com.xlxyvergil.xlcc.firearms.shard.effects.RankStackEffects;
 import com.xlxyvergil.xlvlib.effect.StackEffectDefinitions;
 import com.xlxyvergil.xlvlib.effect.TriggeredEffects;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
-import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -76,7 +76,7 @@ final class TriggeredTooltip {
      */
     static void appendStack(ItemStack stack, ItemVariantDefinition variant, List<Component> tooltip,
                             String familyEffectId, String translationKey, ChatFormatting color) {
-        JsonObject raw = variant == null ? null : ItemVariantDatapackSource.findRawJson(variant.id());
+        JsonObject raw = variant == null ? null : WeaponModDefinitions.source().rawJson(variant.id());
         FusionData fusion = FusionData.from(stack);
         int rank = fusion.level();
         try {

@@ -1,0 +1,34 @@
+{
+  "group": "xlcc/lethal_momentum",
+  "series": "lethal_momentum",
+  "translationKey": "item.xlcc.lethal_momentum",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/lethal_momentum",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/lethal_momentum/ammo_speed",
+      "key": "ammo_speed",
+      "attribute": "taa:ammo_speed",
+      "operation": "add_multiplied_base",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

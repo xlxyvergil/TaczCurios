@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:twitch",
-  "variant": "xlcc:twitch",
+  "item": "xlvlib:special",
+  "variant": "xlvlib:xlcc/twitch",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

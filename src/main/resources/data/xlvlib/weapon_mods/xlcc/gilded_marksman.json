@@ -1,0 +1,19 @@
+{
+  "group": "xlcc/gilded_marksman",
+  "series": "gilded_marksman",
+  "translationKey": "item.xlcc.gilded_marksman",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/gilded_marksman",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  }
+}

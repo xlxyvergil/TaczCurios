@@ -1,0 +1,23 @@
+{
+  "group": "xlcc/gilded_rifle_aptitude",
+  "series": "gilded_rifle_aptitude",
+  "translationKey": "item.xlcc.gilded_rifle_aptitude",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/gilded_rifle_aptitude",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "group": "xlcc/shred",
+  "series": "shred",
+  "translationKey": "item.xlcc.ripping_prime",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/ripping_prime",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/ripping_prime/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_multiplied_base",
+      "base": 0.05,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/ripping_prime/pierce",
+      "key": "pierce",
+      "attribute": "taa:pierce",
+      "operation": "add_value",
+      "base": 0.2,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 1,
+        "format": "%.1f"
+      }
+    }
+  ]
+}

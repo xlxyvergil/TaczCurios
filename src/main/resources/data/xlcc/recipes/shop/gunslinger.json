@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:gunslinger",
-  "variant": "xlcc:gunslinger",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/gunslinger",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

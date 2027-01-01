@@ -1,0 +1,56 @@
+{
+  "group": "xlcc/argon_scope",
+  "series": "argon_scope",
+  "translationKey": "item.xlcc.gilded_argon_scope",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/gilded_argon_scope",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:gilded_argon_scope_buff",
+      "type": "on_headshot",
+      "effect": "xlcc:gilded_argon_scope",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 12
+      }
+    }
+  ],
+  "xlvlib_stack_effects": [
+    {
+      "trigger": "on_headshot_kill",
+      "effects_by_rank": {
+        "0": "xlcc:gilded_argon_scope_kill_r0",
+        "1": "xlcc:gilded_argon_scope_kill_r1",
+        "2": "xlcc:gilded_argon_scope_kill_r2",
+        "3": "xlcc:gilded_argon_scope_kill_r3",
+        "4": "xlcc:gilded_argon_scope_kill_r4",
+        "5": "xlcc:gilded_argon_scope_kill_r5",
+        "6": "xlcc:gilded_argon_scope_kill_r6",
+        "7": "xlcc:gilded_argon_scope_kill_r7",
+        "8": "xlcc:gilded_argon_scope_kill_r8",
+        "9": "xlcc:gilded_argon_scope_kill_r9",
+        "10": "xlcc:gilded_argon_scope_kill_r10"
+      },
+      "max_stacks": 6,
+      "duration_seconds": 12,
+      "hidden": false
+    }
+  ]
+}

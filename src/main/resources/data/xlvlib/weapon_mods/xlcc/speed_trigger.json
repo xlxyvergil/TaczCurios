@@ -1,0 +1,36 @@
+{
+  "group": "xlcc/speed_trigger",
+  "series": "speed_trigger",
+  "translationKey": "item.xlcc.speed_trigger",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/speed_trigger",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:smg",
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/speed_trigger/rounds_per_minute",
+      "key": "rounds_per_minute",
+      "attribute": "taa:rounds_per_minute",
+      "operation": "add_value",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

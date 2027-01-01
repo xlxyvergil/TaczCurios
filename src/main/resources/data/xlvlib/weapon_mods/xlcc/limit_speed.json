@@ -1,0 +1,40 @@
+{
+  "group": "xlcc/limit_speed",
+  "series": "limit_speed",
+  "translationKey": "item.xlcc.limit_speed",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/limit_speed",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol",
+      "xlvlib:rifle",
+      "xlvlib:shotgun",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/limit_speed/ammo_speed",
+      "key": "ammo_speed",
+      "attribute": "taa:ammo_speed",
+      "operation": "add_multiplied_base",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

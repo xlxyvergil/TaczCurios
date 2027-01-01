@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:sharp_ammo",
-  "variant": "xlcc:sharp_ammo",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/sharp_ammo",
   "currency": "minecraft:netherite_scrap",
   "price": 24
 }

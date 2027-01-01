@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:prophecy_pact",
-  "variant": "xlcc:prophecy_pact",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/prophecy_pact",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

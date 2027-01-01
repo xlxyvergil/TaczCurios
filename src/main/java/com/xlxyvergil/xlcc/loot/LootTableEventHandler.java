@@ -2,7 +2,6 @@ package com.xlxyvergil.xlcc.loot;
 
 import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.config.XlccConfig;
-import com.xlxyvergil.xlcc.registries.XlccItems;
 import com.xlxyvergil.xlvlib.registry.LibContent;
 import com.xlxyvergil.xlvlib.workbench.loot.SetFusionCountFunction;
 import net.minecraft.resources.ResourceLocation;

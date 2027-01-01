@@ -1,0 +1,26 @@
+{
+  "group": "xlcc/synth_charge",
+  "series": "synth_charge",
+  "translationKey": "item.xlcc.synth_charge",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/synth_charge",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {
+    "last_bullet_bonus": {
+      "base": 0.5,
+      "per_rank": 0.5
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "group": "xlcc/rifling",
+  "series": "rifling",
+  "translationKey": "item.xlcc.rifling",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/rifling",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/rifling/gun_damage",
+      "key": "gun_damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_value",
+      "base": 0.15,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "aqua",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ],
+  "xlcc_static_hints": [
+    {
+      "translate": "item.xlcc.rifling.note",
+      "color": "gray"
+    }
+  ]
+}

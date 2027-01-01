@@ -2,8 +2,9 @@ package com.xlxyvergil.xlcc.items.mods.xlcc;
 
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
+import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.config.XlccConfig;
-import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
+import com.xlxyvergil.xlvlib.compat.tacz.TaczVariantBehavior;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.gun.MagazineState;
@@ -36,11 +37,8 @@ import com.xlxyvergil.xlvlib.weapon.api.WeaponModTooltips;
  * 命中时弹匣已经扣掉这一发，所以「开火前缺弹 ≤ 1」等价于「现在缺弹 1 或 2」；
  * 命中时按当前融合等级直接乘算本次基础伤害 {@code ×(1 + 加成)}。</p>
  */
-public class Chamber extends TaczWeaponModItem {
+public class Chamber implements TaczVariantBehavior {
 
-    public Chamber(Item.Properties properties) {
-        super(properties, "chamber", "chamber_prime");
-    }
 
     /**
      * 该变体的狙击枪伤害加成基础值（0 级）。
@@ -64,7 +62,7 @@ public class Chamber extends TaczWeaponModItem {
      * 命中时缺弹数为 1 或 2（对应开火前缺弹 ≤ 1，即这一发来自满匣或只缺一发的弹匣）。</p>
      */
     @Override
-    protected void onGunHurtPre(GunHurtContext ctx) {
+    public void onGunHurtPre(GunHurtContext ctx) {
         Player player = ctx.attacker();
         if (player == null) {
             return;
@@ -90,7 +88,7 @@ public class Chamber extends TaczWeaponModItem {
         if (missing < 1 || missing > 2) {
             return;
         }
-        double boost = ctx.fusion().getActualValue(sniperDamageBoost(ctx.profile().variantId()));
+        double boost = ctx.fusion().getActualValue(sniperDamageBoost(Xlcc.barePath(ctx.profile().variantId())));
         if (boost <= 0.0D) {
             return;
         }
@@ -98,9 +96,9 @@ public class Chamber extends TaczWeaponModItem {
     }
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+    public void appendTooltip(ItemStack stack, @Nullable Level level,
                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
-        String variantId = definition.id().getPath();
+        String variantId = Xlcc.barePath(definition.id());
         boolean prime = "chamber_prime".equals(variantId);
 
         tooltip.add(Component.literal(""));

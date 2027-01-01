@@ -8,7 +8,7 @@ import com.mojang.logging.LogUtils;
 import com.xlxyvergil.xlvlib.attribute.StaticAttributeModifiers;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.util.AttributeHelper;
-import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModTooltips;
 import net.minecraft.ChatFormatting;
@@ -63,7 +63,7 @@ public final class XlccStaticModifiers {
         if (!resolveHints(variantId).valid()) {
             return 0;
         }
-        return StaticAttributeModifiers.emit(StaticAttributeModifiers.require(variantId, fusion), sink);
+        return StaticAttributeModifiers.emit(StaticAttributeModifiers.resolveFromJson(variantId, WeaponModDefinitions.source().rawJson(variantId), fusion), sink);
     }
 
     /** 首空行 + [modifier 行（同序，display 驱动）] + [hints 行] + 尾空行；INVALID 时只红字替代 modifier 行。 */
@@ -80,10 +80,11 @@ public final class XlccStaticModifiers {
      * 不输出任何 modifier 行；hints 自身合法时无论 modifier 是否 INVALID 都照常渲染。</p>
      */
     public static void appendStaticLines(ResourceLocation variantId, FusionData fusion, List<Component> tooltip) {
-        StaticAttributeModifiers.Result result = StaticAttributeModifiers.require(variantId, fusion);
+        StaticAttributeModifiers.Result result = StaticAttributeModifiers.resolveFromJson(variantId, WeaponModDefinitions.source().rawJson(variantId), fusion);
         Hints hints = resolveHints(variantId);
 
-        if (result.isValid() && hints.valid()) {
+        // 字段省略（ABSENT）按规划等同空数组：合法且无静态属性行，不显示红字。
+        if ((result.isValid() || result.isAbsent()) && hints.valid()) {
             for (StaticAttributeModifiers.Resolved resolved : result.modifiers()) {
                 StaticAttributeModifiers.Declaration declaration = resolved.declaration();
                 StaticAttributeModifiers.Display display = declaration.display();
@@ -130,7 +131,7 @@ public final class XlccStaticModifiers {
 
     /** 读取（含缓存）并校验 {@code xlcc_static_hints}；无字段 → absent（合法）。 */
     private static Hints resolveHints(ResourceLocation variantId) {
-        JsonObject raw = ItemVariantDatapackSource.findRawJson(variantId);
+        JsonObject raw = WeaponModDefinitions.source().rawJson(variantId);
         if (raw == null || !raw.has(HINTS_FIELD)) {
             return new Hints(true, true, null);
         }

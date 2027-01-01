@@ -1,0 +1,34 @@
+{
+  "group": "xlcc/seeking_force",
+  "series": "seeking_force",
+  "translationKey": "item.xlcc.seeking_force",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/seeking_force",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/seeking_force/pierce",
+      "key": "pierce",
+      "attribute": "taa:pierce",
+      "operation": "add_value",
+      "base": 0.35,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 1,
+        "format": "%.1f"
+      }
+    }
+  ]
+}

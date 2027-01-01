@@ -1,0 +1,39 @@
+{
+  "group": "xlcc/vigilante_offense",
+  "series": "vigilante_offense",
+  "translationKey": "item.xlcc.vigilante_offense",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/vigilante_offense",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 5,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:shotgun",
+      "xlvlib:sniper",
+      "xlvlib:smg",
+      "xlvlib:mg",
+      "xlvlib:rpg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/vigilante_offense/pierce",
+      "key": "pierce",
+      "attribute": "taa:pierce",
+      "operation": "add_value",
+      "base": 0.25,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 1,
+        "format": "%.1f"
+      }
+    }
+  ]
+}

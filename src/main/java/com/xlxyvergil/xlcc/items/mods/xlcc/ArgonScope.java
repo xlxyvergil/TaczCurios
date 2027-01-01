@@ -1,8 +1,9 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
+import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.effect.ArgonScopeEffect;
 import com.xlxyvergil.xlcc.effect.GildedArgonScopeEffect;
-import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
+import com.xlxyvergil.xlvlib.compat.tacz.TaczVariantBehavior;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -22,18 +23,15 @@ import java.util.Map;
  * 经 XLVLib 施加；镀层变体的爆头击杀叠层 Buff 由 {@code xlvlib_stack_effects} 施加，
  * tooltip 也由同一份数据驱动。
  */
-public class ArgonScope extends TaczWeaponModItem {
+public class ArgonScope implements TaczVariantBehavior {
 
-    public ArgonScope(Item.Properties properties) {
-        super(properties, "argon_scope", "gilded_argon_scope");
-    }
 
     private static final String VARIANT_GILDED_ARGON_SCOPE = "gilded_argon_scope";
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+    public void appendTooltip(ItemStack stack, @Nullable Level level,
                                         List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
-        String variantId = definition.id().getPath();
+        String variantId = Xlcc.barePath(definition.id());
 
         tooltip.add(Component.literal(""));
 

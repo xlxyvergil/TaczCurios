@@ -1,0 +1,72 @@
+{
+  "group": "xlcc/careful_heart",
+  "series": "careful_heart",
+  "translationKey": "item.xlcc.careful_heart",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/careful_heart",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rpg",
+      "xlvlib:mg"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/careful_heart/gun_damage",
+      "key": "gun_damage",
+      "attribute": "taa:bullet_gundamage",
+      "operation": "add_value",
+      "base": 0.12,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/careful_heart/explosion_damage",
+      "key": "explosion_damage",
+      "attribute": "taa:explosion_damage",
+      "operation": "add_value",
+      "base": 0.12,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/careful_heart/explosion_radius",
+      "key": "explosion_radius",
+      "attribute": "taa:explosion_radius",
+      "operation": "add_value",
+      "base": 0.12,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/careful_heart/explosion_enabled",
+      "key": "explosion_enabled",
+      "attribute": "taa:explosion_enabled",
+      "operation": "add_value",
+      "base": 2,
+      "scaling": "flat",
+      "display": {
+        "hidden": true
+      }
+    }
+  ]
+}

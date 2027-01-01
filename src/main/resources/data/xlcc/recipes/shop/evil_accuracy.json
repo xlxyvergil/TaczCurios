@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:evil_accuracy",
-  "variant": "xlcc:evil_accuracy",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/evil_accuracy",
   "currency": "minecraft:netherite_scrap",
   "price": 48
 }

@@ -1,0 +1,47 @@
+{
+  "group": "xlcc/blind_shot",
+  "series": "blind_shot",
+  "translationKey": "item.xlcc.blind_shot",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/blind_shot",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/blind_shot/ammo_speed",
+      "key": "ammo_speed",
+      "attribute": "taa:ammo_speed",
+      "operation": "add_multiplied_base",
+      "base": 0.1,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    },
+    {
+      "id": "xlvlib:xlcc/blind_shot/inaccuracy",
+      "key": "inaccuracy",
+      "attribute": "taa:inaccuracy",
+      "operation": "add_value",
+      "base": 0.01,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "gold",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

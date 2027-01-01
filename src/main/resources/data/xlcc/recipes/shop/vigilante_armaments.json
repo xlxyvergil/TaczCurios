@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:vigilante_armaments",
-  "variant": "xlcc:vigilante_armaments",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/vigilante_armaments",
   "currency": "minecraft:netherite_scrap",
   "price": 2
 }

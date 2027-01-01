@@ -1,0 +1,19 @@
+{
+  "group": "xlcc/chamber",
+  "series": "chamber",
+  "translationKey": "item.xlcc.chamber",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/chamber",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 6,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "group": "xlcc/hush",
+  "series": "hush",
+  "translationKey": "item.xlcc.hush",
+  "rarity": "minecraft:common",
+  "icon": "xlcc:item/hush",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle",
+      "xlvlib:smg",
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/hush/silence",
+      "key": "silence",
+      "attribute": "taa:silencenew",
+      "operation": "add_value",
+      "base": -0.25,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "blue",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

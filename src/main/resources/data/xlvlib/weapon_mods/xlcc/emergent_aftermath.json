@@ -1,0 +1,33 @@
+{
+  "group": "xlcc/emergent_aftermath",
+  "series": "emergent_aftermath",
+  "translationKey": "item.xlcc.emergent_aftermath",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/emergent_aftermath",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "madurai",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:emergent_aftermath_firearm_reload",
+      "type": "on_gun_kill",
+      "effect": "xlcc:firearm_reload_rush_emergent_aftermath",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 3
+      }
+    }
+  ]
+}

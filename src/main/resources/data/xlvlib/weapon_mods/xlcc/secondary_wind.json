@@ -1,0 +1,33 @@
+{
+  "group": "xlcc/secondary_wind",
+  "series": "secondary_wind",
+  "translationKey": "item.xlcc.secondary_wind",
+  "rarity": "minecraft:rare",
+  "icon": "xlcc:item/secondary_wind",
+  "slotGroup": "xlvlib:normal",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "vazarin",
+    "capacityCost": 10,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:secondary_wind_firearm_reload",
+      "type": "on_gun_kill",
+      "effect": "xlcc:firearm_reload_rush_secondary_wind",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 4
+      }
+    }
+  ]
+}

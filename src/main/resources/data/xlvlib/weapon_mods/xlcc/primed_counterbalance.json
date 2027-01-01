@@ -1,0 +1,34 @@
+{
+  "group": "xlcc/counterbalance",
+  "series": "counterbalance",
+  "translationKey": "item.xlcc.primed_counterbalance",
+  "rarity": "minecraft:epic",
+  "icon": "xlcc:item/primed_counterbalance",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 10,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 2,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [
+    {
+      "id": "xlvlib:xlcc/primed_counterbalance/recoil",
+      "key": "recoil",
+      "attribute": "taa:recoil",
+      "operation": "add_value",
+      "base": -0.07727,
+      "scaling": "fusion_rank",
+      "display": {
+        "color": "white",
+        "scale": 100,
+        "format": "%.0f%%"
+      }
+    }
+  ]
+}

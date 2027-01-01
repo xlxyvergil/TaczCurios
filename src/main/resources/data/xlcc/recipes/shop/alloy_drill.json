@@ -1,7 +1,7 @@
 {
   "type": "xlvlib:shop_entry",
-  "item": "xlcc:alloy_drill",
-  "variant": "xlcc:alloy_drill",
+  "item": "xlvlib:normal",
+  "variant": "xlvlib:xlcc/alloy_drill",
   "currency": "minecraft:netherite_scrap",
   "price": 48
 }

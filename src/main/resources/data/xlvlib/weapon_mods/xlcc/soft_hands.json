@@ -1,0 +1,33 @@
+{
+  "group": "xlcc/soft_hands",
+  "series": "soft_hands",
+  "translationKey": "item.xlcc.soft_hands",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlcc:item/soft_hands",
+  "slotGroup": "xlvlib:special",
+  "maxLevel": 3,
+  "xlvlib_modding": {
+    "polarity": "naramon",
+    "capacityCost": 4,
+    "capacityPerLevel": 1
+  },
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
+  "xlvlib_attribute_modifiers": [],
+  "xlvlib_dynamic_values": {},
+  "xlvlib_triggered_effects": [
+    {
+      "id": "xlcc:soft_hands_firearm_equip",
+      "type": "on_equip",
+      "effect": "xlcc:firearm_equip_rush_soft_hands",
+      "baseLevel": 1,
+      "levelsPerRank": 1,
+      "params": {
+        "durationSeconds": 8
+      }
+    }
+  ]
+}

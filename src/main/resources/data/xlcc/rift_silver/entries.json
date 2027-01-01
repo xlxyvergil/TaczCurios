@@ -1,393 +1,393 @@
 {
   "entries": [
     {
-      "item": "xlcc:chamber",
-      "variant": "xlcc:chamber",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/chamber",
       "weight": 2025
     },
     {
-      "item": "xlcc:despicable_acceleration",
-      "variant": "xlcc:despicable_acceleration",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/despicable_acceleration",
       "weight": 2025
     },
     {
-      "item": "xlcc:blaze_storm",
-      "variant": "xlcc:blaze_storm",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/blaze_storm",
       "weight": 2025
     },
     {
-      "item": "xlcc:heavy_caliber_tag",
-      "variant": "xlcc:heavy_caliber_tag",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/heavy_caliber_tag",
       "weight": 2025
     },
     {
-      "item": "xlcc:alloy_drill",
-      "variant": "xlcc:alloy_drill",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/alloy_drill",
       "weight": 2025
     },
     {
-      "item": "xlcc:evil_accuracy",
-      "variant": "xlcc:evil_accuracy",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/evil_accuracy",
       "weight": 2025
     },
     {
-      "item": "xlcc:heavy_firepower",
-      "variant": "xlcc:heavy_firepower",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/heavy_firepower",
       "weight": 2025
     },
     {
-      "item": "xlcc:malignant_spread",
-      "variant": "xlcc:malignant_spread",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/malignant_spread",
       "weight": 2025
     },
     {
-      "item": "xlcc:corrupt_magazine",
-      "variant": "xlcc:corrupt_magazine",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/corrupt_magazine",
       "weight": 2025
     },
     {
-      "item": "xlcc:split_chamber",
-      "variant": "xlcc:split_chamber",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/split_chamber",
       "weight": 2025
     },
     {
-      "item": "xlcc:overloaded_magazine",
-      "variant": "xlcc:overloaded_magazine",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/overloaded_magazine",
       "weight": 2025
     },
     {
-      "item": "xlcc:infernal_chamber",
-      "variant": "xlcc:infernal_chamber",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/infernal_chamber",
       "weight": 2025
     },
     {
-      "item": "xlcc:infected_magazine",
-      "variant": "xlcc:infected_magazine",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/infected_magazine",
       "weight": 2025
     },
     {
-      "item": "xlcc:deadly_surge",
-      "variant": "xlcc:deadly_surge",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/deadly_surge",
       "weight": 2025
     },
     {
-      "item": "xlcc:bullet_spread",
-      "variant": "xlcc:bullet_spread",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/bullet_spread",
       "weight": 2025
     },
     {
-      "item": "xlcc:depleted_reload",
-      "variant": "xlcc:depleted_reload",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/depleted_reload",
       "weight": 2025
     },
     {
-      "item": "xlcc:lethal_crit",
-      "variant": "xlcc:critical_delay",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/critical_delay",
       "weight": 2025
     },
     {
-      "item": "xlcc:weakness_sense",
-      "variant": "xlcc:weakness_sense",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/weakness_sense",
       "weight": 2025
     },
     {
-      "item": "xlcc:destruction",
-      "variant": "xlcc:destruction",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/destruction",
       "weight": 2025
     },
     {
-      "item": "xlcc:hollow_point",
-      "variant": "xlcc:hollow_point",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/hollow_point",
       "weight": 2025
     },
     {
-      "item": "xlcc:argon_scope",
-      "variant": "xlcc:argon_scope",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/argon_scope",
       "weight": 2025
     },
     {
-      "item": "xlcc:chamber",
-      "variant": "xlcc:chamber_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/chamber_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:blaze_storm",
-      "variant": "xlcc:blaze_storm_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/blaze_storm_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:rifling",
-      "variant": "xlcc:merged_rifling",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/merged_rifling",
       "weight": 198
     },
     {
-      "item": "xlcc:shred",
-      "variant": "xlcc:ripping_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/ripping_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:close_range_shot",
-      "variant": "xlcc:close_combat_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/close_combat_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:careful_heart",
-      "variant": "xlcc:careful_heart",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/careful_heart",
       "weight": 198
     },
     {
-      "item": "xlcc:burst_reload",
-      "variant": "xlcc:burst_reload_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/burst_reload_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:tactical_reload",
-      "variant": "xlcc:tactical_reload_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/tactical_reload_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:shotgun_expansion",
-      "variant": "xlcc:shotgun_expansion_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/shotgun_expansion_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:magazine_boost",
-      "variant": "xlcc:magazine_boost_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/magazine_boost_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:tandem_magazine",
-      "variant": "xlcc:tandem_magazine_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/tandem_magazine_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:destruction",
-      "variant": "xlcc:destruction_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/destruction_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:thunder_barrel",
-      "variant": "xlcc:thunder_barrel_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/thunder_barrel_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:weakness_mastery",
-      "variant": "xlcc:weakness_mastery_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/weakness_mastery_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:pistol_mastery",
-      "variant": "xlcc:pistol_mastery_prime",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/pistol_mastery_prime",
       "weight": 198
     },
     {
-      "item": "xlcc:argon_scope",
-      "variant": "xlcc:gilded_argon_scope",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_argon_scope",
       "weight": 110
     },
     {
-      "item": "xlcc:split_chamber",
-      "variant": "xlcc:gilded_split_chamber",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_split_chamber",
       "weight": 110
     },
     {
-      "item": "xlcc:infernal_chamber",
-      "variant": "xlcc:gilded_infernal_chamber",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_infernal_chamber",
       "weight": 110
     },
     {
-      "item": "xlcc:hydraulic_crosshair",
-      "variant": "xlcc:gilded_hydraulic_crosshair",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_hydraulic_crosshair",
       "weight": 110
     },
     {
-      "item": "xlcc:bullet_spread",
-      "variant": "xlcc:gilded_bullet_spread",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_bullet_spread",
       "weight": 110
     },
     {
-      "item": "xlcc:gilded_rifle_aptitude",
-      "variant": "xlcc:gilded_rifle_aptitude",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_rifle_aptitude",
       "weight": 110
     },
     {
-      "item": "xlcc:gilded_shotgun_savvy",
-      "variant": "xlcc:gilded_shotgun_savvy",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_shotgun_savvy",
       "weight": 110
     },
     {
-      "item": "xlcc:gilded_marksman",
-      "variant": "xlcc:gilded_marksman",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/gilded_marksman",
       "weight": 110
     },
     {
-      "item": "xlcc:vigilante_offense",
-      "variant": "xlcc:vigilante_offense",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/vigilante_offense",
       "weight": 2025
     },
     {
-      "item": "xlcc:rifling",
-      "variant": "xlcc:spectral_serration",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/spectral_serration",
       "weight": 2025
     },
     {
-      "item": "xlcc:shred",
-      "variant": "xlcc:shred",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/shred",
       "weight": 2025
     },
     {
-      "item": "xlcc:primary_acuity",
-      "variant": "xlcc:primary_acuity",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/primary_acuity",
       "weight": 2025
     },
     {
-      "item": "xlcc:stabilizer",
-      "variant": "xlcc:stabilizer",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/stabilizer",
       "weight": 2025
     },
     {
-      "item": "xlcc:stabilizer",
-      "variant": "xlcc:primed_stabilizer",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/primed_stabilizer",
       "weight": 198
     },
     {
-      "item": "xlcc:hydraulic_gauge",
-      "variant": "xlcc:hydraulic_gauge",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/hydraulic_gauge",
       "weight": 2025
     },
     {
-      "item": "xlcc:deft_tempo",
-      "variant": "xlcc:deft_tempo",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/deft_tempo",
       "weight": 2025
     },
     {
-      "item": "xlcc:counterbalance",
-      "variant": "xlcc:counterbalance",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/counterbalance",
       "weight": 2025
     },
     {
-      "item": "xlcc:counterbalance",
-      "variant": "xlcc:primed_counterbalance",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/primed_counterbalance",
       "weight": 198
     },
     {
-      "item": "xlcc:kill_switch",
-      "variant": "xlcc:kill_switch",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/kill_switch",
       "weight": 2025
     },
     {
-      "item": "xlcc:shotgun_barrage",
-      "variant": "xlcc:amalgam_shotgun_barrage",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/amalgam_shotgun_barrage",
       "weight": 198
     },
     {
-      "item": "xlcc:tainted_shell",
-      "variant": "xlcc:tainted_shell",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/tainted_shell",
       "weight": 2025
     },
     {
-      "item": "xlcc:loaded_capacity",
-      "variant": "xlcc:hydraulic_chamber",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/hydraulic_chamber",
       "weight": 2025
     },
     {
-      "item": "xlcc:seeking_fury",
-      "variant": "xlcc:seeking_fury",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/seeking_fury",
       "weight": 2025
     },
     {
-      "item": "xlcc:seeking_force",
-      "variant": "xlcc:seeking_force",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/seeking_force",
       "weight": 2025
     },
     {
-      "item": "xlcc:frail_momentum",
-      "variant": "xlcc:frail_momentum",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/frail_momentum",
       "weight": 2025
     },
     {
-      "item": "xlcc:fatal_acceleration",
-      "variant": "xlcc:galvanized_acceleration",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/galvanized_acceleration",
       "weight": 110
     },
     {
-      "item": "xlcc:emergent_aftermath",
-      "variant": "xlcc:emergent_aftermath",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/emergent_aftermath",
       "weight": 2025
     },
     {
-      "item": "xlcc:anemic_agility",
-      "variant": "xlcc:anemic_agility",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/anemic_agility",
       "weight": 2025
     },
     {
-      "item": "xlcc:synth_charge",
-      "variant": "xlcc:synth_charge",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/synth_charge",
       "weight": 2025
     },
     {
-      "item": "xlcc:secondary_wind",
-      "variant": "xlcc:secondary_wind",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/secondary_wind",
       "weight": 2025
     },
     {
-      "item": "xlcc:bullet_spread",
-      "variant": "xlcc:amalgam_barrel_diffusion",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/amalgam_barrel_diffusion",
       "weight": 198
     },
     {
-      "item": "xlcc:seeker",
-      "variant": "xlcc:seeker",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/seeker",
       "weight": 2025
     },
     {
-      "item": "xlcc:sustained_fire",
-      "variant": "xlcc:primed_quickdraw",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/primed_quickdraw",
       "weight": 198
     },
     {
-      "item": "xlcc:pistol_acuity",
-      "variant": "xlcc:pistol_acuity",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/pistol_acuity",
       "weight": 2025
     },
     {
-      "item": "xlcc:merciless_gunfight",
-      "variant": "xlcc:merciless_gunfight",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/merciless_gunfight",
       "weight": 2025
     },
     {
-      "item": "xlcc:full_capacity",
-      "variant": "xlcc:hydraulic_barrel",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/hydraulic_barrel",
       "weight": 2025
     },
     {
-      "item": "xlcc:fulmination",
-      "variant": "xlcc:fulmination",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/fulmination",
       "weight": 2025
     },
     {
-      "item": "xlcc:fulmination",
-      "variant": "xlcc:primed_fulmination",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/primed_fulmination",
       "weight": 198
     },
     {
-      "item": "xlcc:blind_shot",
-      "variant": "xlcc:blind_shot",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/blind_shot",
       "weight": 2025
     },
     {
-      "item": "xlcc:steady_hands",
-      "variant": "xlcc:steady_hands",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/steady_hands",
       "weight": 2025
     },
     {
-      "item": "xlcc:steady_hands",
-      "variant": "xlcc:primed_steady_hands",
+      "item": "xlvlib:special",
+      "variant": "xlvlib:xlcc/primed_steady_hands",
       "weight": 198
     },
     {
-      "item": "xlcc:heavy_warhead",
-      "variant": "xlcc:heavy_warhead",
+      "item": "xlvlib:normal",
+      "variant": "xlvlib:xlcc/heavy_warhead",
       "weight": 2025
     }
   ]

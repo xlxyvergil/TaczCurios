@@ -1,0 +1,9 @@
+{
+  "translationKey": "item.xlcc.riven.rifle",
+  "icon": "xlcc:item/border_rift",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle"
+    ]
+  }
+}

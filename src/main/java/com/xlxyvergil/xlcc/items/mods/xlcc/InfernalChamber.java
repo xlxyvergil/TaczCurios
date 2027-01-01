@@ -1,7 +1,8 @@
 package com.xlxyvergil.xlcc.items.mods.xlcc;
 
+import com.xlxyvergil.xlcc.Xlcc;
 import com.xlxyvergil.xlcc.card.XlccStaticModifiers;
-import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
+import com.xlxyvergil.xlvlib.compat.tacz.TaczVariantBehavior;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
@@ -30,11 +31,8 @@ import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
  * {@code xlvlib_attribute_modifiers} 数据驱动；镀层变体的击杀叠层 Buff 由变体 JSON 的
  * {@code xlvlib_stack_effects} 经 XLVLib 施加，tooltip 也由同一份定义驱动。</p>
  */
-public class InfernalChamber extends TaczWeaponModItem {
+public class InfernalChamber implements TaczVariantBehavior {
 
-    public InfernalChamber(Item.Properties properties) {
-        super(properties, "infernal_chamber", "gilded_infernal_chamber");
-    }
 
     /** 第二档（gilded）。 */
     private static boolean gilded(String variantId) {
@@ -42,15 +40,15 @@ public class InfernalChamber extends TaczWeaponModItem {
     }
 
     @Override
-    protected void collectModifiers(ItemStack stack, ItemVariantDefinition definition, WeaponModProfile profile,
+    public void collectModifiers(ItemStack stack, ItemVariantDefinition definition, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
         XlccStaticModifiers.emit(definition.id(), FusionData.from(stack), sink);
     }
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level,
+    public void appendTooltip(ItemStack stack, @Nullable Level level,
                                          List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
-        String variantId = definition.id().getPath();
+        String variantId = Xlcc.barePath(definition.id());
         FusionData data = FusionData.from(stack);
         boolean isGilded = gilded(variantId);
 
