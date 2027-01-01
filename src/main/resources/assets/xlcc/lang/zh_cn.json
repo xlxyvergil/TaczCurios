@@ -311,7 +311,6 @@
   "stat.xlcc.play_time_huishi_zhijuan": "佩戴绘世之卷存活时间(tick)",
   "stat.xlcc.play_time_qishi_zhijian": "佩戴启示之键存活时间(tick)",
   "stat.xlcc.zombie_villager_cured": "治愈僵尸村民次数",
-  "tooltip.xlcc.card_data_invalid": "属性数据无效；此卡牌的属性加成已停用。",
   "xlcc.mobtype.arthropod": "节肢生物",
   "xlcc.mobtype.illager": "灾厄村民",
   "xlcc.mobtype.undead": "亡灵",
@@ -430,7 +429,8 @@
   "effect.xlcc.gilded_split_chamber_r8.description": "卡牌等级 8：每层使弹丸数量提高 22.5%。",
   "effect.xlcc.gilded_split_chamber_r9.description": "卡牌等级 9：每层使弹丸数量提高 25.0%。",
   "effect.xlcc.gilded_split_chamber_r10.description": "卡牌等级 10：每层使弹丸数量提高 27.5%。",
-  "item.xlcc.semi_rifle_cannonade.effect": "半自动扳机开火命中时：+%1$s%% 伤害（仅半自动扳机生效，其他扳机不生效）",
-  "item.xlcc.semi_pistol_cannonade.effect": "半自动扳机开火命中时：+%1$s%% 伤害（仅半自动扳机生效，其他扳机不生效）",
-  "item.xlcc.semi_shotgun_cannonade.effect": "半自动扳机开火命中时：+%1$s%% 伤害（仅半自动扳机生效，其他扳机不生效）"
+  "item.xlcc.semi_rifle_cannonade.effect": "命中时：+%1$s%% 伤害",
+  "item.xlcc.semi_pistol_cannonade.effect": "命中时：+%1$s%% 伤害",
+  "item.xlcc.semi_shotgun_cannonade.effect": "命中时：+%1$s%% 伤害",
+  "item.xlcc.semi_auto.trigger_note": "需要半自动扳机开火才生效"
 }

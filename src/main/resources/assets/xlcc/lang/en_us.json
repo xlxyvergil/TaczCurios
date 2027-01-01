@@ -311,7 +311,6 @@
   "stat.xlcc.play_time_huishi_zhijuan": "Time played with Huishi Zhijuan (ticks)",
   "stat.xlcc.play_time_qishi_zhijian": "Time played with Qishi Zhijian (ticks)",
   "stat.xlcc.zombie_villager_cured": "Zombie Villagers Cured",
-  "tooltip.xlcc.card_data_invalid": "Invalid attribute data; this card's attribute bonuses are disabled.",
   "xlcc.mobtype.arthropod": "Arthropod",
   "xlcc.mobtype.illager": "Illager",
   "xlcc.mobtype.undead": "Undead",
@@ -430,7 +429,8 @@
   "effect.xlcc.gilded_split_chamber_r8.description": "Card rank 8: each stack increases projectile count by 22.5%.",
   "effect.xlcc.gilded_split_chamber_r9.description": "Card rank 9: each stack increases projectile count by 25.0%.",
   "effect.xlcc.gilded_split_chamber_r10.description": "Card rank 10: each stack increases projectile count by 27.5%.",
-  "item.xlcc.semi_rifle_cannonade.effect": "When firing in Semi-Auto: +%1$s%% Damage on hit (Semi-Auto trigger only; does not apply in other fire modes)",
-  "item.xlcc.semi_pistol_cannonade.effect": "When firing in Semi-Auto: +%1$s%% Damage on hit (Semi-Auto trigger only; does not apply in other fire modes)",
-  "item.xlcc.semi_shotgun_cannonade.effect": "When firing in Semi-Auto: +%1$s%% Damage on hit (Semi-Auto trigger only; does not apply in other fire modes)"
+  "item.xlcc.semi_rifle_cannonade.effect": "On hit: +%1$s%% Damage",
+  "item.xlcc.semi_pistol_cannonade.effect": "On hit: +%1$s%% Damage",
+  "item.xlcc.semi_shotgun_cannonade.effect": "On hit: +%1$s%% Damage",
+  "item.xlcc.semi_auto.trigger_note": "Only takes effect when firing in Semi-Auto"
 }

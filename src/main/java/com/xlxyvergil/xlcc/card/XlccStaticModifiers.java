@@ -6,15 +6,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.logging.LogUtils;
 import com.xlxyvergil.xlvlib.attribute.StaticAttributeModifiers;
+import com.xlxyvergil.xlvlib.attribute.StaticAttributeTooltips;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
-import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
-import com.xlxyvergil.xlvlib.weapon.api.WeaponModTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -76,57 +74,21 @@ public final class XlccStaticModifiers {
     /**
      * 仅 modifier 行 + hints 行（无首尾空行），供混合宿主在动态行之间插值。
      *
-     * <p>modifier 数据或 hints 数据任一 INVALID 时只输出红字 {@code tooltip.xlcc.card_data_invalid}，
+     * <p>modifier 数据或 hints 数据任一 INVALID 时只输出 Lib 统一红字 {@code tooltip.xlvlib.card_data_invalid}，
      * 不输出任何 modifier 行；hints 自身合法时无论 modifier 是否 INVALID 都照常渲染。</p>
      */
     public static void appendStaticLines(ResourceLocation variantId, FusionData fusion, List<Component> tooltip) {
-        StaticAttributeModifiers.Result result = StaticAttributeModifiers.resolveFromJson(variantId, WeaponModDefinitions.source().rawJson(variantId), fusion);
         Hints hints = resolveHints(variantId);
-
-        // 字段省略（ABSENT）按规划等同空数组：合法且无静态属性行，不显示红字。
-        if ((result.isValid() || result.isAbsent()) && hints.valid()) {
-            for (StaticAttributeModifiers.Resolved resolved : result.modifiers()) {
-                StaticAttributeModifiers.Declaration declaration = resolved.declaration();
-                StaticAttributeModifiers.Display display = declaration.display();
-                if (display == null || display.hidden()) {
-                    continue;
-                }
-                Attribute attribute = AttributeHelper.resolveAttribute(declaration.attributeId().toString());
-                if (attribute == null) {
-                    continue;
-                }
-                double value = resolved.amount() * display.scale();
-                if (display.absolute()) {
-                    value = Math.abs(value);
-                }
-                tooltip.add(WeaponModTooltips.formatModifierTooltip(value, display.format(),
-                                Component.translatable(attribute.getDescriptionId()))
-                        .withStyle(style(display.color())));
-            }
-        } else {
-            tooltip.add(Component.translatable("tooltip.xlcc.card_data_invalid").withStyle(ChatFormatting.RED));
+        if (!hints.valid()) {
+            tooltip.add(Component.translatable(StaticAttributeTooltips.INVALID_KEY).withStyle(ChatFormatting.RED));
+            return;
         }
-
+        tooltip.addAll(StaticAttributeTooltips.lines(variantId, WeaponModDefinitions.source().rawJson(variantId), fusion));
         if (hints.hints() != null) {
             for (Hint hint : hints.hints()) {
                 tooltip.add(Component.translatable(hint.translate()).withStyle(hint.color()));
             }
         }
-    }
-
-    private static ChatFormatting style(@Nullable StaticAttributeModifiers.Color color) {
-        if (color == null) {
-            return ChatFormatting.WHITE;
-        }
-        return switch (color) {
-            case GOLD -> ChatFormatting.GOLD;
-            case WHITE -> ChatFormatting.WHITE;
-            case GRAY -> ChatFormatting.GRAY;
-            case BLUE -> ChatFormatting.BLUE;
-            case AQUA -> ChatFormatting.AQUA;
-            case LIGHT_PURPLE -> ChatFormatting.LIGHT_PURPLE;
-            case DARK_PURPLE -> ChatFormatting.DARK_PURPLE;
-        };
     }
 
     /** 读取（含缓存）并校验 {@code xlcc_static_hints}；无字段 → absent（合法）。 */
