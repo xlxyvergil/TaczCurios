@@ -23,9 +23,6 @@
     "last_bullet_bonus": {
       "base": 0.5,
       "per_rank": 0.5
-    },
-    "last_bullet_ttl_ticks": {
-      "base": 200
     }
   }
 }

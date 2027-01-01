@@ -4,7 +4,6 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.xlxyvergil.xlcc.config.XlccConfig;
 import com.xlxyvergil.xlvlib.compat.tacz.TaczWeaponModItem;
-import com.xlxyvergil.xlvlib.weapon.api.GunFireContext;
 import com.xlxyvergil.xlvlib.weapon.api.GunHurtContext;
 import com.xlxyvergil.xlvlib.fusion.FusionData;
 import com.xlxyvergil.xlvlib.gun.MagazineState;
@@ -20,10 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModTooltips;
 
 /**
@@ -35,12 +31,10 @@ import com.xlxyvergil.xlvlib.weapon.api.WeaponModTooltips;
  *   <li>{@code chamber_prime} / minecraft:epic / sniper</li>
  * </ul>
  *
- * <p><b>本宿主不声明任何常驻属性</b>：狙击枪伤害加成在「开火时记录这一发是否来自满匣、命中结算时
- * 直接改这一次伤害」两段完成（{@link #onGunFire} / {@link #onGunHurtPre}，由
- * {@code event.WeaponModEffectHandler} 分派）。这样加成的生效时机严格对应
- * 「这一发是不是从满匣打出去的」，不会因命中/换弹途中弹匣状态变化而错位：
- * 开火时记录「这一发是否来自满匣」（TACZ 扣弹前的 {@code GunFireEvent}），命中时按
- * 当时的佩戴物与融合等级结算，语义就是「满匣打出的那一发，伤害 ×(1 + 加成)」。</p>
+ * <p><b>本宿主不声明任何常驻属性</b>：狙击枪伤害加成不做开火快照，在命中结算前
+ * （{@link #onGunHurtPre}，此时尚未对实体造成伤害）当场检查当前主手狙击枪的弹匣状态：
+ * 命中时弹匣已经扣掉这一发，所以「开火前缺弹 ≤ 1」等价于「现在缺弹 1 或 2」；
+ * 命中时按当前融合等级直接乘算本次基础伤害 {@code ×(1 + 加成)}。</p>
  */
 public class Chamber extends TaczWeaponModItem {
 
@@ -63,42 +57,25 @@ public class Chamber extends TaczWeaponModItem {
 
     // ---------------------------------------------------------------- 特效钩子
 
-    /** 快照的最长有效期（tick）：超过 10 秒还在飞的子弹不再吃这次击发的结论。 */
-    private static final long MAX_FLIGHT_TICKS = 200L;
-
     /**
-     * 一次合格击发的快照：哪把枪 / 哪一刻 / 这一发的伤害倍率（开火时按当时融合等级算定）。
-     */
-    private record ChamberShot(ResourceLocation gunId, long gameTime, float multiplier) {
-    }
-
-    /**
-     * 每个玩家最近一次由本改装件分派到的击发记录。WeakHashMap：玩家退出后自动释放。
-     * 每次分派到 {@link #onGunFire} 都先清掉旧记录，再按本次是否合格写入，避免上一次满匣击发的结论
-     * 落到随后一次不满匣 / 无加成的击发上。
-     */
-    private static final Map<Player, ChamberShot> LAST_CHAMBER_SHOT =
-            Collections.synchronizedMap(new WeakHashMap<>());
-
-    /**
-     * 开火（服务端、扣弹前）：只有「玩家 + 狙击枪 + 弹匣供给非背包直读 + 容量 &gt; 0 + 缺弹数 &lt;= 1」
-     * 且融合换算后的加成 &gt; 0 的击发才会记录倍率 {@code (float)(1 + boost)}。
+     * 命中结算 Pre（仅服务端，伤害尚未施加）：直接按当前状态判定并乘算基础伤害。
+     *
+     * <p>条件：攻击者主手就是本次命中的狙击枪（gunId 相等）、弹匣供给不是背包直读、有效容量 &gt; 0、
+     * 命中时缺弹数为 1 或 2（对应开火前缺弹 ≤ 1，即这一发来自满匣或只缺一发的弹匣）。</p>
      */
     @Override
-    protected void onGunFire(GunFireContext ctx) {
-        if (!(ctx.shooter() instanceof Player player)) {
+    protected void onGunHurtPre(GunHurtContext ctx) {
+        Player player = ctx.attacker();
+        if (player == null) {
             return;
         }
-        // 无论本次是否合格，都先作废该玩家之前的开火记录（以最新一发为准）。
-        LAST_CHAMBER_SHOT.remove(player);
-        String variantId = ctx.profile().variantId();
-        ItemStack gun = ctx.gunStack();
+        ItemStack gun = player.getMainHandItem();
         IGun iGun = IGun.getIGunOrNull(gun);
         if (iGun == null) {
             return;
         }
         ResourceLocation gunId = iGun.getGunId(gun);
-        if (gunId == null) {
+        if (gunId == null || !gunId.equals(ctx.gunId())) {
             return;
         }
         if (!GunTypeChecker.matchesGunTypes(gunId, List.copyOf(GunTypeChecker.SNIPER_GUN_TYPES))) {
@@ -110,39 +87,14 @@ public class Chamber extends TaczWeaponModItem {
             return;
         }
         int missing = state.magCapacity() - state.magInside();
-        if (missing > 1) {
+        if (missing < 1 || missing > 2) {
             return;
         }
-        double boost = FusionData.from(ctx.modStack()).getActualValue(sniperDamageBoost(variantId));
+        double boost = ctx.fusion().getActualValue(sniperDamageBoost(ctx.profile().variantId()));
         if (boost <= 0.0D) {
             return;
         }
-        LAST_CHAMBER_SHOT.put(player, new ChamberShot(gunId, player.level().getGameTime(),
-                (float) (1.0D + boost)));
-    }
-
-    /**
-     * 命中结算 Pre（仅服务端）：记录非空、枪械 id 相同、距开火不超过 {@value #MAX_FLIGHT_TICKS} tick 时，
-     * 以绝对值覆盖的方式把本次基础伤害乘上快照倍率。
-     */
-    @Override
-    protected void onGunHurtPre(GunHurtContext ctx) {
-        // GunHurtContext#attacker() 的静态类型已是 Player（由分派器保证只为 Player 构造），不能再写 instanceof 模式匹配。
-        Player player = ctx.attacker();
-        if (player == null) {
-            return;
-        }
-        ChamberShot shot = LAST_CHAMBER_SHOT.get(player);
-        if (shot == null) {
-            return;
-        }
-        if (ctx.gunId() == null || !ctx.gunId().equals(shot.gunId())) {
-            return;
-        }
-        if (player.level().getGameTime() - shot.gameTime() > MAX_FLIGHT_TICKS) {
-            return;
-        }
-        ctx.multiplyBaseAmount(shot.multiplier());
+        ctx.multiplyBaseAmount(1.0D + boost);
     }
 
     @Override
