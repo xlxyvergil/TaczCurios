@@ -22,7 +22,7 @@
       "key": "headshot_multiplier",
       "attribute": "taa:headshot_multiplier",
       "operation": "add_value",
-      "base": 0.318,
+      "base": 0.32,
       "scaling": "fusion_rank",
       "display": {
         "color": "gold",
@@ -44,8 +44,8 @@
   ],
   "xlvlib_dynamic_values": {
     "primary_crit_bonus": {
-      "base": 0.318,
-      "per_rank": 0.318
+      "base": 0.32,
+      "per_rank": 0.32
     }
   }
 }

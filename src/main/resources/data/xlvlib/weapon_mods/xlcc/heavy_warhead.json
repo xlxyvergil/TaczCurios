@@ -35,7 +35,7 @@
       "key": "ammo_speed",
       "attribute": "taa:ammo_speed",
       "operation": "add_multiplied_base",
-      "base": -0.125,
+      "base": -0.13,
       "scaling": "fusion_rank",
       "display": {
         "color": "gold",

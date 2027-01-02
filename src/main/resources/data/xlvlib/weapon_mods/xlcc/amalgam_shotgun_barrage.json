@@ -22,7 +22,7 @@
       "key": "rounds_per_minute",
       "attribute": "taa:rounds_per_minute",
       "operation": "add_value",
-      "base": 0.141,
+      "base": 0.14,
       "scaling": "fusion_rank",
       "display": {
         "color": "white",
