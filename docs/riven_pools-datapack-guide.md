@@ -297,7 +297,7 @@ t = (D − 0.11) / 0.89
 不需要手动归一化，也不影响其它文件。
 
 **停用一个类型**：把该文件的 `type_weights` 设为 `0`（或删掉文件）。设为 `0` 时新裂罅不再抽到该类型，
-但池子仍在注册表里，已有裂罅按 `xlcc_riven_pool` 刷新仍然可用；**删除文件**时才会连刷新也失败
+但池子仍在注册表里，已有裂罅按 `xlvlib_riven_pool` 刷新仍然可用；**删除文件**时才会连刷新也失败
 （刷新返回 `false`、物品不变）。
 
 **整池替换**：在数据包里放同路径、同名的文件即可覆盖内置池。想追加而不是覆盖，不要用同名文件；
@@ -343,13 +343,13 @@ t = (D − 0.11) / 0.89
 | 词条出现在 tooltip 上，但属性不生效 | `attr` 拼错/属性不存在（占了槽位但没有修饰符） |
 | tooltip 显示原始 key | 资源包缺 `riven.affix.<id>` |
 | 两个同类型池子的表现不稳定 | `poolFor` 只取加载顺序里的第一个，后加载的同类型池可能永远不生效 |
-| 旧裂罅显示红名、不能装备 | 缺 `xlcc_variant`（旧存档或裸 `/give`），见第八章 |
+| 旧裂罅显示红名、不能装备 | 缺 `xlvlib_variant`（旧存档或裸 `/give`），见第八章 |
 
 ## 八、必须知道的几件事
 
 **只影响新生成的裂罅，但刷新会读当前池。**
 已生成裂罅的每条词条、数值、红绿标记都存在物品 NBT 里，改 JSON 不会改已存的值。
-但刷新（reroll）时会用 `xlcc_riven_pool` 记录的池 id 重新取池子（取不到就回退到该类型的第一个可用池），
+但刷新（reroll）时会用 `xlvlib_riven_pool` 记录的池 id 重新取池子（取不到就回退到该类型的第一个可用池），
 对**未锁定**槽位按当前词条定义重掷，并保留锁定槽位。因此：
 
 - 调大 `buff` 不会让旧裂罅当场变强；
@@ -357,25 +357,25 @@ t = (D − 0.11) / 0.89
 - 刷新也可能改变条数（例如只锁了第 1 槽的 4 条裂罅，刷新后可能只剩 2 条），锁定槽位始终保留。
 
 **旧存档不迁移。**
-1.5.x 及更早的裂罅没有 `xlcc_variant`，`RivenData.from` 直接返回 `null`：物品不可装备、没有词条数据、
+1.5.x 及更早的裂罅没有 `xlvlib_variant`，`RivenData.from` 直接返回 `null`：物品不可装备、没有词条数据、
 名字退回变体译名（通常表现为无效/红名），不是「全部读成红条」那么简单。没有转换器。
-即使有 `xlcc_variant`，旧词条缺 `ben` 标记时仍默认按红条读取（`RivenAffix.load` 的布尔缺省值是 `false`）。
+即使有 `xlvlib_variant`，旧词条缺 `ben` 标记时仍默认按红条读取（`RivenAffix.load` 的布尔缺省值是 `false`）。
 
 **裂罅 NBT 由两套键组成。**
 
 ```text
-xlcc_variant       类型 + 系列（xlcc:riven_pistol … xlcc:riven_general，series = riven）
-xlcc_riven_pool    生成时用的池 id
-xlcc_riven_layout  布局 id（2_0/3_0/4_0/2_1/3_1/4_1）
-xlcc_riven_neg     红条下标，-1 表示无
-xlcc_riven_affixes 词条列表（每条含 id/attr/value/ben/compute_mode）
-xlcc_riven_rolls   已刷新次数
-xlcc_riven_lock    锁定掩码
-xlcc_riven_seed    预留（当前不写入）
+xlvlib_variant       类型 + 系列（xlcc:riven_pistol … xlcc:riven_general，series = riven）
+xlvlib_riven_pool    生成时用的池 id
+xlvlib_riven_layout  布局 id（2_0/3_0/4_0/2_1/3_1/4_1）
+xlvlib_riven_neg     红条下标，-1 表示无
+xlvlib_riven_affixes 词条列表（每条含 id/attr/value/ben/compute_mode）
+xlvlib_riven_rolls   已刷新次数
+xlvlib_riven_lock    锁定掩码
+xlvlib_riven_seed    预留（当前不写入）
 ```
 
-类型**只由 `xlcc_variant` 表达**，不在池文件里，也不在 `xlcc_riven_*` 里。手改 NBT 换类型时要同时改
-`xlcc_variant` 的 path；只改词条不会改类型，反过来只改变体则可能让旧词条按新类型的枪型门禁失效。
+类型**只由 `xlvlib_variant` 表达**，不在池文件里，也不在 `xlcc_riven_*` 里。手改 NBT 换类型时要同时改
+`xlvlib_variant` 的 path；只改词条不会改类型，反过来只改变体则可能让旧词条按新类型的枪型门禁失效。
 
 **多个数据包。**
 同路径由高优先级数据包覆盖；不同命名空间是「新增池」。新增池的文件名仍然必须是类型 id，
@@ -504,7 +504,7 @@ public enum RivenType {
 ```json
 {
   "series": "riven",
-  "slot": "xlcc_slot",
+  "slot": "xlvlib_slot",
   "translationKey": "item.xlcc.riven.carbine",
   "rarity": "xlvlib:rift",
   "icon": "xlcc:item/border_rift",
@@ -517,7 +517,7 @@ public enum RivenType {
 | 字段 | 本类型应写 | 说明 |
 | --- | --- | --- |
 | `series` | `riven` | 必须与生成端 `RivenData.SERIES_ID` 一致 |
-| `slot` | `xlcc_slot` | XLCC 的 Curios 槽位 id |
+| `slot` | `xlvlib_slot` | XLCC 的 Curios 槽位 id |
 | `translationKey` | `item.xlcc.riven.<type>` | 变体的显示名键 |
 | `rarity` | `xlvlib:rift` | 裂罅稀有度；本类型固定 `xlvlib:rift` |
 | `icon` | `xlcc:item/border_rift` | 图标贴图（变体定义用），不是物品模型 |
@@ -646,9 +646,9 @@ private static final String[] RIVEN_VARIANTS = {
 | 8 | 属性不存在「只是词条空转、浪费槽位」 | 仍然不报错、不崩；但词条会照常显示、照常占位，属性不生效。数据包加载阶段不校验属性是否存在 |
 | 9 | `chance 0.4` 表示出现频率约为 `1.0` 的 40% | 是「按权重、不放回」抽样的权重；抽走一条后其余词条按剩余权重重新归一化，不是固定频率 |
 | 10 | 「只影响新生成的裂罅，改文件不会影响已有裂罅」 | 前半句对（已存数值不变）；但**刷新会读当前池**，未锁定槽位会按新池重掷，条数也可能变化 |
-| 11 | 旧存档不兼容是因为缺 `ben`，所有词条被读成红条 | 真正的第一道门槛是 `xlcc_variant`：旧裂罅没有变体 → `RivenData.from` 返回 `null`，整件物品无效（不可装备、无词条），不只是「全红」。有变体但缺 `ben` 时仍默认红 |
+| 11 | 旧存档不兼容是因为缺 `ben`，所有词条被读成红条 | 真正的第一道门槛是 `xlvlib_variant`：旧裂罅没有变体 → `RivenData.from` 返回 `null`，整件物品无效（不可装备、无词条），不只是「全红」。有变体但缺 `ben` 时仍默认红 |
 | 12 | 不同命名空间「新增一个池」，可以用来扩展 | 机制上确实新增，但同一类型只命中加载顺序中的第一个池（`poolFor` 遍历），同类型多池结果不可控；新增池的文件名仍必须是类型 id |
-| 13 | 类型只由文件名表达，池文件里不写类型 | 类型由 `xlcc_variant` 的变体 id（`riven_<type>`）表达，池文件仍以文件名定类型；两者必须一致，否则类型解析与池选取会错位 |
+| 13 | 类型只由文件名表达，池文件里不写类型 | 类型由 `xlvlib_variant` 的变体 id（`riven_<type>`）表达，池文件仍以文件名定类型；两者必须一致，否则类型解析与池选取会错位 |
 | 14 | `type_weights` 缺省按 1 处理 | 仍然是 `1.0`，没有变化 |
 | 15 | 8 个池、每个 14 条词条（general 19 条）；general 是通用兜底 | 数量与权重（60/110/120/100/90/100/90/60）对得上；但 `GENERAL` 不是兜底，它按权重 60 正常参与抽取，只是不限制武器 |
 | 16 | 8 个池的绿/红弱端都等于强端 × 0.25 | 大体是 1:4，个别文件四舍五入后为 0.247~0.257（如 `[0.018, 0.07]`、`[0.028, 0.11]`），不必强求精确相等 |

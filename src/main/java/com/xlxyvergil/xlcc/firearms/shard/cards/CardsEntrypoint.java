@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * cards 分片入口：沿用现有 XLCC 卡牌实现方式注册 44 个枪械改装件宿主
- * （原 60 张枪械卡中，同一 Warframe 冲突组的变体已合并为「同一物品 id + {@code xlcc_variant} 变体」，
+ * （原 60 张枪械卡中，同一 Warframe 冲突组的变体已合并为「同一物品 id + {@code xlvlib_variant} 变体」，
  * 多变体宿主的白名单见 {@link #VARIANTS}）。
  * <ul>
  *   <li>纯静态宿主：与既有卡一致使用 {@link XlccDataCardItem}，属性与 tooltip 全部由数据 JSON 驱动；</li>
