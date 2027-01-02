@@ -1,5 +1,6 @@
 {
   "type": "xlvlib:shop_entry",
+  "shop": "xlvlib:buy",
   "item": "xlvlib:special",
   "variant": "xlvlib:xlcc/ural_wolf_tag",
   "currency": "minecraft:netherite_scrap",

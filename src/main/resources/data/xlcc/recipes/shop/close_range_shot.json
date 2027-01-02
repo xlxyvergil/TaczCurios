@@ -1,5 +1,6 @@
 {
   "type": "xlvlib:shop_entry",
+  "shop": "xlvlib:buy",
   "item": "xlvlib:normal",
   "variant": "xlvlib:xlcc/close_range_shot",
   "currency": "minecraft:netherite_scrap",

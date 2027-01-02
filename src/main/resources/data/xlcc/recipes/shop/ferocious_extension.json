@@ -1,5 +1,6 @@
 {
   "type": "xlvlib:shop_entry",
+  "shop": "xlvlib:buy",
   "item": "xlvlib:special",
   "variant": "xlvlib:xlcc/ferocious_extension",
   "currency": "minecraft:netherite_scrap",
