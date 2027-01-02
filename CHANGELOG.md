@@ -19,7 +19,7 @@ GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 
 适用于 NeoForge 1.21.1 (Java 21)。建议搭配 XLVLib 0.5.5。
 
-- 冲突组变体合并：14 组 Warframe 互斥改装件改为「同一物品 id + 不同 `xlcc_variant` 变体」，例如 `primed_counterbalance` 并入 `counterbalance`、`galvanized_acceleration` 并入 `fatal_acceleration`、`spectral_serration` 并入 `rifling`、`ripping_prime` 并入 `shred`、`critical_delay` 并入 `lethal_crit`、`amalgam_barrel_diffusion` 并入 `bullet_spread`、`amalgam_shotgun_barrage` 并入 `shotgun_barrage`、`primed_quickdraw` 并入 `sustained_fire`，以及 `full_capacity` / `loaded_capacity` / `hydraulic_gauge` 各自吸收液压、松弛、极限容量系列变体；同组变体不再能同时安装（17 个独立物品 id 被移除）。
+- 冲突组变体合并：14 组 Warframe 互斥改装件改为「同一物品 id + 不同 `xlvlib_variant` 变体」，例如 `primed_counterbalance` 并入 `counterbalance`、`galvanized_acceleration` 并入 `fatal_acceleration`、`spectral_serration` 并入 `rifling`、`ripping_prime` 并入 `shred`、`critical_delay` 并入 `lethal_crit`、`amalgam_barrel_diffusion` 并入 `bullet_spread`、`amalgam_shotgun_barrage` 并入 `shotgun_barrage`、`primed_quickdraw` 并入 `sustained_fire`，以及 `full_capacity` / `loaded_capacity` / `hydraulic_gauge` 各自吸收液压、松弛、极限容量系列变体；同组变体不再能同时安装（17 个独立物品 id 被移除）。
 - 半自动炮轰系列（Semi-Rifle / Semi-Pistol / Semi-Shotgun Cannonade）：伤害增幅改为命中结算前（`EntityHurtByGunEvent.Pre`）当场判定——攻击者主手为本次命中的枪、当前扳机为半自动、枪上装有炮轰卡时，按当前融合等级乘算基础伤害；取消 `+伤害` 属性修饰符（`+穿透` 仍为常驻属性修饰符）。安装限制放宽为「枪械可用扳机集合含半自动」（原枪型限制不变），卡面说明更新为「仅半自动扳机生效，其他扳机不生效」。
 - Chamber（蓄力装填 / 膛室Prime）与 Synth Charge（合成充能）改为命中 `Pre` 当场判定，不再保留开火快照：Chamber 按主手狙击枪命中时弹匣缺弹 1~2（对应开火前缺弹 ≤ 1）乘算；Synth Charge 按主手手枪命中时弹匣余弹 1 发乘算。
 
@@ -27,7 +27,7 @@ GitHub Release 附件、CurseForge 文件名统一使用这个名称。
 
 For NeoForge 1.21.1 (Java 21). Recommended with XLVLib 0.5.5.
 
-- Conflict-group variant merge: 14 Warframe conflict groups now share one item id with different `xlcc_variant` NBT (e.g. `primed_counterbalance` -> `counterbalance`, `galvanized_acceleration` -> `fatal_acceleration`, `spectral_serration` -> `rifling`, `ripping_prime` -> `shred`, `critical_delay` -> `lethal_crit`, `amalgam_barrel_diffusion` -> `bullet_spread`, `amalgam_shotgun_barrage` -> `shotgun_barrage`, `primed_quickdraw` -> `sustained_fire`; `full_capacity` / `loaded_capacity` / `hydraulic_gauge` absorb the hydraulic / loose / maximum capacity series). Same-group variants can no longer be installed together (17 standalone item ids removed).
+- Conflict-group variant merge: 14 Warframe conflict groups now share one item id with different `xlvlib_variant` NBT (e.g. `primed_counterbalance` -> `counterbalance`, `galvanized_acceleration` -> `fatal_acceleration`, `spectral_serration` -> `rifling`, `ripping_prime` -> `shred`, `critical_delay` -> `lethal_crit`, `amalgam_barrel_diffusion` -> `bullet_spread`, `amalgam_shotgun_barrage` -> `shotgun_barrage`, `primed_quickdraw` -> `sustained_fire`; `full_capacity` / `loaded_capacity` / `hydraulic_gauge` absorb the hydraulic / loose / maximum capacity series). Same-group variants can no longer be installed together (17 standalone item ids removed).
 - Semi-auto Cannonade series (Semi-Rifle / Semi-Pistol / Semi-Shotgun Cannonade): the damage bonus is now evaluated directly in `EntityHurtByGunEvent.Pre` when the attacker's main-hand gun matches the hit, the current fire mode is Semi-Auto and the card is installed, scaling base damage by the current fusion rank. The `+Damage` attribute modifier is removed (`+Punch Through` remains a permanent attribute modifier). Installation is relaxed to any weapon whose fire mode set contains Semi-Auto (gun-type restriction unchanged); tooltips now state the bonus applies in Semi-Auto only.
 - Chamber and Synth Charge are evaluated directly in the hurt `Pre` event without any fire-time snapshot: Chamber applies when the main-hand sniper's magazine is missing 1 or 2 rounds at hit time (equivalent to <= 1 missing before firing); Synth Charge applies when the main-hand pistol's magazine holds 1 round at hit time.
 
@@ -135,7 +135,7 @@ For NeoForge 1.21.1. Requires XLVLib 0.4.0, TaCZ 1.2.0 or later, and Tacz Attrib
 
 #### 修复
 
-- **拆除泰辛工作台会丢失池里的内融核心**：池只存在方块实体的 NBT（`xlcc_fusion_pool`）里，拆掉时掉落的是不含 NBT 的默认方块物品，池随之销毁。现在与裂罅工作台同一套处理：掉落时把池写进方块物品，重新放置后数字原样回来。
+- **拆除泰辛工作台会丢失池里的内融核心**：池只存在方块实体的 NBT（`xlvlib_fusion_pool`）里，拆掉时掉落的是不含 NBT 的默认方块物品，池随之销毁。现在与裂罅工作台同一套处理：掉落时把池写进方块物品，重新放置后数字原样回来。
 - **泰辛工作台的内融核心池在界面上最多只显示 65535**：池在服务端是 `int`（本身没有实际上的上限），但同步给客户端的数据槽只有 16 位，超过 65535 的部分客户端永远收不到。于是池里攒了几十万核心时界面仍停在 65535，而且「本次消耗」大于 65535 的升级（例如 EPIC 满级 163800）按钮一直是灰的、点了没反应。现在池按完整 32 位同步，读数与可升级判定都跟服务端真实余额一致。
 - **裂罅工作台的赤毒超过 42.9 亿后显示回绕**：赤毒在服务端是 `long`（无上限），但同步只用了 2 个 16 位通道（32 位）。赤毒到达 4,294,967,296 时客户端显示归零，洗练按钮随之误判余额不足。现在按完整 64 位同步。
 
@@ -151,7 +151,7 @@ Supported version: NeoForge 1.21.1. Synced with 1.20.1 v1.6.5.
 
 #### Fixed
 
-- **Breaking a Teshin Workbench destroyed the Core Fusion stored in its pool**: the pool lives only in the block entity's NBT (`xlcc_fusion_pool`), and the default block drop carried none of it. It now follows the same rule as the Riven Workbench: the pool is written into the dropped block item and restored when the block is placed again.
+- **Breaking a Teshin Workbench destroyed the Core Fusion stored in its pool**: the pool lives only in the block entity's NBT (`xlvlib_fusion_pool`), and the default block drop carried none of it. It now follows the same rule as the Riven Workbench: the pool is written into the dropped block item and restored when the block is placed again.
 - **The Teshin workbench Core Fusion pool read 65535 at most in the UI**: the pool is an `int` on the server (no practical cap), but only one 16-bit slot was synced to the client, so anything above 65535 never arrived. The readout stayed at 65535 and any upgrade costing more than that (e.g. EPIC max level, 163800) stayed greyed out and unclickable. The pool now syncs as a full 32-bit value, so both the readout and the affordability check match the server.
 - **Riven workbench Kuva wrapped around past 4,294,967,295**: Kuva is a `long` on the server (no cap), but only 2 of the 4 needed 16-bit slots were synced. At 4,294,967,296 the client showed 0 and the reroll button wrongly reported insufficient funds. It now syncs as a full 64-bit value.
 
@@ -254,7 +254,7 @@ Supported version: NeoForge 1.21.1.
 #### 注意
 
 - **必须同时把 XLV Lib 升到 0.1.5**：0.1.4 及更早的库没有本次使用的类型，混装会在启动时抛 `NoSuchMethodError`。
-- **需要新建存档**：旧存档里以裸 path 保存的 `xlcc_variant` 值不再被解析，对应饰体会变成无效变体。
+- **需要新建存档**：旧存档里以裸 path 保存的 `xlvlib_variant` 值不再被解析，对应饰体会变成无效变体。
 
 ### English
 
@@ -271,7 +271,7 @@ Supported version: NeoForge 1.21.1.
 #### Note
 
 - **XLV Lib must be upgraded to 0.1.5**: 0.1.4 and earlier lack the types used here; mixing versions throws `NoSuchMethodError` at startup.
-- **A fresh world is required**: `xlcc_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
+- **A fresh world is required**: `xlvlib_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
 
 ## v1.6.0-1.21.1
 

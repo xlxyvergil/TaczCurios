@@ -103,7 +103,7 @@ public class LootTableEventHandler {
             int n = (int) Math.round(1.0 / rivenChance);
             int minRoll = 2 - n;
             LootPool rivenPool = LootPool.lootPool()
-                    .name("xlcc_riven_unidentified")
+                    .name("xlvlib_riven_unidentified")
                     .setRolls(UniformGenerator.between(minRoll, 1))
                     .add(LootItem.lootTableItem(LibContent.RIVEN_UNIDENTIFIED.get()))
                     .build();
