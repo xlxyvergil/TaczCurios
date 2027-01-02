@@ -4,8 +4,8 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 | 配置文件 | 运行时路径 | 默认模板 |
 |---|---|---|
-| `evolution_rules.json` | `config/xlcc/evolution_rules.json` | [evolution_rules.json](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/resources/xlcc_defaults/evolution_rules.json) |
-| `achievement_definitions.json` | `config/xlcc/achievement_definitions.json` | [achievement_definitions.json](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/resources/xlcc_defaults/achievement_definitions.json) |
+| `evolution_rules.json` | `config/xlcc/evolution_rules.json` | evolution_rules.json |
+| `achievement_definitions.json` | `config/xlcc/achievement_definitions.json` | achievement_definitions.json |
 
 ## 架构概览
 
@@ -21,12 +21,12 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 | 触发器 | 事件处理器 | 来源 |
 |---|---|---|
-| `gun_headshot_kill` | [GunHeadshotEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/GunHeadshotEventHandler.java) | TACZ 爆头击杀 |
-| `gun_kill` | [GunKillEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/GunKillEventHandler.java) | TACZ 枪械击杀 |
-| `living_death` | [LivingDeathEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/LivingDeathEventHandler.java) | 通用死亡事件 |
+| `gun_headshot_kill` | GunHeadshotEventHandler | TACZ 爆头击杀 |
+| `gun_kill` | GunKillEventHandler | TACZ 枪械击杀 |
+| `living_death` | LivingDeathEventHandler | 通用死亡事件 |
 | `bleeding_settlement` | HeavenFireSettlementHandler | 天火流血结算事件 |
-| `stat_polling` | [StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java) | 统计数据轮询（每 3 tick） |
-| `biome_visit` | [StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java) | 群系访问检测（每 20 tick） |
+| `stat_polling` | StatPollingEventHandler | 统计数据轮询（每 3 tick） |
+| `biome_visit` | StatPollingEventHandler | 群系访问检测（每 20 tick） |
 
 - `gun_kill` 和 `living_death` 会同时触发 **achievement_definitions** 的 GRANT/EVOLVE 奖励 和 **evolution_rules** 的 ATTRIBUTE 规则。
 - `stat_polling` 和 `biome_visit` 也会同时触发 **achievement_definitions** 的 GRANT/EVOLVE 奖励 和 **evolution_rules** 的 ATTRIBUTE 规则。
@@ -114,7 +114,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 }
 ```
 
-- `requiredEffects`：通过伤害前 Buff 快照缓存判断（解决攻击破隐类效果在击杀时已消失的问题），代码位置：[EffectCacheHelper](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/util/EffectCacheHelper.java)
+- `requiredEffects`：通过伤害前 Buff 快照缓存判断（解决攻击破隐类效果在击杀时已消失的问题），代码位置：EffectCacheHelper
 - `holdingGunTypes`：`gun_kill` 触发时用 GunId 匹配枪械类型；`living_death` 触发时检查玩家当前手持物品是否为配置的枪械类型
 - `minDistance`：使用 `player.distanceToSqr(killed)` 判定
 
@@ -162,7 +162,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 | `nbtKey` | string | 否 | 自动推导 | 写入饰品 NBT 的 key，缺省为 `Progress_<attributeId>` |
 | `capCounterKey` | string | 否 | 自动推导 | 写入饰品 NBT 的计数器 key，缺省为 `CapCounter_<attributeId>` |
 
-**operation 别名**（解析代码：[EvolutionRegistry.parseOperation](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/EvolutionRegistry.java#L409-L417)）：
+**operation 别名**（解析代码：EvolutionRegistry.parseOperation）：
 
 | 可接受的值 | 实际运算 |
 |---|---|
@@ -528,7 +528,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ## 击杀触发流程
 
-以 `gun_kill` 为例（[GunKillEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/GunKillEventHandler.java)）：
+以 `gun_kill` 为例（GunKillEventHandler）：
 
 1. TACZ 枪械击杀 → `EntityKillByGunEvent`
 2. 遍历所有 `trigger=gun_kill` 的 **achievement_definitions**：
@@ -551,7 +551,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ## `stat_polling` 轮询流程
 
-`stat_polling` 通过玩家 tick 事件轮询 MC 统计数据（[StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java)），**每 3 tick** 检查一次：
+`stat_polling` 通过玩家 tick 事件轮询 MC 统计数据（StatPollingEventHandler），**每 3 tick** 检查一次：
 
 **achievement_definitions 流程**：
 1. 通过 `conditions.stat` 查找 `BuiltInRegistries.CUSTOM_STAT` 注册的统计项
@@ -571,7 +571,7 @@ TaczCurios 通过两套 JSON 配置驱动所有饰品进化、属性成长与发
 
 ## `biome_visit` 检测流程
 
-`biome_visit` 通过玩家 tick 事件检测当前所处群系（[StatPollingEventHandler](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/src/main/java/com/xlxyvergil/xlcc/evolution/StatPollingEventHandler.java)），**每 20 tick（1 秒）** 检查一次：
+`biome_visit` 通过玩家 tick 事件检测当前所处群系（StatPollingEventHandler），**每 20 tick（1 秒）** 检查一次：
 
 **achievement_definitions 流程**：
 1. 获取玩家当前位置的群系：`player.level().getBiome(player.blockPosition())`

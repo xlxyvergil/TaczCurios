@@ -22,32 +22,32 @@
 ## 1. 收集 / 进度型（NBT 计数 → 动态修饰符）
 
 ### 1.1 按实体类型收集 + 全属性加成（the_prison_of_sin）
-- **机制**：[the_prison_of_sin.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/blood/the_prison_of_sin.java)
+- **机制**：the_prison_of_sin.java
 - 击杀后 `getEncodeId()` 作为 NBT key（同类型去重，语义=实体类型集合），`getAllKeys().size()` 计算已收集种类数，遍历 `BuiltInRegistries.ATTRIBUTE` 全属性加 `MULTIPLY_BASE`，值 `(110 + size×0.99^size)/100 - 1` 带**边际递减**。
 - **灵感**：与"无限"系列的"击杀实体类型累计全属性"完全同构。我们的版本：收集集合 + 每类固定加成（1%/1.5%/2%），天然无上限（实体种类数=上限）。
 
 ### 1.2 按实体类型计数 + 事件时按目标读取（virus）
-- **机制**：[AllEvent.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/event/AllEvent.java)（`virus` 方法 L1444/L1474）
+- **机制**：AllEvent.java（`virus` 方法 L1444/L1474）
 - `putInt(entityId, +1)` 按类型计数（cap 400），造成伤害时读**目标实体类型**的计数，`amount × (1 + count/400)` 对该类生物专属增伤。
 - **灵感**：可选变体——"无限"若想偏战斗向，可按目标类型计数给同类增伤，而非纯全属性。
 
 ### 1.3 阈值分段等级（germ / parasite）
-- **机制**：[germ.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/plague/mobitem/germ.java)、[parasite.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/plague/mobitem/parasite.java)
+- **机制**：germ.java、parasite.java
 - 进度 NBT + 阈值 → 等级 `lvl`（250/500/750 → 1/2/3），`getAttributeModifiers` 按等级分档给不同数值；`curioTick` **每 tick 实时刷新**（germ 是实时刷新典范）。
 - **灵感**：适合"旭光"的攻速/攻伤成长——击杀数分档，每档一段加成，实时生效。
 
 ### 1.4 阈值布尔解锁整套属性（plague）
-- **机制**：[plague.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/maxitem/uncommon/plague.java)
+- **机制**：plague.java
 - 时间/研究进度累计到阈值置 `boolean`，解锁 7 维属性大礼包；含"反研究"抵消机制。
 - **灵感**：适合做"研究型"成长——达成某条件后一次性解锁强属性（对应我们的 2→3 阶跳跃）。
 
 ### 1.5 修炼 + 时间衰减（million / twistedamout）
-- **机制**：[million.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/nanodoom/million.java)、[twistedamout.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/amout/twistedamout.java)
+- **机制**：million.java、twistedamout.java
 - 攻击积累修炼值，倒计时清零（不攻击就掉），层数上限 + 满层爆发（×4）。
 - **灵感**：适合做"持续作战"型机制——近战连击层数，随时间衰减，层数越高加成越大。
 
 ### 1.6 双向增减进度（bloodgene）
-- **机制**：[bloodgene.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/BloodVirus/bloodgene.java)
+- **机制**：bloodgene.java
 - 受击 +5 / 治疗 -1，`cap 150`，攻伤/攻速从 -50% 线性升到 +100%。
 - **灵感**：适合"浮生"——受击积累（挨打成长）或"戒律"的负面成长曲线。
 
@@ -56,34 +56,34 @@
 ## 2. 条件 / 事件型（实时条件 → 属性/效果）
 
 ### 2.1 血量阈值驱动
-- **killer**（[killer.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/blood/killer.java)）：失血比例 → 5 维属性 `MULTIPLY_BASE`（血越低越强），`curioTick` 实时刷新。
-- **rage_lock**（[rage_lock.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/maxitem/rage/rage_lock.java)）：满血时受伤 ×0.75、击杀回血、治疗 ×0.25。
-- **nightmareeye**（[nightmareeye.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/nightmare/nightmareeye.java)）：低血（≤1/3）时惩罚符号取反——负面变正面。
+- **killer**（killer.java）：失血比例 → 5 维属性 `MULTIPLY_BASE`（血越低越强），`curioTick` 实时刷新。
+- **rage_lock**（rage_lock.java）：满血时受伤 ×0.75、击杀回血、治疗 ×0.25。
+- **nightmareeye**（nightmareeye.java）：低血（≤1/3）时惩罚符号取反——负面变正面。
 - **灵感**：适合"浮生"（满血减伤/低血加防）和"黄金"（光环类可以绑血量）。
 
 ### 2.2 伤害类型分流（减伤 / 免疫）
-- **necora**（[AllEvent.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/event/AllEvent.java) L757）：魔法伤害 -70%、对亡灵特攻。
-- **nightmare_head**（[nightmare_head.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/nightmare/nightmare_head.java)）：非近战/非投射物伤害归零，反弹 50%。
+- **necora**（AllEvent.java L757）：魔法伤害 -70%、对亡灵特攻。
+- **nightmare_head**（nightmare_head.java）：非近战/非投射物伤害归零，反弹 50%。
 - **EntityMixin**：`isInvulnerableTo` 按伤害类型直接免疫（mhead 全免疫、redemption_degenerate 免疫魔法/摔落/火）。
 - **灵感**：适合"黄金·伊甸之星"的瞬移失效思路（拦截类能力），以及给"旭光"削甲之外的免伤维度。
 
 ### 2.3 概率触发 / 闪避 / 反弹
-- **immortal**（[immortal.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/maxitem/immortal.java)）：80% 概率闪避归零 + 反弹（按攻击者血量 50%/150%），破无敌帧 `invulnerableTime = 0`，死亡时对攻击者造成当前生命 20% 穿透伤害。
+- **immortal**（immortal.java）：80% 概率闪避归零 + 反弹（按攻击者血量 50%/150%），破无敌帧 `invulnerableTime = 0`，死亡时对攻击者造成当前生命 20% 穿透伤害。
 - **灵感**：我们已有 `invulnerableTime = 0` 先例（applyImaginaryDamage）。概率触发模式可给"羽渡尘"（停止 AI）和"往世的蛇影"（移除 buff）参考——我们用的就是"概率 = 虚数抗性"，事件内实时判定。
 
 ### 2.4 暴击 / 治疗 / 挖掘 自定义属性（AttReg）
-- **机制**：[AttReg.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/init/AttReg.java) + [NewEvent.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/event/NewEvent.java)
+- **机制**：AttReg.java + NewEvent.java
 - 注册 `heal`/`cit`/`break_speed` 三个自定义属性（玩家基础值 1.0），各饰品用瞬态修饰符叠加，事件内统一读取乘算（soulbattery 暴击 +25% 等）。
 - **灵感**：可类比我们的 `IMAGINARY_DAMAGE_RESISTANCE`——多个饰品用同一个自定义属性做乘区，事件统一结算。**新系列全部"概率 = 虚数抗性"正应走这条统一属性路线。**
 
 ### 2.5 击杀充能 / 一次性消耗
-- **the_pain_stone**（[the_pain_stone.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/pain/the_pain_stone.java)）：击杀存入目标 `maxHealth/2`，下次攻击消耗（一次性），溢出转治疗。
-- **max_eye**（[max_eye.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/blood/max_eye.java)）：血池资源——击杀积累、受伤消耗免伤 90%、每 tick 衰减。
+- **the_pain_stone**（the_pain_stone.java）：击杀存入目标 `maxHealth/2`，下次攻击消耗（一次性），溢出转治疗。
+- **max_eye**（max_eye.java）：血池资源——击杀积累、受伤消耗免伤 90%、每 tick 衰减。
 - **灵感**：适合"空梦"的击杀战利品/双倍伤害前置条件（击杀充能 → 概率双倍），以及"地藏御魂"的削甲资源化。
 
 ### 2.6 环境驱动（周围实体数量）
-- **malice_die**（[malice_die.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/maxitem/malice_die.java)）：24 格内以玩家为目标的敌对数量 → 多属性差异化系数，cap 18。
-- **fungus**（[fungus.java](file:///d:/TaczAttributeAdd/TaczCurios%201.20.1/TaczCurios/ck/MoonsTeams-1.20.1/src/main/java/com/moonstone/moonstonemod/item/plague/mobitem/fungus.java)）：10 格内蘑菇/友方数量 → 治疗加成，cap 1.5。
+- **malice_die**（malice_die.java）：24 格内以玩家为目标的敌对数量 → 多属性差异化系数，cap 18。
+- **fungus**（fungus.java）：10 格内蘑菇/友方数量 → 治疗加成，cap 1.5。
 - **灵感**：适合"黄金"人物线的 36 格友方光环——按范围内友方数量动态提升 buff 等级或概率；也适合"伊甸之星"的瞬移失效范围判定。
 
 ---
