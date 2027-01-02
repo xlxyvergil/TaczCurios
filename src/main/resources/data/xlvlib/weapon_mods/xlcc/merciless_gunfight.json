@@ -22,7 +22,7 @@
       "key": "crit_damage",
       "attribute": "fusedcritical:crit_damage",
       "operation": "add_multiplied_base",
-      "base": 0.075,
+      "base": 0.08,
       "scaling": "fusion_rank",
       "display": {
         "color": "gold",

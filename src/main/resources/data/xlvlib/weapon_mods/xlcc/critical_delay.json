@@ -28,7 +28,7 @@
       "key": "crit_chance",
       "attribute": "fusedcritical:crit_chance",
       "operation": "add_multiplied_base",
-      "base": 0.333,
+      "base": 0.33,
       "scaling": "fusion_rank",
       "display": {
         "color": "gold",
@@ -41,7 +41,7 @@
       "key": "fire_rate",
       "attribute": "taa:rounds_per_minute",
       "operation": "add_multiplied_base",
-      "base": -0.033,
+      "base": -0.03,
       "scaling": "fusion_rank",
       "display": {
         "color": "gold",

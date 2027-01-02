@@ -35,7 +35,7 @@
       "key": "gun_damage",
       "attribute": "taa:bullet_gundamage",
       "operation": "add_value",
-      "base": -0.025,
+      "base": -0.03,
       "scaling": "fusion_rank",
       "display": {
         "color": "gold",

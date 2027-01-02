@@ -22,7 +22,7 @@
       "key": "ammo_speed",
       "attribute": "taa:ammo_speed",
       "operation": "add_multiplied_base",
-      "base": 0.027,
+      "base": 0.03,
       "scaling": "fusion_rank",
       "display": {
         "color": "white",
@@ -35,7 +35,7 @@
       "key": "effective_range",
       "attribute": "taa:effective_range",
       "operation": "add_multiplied_base",
-      "base": 0.027,
+      "base": 0.03,
       "scaling": "fusion_rank",
       "display": {
         "color": "white",
